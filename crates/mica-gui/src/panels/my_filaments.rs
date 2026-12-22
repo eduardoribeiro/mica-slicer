@@ -38,6 +38,10 @@ pub struct State {
     pub search: String,
     /// The catalogue search.
     pub catalog: String,
+    /// The right side is the filament manager's settings.
+    pub manager: bool,
+    /// The API key field shows the key.
+    pub show_key: bool,
 }
 
 /// Filaments the colour popup lists at most (one row).
@@ -222,6 +226,7 @@ pub fn menu_section(
 enum Act {
     Select(String),
     StartAdding,
+    OpenManager,
     AddFromCatalog(&'static lib::CatalogFilament),
     AddBlank,
     Edit(String, Box<MyFilament>),
@@ -325,6 +330,22 @@ impl App {
                     Pos2::new(close.left() - 12. - 140., close.top() - 2.),
                     Vec2::new(140., 36.),
                 );
+                let manager = Rect::from_min_size(
+                    Pos2::new(add.left() - 10. - 150., add.top()),
+                    Vec2::new(150., 36.),
+                );
+                if super::add_printer::button_in(
+                    ui,
+                    manager,
+                    egui::Id::unique("my-filaments-manager"),
+                    "Filament manager",
+                    super::add_printer::Style::Secondary,
+                    true,
+                )
+                .clicked()
+                {
+                    acts.push(Act::OpenManager);
+                }
                 if super::add_printer::button_in(
                     ui,
                     add,
@@ -354,7 +375,9 @@ impl App {
                 let mut child = ui.new_child(egui::UiBuilder::new().max_rect(list));
                 self.my_filaments_list(&mut child, &mut acts);
                 let mut child = ui.new_child(egui::UiBuilder::new().max_rect(detail));
-                if self.my_filaments_ui.adding {
+                if self.my_filaments_ui.manager {
+                    self.my_filaments_manager(&mut child);
+                } else if self.my_filaments_ui.adding {
                     self.my_filaments_add(&mut child, &mut acts);
                 } else if let Some(f) = self
                     .my_filaments_ui
@@ -443,12 +466,15 @@ impl App {
                     } else {
                         name
                     };
-                    let sub = match (&f.material, &f.profile) {
+                    let mut sub = match (&f.material, &f.profile) {
                         (m, Some(pr)) if !m.is_empty() => format!("{m} · {pr}"),
                         (m, None) if !m.is_empty() => format!("{m} · no profile"),
                         (_, Some(pr)) => pr.clone(),
                         _ => "no profile".into(),
                     };
+                    if let Some(link) = &f.spool {
+                        sub = format!("{} · {}", crate::inventory::weight_text(link), sub);
+                    }
                     let line = |text: String, font: egui::FontId, colour, y: f32| {
                         let mut job = egui::text::LayoutJob::simple_singleline(text, font, colour);
                         job.wrap = egui::text::TextWrapping::truncate_at_width(w);
@@ -593,9 +619,15 @@ impl App {
                 Act::Select(id) => {
                     self.my_filaments_ui.selected = Some(id);
                     self.my_filaments_ui.adding = false;
+                    self.my_filaments_ui.manager = false;
                 }
                 Act::StartAdding => {
                     self.my_filaments_ui.adding = true;
+                    self.my_filaments_ui.manager = false;
+                }
+                Act::OpenManager => {
+                    self.my_filaments_ui.manager = true;
+                    self.my_filaments_ui.adding = false;
                 }
                 Act::AddFromCatalog(c) => {
                     let mut f = c.to_mine();
@@ -845,10 +877,16 @@ fn my_filament_details(
         theme::semibold(18.),
         p.text,
     );
-    let source = if f.catalog_id.is_some() {
-        "From the SpoolmanDB catalogue"
+    let source = if let Some(link) = &f.spool {
+        format!(
+            "From {} · {}",
+            link.provider,
+            crate::inventory::weight_text(link)
+        )
+    } else if f.catalog_id.is_some() {
+        "From the SpoolmanDB catalogue".to_string()
     } else {
-        "Typed in"
+        "Typed in".to_string()
     };
     ui.painter().text(
         Pos2::new(sw.right() + 14., sw.center().y + 12.),

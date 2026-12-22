@@ -335,6 +335,8 @@ pub struct App {
     /// "My filaments" (`filaments.toml` next to the preferences) and its window's state.
     pub(crate) my_filaments: mica_profiles::filament_library::Library,
     pub(crate) my_filaments_ui: crate::panels::my_filaments::State,
+    /// The filament manager (FilaMan): address, key, and the spool sync into My filaments.
+    pub(crate) inventory: crate::inventory::Inventory,
     /// The last Snap to face (for its quarter turns) and its notice (`crate::snap`).
     pub(crate) snap_last: Option<crate::snap::Last>,
     pub(crate) snap_notice: Option<u64>,
@@ -641,6 +643,14 @@ impl App {
                 .map(mica_profiles::filament_library::Library::path_for),
         );
         notices.extend(my_filaments_warning);
+        let inventory = crate::inventory::Inventory::load(
+            match &options.prefs_path {
+                Some(p) if !options.headless => Some(crate::inventory::Inventory::path_for(p)),
+                _ => None,
+            },
+            printers.secrets.clone(),
+        );
+        notices.extend(inventory.warning.clone());
         // Orca vendors beyond Snapmaker load lazily; the ones remembered printers name load
         // now so their selection restores.
         let index_cache = options
@@ -756,6 +766,7 @@ impl App {
             recipes,
             my_filaments,
             my_filaments_ui: Default::default(),
+            inventory,
             snap_last: None,
             snap_notice: None,
             tower_selected: false,
@@ -4670,6 +4681,7 @@ impl App {
         self.poll_updater(&ctx);
         self.poll_prusa_download(&ctx);
         self.library_frame(&ctx);
+        self.inventory_frame();
         if !touring {
             self.shortcuts(&ctx);
         }

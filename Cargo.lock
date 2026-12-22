@@ -3439,6 +3439,7 @@ dependencies = [
  "mica-cli",
  "mica-core",
  "mica-gcode",
+ "mica-inventory",
  "mica-library",
  "mica-postprocess",
  "mica-printers",
@@ -3457,6 +3458,16 @@ dependencies = [
  "toml 0.9.12+spec-1.1.0",
  "usvg",
  "winit",
+]
+
+[[package]]
+name = "mica-inventory"
+version = "0.0.6"
+dependencies = [
+ "serde",
+ "serde_json",
+ "toml 0.9.12+spec-1.1.0",
+ "ureq",
 ]
 
 [[package]]

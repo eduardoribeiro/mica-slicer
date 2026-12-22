@@ -1223,6 +1223,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             .map_or((how.as_str(), ""), |(a, b)| (a, b))
         {
             ("list", _) => ui.selected = app.my_filaments.list.first().map(|f| f.id.clone()),
+            ("manager", _) => ui.manager = true,
             ("add", q) => {
                 ui.adding = true;
                 ui.catalog = q.to_string();

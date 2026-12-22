@@ -23,6 +23,7 @@ mica-printhost = { path = "../mica-printhost" }
 mica-camera = { path = "../mica-camera" }
 # printers.toml, printer secrets, camera choice and polling (shared with the web dashboard).
 mica-printers = { path = "../mica-printers" }
+mica-inventory = { path = "../mica-inventory" }
 # The in-app updater (signed manifests from the update server; see docs/release.md).
 mica-update = { path = "../mica-update" }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
