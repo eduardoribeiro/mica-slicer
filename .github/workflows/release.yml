@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Provenance: original
 #
-# Step 2 of a release. Runs on every push to main (a merge) and builds nothing unless the
-# workspace version has no GitHub release yet, i.e. unless the merge was a "Release X.Y.Z"
-# pull request (prepare-release.yml). Then it builds the packages with scripts/release.sh
+# Step 2 of a release. Runs on every push to main (a merge) and builds nothing unless the push
+# changed the workspace version and that version has no GitHub release yet, i.e. unless the
+# merge was a "Release X.Y.Z" pull request (prepare-release.yml). Then it builds the packages with scripts/release.sh
 # and publishes a GitHub pre-release v<version> whose text is the CHANGELOG.md section.
 #
 # The packages are the script's --dry-run kind: not code-signed or notarized, and without
@@ -35,21 +35,38 @@ jobs:
       publish: ${{ steps.v.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - id: v
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          version="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' Cargo.toml | head -1)"
+          current() { awk '/^\[workspace.package\]/{f=1;next} /^\[/{f=0} f&&/^version = /{gsub(/"/,"",$3);print $3;exit}'; }
+          version="$(current <Cargo.toml)"
           echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "publish=false" >>"$GITHUB_OUTPUT"
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "v$version is already released: nothing to do."
-            echo "publish=false" >>"$GITHUB_OUTPUT"
-          else
-            python3 -I scripts/update-manifest.py --notes-only --changelog CHANGELOG.md --version "$version" >/dev/null \
-              || { echo "::error::CHANGELOG.md has no '## $version' section"; exit 1; }
-            echo "v$version has no release yet: building."
-            echo "publish=true" >>"$GITHUB_OUTPUT"
+            echo "v$version is already released: nothing to do."; exit 0
           fi
+          # A push releases only when it changes the version (the merge of a "Release X.Y.Z"
+          # pull request). Any other merge, including the first one on a fresh fork whose
+          # current version was never released here, does nothing. A manual run always may.
+          if [ "$EVENT" = push ]; then
+            before=""
+            if [ -n "$BEFORE" ] && ! [[ "$BEFORE" =~ ^0+$ ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              before="$(git show "$BEFORE:Cargo.toml" | current)"
+            fi
+            if [ "$before" = "$version" ]; then
+              echo "The version is still $version (not changed by this push): not a release."; exit 0
+            fi
+            echo "The version changed from '${before:-unknown}' to $version."
+          fi
+          python3 -I scripts/update-manifest.py --notes-only --changelog CHANGELOG.md --version "$version" >/dev/null \
+            || { echo "::error::CHANGELOG.md has no '## $version' section"; exit 1; }
+          echo "v$version has no release yet: building."
+          echo "publish=true" >>"$GITHUB_OUTPUT"
 
   macos:
     name: Package (macOS)
