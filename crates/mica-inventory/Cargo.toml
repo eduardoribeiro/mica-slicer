@@ -1,0 +1,16 @@
+[package]
+name = "mica-inventory"
+description = "Mica Slicer filament inventory: the FilamentProvider trait and its providers (FilaMan, Spoolman), spools, slots and print-job logging"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+toml = "0.9"
+
+[lints]
+workspace = true

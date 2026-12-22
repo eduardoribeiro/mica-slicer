@@ -60,8 +60,8 @@ Plan and as-built notes: [phase-1-post-processing.md](phase-1-post-processing.md
   - `active_slots(printer)`
   - `log_print_job(job)`
 - `FilaManProvider` first (REST, `ApiKey` auth, `/api/v1`), `SpoolmanProvider` second.
-- ☑ FilaMan API read (spools, slots, `slicer-link/jobs` for logging) and plan written
-- ☐ P2.0 Groundwork: crate, trait, types, mock provider, `inventory.toml`
+- ☑ FilaMan API read (spools, slots, `slicer-link/jobs` for logging), checked against the user's own instance, plan written
+- ☑ P2.0 Groundwork: crate `mica-inventory` (trait, types, errors, mock provider, `inventory.toml`), 14 tests
 - ☐ P2.1 FilaMan read client (spools, slots, test) with fixtures and a fake server
 - ☐ P2.2 Settings and read-only sync into the filament selector (GUI)
 - ☐ P2.3 Printer link and slot → spool pre-selection

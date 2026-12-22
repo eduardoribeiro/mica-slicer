@@ -33,6 +33,27 @@ The API is a REST API under `/api/v1`, with a Spoolman-compatible read-only plug
   `POST /slicer-link/ping` records contact without creating a job (used for "test connection").
 - **Units:** weights in grams, lengths in millimetres, prices as stored (currency per filament: `price_currency`).
 
+### Checked against the user's own FilaMan (2026-12-22, read-only, through its MCP server)
+
+The user runs FilaMan on their local network with the Filaman MCP server connected. Read-only calls confirmed the
+schemas above and showed what real data looks like. (Nothing was written to it.)
+- **Printers are Creality**, driver `creality_cfs`: a K1, a K2 with **two CFS units (8 trays) plus an external spool**,
+  and a SparkX i7 with one CFS. This is the same hardware Phase 3 targets, so slot handling matters in both phases.
+- **Slots** have `slot_no` and a `slot_kind` in `custom_fields`: `tray` (0-7), `external` (1000, active) and `toolhead`
+  (1034, **inactive**). Only active slots take part in the default filament → slot mapping (`default_slot_map`), which
+  is exactly FilaMan's rule: filament `i` goes to the `i`-th active slot ordered by `slot_no`. Each slot's `assignment`
+  carries `spool_id`, `spool_name`, `color_hex`, `material_type` and `present`.
+- **Spools** can lack data: `remaining_weight_g`, `initial_total_weight_g` and `purchase_price` are often `null` (a new
+  spool with no weight entered). Filament-level `price` and `price_currency` are `null` here too. Everything weight- or
+  cost-related is therefore optional in Mica's types, and the weight check stays silent for an unknown weight.
+- `initial_total_weight_g` **includes the empty spool** (1170 g with a 170 g spool for 1000 g of filament);
+  `remaining_weight_g` is filament only. Net weight = initial − empty.
+- Statuses: `new`, `opened`, `drying`, `active`, `empty`, `archived` (ids 1-6).
+- Responses are large (each spool nests its filament, manufacturer and catalogue snapshot). The client reads only the
+  fields it needs and ignores the rest.
+- Fixtures for the tests are built from this shape with made-up names and no addresses or serial numbers from the
+  user's setup.
+
 Spoolman (second provider) uses `/api/v1/spool`, `/filament`, `/vendor`, and `PUT /spool/{id}/use` with
 `use_weight` or `use_length`; its OpenAPI is at `donkie.github.io/Spoolman`. It is simpler (no slots, no printers,
 no open job), and Mica's "My filaments" catalogue is already built on its database (SpoolmanDB). Spoolman support is
@@ -122,7 +143,7 @@ pub struct PrintJob { name, printer: Option<PrinterRef>, slicer: "Mica Slicer <v
 
 Each milestone is its own branch and PR on the fork, green on tests and parity before the next one starts.
 
-- **P2.0 Groundwork:** crate `mica-inventory` with types, trait, errors and the `Mock` provider; `inventory.toml`
+- **P2.0 Groundwork (done):** crate `mica-inventory` with types, trait, errors and the `Mock` provider; `inventory.toml`
   parsing and tests; docs skeleton. *Exit:* builds, provenance and clippy clean, contract tests run against the mock.
 - **P2.1 FilaMan read client:** `FilaManProvider::test`, `list_spools` (paging, colours, multi-colour, archived
   filter), `active_slots`; fixtures recorded from FilaMan's response schemas; fake HTTP server tests; error mapping;
@@ -156,5 +177,5 @@ Each milestone is its own branch and PR on the fork, green on tests and parity b
   the filament gives it, else computes from spool price and initial weight, and says which.
 - **Slot mapping beyond AMS-like printers.** For printers without FilaMan slots, filament index `i` maps to slot `i` as FilaMan
   does by default; an explicit per-project mapping UI is a follow-up if needed.
-- **Live testing needs a FilaMan instance.** A local Docker instance is the plan; until then everything runs on fixtures and
-  the fake server, and P2.1's exit needs one real run (to be arranged with the user).
+- **Live testing:** the user's FilaMan on their network is the live target for P2.1's exit. Mica's tests never depend on it:
+  they run on fixtures and an in-process fake server. The address and key are never committed.

@@ -3460,6 +3460,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "mica-inventory"
+version = "0.0.6"
+dependencies = [
+ "serde",
+ "toml 0.9.12+spec-1.1.0",
+]
+
+[[package]]
 name = "mica-library"
 version = "0.0.6"
 dependencies = [
