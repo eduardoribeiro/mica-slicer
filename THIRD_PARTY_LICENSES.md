@@ -434,7 +434,7 @@ The 614 Rust crates Mica Slicer's app and command line use on any platform, gene
 | [`serde_core`](https://github.com/serde-rs/serde) | 1.0.229 | MIT OR Apache-2.0 | The serde_core authors |
 | [`serde_derive`](https://github.com/serde-rs/serde) | 1.0.229 | MIT OR Apache-2.0 | The serde_derive authors |
 | [`serde_derive_internals`](https://github.com/serde-rs/serde) | 0.30.0 | MIT OR Apache-2.0 | The serde_derive_internals authors |
-| [`serde_json`](https://github.com/serde-rs/json) | 1.0.154 | MIT OR Apache-2.0 | The serde_json authors |
+| [`serde_json`](https://github.com/serde-rs/json) | 1.0.157 | MIT OR Apache-2.0 | The serde_json authors |
 | [`serde_repr`](https://github.com/dtolnay/serde-repr) | 0.1.21 | MIT OR Apache-2.0 | The serde_repr authors |
 | [`serde_spanned`](https://github.com/toml-rs/toml) | 1.1.2 | MIT OR Apache-2.0 | Copyright Individual contributors |
 | [`sha1`](https://github.com/RustCrypto/hashes) | 0.10.7 | MIT OR Apache-2.0 | Copyright (c) 2006-2009 Graydon Hoare · Copyright (c) 2009-2013 Mozilla Foundation · Copyright (c) 2016 Artyom Pavlov |
