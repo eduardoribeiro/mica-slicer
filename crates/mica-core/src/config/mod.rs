@@ -286,7 +286,11 @@ pub fn parse_value(ty: OptType, raw: &str) -> Result<ConfigValue, String> {
     items
         .iter()
         .map(|item| {
-            if elem != OptType::String && item.trim() == "nil" {
+            // `unescape_strings` has already undone the escaping of a string list: a second
+            // pass would eat the backslashes of a Windows path (`"C:\\x\\y.exe"` -> `C:xy.exe`).
+            if ty == OptType::Strings {
+                Ok(Some(Value::String(item.clone())))
+            } else if elem != OptType::String && item.trim() == "nil" {
                 Ok(None)
             } else {
                 parse_scalar(elem, item).map(Some)

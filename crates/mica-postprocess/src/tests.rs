@@ -93,6 +93,12 @@ fn job<'a>(src: &'a Path, output: &'a Path, config: &'a Config, make_copy: bool)
 }
 
 #[test]
+fn backslashes_in_a_script_path_survive_the_config() {
+    let line = r#""D:\a\mica-slicer\target\fast\x.exe" --exact fixture"#;
+    assert_eq!(scripts(&config(&[line.into()])), [line]);
+}
+
+#[test]
 fn scripts_are_split_at_line_breaks_trimmed_and_blank_lines_dropped() {
     let c = config(&["  a.py  \r\n\n  b.sh --x ".into(), "".into(), "c".into()]);
     assert_eq!(scripts(&c), ["a.py", "b.sh --x", "c"]);
