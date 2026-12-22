@@ -34,6 +34,7 @@ mod import;
 #[cfg(test)]
 mod import_tests;
 mod intents;
+mod inventory;
 mod keymap;
 mod large_print;
 mod layer_edit;

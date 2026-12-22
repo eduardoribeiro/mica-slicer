@@ -142,3 +142,81 @@ fn the_short_lists_hold_the_filaments_of_the_profiles_material() {
     assert_eq!(app.my_filaments_short(1).0[0].id, last);
     assert_eq!(app.my_filament_rows()[0].id, last);
 }
+
+#[test]
+fn syncing_spools_from_the_manager_adds_linked_filaments_with_profiles() {
+    use crate::inventory::{Factory, Inventory, Status};
+    use mica_inventory::{Colour, Cost, Spool, mock::Mock};
+    use mica_printers::secrets::MemoryStore;
+    use std::sync::Arc;
+
+    let ctx = egui::Context::default();
+    let Some(mut app) = u1(&ctx) else { return };
+    let spools = vec![
+        Spool {
+            id: "15".into(),
+            vendor: "SUNLU".into(),
+            name: "PETG Black".into(),
+            material: "PETG".into(),
+            colours: vec![Colour {
+                hex: "#000000".into(),
+                name: None,
+            }],
+            remaining_g: Some(640.0),
+            net_weight_g: Some(1000.0),
+            cost: Cost {
+                spool_price: Some(18.0),
+                ..Cost::default()
+            },
+            ..Spool::default()
+        },
+        Spool {
+            id: "16".into(),
+            vendor: "eSUN".into(),
+            name: "Olive Green".into(),
+            material: "PLA".into(),
+            colours: vec![Colour {
+                hex: "#435D50".into(),
+                name: None,
+            }],
+            ..Spool::default()
+        },
+    ];
+    let factory: Factory = Arc::new(move |_, _| Ok(Box::new(Mock::with_spools(spools.clone()))));
+    app.inventory = Inventory::load(None, Arc::new(MemoryStore::default())).with_factory(factory);
+    app.inventory.settings.url = "http://filaman.local".into();
+    app.inventory.settings.keychain = Some("ref".into());
+    assert!(app.my_filaments.list.is_empty());
+
+    app.inventory.start_sync(|| {});
+    let start = std::time::Instant::now();
+    while app.my_filaments.list.is_empty() {
+        app.inventory_frame();
+        assert!(
+            start.elapsed() < std::time::Duration::from_secs(5),
+            "the sync never finished"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!(app.my_filaments.list.len(), 2);
+    assert!(
+        matches!(&app.inventory.status, Status::Ok(t) if t.contains("2 new")),
+        "{:?}",
+        app.inventory.status
+    );
+    let petg = app.my_filaments.linked("FilaMan", "15").unwrap();
+    assert!(
+        petg.profile.as_deref().is_some_and(|p| p.contains("PETG")),
+        "{:?}",
+        petg.profile
+    );
+    assert_eq!(petg.spool.as_ref().unwrap().remaining_g, Some(640.0));
+    assert_eq!(petg.spool.as_ref().unwrap().price_per_kg, Some(18.0));
+
+    // Picking a synced filament works like any other: profile and colour land on the project filament.
+    let id = petg.id.clone();
+    let profile = petg.profile.clone().unwrap();
+    app.use_my_filament(1, &id);
+    assert_eq!(app.profiles.filaments[1], profile);
+    assert_eq!(app.tool_colours_rgba()[1], [0, 0, 0, 255]);
+}

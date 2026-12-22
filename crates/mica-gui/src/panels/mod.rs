@@ -13,6 +13,7 @@ pub mod dashboard;
 pub mod dialogs;
 pub mod editor;
 pub mod export_all;
+pub mod filament_manager;
 pub mod gcode;
 pub mod icons;
 pub mod import;

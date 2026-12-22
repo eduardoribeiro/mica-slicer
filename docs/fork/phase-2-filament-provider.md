@@ -11,9 +11,10 @@ later, with no manager hard-coded into the engine or the UI.
 
 The API is a REST API under `/api/v1`, with a Spoolman-compatible read-only plugin on the side.
 
-- **Auth:** an API key, sent as `Authorization: ApiKey uak.<id>.<secret>`. Keys are created in the FilaMan
-  settings with per-permission scopes: `spools:read` (list spools), `printers:read` (slots), `print_jobs:create`
-  (log a job). Mica asks for exactly those three.
+- **Auth:** an API key, sent as `Authorization: ApiKey uak.<id>.<secret>`. FilaMan keys have **no scopes of their own**
+  (confirmed by the user): a key acts with the permissions of the user who created it. Mica needs `spools:read` (list
+  spools), `printers:read` (slots) and `print_jobs:create` (log a job) on that user. To limit what a key can do, create it
+  as a FilaMan user whose role has only those. Mica reads the user's permissions from `/api/v1/me` and says which are missing.
 - **Spools:** `GET /api/v1/spools` (paged: `page`, `page_size` up to 200; filters such as `status_id`,
   `type`, `search`; `include_archived`, `include_metrics`, `include_valuation`). Each spool has `remaining_weight_g`,
   `initial_total_weight_g`, `empty_spool_weight_g`, `purchase_price`, `lot_number`, `status_id`, `location_id`, and a
@@ -148,7 +149,7 @@ Each milestone is its own branch and PR on the fork, green on tests and parity b
 - **P2.1 FilaMan read client (done, live-checked read-only on 2026-12-22):** `FilaManProvider::test`, `list_spools` (paging, colours, multi-colour, archived
   filter), `active_slots`; fixtures recorded from FilaMan's response schemas; fake HTTP server tests; error mapping;
   secret handling. *Exit:* a CLI `mica inventory spools` lists real spools from a live FilaMan.
-- **P2.2 Settings and sync in the GUI:** Settings → Inventory (URL, key via Keychain, Test, Refresh), disk cache,
+- **P2.2 Settings and sync in the GUI (done):** Settings → Inventory (URL, key via Keychain, Test, Refresh), disk cache,
   "FilaMan" spools in the filament pickers, mapping to filament profiles and colours. *Exit:* a spool picked in
   the GUI sets profile and colour; offline use shows the cached list with its age.
 - **P2.3 Slots and printer link:** link a Mica printer to a FilaMan printer; slot→spool pre-selection for multi-slot
@@ -165,6 +166,21 @@ Each milestone is its own branch and PR on the fork, green on tests and parity b
   clear notice). *Exit:* provider choice in Settings, contract tests pass for both providers.
 - **Later (not planned now):** a local fallback provider (SQLite or TOML).
 
+### As built in P2.2
+
+- Spools are **mirrored into "My filaments"** as entries that carry a `SpoolLink` (`filament_library.rs`: provider, spool
+  id, remaining and net weight, price per kg, status, last sync, `gone`). They live in `filaments.toml` with the user's
+  own filaments, so lists, matching and the colour popup work unchanged and offline; there is no separate cache.
+- A sync adds new spools, refreshes the manager's fields on known ones (brand, name, material, colours, density, weight,
+  cost) and **keeps everything the user set** (profile, TD, finish, notes, last used). A spool that disappears or is
+  archived is marked "no longer in the manager", never deleted. New entries get a suggested filament profile for the
+  current printer.
+- The screen is the **Filament manager** button in the My filaments window (address, key, Save, Test connection, Sync
+  spools, Disconnect, status). Test and Sync run on a worker thread; nothing contacts the manager until pressed.
+- The key goes to the secret store (Keychain / `secrets.toml`) and never to `inventory.toml`; headless runs keep it in memory.
+- List rows and the details header show "932 g of 1000 g left" for linked entries.
+- Not in P2.2: printer link and slots (P2.3), the weight check (P2.4), job logging (P2.5), a CLI command.
+
 ## Reaching FilaMan: local or HTTPS (decided 2026-12-22)
 
 - Mica talks to FilaMan only at an address the user gives. Plain `http://` is accepted **only on the local network**
@@ -174,9 +190,9 @@ Each milestone is its own branch and PR on the fork, green on tests and parity b
 - A hosted FilaMan (some users may run one on the internet or in a cloud service) works the same way through its
   `https://` address and an API key the user creates in its settings. I could not find a public hosted "FilaMan Cloud"
   in a web search, so its URL, sign-up and any differences are unverified; nothing is hard-coded for it.
-- The key is created by the user in FilaMan (Settings, API keys) with the least it needs: `spools:read`,
-  `printers:read`, `print_jobs:create`. Mica's connection test reads the key's permissions from `/api/v1/me` and says
-  which are missing.
+- The key is created by the user in FilaMan (Settings, API keys). It acts with that user's permissions (no per-key
+  scopes), so Mica needs a user that can read spools and printers and create print jobs. Mica's connection test reads
+  those permissions from `/api/v1/me` and says which are missing.
 
 ## Risks and open questions
 

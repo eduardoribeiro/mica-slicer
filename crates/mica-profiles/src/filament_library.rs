@@ -15,6 +15,37 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+/// The spool in a filament manager (FilaMan, Spoolman) an entry was synced from: where it is
+/// and what the manager said about it at the last sync. Mica keeps these numbers so the filament
+/// lists and the pre-flight weight check work offline.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SpoolLink {
+    /// The manager's name ("FilaMan").
+    pub provider: String,
+    /// The spool's id in the manager.
+    pub id: String,
+    /// Filament left on the spool, grams, when the manager knows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remaining_g: Option<f32>,
+    /// Filament weight of a new spool, grams.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub net_g: Option<f32>,
+    /// Price per kilogram when it can be worked out.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_per_kg: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub currency: Option<String>,
+    /// The manager's status for it ("new", "opened", "empty", …).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    /// When it was last synced (seconds since 1970).
+    pub synced: u64,
+    /// The spool is no longer in the manager (removed, or archived); the entry is kept.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub gone: bool,
+}
+
 /// One filament the user owns.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -59,6 +90,9 @@ pub struct MyFilament {
     /// put recent ones first.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub used: Option<u64>,
+    /// The spool in a filament manager this entry mirrors, when it came from one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spool: Option<SpoolLink>,
 }
 
 impl MyFilament {
@@ -153,6 +187,15 @@ impl Library {
 
     pub fn get(&self, id: &str) -> Option<&MyFilament> {
         self.list.iter().find(|f| f.id == id)
+    }
+
+    /// The entry mirroring spool `spool` of manager `provider`.
+    pub fn linked(&self, provider: &str, spool: &str) -> Option<&MyFilament> {
+        self.list.iter().find(|f| {
+            f.spool
+                .as_ref()
+                .is_some_and(|s| s.provider == provider && s.id == spool)
+        })
     }
 
     /// Adds `f` with a fresh id; returns the id.
