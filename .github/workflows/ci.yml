@@ -50,7 +50,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
+      # cache-on-failure: a red run (the first ones) still saves its build, so the next run
+      # does not compile everything again. Pull requests read the cache `main` saved.
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
       # mica-videodec decodes H.264 with GStreamer on Linux (gstreamer, -app, -video link
       # against these). Everything else in the tree is pure Rust or loads its system
       # libraries at run time (winit/wgpu: wayland, xkbcommon, X11 via dlopen).
@@ -91,7 +95,8 @@ jobs:
       # (STATUS_ACCESS_VIOLATION). Each test in its own process, so a crash names its test and
       # the others still run; the log shows the adapter and how far each test got.
       - name: GPU tests on WARP (diagnostic)
-        if: (success() || failure()) && runner.os == 'Windows'
+        # About 10 minutes: not on pull requests, only after a merge or on demand.
+        if: (success() || failure()) && runner.os == 'Windows' && github.event_name != 'pull_request'
         continue-on-error: true
         shell: bash
         env:
