@@ -79,6 +79,15 @@ Much of the multi-tool machinery already exists (wipe towers, Orca toolchanges, 
 starts at the explicit refusal in `mica-core/src/wipe_tower/mod.rs` (`single_extruder_multi_material`).
 Details in [audit.md](audit.md#phase-3-starting-point).
 
+### CI/CD and releases ☐ (workflows written, not yet run on GitHub)
+Plan and operating guide: [ci-release.md](ci-release.md).
+- ☑ `ci.yml`: runs on pull requests and on pushes to `main`, cancels superseded runs, and ends in one `CI passed` check.
+- ☑ `prepare-release.yml`: opens a "Release X.Y.Z" pull request (version bump + CHANGELOG section).
+- ☑ `release.yml`: a merge to `main` with a new version builds the packages and publishes a GitHub pre-release.
+- ☐ First real run on the fork (enable Actions if needed), then fix what it shows.
+- ☐ Branch protection on `main` requiring `CI passed` (needs the owner's go-ahead).
+- ☐ Updater and signing: repoint `mica-update` to a fork-hosted manifest and add the fork's minisign key (owner decision).
+
 ## Decisions log
 
 | Date | Decision | Why |
@@ -93,6 +102,8 @@ Details in [audit.md](audit.md#phase-3-starting-point).
 | 2026-12-22 | CHANGELOG.md is not edited until a release ships this | Its sections are tied to release versions and read by `mica-update`'s release tests |
 | 2026-12-22 | All commits go to the fork (`origin`), never upstream; `docs/fork/` ships in the Phase 1 commit | User instruction |
 | 2026-12-22 | Don't cherry-pick from `ex3lite/Bambu-Mica` for now | No multi-material logic there; its shared-geometry changes add risk ([audit.md](audit.md#takeaways-from-ex3litebambu-mica)) |
+| 2026-12-22 | Releases come from CI on merge: a "Release X.Y.Z" PR bumps the version, merging it publishes a GitHub **pre-release** | `main` had no way to version or publish; one reviewed PR is the single trigger |
+| 2026-12-22 | CI packages are the release script's `--dry-run` kind (unsigned, no update signature) until signing secrets exist | No Apple, Windows or minisign secrets in the fork; never fake them |
 
 ## Repository setup
 

@@ -1,8 +1,20 @@
 name: CI
 
 on:
+  # Pull requests get the checks; main gets them again after a merge. Other branches only
+  # run when they have a pull request (no double runs on every push).
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch or pull request replaces the run in progress.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
@@ -110,3 +122,18 @@ jobs:
           name: corpus-report-${{ matrix.os }}
           path: out/corpus-report.md
           if-no-files-found: ignore
+
+  # The one check branch protection requires: green only when provenance and every test
+  # platform passed (a skipped or cancelled job counts as a failure).
+  ci-ok:
+    name: CI passed
+    if: always()
+    needs: [provenance, test]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: All jobs succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "job results: $RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
