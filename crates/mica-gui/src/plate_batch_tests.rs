@@ -431,6 +431,7 @@ fn job_file(dir: &Path, name: &str) -> JobFile {
         tools: vec![],
         bed_type: None,
         hold: None,
+        post_process: None,
     }
 }
 

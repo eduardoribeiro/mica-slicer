@@ -416,6 +416,8 @@ pub struct App {
     pub(crate) undo: Undo<Snapshot>,
     pub(crate) editor: Editor,
     pub(crate) dialogs: Dialogs,
+    /// Post-processing scripts a project carries: the approval prompt and what was declined.
+    pub(crate) scripts: crate::scripts::State,
     /// Importing profiles from other slicers: the review window and Settings › Profiles.
     pub(crate) import_ui: crate::panels::import::ImportUi,
     pub(crate) dirty_since: Option<Instant>,
@@ -796,6 +798,7 @@ impl App {
             undo: Undo::default(),
             editor: Editor::default(),
             dialogs: Dialogs::default(),
+            scripts: Default::default(),
             import_ui: Default::default(),
             dirty_since: None,
             keep_view: None,
@@ -3570,6 +3573,11 @@ impl App {
         if self.reslice_for_colours() {
             return;
         }
+        // A project's own scripts need a yes first (the prompt is open; export again after).
+        if !self.scripts_ready([self.plates.current]) {
+            return;
+        }
+        let scripts = self.script_config(self.plates.current);
         let Some(f) = self.finished() else { return };
         let stem = self.export_stem();
         let binary = f.binary;
@@ -3610,11 +3618,15 @@ impl App {
             app.status = "Exporting…".into();
             let ctx = ctx.clone();
             std::thread::spawn(move || {
-                let result = std::fs::copy(source, &path)
-                    .map(|_| LoadedScene {
+                // The profile's post-processing scripts run on the way (none: a plain copy).
+                let config = scripts.unwrap_or_else(|| Arc::new(Config::new()));
+                let result = mica_postprocess::export_copy(&source, &path, &config, None)
+                    .map(|(written, log)| LoadedScene {
                         plates: vec![],
                         objects: vec![],
-                        warnings: vec![format!("Exported {}", path.display())],
+                        warnings: std::iter::once(format!("Exported {}", written.display()))
+                            .chain(log)
+                            .collect(),
                         notes: vec![],
                         tower: None,
                         paths: vec![],
@@ -3625,7 +3637,7 @@ impl App {
                         mixes: None,
                         added: false,
                     })
-                    .map_err(|e| format!("Export failed: {}: {e}", path.display()));
+                    .map_err(|e| format!("Export failed: {e}"));
                 drop(job);
                 let _ = tx.send(result);
                 ctx.request_repaint();
@@ -5545,6 +5557,7 @@ mod tests {
             tools: vec![],
             bed_type: None,
             hold: None,
+            post_process: None,
         };
         let mut dialog = crate::printhost::job::Dialog::new(file, "cube".into());
         dialog.choose(app.printers.target(1));

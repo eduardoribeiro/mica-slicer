@@ -274,6 +274,7 @@ OrcaSlicer's where Orca has the option (the GUI follows Orca's layout), else Pru
 | Others › Fuzzy Skin | Fuzzy skin point distance | `fuzzy_skin_point_dist` | `fuzzy_skin_point_dist` | Fuzzy skin point distance | `fuzzy_skin_point_distance` | Fuzzy skin point distance | both |  |
 | Others › Fuzzy Skin | Fuzzy skin thickness | `fuzzy_skin_thickness` | `fuzzy_skin_thickness` | Fuzzy skin thickness | `fuzzy_skin_thickness` | Fuzzy skin thickness | both |  |
 | Others › G-code output | Label objects | `gcode_label_objects` | `gcode_label_objects` | Label objects | `gcode_label_objects`, `exclude_object` | Label objects, Exclude objects | both | merged: Firmware-specific = Orca's Exclude objects (M486 on Marlin, EXCLUDE_OBJECT on Klipper), OctoPrint comments = Orca's Label objects without Exclude objects. Orca's both-on (comments and firmware labels) becomes Firmware-specific (lossy). |
+| Others › Post-processing Scripts | Post-processing scripts | `post_process` | `post_process` | Post-processing scripts | `post_process` | Post-processing Scripts | both |  |
 | Others › Notes | Configuration notes | `notes` | `notes` | Configuration notes | `notes` | Configuration notes | both |  |
 | Others › More settings | Custom print parameters | `custom_parameters_print` | `custom_parameters_print` | Custom print parameters | — |  | both | PrusaSlicer only |
 | Others › More settings | G-code resolution | `gcode_resolution` | `gcode_resolution` | G-code resolution | — |  | both | PrusaSlicer only |
@@ -460,7 +461,6 @@ These options are never shown because Mica's engine does not implement them. Pro
 | `gcode_comments` | Verbose G-code | `0` |
 | `use_firmware_retraction` | Use firmware retraction | `0` |
 | `high_current_on_filament_swap` | High extruder current on filament swap | `0` |
-| `post_process` | Post-processing scripts | — |
 | `gcode_substitutions` | G-code substitutions | — |
 | `filament_shrinkage_compensation_xy` | Shrinkage (XY) | `0%` |
 | `filament_shrinkage_compensation_z` | Shrinkage (Z) | `0%` |

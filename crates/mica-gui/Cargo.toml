@@ -16,6 +16,7 @@ glam = "0.34.1"
 mica-core.workspace = true
 rayon = "1.12.0"
 mica-gcode.workspace = true
+mica-postprocess.workspace = true
 mica-library = { path = "../mica-library" }
 mica-profiles.workspace = true
 mica-printhost = { path = "../mica-printhost" }

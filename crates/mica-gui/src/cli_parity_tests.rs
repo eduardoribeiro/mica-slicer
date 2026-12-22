@@ -1783,3 +1783,158 @@ fn each_plate_matches_export_all_plates_on_the_u1() {
 fn each_plate_matches_export_all_plates_on_the_xl() {
     each_plate_case(&XL, true, &[]);
 }
+
+// ----- Post-processing scripts ---------------------------------------------------------------
+//
+// A script here is this test binary: `post_process_fixture` does nothing in a normal run and
+// appends its argument to the G-code file when a `mode=append,<text>` argument is present
+// (libtest takes the extra positional arguments as filters, so the path the runner appends
+// reaches it). No shell script, so the test runs the same on every platform.
+
+#[test]
+fn post_process_fixture() {
+    use std::io::Write;
+    let args: Vec<String> = std::env::args().collect();
+    let Some(text) = args.iter().find_map(|a| a.strip_prefix("mode=append,")) else {
+        return;
+    };
+    let mut f = std::fs::OpenOptions::new()
+        .append(true)
+        .open(args.last().unwrap())
+        .unwrap();
+    writeln!(f, "{text}").unwrap();
+}
+
+/// The `post_process` value (the settings text form) that appends `text`.
+fn script_value(text: &str) -> String {
+    let exe = std::env::current_exe().unwrap();
+    let exe = exe.to_string_lossy();
+    let quoted = if cfg!(windows) {
+        format!("\"{exe}\"")
+    } else {
+        format!("'{exe}'")
+    };
+    mica_core::config::escape_strings(&[format!(
+        "{quoted} --exact cli_parity_tests::post_process_fixture --nocapture mode=append,{text}"
+    )])
+}
+
+/// The slice worker's result for plate `plate`, kept alive so its files can be exported.
+fn gui_finished(app: &App, plate: usize) -> crate::worker::Finished {
+    let inputs = app.slice_inputs(plate).unwrap();
+    match &inputs.job {
+        crate::slice_cache::Job::Objects(objects, custom) => {
+            crate::worker::slice_with_custom_gcode(
+                objects.clone(),
+                custom.clone(),
+                inputs.config.clone(),
+                &AtomicBool::new(false),
+                &|_| {},
+            )
+        }
+        crate::slice_cache::Job::Calibration(_) => panic!("not an object plate"),
+    }
+    .unwrap()
+}
+
+/// A script set in the sidebar runs when the GUI exports, and the file it writes is the one
+/// `mica slice --set post_process=…` writes, byte for byte.
+#[test]
+fn a_script_edits_the_exported_gcode_like_the_cli() {
+    let ctx = egui::Context::default();
+    let Some(mut app) = gui(&ctx, &CORE_ONE) else {
+        return;
+    };
+    let paths = [models().join("hole_block.stl")];
+    open(&mut app, &paths);
+    let value = script_value("PP-PARITY");
+    app.apply_edit(
+        Some(crate::overlays::Target::Print),
+        crate::panels::editor::Edit::Set {
+            key: "post_process".into(),
+            raw: value.clone(),
+        },
+    );
+    // The user's own scripts need no approval.
+    assert!(app.scripts_ready([0]));
+    let config = app.script_config(0).expect("the user's scripts run");
+    let finished = gui_finished(&app, 0);
+    let dest = temp("gui.gcode");
+    let (written, _) = mica_postprocess::export_copy(
+        &finished.preview.job.path.join("print.gcode"),
+        &dest,
+        &config,
+        None,
+    )
+    .unwrap();
+    assert_eq!(written, dest);
+    let gui = std::fs::read(&written).unwrap();
+    assert!(gui.ends_with(b"PP-PARITY\n"));
+    // The slice itself (the Preview's file) stays as sliced.
+    let sliced = std::fs::read(finished.preview.job.path.join("print.gcode")).unwrap();
+    assert!(!sliced.ends_with(b"PP-PARITY\n"));
+    let mut args = CORE_ONE.args(true);
+    args.extend(["--set".into(), format!("post_process={value}")]);
+    same(&gui, &cli_gcode(&paths, &args), "script on the core one");
+}
+
+/// Scripts a project carries wait for the user's yes; the user's own never do.
+#[test]
+fn a_projects_scripts_ask_before_they_run() {
+    let ctx = egui::Context::default();
+    let Some(mut app) = gui(&ctx, &CORE_ONE) else {
+        return;
+    };
+    open(&mut app, &[models().join("hole_block.stl")]);
+    assert!(app.scripts_ready([0]));
+    assert!(app.script_config(0).is_none());
+
+    // The opened project's own values carry a script.
+    let value = script_value("PP-PROJECT");
+    let mut layer = mica_profiles::project::Layer::default();
+    layer.process.set_raw("post_process", &value).unwrap();
+    app.overlays.project = std::sync::Arc::new(layer);
+    app.settings_changed();
+    assert!(
+        !mica_postprocess::scripts(app.effective_config().unwrap()).is_empty(),
+        "the project's script is part of the settings"
+    );
+    assert!(matches!(
+        app.script_decision(0),
+        crate::scripts::Decision::Ask(_)
+    ));
+    // Asking stops the delivery and opens the prompt with the exact commands.
+    assert!(!app.scripts_ready([0]));
+    let prompt = app.scripts.prompt.clone().expect("the prompt is open");
+    assert_eq!(prompt.scripts.len(), 1);
+    assert!(prompt.scripts[0].contains("mode=append,PP-PROJECT"));
+    assert!(app.script_config(0).is_none());
+
+    // "Don't run them": the delivery goes on without scripts, for this session.
+    app.scripts.prompt = None;
+    app.scripts.denied.insert(prompt.fingerprint.clone());
+    assert!(app.scripts_ready([0]));
+    assert!(matches!(
+        app.script_decision(0),
+        crate::scripts::Decision::Skip
+    ));
+    assert!(app.script_config(0).is_none());
+
+    // "Run them": remembered for exactly this list.
+    app.scripts.denied.clear();
+    app.prefs.approved_scripts.push(prompt.fingerprint.clone());
+    assert!(app.scripts_ready([0]));
+    assert!(app.script_config(0).is_some());
+
+    // The user editing the scripts makes them the user's own, approval or not.
+    app.prefs.approved_scripts.clear();
+    app.apply_edit(
+        Some(crate::overlays::Target::Print),
+        crate::panels::editor::Edit::Set {
+            key: "post_process".into(),
+            raw: script_value("PP-MINE"),
+        },
+    );
+    assert!(app.scripts_ready([0]));
+    assert!(app.script_config(0).is_some());
+}

@@ -94,6 +94,9 @@ pub struct Prefs {
     /// The currency symbol filament costs are shown with (`€`, `$`, `kr.`); empty: the
     /// region's (`money::format`).
     pub currency: String,
+    /// Fingerprints (`mica_postprocess::fingerprint`) of the exact script lists the user let
+    /// run for a project that carries its own post-processing scripts. A changed list asks again.
+    pub approved_scripts: Vec<String>,
 }
 
 /// The size of the 3D view's floating toolbars (`toolbar_size` in mica.toml: `compact`,
@@ -280,6 +283,7 @@ impl Default for Prefs {
             tour_seen: false,
             last_version: String::new(),
             currency: String::new(),
+            approved_scripts: vec![],
         }
     }
 }

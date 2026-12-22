@@ -451,9 +451,6 @@ pub fn unsupported_settings(c: &Config) -> Vec<String> {
         })
     };
     let mut out = Vec::new();
-    if any_text("post_process") {
-        out.push("Post-processing scripts aren't run yet; the G-code is saved without them".into());
-    }
     // A PrusaSlicer option: OrcaSlicer has none, so its rules ignore it as Mica does.
     if !orca && any_text("gcode_substitutions") {
         out.push("G-code substitutions aren't applied yet; the G-code is saved as sliced".into());

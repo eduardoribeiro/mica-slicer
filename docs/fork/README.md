@@ -1,0 +1,103 @@
+# Mica fork: native filament management and single-extruder multi-material
+
+This folder holds the fork's own goals, plans and progress, kept apart from upstream's `docs/` so
+merges from `steenfeldt/mica-slicer` stay clean. Start here when you come back to the project.
+
+| Document | What |
+|---|---|
+| [README.md](README.md) (this page) | Goals, principles, phases, status, decisions |
+| [audit.md](audit.md) | How the codebase is built, where the fork's features plug in, the `ex3lite/Bambu-Mica` review |
+| [phase-1-post-processing.md](phase-1-post-processing.md) | The plan, file by file, for running post-processing scripts |
+
+## What we are building
+
+A fork of [Mica Slicer](https://github.com/steenfeldt/mica-slicer) (AGPL-3.0) that adds:
+
+1. **Post-processing scripts** that actually run, compatible with PrusaSlicer and OrcaSlicer.
+2. **Native filament inventory**: the slicer reads spools (vendor, material, colour, remaining weight,
+   cost) from an external filament manager, warns before a print that needs more than a spool holds,
+   and logs finished jobs back. FilaMan first, Spoolman second, perhaps a local SQLite store later.
+3. **Single-extruder multi-material** (Creality CFS first, then AMS/MMU-style changers): flushing
+   volumes, single-extruder tool changes, prime/wipe tower, flush into infill/objects.
+
+Scope: this repository only. It is a standalone Rust effort, separate from any Creality Print or
+FilaMan integration work elsewhere.
+
+## Principles
+
+1. **Native Rust, decoupled.** No inventory server is merged into this codebase. Mica stays a native
+   CLI + GUI slicer and talks to filament managers over HTTP.
+2. **Backend-agnostic inventory.** UI and engine code only know a `FilamentProvider` trait, defined in its
+   own workspace crate; FilaMan, Spoolman or SQLite are implementations behind it.
+3. **CLI/GUI parity and regression discipline.** `mica slice` and the app must keep producing
+   byte-identical G-code (`crates/mica-gui/src/cli_parity_tests.rs`, `cargo xtask parity`,
+   reference hashes). Every feature lands in the shared path and gets tests on both sides.
+4. **Upstream hygiene.** Ported code gets the SPDX + `// Provenance:` header and a PROVENANCE.md row
+   (`cargo xtask provenance`), pinned in `upstream/UPSTREAM.lock`. Prefer generalizable changes that
+   could go upstream.
+
+## Phases and status
+
+Status legend: ☐ not started · ◐ in progress · ☑ done
+
+### Phase 1: Post-processing scripts ☑ (macOS-verified; Windows paths untested on hardware)
+Plan and as-built notes: [phase-1-post-processing.md](phase-1-post-processing.md). User doc:
+[../post-processing.md](../post-processing.md).
+- ☑ Workspace audit, crate boundaries, test suite review ([audit.md](audit.md))
+- ☑ Upstream semantics checked against PrusaSlicer 2.9.6 and Orca 2.4.2 (`PostProcessor.cpp` and its callers)
+- ☑ Toolchain updated to Rust 1.100.1; full `cargo test --workspace` green (2,680 tests), `cargo xtask parity` (52) and `corpus --quick` green
+- ☑ `mica-postprocess` crate (running scripts, environment, renaming the output, errors) with unit tests
+- ☑ CLI: `mica slice` / `--each-plate` / calibrate run scripts; `--allow-project-scripts`; MCP previews never run them
+- ☑ GUI: Export, Export all plates, single and all-plates uploads; approval prompt for project scripts
+- ☑ "Not run yet" warning removed; the setting is shown in the editor
+- ☑ CLI integration tests + GUI↔CLI parity case + upload tests
+- ☑ `docs/post-processing.md`, README/ROADMAP/PROVENANCE/THIRD_PARTY updated (CHANGELOG waits for the release that ships it)
+- ☐ Windows run on real hardware (`.bat`, `.pl`, quoting)
+
+### Phase 2: `FilamentProvider` trait and FilaMan ☐
+- New workspace crate (working name `mica-inventory`) with the trait:
+  - `list_spools()`: vendor, material, hex colour, remaining weight, price/cost
+  - `get_active_slots(printer_id)`
+  - `log_print_job(job_metadata, spool_usage)`
+- `FilaManProvider` first (REST, API key auth), `SpoolmanProvider` (`/api/v1/`) second.
+- Integration steps:
+  1. Read-only spool/colour/cost sync into the filament selector.
+  2. Pre-flight weight check: warn when the sliced weight per filament exceeds the spool's remaining weight.
+  3. Native print-job logging on export/send, replacing external post-processing scripts for this.
+- Where it plugs in (see [audit.md](audit.md#where-the-fork-plugs-in)): the existing "My filaments" library
+  (`mica-profiles/src/filament_library.rs`), loaded-spool colour sync (`mica-printhost/src/colour.rs`),
+  secrets storage (`mica-printers/src/secrets.rs`), per-filament weights (`mica-gcode/src/time_estimate/filament`),
+  and the delivery point Phase 1 creates (job logging).
+
+### Phase 3: Single-extruder multi-material (CFS / AMS / MMU) ☐
+Reference: OrcaSlicer G-code for Creality CFS printers as the regression target.
+1. Flushing volume matrix and single-extruder tool-change sequences (unload, ramming, cooling moves, load).
+2. Prime/wipe tower for a single extruder.
+3. Flush into infill / into objects.
+
+Much of the multi-tool machinery already exists (wipe towers, Orca toolchanges, purge into infill); the work
+starts at the explicit refusal in `mica-core/src/wipe_tower/mod.rs` (`single_extruder_multi_material`).
+Details in [audit.md](audit.md#phase-3-starting-point).
+
+## Decisions log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-22 | Fork docs live in `docs/fork/`, not in upstream's docs | Keeps upstream merges conflict-free |
+| 2026-12-22 | Scripts from the user's own presets run; scripts embedded in a 3MF project need approval (GUI dialog, remembered per exact script list; CLI `--allow-project-scripts`) | A downloaded 3MF could otherwise run arbitrary code on export |
+| 2026-12-22 | Scripts run on file export **and** printer uploads (`SLIC3R_PP_HOST` set to the host type) | Same as upstream; every way G-code leaves Mica behaves the same |
+| 2026-12-22 | Scripts run through `$SHELL -c` on macOS/Linux, as PrusaSlicer does | Existing user scripts keep working; the trust gate covers safety |
+| 2026-12-22 | Post-processing goes in a new crate `mica-postprocess`, called at the delivery step by both CLI and GUI | Keeps spawning processes out of the engine crates; one code path keeps parity |
+| 2026-12-22 | MCP slices never run scripts | They are previews, not deliveries |
+| 2026-12-22 | After the GUI approval prompt the user repeats the export instead of the app re-running it | Keeps the gate small and uniform across Export, Export all, and uploads |
+| 2026-12-22 | CHANGELOG.md is not edited until a release ships this | Its sections are tied to release versions and read by `mica-update`'s release tests |
+| 2026-12-22 | All commits go to the fork (`origin`), never upstream; `docs/fork/` ships in the Phase 1 commit | User instruction |
+| 2026-12-22 | Don't cherry-pick from `ex3lite/Bambu-Mica` for now | No multi-material logic there; its shared-geometry changes add risk ([audit.md](audit.md#takeaways-from-ex3litebambu-mica)) |
+
+## Repository setup
+
+- `origin`: `eduardoribeiro/mica-slicer` (this fork).
+- `upstream`: `steenfeldt/mica-slicer`, fetch only (push disabled).
+- `bambu-mica`: `ex3lite/Bambu-Mica`, fetch only (push disabled). To check it for new work:
+  `git fetch bambu-mica && git log --oneline upstream/main..bambu-mica/main`.
+- Fork base: upstream `ff33da4` (0.0.6 + Rust 1.100 fixes).

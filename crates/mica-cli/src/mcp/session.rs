@@ -1834,6 +1834,8 @@ impl Scene {
         a.output = Some(dir.join(format!("{name}.gcode")));
         a.export_3mf = None;
         a.flavour = None;
+        // A preview for the AI, not a delivery: profile scripts do not run.
+        a.run_scripts = false;
         let job = mica_core::job::Boundary::new("profile resolution");
         let sliced = job
             .run(|| crate::slice_job(a, &job))?

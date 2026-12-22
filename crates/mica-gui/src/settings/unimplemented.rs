@@ -135,8 +135,6 @@ pub const SETTINGS: &[Setting] = &[
     // Klipper: progress follows `disable_m73`, and there is no silent mode.
     s("remaining_times", "0", Klipper, Upstream::Both),
     s("silent_mode", "1", Klipper, Upstream::Both),
-    // Scripts are not run (on purpose for now); the slice says so.
-    s("post_process", "", Everywhere, Upstream::Warned),
     s("gcode_substitutions", "", Everywhere, Upstream::Warned),
     s(
         "filament_shrinkage_compensation_xy",
@@ -436,7 +434,7 @@ mod tests {
         assert!(in_use(&u1).is_empty(), "{:?}", in_use(&u1));
     }
 
-    /// Post-processing scripts and the other settings the engine warns about itself are
+    /// Settings the engine warns about itself (shrinkage compensation, G-code substitutions, …) are
     /// hidden, and the slice's own warning (CLI and GUI alike) replaces the generic notice;
     /// the quiet ones get neither. Spiral vase is printed, so it is offered and not warned.
     #[test]
@@ -445,7 +443,6 @@ mod tests {
         c.set_raw("extra_perimeters", "0").unwrap();
         assert!(implemented("spiral_vase", &c));
         for key in [
-            "post_process",
             "gcode_substitutions",
             "filament_shrinkage_compensation_xy",
             "over_bridge_speed",
@@ -457,8 +454,6 @@ mod tests {
             assert!(!implemented(key, &c), "{key}");
         }
         c.set_raw("spiral_vase", "1").unwrap();
-        c.set_raw("post_process", "/usr/local/bin/script.sh")
-            .unwrap();
         c.set_raw("filament_shrinkage_compensation_xy", "0.5%")
             .unwrap();
         c.set_raw("over_bridge_speed", "35%").unwrap();
@@ -469,16 +464,12 @@ mod tests {
             !warnings.iter().any(|w| w.contains("Spiral vase")),
             "{warnings:?}"
         );
-        for start in [
-            "Post-processing scripts aren't run yet",
-            "Filament shrinkage compensation isn't applied yet",
-        ] {
-            assert_eq!(
-                warnings.iter().filter(|w| w.starts_with(start)).count(),
-                1,
-                "{warnings:?}"
-            );
-        }
+        let start = "Filament shrinkage compensation isn't applied yet";
+        assert_eq!(
+            warnings.iter().filter(|w| w.starts_with(start)).count(),
+            1,
+            "{warnings:?}"
+        );
         // Defaults warn about nothing.
         assert!(mica_core::safety::unsupported_settings(&marlin()).is_empty());
     }

@@ -41,7 +41,6 @@ Not supported yet:
   Mica refuses the slice otherwise.
 - **MMU** (single-extruder multi-material, e.g. the Prusa MMU3). Printers with one nozzle
   per tool (XL, U1) are supported.
-- **Post-processing scripts.** They are kept in the profile but not run; the slice says so.
 - G-code flavors other than Marlin 2 and Klipper.
 
 Settings Mica does not apply yet are hidden in the app's settings editor, and a profile that
