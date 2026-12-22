@@ -54,20 +54,24 @@ Plan and as-built notes: [phase-1-post-processing.md](phase-1-post-processing.md
 - ☑ `docs/post-processing.md`, README/ROADMAP/PROVENANCE/THIRD_PARTY updated (CHANGELOG waits for the release that ships it)
 - ☐ Windows run on real hardware (`.bat`, `.pl`, quoting)
 
-### Phase 2: `FilamentProvider` trait and FilaMan ☐
-- New workspace crate (working name `mica-inventory`) with the trait:
+### Phase 2: `FilamentProvider` trait and FilaMan ☐ (plan: [phase-2-filament-provider.md](phase-2-filament-provider.md))
+- New workspace crate `mica-inventory` with the trait:
   - `list_spools()`: vendor, material, hex colour, remaining weight, price/cost
-  - `get_active_slots(printer_id)`
-  - `log_print_job(job_metadata, spool_usage)`
-- `FilaManProvider` first (REST, API key auth), `SpoolmanProvider` (`/api/v1/`) second.
-- Integration steps:
-  1. Read-only spool/colour/cost sync into the filament selector.
-  2. Pre-flight weight check: warn when the sliced weight per filament exceeds the spool's remaining weight.
-  3. Native print-job logging on export/send, replacing external post-processing scripts for this.
+  - `active_slots(printer)`
+  - `log_print_job(job)`
+- `FilaManProvider` first (REST, `ApiKey` auth, `/api/v1`), `SpoolmanProvider` second.
+- ☑ FilaMan API read (spools, slots, `slicer-link/jobs` for logging) and plan written
+- ☐ P2.0 Groundwork: crate, trait, types, mock provider, `inventory.toml`
+- ☐ P2.1 FilaMan read client (spools, slots, test) with fixtures and a fake server
+- ☐ P2.2 Settings and read-only sync into the filament selector (GUI)
+- ☐ P2.3 Printer link and slot → spool pre-selection
+- ☐ P2.4 Pre-flight weight check (GUI, CLI, MCP)
+- ☐ P2.5 Native print-job logging on export/upload (replaces the external script)
+- ☐ P2.6 Polish, user doc, real-printer pass
+- ☐ P2.7 Spoolman provider
 - Where it plugs in (see [audit.md](audit.md#where-the-fork-plugs-in)): the existing "My filaments" library
-  (`mica-profiles/src/filament_library.rs`), loaded-spool colour sync (`mica-printhost/src/colour.rs`),
-  secrets storage (`mica-printers/src/secrets.rs`), per-filament weights (`mica-gcode/src/time_estimate/filament`),
-  and the delivery point Phase 1 creates (job logging).
+  (`mica-profiles/src/filament_library.rs`), secrets storage (`mica-printers/src/secrets.rs`), per-filament weights
+  (`mica-gcode/src/time_estimate/filament`), and the delivery point Phase 1 created (job logging).
 
 ### Phase 3: Single-extruder multi-material (CFS / AMS / MMU) ☐
 Reference: OrcaSlicer G-code for Creality CFS printers as the regression target.
