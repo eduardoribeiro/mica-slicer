@@ -62,7 +62,7 @@ Plan and as-built notes: [phase-1-post-processing.md](phase-1-post-processing.md
 - `FilaManProvider` first (REST, `ApiKey` auth, `/api/v1`), `SpoolmanProvider` second.
 - ☑ FilaMan API read (spools, slots, `slicer-link/jobs` for logging), checked against the user's own instance, plan written
 - ☑ P2.0 Groundwork: crate `mica-inventory` (trait, types, errors, mock provider, `inventory.toml`), 14 tests
-- ☐ P2.1 FilaMan read client (spools, slots, test) with fixtures and a fake server
+- ☑ P2.1 FilaMan read client (test, spools, printers, slots, job logging) with a fake server; checked read-only against a real instance. HTTPS required off the local network
 - ☐ P2.2 Settings and read-only sync into the filament selector (GUI)
 - ☐ P2.3 Printer link and slot → spool pre-selection
 - ☐ P2.4 Pre-flight weight check (GUI, CLI, MCP)

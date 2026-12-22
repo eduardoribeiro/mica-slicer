@@ -85,6 +85,18 @@ impl FilamentProvider for Mock {
             .collect())
     }
 
+    fn list_printers(&self) -> Result<Vec<PrinterRef>, Error> {
+        self.check()?;
+        Ok(self
+            .slots
+            .keys()
+            .map(|id| PrinterRef {
+                id: id.clone(),
+                name: None,
+            })
+            .collect())
+    }
+
     fn active_slots(&self, printer: &PrinterRef) -> Result<Vec<Slot>, Error> {
         self.check()?;
         self.slots

@@ -13,6 +13,7 @@
 
 pub mod config;
 mod error;
+pub mod filaman;
 pub mod mock;
 mod model;
 mod provider;

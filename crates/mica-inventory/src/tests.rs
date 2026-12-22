@@ -132,7 +132,8 @@ fn mock_logs_a_job_and_matches_slots() {
             id: "4".into(),
             name: None,
         }),
-        slicer: "Mica Slicer test".into(),
+        slicer: "Mica Slicer".into(),
+        slicer_version: None,
         time_s: Some(3600),
         filaments: (0..3)
             .map(|index| FilamentUse {
@@ -167,6 +168,7 @@ fn mock_explicit_slot_map_wins() {
             name: None,
         }),
         slicer: "t".into(),
+        slicer_version: None,
         time_s: None,
         filaments: vec![FilamentUse {
             index: 0,
@@ -251,6 +253,9 @@ fn config_refuses_inline_keys_and_bad_addresses() {
     assert!(s.validate().unwrap_err().contains("http"));
     s.url = "http://host/api".into();
     assert!(s.validate().unwrap_err().contains("without a path"));
+    s.url = "http://filaman.example.org".into();
+    assert!(s.validate().unwrap_err().contains("https://"));
+    s.url = "http://host/api".into();
     s.url = "http://".into();
     assert!(s.validate().is_err());
     s.url = String::new();
@@ -272,18 +277,28 @@ fn config_refuses_duplicate_printer_links() {
 }
 
 #[test]
-fn plain_http_is_flagged_only_off_the_local_network() {
-    let url = |u: &str| Settings {
-        url: u.into(),
-        ..Settings::default()
-    };
-    assert!(!url("http://192.168.0.5:8083").insecure_remote());
-    assert!(!url("http://10.0.0.2").insecure_remote());
-    assert!(!url("http://172.20.1.1").insecure_remote());
-    assert!(url("http://172.40.1.1").insecure_remote());
-    assert!(!url("http://filaman.local:8000").insecure_remote());
-    assert!(!url("http://filaman:8000").insecure_remote());
-    assert!(!url("http://localhost:8000").insecure_remote());
-    assert!(url("http://filaman.example.org").insecure_remote());
-    assert!(!url("https://filaman.example.org").insecure_remote());
+fn plain_http_is_only_accepted_on_the_local_network() {
+    let ok = |u: &str| config::check_address(u).is_ok();
+    assert!(ok("http://192.168.0.5:8083"));
+    assert!(ok("http://10.0.0.2"));
+    assert!(ok("http://172.20.1.1"));
+    assert!(!ok("http://172.40.1.1"));
+    assert!(ok("http://filaman.local:8000"));
+    assert!(ok("http://filaman:8000"));
+    assert!(ok("http://localhost:8000"));
+    assert!(ok("http://127.0.0.1:8000"));
+    assert!(!ok("http://filaman.example.org"));
+    assert!(!ok("http://8.8.8.8"));
+    assert!(ok("https://filaman.example.org"));
+    assert!(ok("https://filaman.example.org/"));
+    let why = config::check_address("http://filaman.example.org").unwrap_err();
+    assert!(why.contains("https://"), "{why}");
+}
+
+#[test]
+fn addresses_with_paths_or_credentials_are_refused() {
+    assert!(config::check_address("https://host/api").is_err());
+    assert!(config::check_address("https://user:pw@host").is_err());
+    assert!(config::check_address("https://host?x=1").is_err());
+    assert!(config::check_address("ftp://host").is_err());
 }

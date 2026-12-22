@@ -88,26 +88,7 @@ impl Settings {
 
     /// Checks everything that can be checked without the network.
     pub fn validate(&self) -> Result<(), String> {
-        let url = self.url.trim();
-        if url.is_empty() {
-            return Err(format!(
-                "{FILE_NAME}: the address of the filament manager is missing"
-            ));
-        }
-        let rest = url
-            .strip_prefix("http://")
-            .or_else(|| url.strip_prefix("https://"))
-            .ok_or_else(|| {
-                format!("{FILE_NAME}: the address must start with http:// or https://")
-            })?;
-        if rest.is_empty() || rest.starts_with('/') {
-            return Err(format!("{FILE_NAME}: the address has no host"));
-        }
-        if rest.contains(['?', '#']) || rest.trim_end_matches('/').contains('/') {
-            return Err(format!(
-                "{FILE_NAME}: give only the address (http://host:port), without a path"
-            ));
-        }
+        check_address(&self.url)?;
         if !(0.0..=50.0).contains(&self.weight_margin_percent) {
             return Err(format!(
                 "{FILE_NAME}: the weight margin must be between 0 and 50 percent"
@@ -135,30 +116,62 @@ impl Settings {
     pub fn base_url(&self) -> &str {
         self.url.trim().trim_end_matches('/')
     }
+}
 
-    /// True for plain `http://` to anything but a local-network or loopback host: worth a visible
-    /// note, because the API key travels in the clear.
-    pub fn insecure_remote(&self) -> bool {
-        let Some(rest) = self.base_url().strip_prefix("http://") else {
-            return false;
-        };
-        let host = rest.split([':', '/']).next().unwrap_or("");
-        let private = host == "localhost"
-            || host.ends_with(".local")
-            || host.ends_with(".lan")
-            || host.ends_with(".home")
-            || !host.contains('.')
-            || host.starts_with("127.")
-            || host.starts_with("10.")
-            || host.starts_with("192.168.")
-            || (host.starts_with("172.")
-                && host
-                    .split('.')
-                    .nth(1)
-                    .and_then(|n| n.parse::<u8>().ok())
-                    .is_some_and(|n| (16..=31).contains(&n)));
-        !private
+/// The address of a filament manager: `http://host:port` or `https://host`, no path. Plain
+/// `http://` is only accepted on the local network (localhost, a `.local` name, a private IP,
+/// or a single-label name), because the API key travels with every request; anything reachable
+/// over the internet needs `https://`.
+pub fn check_address(url: &str) -> Result<(), String> {
+    let url = url.trim();
+    if url.is_empty() {
+        return Err(format!(
+            "{FILE_NAME}: the address of the filament manager is missing"
+        ));
     }
+    let (rest, secure) = if let Some(r) = url.strip_prefix("https://") {
+        (r, true)
+    } else if let Some(r) = url.strip_prefix("http://") {
+        (r, false)
+    } else {
+        return Err(format!(
+            "{FILE_NAME}: the address must start with http:// or https://"
+        ));
+    };
+    if rest.is_empty() || rest.starts_with('/') {
+        return Err(format!("{FILE_NAME}: the address has no host"));
+    }
+    if rest.contains(['?', '#', '@']) || rest.trim_end_matches('/').contains('/') {
+        return Err(format!(
+            "{FILE_NAME}: give only the address (http://host:port), without a path"
+        ));
+    }
+    if !secure && !is_local_host(rest.split([':', '/']).next().unwrap_or("")) {
+        return Err(format!(
+            "{FILE_NAME}: use https:// for a filament manager outside your local network (the API key is sent with every request)"
+        ));
+    }
+    Ok(())
+}
+
+/// A host on the local network or this machine, where plain HTTP is acceptable.
+fn is_local_host(host: &str) -> bool {
+    let host = host.to_ascii_lowercase();
+    host == "localhost"
+        || host.ends_with(".local")
+        || host.ends_with(".lan")
+        || host.ends_with(".home")
+        || !host.contains('.')
+        || host.starts_with("127.")
+        || host.starts_with("10.")
+        || host.starts_with("192.168.")
+        || host.starts_with("169.254.")
+        || (host.starts_with("172.")
+            && host
+                .split('.')
+                .nth(1)
+                .and_then(|n| n.parse::<u8>().ok())
+                .is_some_and(|n| (16..=31).contains(&n)))
 }
 
 /// Parses `inventory.toml`. An empty file means "no manager configured" (`Ok(None)`).

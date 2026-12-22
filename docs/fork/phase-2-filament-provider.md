@@ -145,7 +145,7 @@ Each milestone is its own branch and PR on the fork, green on tests and parity b
 
 - **P2.0 Groundwork (done):** crate `mica-inventory` with types, trait, errors and the `Mock` provider; `inventory.toml`
   parsing and tests; docs skeleton. *Exit:* builds, provenance and clippy clean, contract tests run against the mock.
-- **P2.1 FilaMan read client:** `FilaManProvider::test`, `list_spools` (paging, colours, multi-colour, archived
+- **P2.1 FilaMan read client (done, live-checked read-only on 2026-12-22):** `FilaManProvider::test`, `list_spools` (paging, colours, multi-colour, archived
   filter), `active_slots`; fixtures recorded from FilaMan's response schemas; fake HTTP server tests; error mapping;
   secret handling. *Exit:* a CLI `mica inventory spools` lists real spools from a live FilaMan.
 - **P2.2 Settings and sync in the GUI:** Settings → Inventory (URL, key via Keychain, Test, Refresh), disk cache,
@@ -164,6 +164,19 @@ Each milestone is its own branch and PR on the fork, green on tests and parity b
   Spoolman fixtures; spool-level logging replaces the open-job flow (no confirm step, so it is opt-in per print with a
   clear notice). *Exit:* provider choice in Settings, contract tests pass for both providers.
 - **Later (not planned now):** a local fallback provider (SQLite or TOML).
+
+## Reaching FilaMan: local or HTTPS (decided 2026-12-22)
+
+- Mica talks to FilaMan only at an address the user gives. Plain `http://` is accepted **only on the local network**
+  (localhost, a `.local`/`.lan`/`.home` name, a single-label name, or a private/loopback IP). Anything else needs
+  `https://`, because the API key travels with every request. This is enforced when the settings are read and again
+  when the client is built.
+- A hosted FilaMan (some users may run one on the internet or in a cloud service) works the same way through its
+  `https://` address and an API key the user creates in its settings. I could not find a public hosted "FilaMan Cloud"
+  in a web search, so its URL, sign-up and any differences are unverified; nothing is hard-coded for it.
+- The key is created by the user in FilaMan (Settings, API keys) with the least it needs: `spools:read`,
+  `printers:read`, `print_jobs:create`. Mica's connection test reads the key's permissions from `/api/v1/me` and says
+  which are missing.
 
 ## Risks and open questions
 

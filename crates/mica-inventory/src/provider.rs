@@ -16,6 +16,10 @@ pub trait FilamentProvider: Send + Sync {
     /// The spools matching `query`, every page followed. Archived spools only when asked for.
     fn list_spools(&self, query: &SpoolQuery) -> Result<Vec<Spool>, Error>;
 
+    /// The printers the manager knows, so the user can say which one is theirs.
+    /// [`Error::NotSupported`] for managers without printers.
+    fn list_printers(&self) -> Result<Vec<PrinterRef>, Error>;
+
     /// The slots of one printer and the spool loaded in each, in the manager's order.
     /// [`Error::NotSupported`] for managers without printers.
     fn active_slots(&self, printer: &PrinterRef) -> Result<Vec<Slot>, Error>;

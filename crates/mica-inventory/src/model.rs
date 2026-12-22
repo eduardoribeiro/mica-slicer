@@ -183,8 +183,9 @@ pub struct PrintJob {
     /// Name shown in the manager (the output file name, without folders and extension).
     pub name: String,
     pub printer: Option<PrinterRef>,
-    /// "Mica Slicer 0.0.6"
+    /// "Mica Slicer"
     pub slicer: String,
+    pub slicer_version: Option<String>,
     pub time_s: Option<u64>,
     pub filaments: Vec<FilamentUse>,
     /// Explicit filament → slot numbers; `None` lets the manager use its default.
