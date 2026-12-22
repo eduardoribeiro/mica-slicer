@@ -96,6 +96,7 @@ mod render;
 mod save;
 mod scene;
 mod screenshot;
+mod scripts;
 mod settings;
 mod slice_cache;
 #[cfg(test)]

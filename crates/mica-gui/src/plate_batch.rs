@@ -514,6 +514,13 @@ impl App {
             self.status = "Exporting needs the file dialog".into();
             return;
         }
+        // A project's own scripts need a yes first (the prompt is open; export again after).
+        let plates: Vec<usize> = (0..self.plates.len())
+            .filter(|&i| self.sliceable(i))
+            .collect();
+        if !self.scripts_ready(plates) {
+            return;
+        }
         let dialog = rfd::AsyncFileDialog::new().set_title("Export all plates into a folder");
         self.ask_paths(
             ctx,
@@ -595,6 +602,7 @@ impl App {
         let mut copies = vec![];
         let mut skipped = vec![];
         for (i, name) in self.export_all_plan() {
+            let scripts = self.script_config(i);
             let plate = self.plates.plate(i);
             match &plate.finished {
                 Some(f) if self.up_to_date(i) => {
@@ -607,6 +615,7 @@ impl App {
                         f.preview.job.path.join(format!("print.{ext}")),
                         dir.join(&name),
                         f.preview.job.clone(),
+                        scripts,
                     ));
                 }
                 _ => skipped.push(match &plate.slice_error {
@@ -629,13 +638,17 @@ impl App {
         std::thread::spawn(move || {
             let mut written = vec![];
             let mut result = Ok(());
-            for (from, to, hold) in copies {
-                if let Err(e) = std::fs::copy(&from, &to) {
-                    result = Err(format!("{}: {e}", to.display()));
-                    break;
+            for (from, to, hold, scripts) in copies {
+                // The plate's post-processing scripts run on the way (none: a plain copy).
+                let config = scripts.unwrap_or_else(|| Arc::new(mica_core::config::Config::new()));
+                match mica_postprocess::export_copy(&from, &to, &config, None) {
+                    Ok((path, _log)) => written.push(path),
+                    Err(e) => {
+                        result = Err(format!("{}: {e}", to.display()));
+                        break;
+                    }
                 }
                 drop(hold);
-                written.push(to);
             }
             let _ = tx.send(result.map(|()| written));
             ctx.request_repaint();
@@ -696,6 +709,13 @@ impl App {
 
     /// The Print dialog's All plates: slice what is missing, then hand the files over.
     pub(crate) fn prepare_send_all(&mut self, ctx: &egui::Context) {
+        // A project's own scripts need a yes first (the prompt is open; send again after).
+        let plates: Vec<usize> = (0..self.plates.len())
+            .filter(|&i| self.sliceable(i))
+            .collect();
+        if !self.scripts_ready(plates) {
+            return;
+        }
         self.start_batch(Then::Send, ctx);
     }
 
@@ -709,7 +729,7 @@ impl App {
             match &plate.finished {
                 Some(f) if self.up_to_date(i) => {
                     // The format Print sends one plate in.
-                    let file = self.job_file(f);
+                    let file = self.job_file(f, self.script_config(i));
                     let stem = name
                         .rsplit_once('.')
                         .map_or(name.as_str(), |(stem, _)| stem);

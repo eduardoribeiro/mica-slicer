@@ -3385,6 +3385,7 @@ version = "0.0.6"
 dependencies = [
  "mica-core",
  "mica-gcode",
+ "mica-postprocess",
  "mica-printhost",
  "mica-profiles",
  "mica-testkit",
@@ -3439,6 +3440,7 @@ dependencies = [
  "mica-core",
  "mica-gcode",
  "mica-library",
+ "mica-postprocess",
  "mica-printers",
  "mica-printhost",
  "mica-profiles",
@@ -3471,6 +3473,14 @@ dependencies = [
  "serde_json",
  "xxhash-rust",
  "zip",
+]
+
+[[package]]
+name = "mica-postprocess"
+version = "0.0.6"
+dependencies = [
+ "mica-core",
+ "sha2 0.10.9",
 ]
 
 [[package]]

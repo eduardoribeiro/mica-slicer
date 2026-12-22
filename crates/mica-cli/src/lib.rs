@@ -9,6 +9,7 @@ mod calibrate;
 mod custom_gcode;
 pub mod mcp;
 mod overrides;
+pub mod post_process;
 mod preview;
 mod printer_cmd;
 mod profile_cmd;
@@ -70,6 +71,8 @@ Slice options:
   --preview   write PNG images of the chosen layers to <dir> (layer numbers start at 1)
   --layers    which layers to preview, e.g. 1,2,50
   --set       override a profile setting, e.g. --set support_material=1 (repeatable)
+  --allow-project-scripts  run the post-processing scripts a 3MF project carries (skipped
+              otherwise, with a warning); scripts from your profiles or --set always run
   --texture-image FILE  a grayscale PNG as the surface texture (mica_texture_skin_texture);
               --export-3mf embeds it in the project
   --export-3mf save the loaded project to this path (also slice when -o is supplied)
@@ -170,6 +173,11 @@ struct SliceArgs {
     brim_ears: Vec<[f64; 3]>,
     /// `--slicing-rules`.
     slicing_rules: Option<mica_core::rules::Rules>,
+    /// Run the profile's post-processing scripts on the written file (`mica slice`, yes;
+    /// `mica mcp`'s previews, no).
+    run_scripts: bool,
+    /// `--allow-project-scripts`: also run the scripts only a 3MF project carries.
+    allow_project_scripts: bool,
     /// Settings › Features of Mica's settings folder (`[features]` in mica.toml), as the
     /// GUI slices with them.
     features: mica_profiles::features::Features,
@@ -238,6 +246,8 @@ fn parse_slice(args: &[String]) -> Result<SliceArgs, String> {
         smooth_layers: None,
         brim_ears: Vec::new(),
         slicing_rules: None,
+        run_scripts: true,
+        allow_project_scripts: false,
         features: load_features(),
     };
     let mut model = None;
@@ -288,6 +298,7 @@ fn parse_slice(args: &[String]) -> Result<SliceArgs, String> {
                 a.overrides
                     .push(("mica_gcode_identity".into(), identity.into()));
             }
+            "--allow-project-scripts" => a.allow_project_scripts = true,
             "--slicing-rules" => {
                 a.slicing_rules = Some(
                     mica_core::rules::Rules::parse(&value()?)
@@ -638,6 +649,17 @@ fn slice_job(a: SliceArgs, job: &mica_core::job::Boundary) -> Result<Option<Slic
         };
         overrides::apply(&mut config, key, value)?;
     }
+    // Scripts only the project carries wait for --allow-project-scripts; the user's own run.
+    let project_scripts = a.run_scripts
+        && !a.allow_project_scripts
+        && !a.overrides.iter().any(|(k, _)| k == "post_process")
+        && post_process::from_project(original.as_ref(), &config);
+    if project_scripts {
+        eprintln!(
+            "{}",
+            post_process::skipped_warning(&mica_postprocess::scripts(&config))
+        );
+    }
     for warning in mica_core::safety::config_warnings(&config) {
         eprintln!("warning: {warning}");
     }
@@ -768,6 +790,15 @@ fn slice_job(a: SliceArgs, job: &mica_core::job::Boundary) -> Result<Option<Slic
     job.stage("toolpaths and G-code export");
     let stats = mica_gcode::export::export_file(obj, &config, &settings, name, Some(mesh), &out)
         .map_err(|e| format!("{}: {e}", out.display()))?;
+    // The finished file goes through the profile's post-processing scripts (the app does the
+    // same when it exports or uploads), unless this slice is only a preview or the scripts
+    // came with the project and were not allowed.
+    let out = if a.run_scripts && !project_scripts {
+        job.stage("post-processing scripts");
+        post_process::run_on_output(&out, &config)?
+    } else {
+        out
+    };
     eprintln!(
         "{} layers, {:.0} mm filament, ~{:.0} min → {} ({:.2?})",
         obj.layer_count(),

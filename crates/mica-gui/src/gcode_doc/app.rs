@@ -416,6 +416,7 @@ impl App {
             tools,
             bed_type: None,
             hold: None,
+            post_process: None,
         };
         let mut dialog = Dialog::new(file, stem);
         if let Some(i) = self.gcode_printer_choice() {

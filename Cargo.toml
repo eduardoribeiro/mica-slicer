@@ -14,6 +14,7 @@ rust-version = "1.99"
 mica-core = { path = "crates/mica-core" }
 mica-gcode = { path = "crates/mica-gcode" }
 mica-profiles = { path = "crates/mica-profiles" }
+mica-postprocess = { path = "crates/mica-postprocess" }
 # Test helpers (fixture paths, the skip rule); a dev-dependency only.
 mica-testkit = { path = "crates/mica-testkit" }
 

@@ -41,11 +41,16 @@ impl App {
             self.dialogs.print = false;
             return;
         }
+        // A project's own scripts need a yes first (the prompt is open; open Print again after).
+        if !self.scripts_ready([self.plates.current]) {
+            return;
+        }
+        let scripts = self.script_config(self.plates.current);
         let Some(f) = self.finished() else {
             self.status = "Slice the plate first".into();
             return;
         };
-        let file = self.job_file(f);
+        let file = self.job_file(f, scripts);
         let summary = self.job_summary(f);
         let mut dialog = Dialog::new(file, self.export_stem());
         dialog.summary = Some(summary);
@@ -70,7 +75,11 @@ impl App {
     }
 
     /// The file Print sends for a sliced plate, with what it needs of the printer.
-    pub(crate) fn job_file(&self, f: &crate::worker::Finished) -> JobFile {
+    pub(crate) fn job_file(
+        &self,
+        f: &crate::worker::Finished,
+        post_process: Option<std::sync::Arc<mica_core::config::Config>>,
+    ) -> JobFile {
         let format = if f.binary {
             FileFormat::Bgcode
         } else {
@@ -111,6 +120,7 @@ impl App {
             tools,
             bed_type: None,
             hold,
+            post_process,
         }
     }
 

@@ -19,7 +19,7 @@ use mica_printhost::{
     PrinterStatus, ToolRequirement, U1Started, U1TaskConfig, UploadAction, UploadOutcome,
 };
 use std::{
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -41,6 +41,9 @@ pub struct JobFile {
     pub bed_type: Option<String>,
     /// Keeps the temporary slice directory alive while the dialog is open.
     pub hold: Option<Arc<crate::worker::TempJob>>,
+    /// The settings whose post-processing scripts run on the file before it is sent (the
+    /// user's own, or a project's the user approved); `None`: send it as it is.
+    pub post_process: Option<Arc<mica_core::config::Config>>,
 }
 impl JobFile {
     pub fn requirements(&self) -> JobRequirements {
@@ -81,8 +84,72 @@ pub enum Event {
     /// A U1 job uploaded and started with its slot map.
     StartedU1(U1Started),
     UploadFailed(Error),
+    /// A post-processing script failed before the file was sent (its own message).
+    ScriptFailed(String),
     /// Sending all plates: the thread is done (every file sent, or it stopped).
     BatchEnd,
+}
+
+/// What PrusaSlicer's `SLIC3R_PP_HOST` calls this kind of connection.
+fn script_host(kind: Kind) -> &'static str {
+    match kind {
+        Kind::PrusaLink => "PrusaLink",
+        Kind::PrusaConnect => "PrusaConnect",
+        Kind::Moonraker => "Moonraker",
+        Kind::SnapmakerU1 => "SnapmakerU1",
+    }
+}
+
+/// A file ready to send: the sliced file itself, or its post-processed working copy.
+struct Ready {
+    path: PathBuf,
+    /// The name on the printer; a script may have changed it.
+    remote: String,
+    done: Option<mica_postprocess::Done>,
+}
+
+impl Ready {
+    /// Deletes the working copy once the file has been sent (or the send failed).
+    fn finish(self) {
+        if let Some(done) = self.done {
+            done.finish();
+        }
+    }
+}
+
+/// Runs the file's post-processing scripts on a working copy, as PrusaSlicer does before it
+/// uploads. Without scripts the file is sent as it is. `Err` is the message to show.
+fn prepare(
+    path: &Path,
+    remote: &str,
+    host: &str,
+    scripts: Option<&Arc<mica_core::config::Config>>,
+    cancel: &AtomicBool,
+) -> Result<Ready, String> {
+    let ready = |path: &Path, remote: &str, done| Ready {
+        path: path.to_path_buf(),
+        remote: remote.to_string(),
+        done,
+    };
+    let Some(config) = scripts else {
+        return Ok(ready(path, remote, None));
+    };
+    let job = mica_postprocess::Job {
+        src: path,
+        make_copy: true,
+        host,
+        output_name: Path::new(remote),
+        config,
+        cancel: Some(cancel),
+    };
+    match mica_postprocess::run(&job).map_err(|e| e.to_string())? {
+        Some(done) => Ok(Ready {
+            path: done.path.clone(),
+            remote: done.output_name.to_string_lossy().into_owned(),
+            done: Some(done),
+        }),
+        None => Ok(ready(path, remote, None)),
+    }
 }
 
 /// One plate's file when the Print dialog sends all plates.
@@ -583,7 +650,8 @@ impl Dialog {
             let first = order.remove(pos);
             order.push(first);
         }
-        let jobs: Vec<(usize, PathBuf, String, UploadAction, Option<Hold>)> = order
+        type Scripts = Option<Arc<mica_core::config::Config>>;
+        let jobs: Vec<(usize, PathBuf, String, UploadAction, Option<Hold>, Scripts)> = order
             .iter()
             .map(|&i| {
                 let item = &self.plates.as_ref().expect("plates").items[i];
@@ -593,9 +661,14 @@ impl Dialog {
                     item.remote.clone(),
                     self.item_action(i),
                     item.file.hold.clone(),
+                    item.file.post_process.clone(),
                 )
             })
             .collect();
+        let host = self
+            .target
+            .as_ref()
+            .map_or("PrusaLink", |t| script_host(t.kind));
         let mapped = self.u1.as_ref().and_then(Plan::options);
         self.generation += 1;
         let generation = self.generation;
@@ -618,7 +691,18 @@ impl Dialog {
                         return;
                     }
                 };
-                for (i, path, remote, action, hold) in jobs {
+                let no_cancel = AtomicBool::new(false);
+                for (i, path, remote, action, hold, scripts) in jobs {
+                    // Each plate's post-processing scripts run first, on a working copy.
+                    let ready = match prepare(&path, &remote, host, scripts.as_ref(), &no_cancel) {
+                        Ok(r) => r,
+                        Err(message) => {
+                            send(i, Event::ScriptFailed(message));
+                            drop(hold);
+                            continue;
+                        }
+                    };
+                    let (path, remote) = (ready.path.clone(), ready.remote.clone());
                     let mut last = std::time::Instant::now();
                     let mut first = true;
                     let mut report = |p: mica_printhost::UploadProgress| {
@@ -652,6 +736,7 @@ impl Dialog {
                         )
                     );
                     send(i, event);
+                    ready.finish();
                     drop(hold);
                     if stop {
                         break;
@@ -699,6 +784,7 @@ impl Dialog {
                 }
             }
             Event::UploadFailed(e) => ItemState::Failed(explained(&e)),
+            Event::ScriptFailed(message) => ItemState::Failed(script_failure(message)),
             Event::Unavailable(e) => ItemState::Failed(Explanation {
                 headline: format!("Mica cannot connect to {}", target.name),
                 advice: e,
@@ -863,6 +949,11 @@ impl Dialog {
             .and_then(Plan::options);
         self.note = None;
         let hold = self.file.hold.clone();
+        let scripts = self.file.post_process.clone();
+        let host = self
+            .target
+            .as_ref()
+            .map_or("PrusaLink", |t| script_host(t.kind));
         // A Moonraker printer is asked afterwards whether it recognised the file's header.
         let identity = self
             .target
@@ -873,6 +964,16 @@ impl Dialog {
         thread::Builder::new()
             .name("mica-print-upload".into())
             .spawn(move || {
+                // The profile's post-processing scripts run first, on a working copy.
+                let ready = match prepare(&path, &remote, host, scripts.as_ref(), &cancel) {
+                    Ok(r) => r,
+                    Err(message) => {
+                        let _ = tx.send((generation, Event::ScriptFailed(message)));
+                        wake();
+                        return;
+                    }
+                };
+                let (path, remote) = (ready.path.clone(), ready.remote.clone());
                 let event = match connect() {
                     Err(e) => Event::Unavailable(e),
                     Ok(h) => {
@@ -929,6 +1030,7 @@ impl Dialog {
                     });
                     wake();
                 }
+                ready.finish();
                 drop(hold);
             })
             .ok();
@@ -1100,6 +1202,9 @@ impl Dialog {
                     self.start_after = false;
                 }
             }
+            (Stage::Uploading { .. }, Event::ScriptFailed(message)) => {
+                self.stage = Stage::Failed(script_failure(message));
+            }
             (Stage::Uploading { .. }, Event::Unavailable(e)) => {
                 self.stage = Stage::Failed(Explanation {
                     headline: format!("Mica cannot connect to {}", target.name),
@@ -1109,6 +1214,14 @@ impl Dialog {
             _ => return false,
         }
         true
+    }
+}
+
+/// What the dialog says when a post-processing script failed: nothing was sent.
+fn script_failure(message: String) -> Explanation {
+    Explanation {
+        headline: "A post-processing script failed".into(),
+        advice: format!("{message}\n\nNothing was sent to the printer."),
     }
 }
 
@@ -1211,6 +1324,7 @@ mod tests {
             ],
             bed_type: None,
             hold: None,
+            post_process: None,
         }
     }
     fn target() -> Target {
@@ -1227,6 +1341,107 @@ mod tests {
             d.poll();
             thread::sleep(Duration::from_millis(5));
         }
+    }
+
+    // Post-processing scripts before an upload. A script here is this test binary:
+    // `script_fixture` does nothing in a normal run and acts when a `mode=` argument is given.
+    #[test]
+    fn script_fixture() {
+        let args: Vec<String> = std::env::args().collect();
+        let Some(mode) = args.iter().find_map(|a| a.strip_prefix("mode=")) else {
+            return;
+        };
+        let path = args.last().unwrap();
+        match mode.split_once(',').unwrap_or((mode, "")) {
+            ("rename", name) => {
+                std::fs::write(format!("{path}.output_name"), format!("{name}\n")).unwrap()
+            }
+            ("fail", _) => {
+                eprintln!("boom");
+                std::process::exit(3);
+            }
+            (other, _) => panic!("unknown mode {other}"),
+        }
+    }
+
+    /// A sliced file in its own folder, with the script `mode` as its post-processing.
+    fn file_with_script(tag: &str, mode: &str) -> JobFile {
+        let dir = std::env::temp_dir().join(format!("mica-job-{tag}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("print.bgcode");
+        std::fs::write(&path, vec![0u8; 4096]).unwrap();
+        let exe = std::env::current_exe().unwrap();
+        let exe = exe.to_string_lossy();
+        let quoted = if cfg!(windows) {
+            format!("\"{exe}\"")
+        } else {
+            format!("'{exe}'")
+        };
+        let mut config = mica_core::config::Config::defaults();
+        config
+            .set_raw(
+                "post_process",
+                &mica_core::config::escape_strings(&[format!(
+                    "{quoted} --exact printhost::job::tests::script_fixture --nocapture mode={mode}"
+                )]),
+            )
+            .unwrap();
+        JobFile {
+            post_process: Some(Arc::new(config)),
+            ..JobFile { path, ..file() }
+        }
+    }
+
+    fn connector(fake: &Arc<Fake>) -> Connector {
+        let f = fake.clone();
+        Arc::new(move || Ok(Box::new(Handle(f.clone())) as Box<dyn PrinterHost>))
+    }
+
+    #[test]
+    fn an_upload_runs_the_scripts_first_and_sends_the_name_they_choose() {
+        let file = file_with_script("rename", "rename,chosen.bgcode");
+        let dir = file.path.parent().unwrap().to_path_buf();
+        let mut d = Dialog::new(file, "benchy".into());
+        d.choose(Some(target()));
+        let fake = Arc::new(Fake::new(PrinterState::Idle, 5));
+        d.check(Ok(connector(&fake)), || {});
+        settle(&mut d);
+        d.upload(Ok(connector(&fake)), || {});
+        settle(&mut d);
+        assert_eq!(
+            d.stage,
+            Stage::Done {
+                job: "chosen.bgcode".into(),
+                started: true,
+                message: None,
+                warning: false,
+            }
+        );
+        // The working copy is gone; the sliced file stays as it was.
+        assert!(!dir.join("print.bgcode.pp").exists());
+        assert!(dir.join("print.bgcode").exists());
+    }
+
+    #[test]
+    fn a_failing_script_stops_the_upload_before_anything_is_sent() {
+        let file = file_with_script("fail", "fail");
+        let dir = file.path.parent().unwrap().to_path_buf();
+        let mut d = Dialog::new(file, "benchy".into());
+        d.choose(Some(target()));
+        let fake = Arc::new(Fake::new(PrinterState::Idle, 5));
+        d.check(Ok(connector(&fake)), || {});
+        settle(&mut d);
+        d.upload(Ok(connector(&fake)), || {});
+        settle(&mut d);
+        let Stage::Failed(why) = &d.stage else {
+            panic!("expected a failure, got {:?}", d.stage);
+        };
+        assert_eq!(why.headline, "A post-processing script failed");
+        assert!(why.advice.contains("Error code: 3"), "{}", why.advice);
+        assert!(why.advice.contains("Output:\nboom"), "{}", why.advice);
+        assert!(why.advice.contains("Nothing was sent"), "{}", why.advice);
+        assert_eq!(*fake.state.lock().unwrap(), PrinterState::Idle);
+        assert!(!dir.join("print.bgcode.pp").exists());
     }
 
     #[test]

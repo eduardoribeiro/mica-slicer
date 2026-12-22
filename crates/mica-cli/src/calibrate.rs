@@ -114,6 +114,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         &output,
     )
     .map_err(|e| e.to_string())?;
+    let output = super::post_process::run_on_output(&output, &print.config)?;
     eprintln!(
         "Wrote {}: {:?} on tool {}, samples {:?}. See docs/calibration.md.",
         output.display(),

@@ -388,6 +388,7 @@ fn upload(app: &mut App, printer: usize, header: &str) -> crate::printhost::job:
             tools: vec![],
             bed_type: None,
             hold: None,
+            post_process: None,
         },
         "part".into(),
     );

@@ -45,6 +45,8 @@ OrcaSlicer's for the Orca-profiled ones. One setting picks them
   the other, with clearance checks), spiral vase (one wall rising continuously, also per plate
   on Orca printers).
 - Thumbnails, time and filament estimates, Prusa binary G-code, a G-code validator.
+- Post-processing scripts, run on export and upload as PrusaSlicer and OrcaSlicer do; scripts
+  a downloaded project carries wait for your approval ([`docs/post-processing.md`](docs/post-processing.md)).
 - Calibration tests (flow, pressure advance, temperature tower, retraction, maximum volumetric
   speed).
 - The desktop app: plates, arrange, auto-orient, cut, measure, section view, painting tools,
@@ -61,7 +63,6 @@ The command line (`mica slice`) and the app produce the same G-code byte for byt
 - Closing the remaining differences to the reference slicers, feature by feature.
 - Marking printers as "tested" or "profile only" in the app, so it is clear which ones have been
   checked.
-- PrusaSlicer- and OrcaSlicer-compatible post-processing scripts.
 - Paint-on ironing, a named color library, and opening Snapmaker's mixed colors.
 - Finer mixed colors: an optional mode that prints a mixed color as thin sub-layers of each
   filament within one layer, instead of one filament per layer (OrcaSlicer 2.5's mixed color
@@ -78,7 +79,6 @@ The command line (`mica slice`) and the app produce the same G-code byte for byt
   otherwise.
 - **MMU** (single-extruder multi-material, e.g. the Prusa MMU3). Printers with one nozzle per
   tool (XL, U1) are supported.
-- **Post-processing scripts.** They are kept in the profile but not run; the slice says so.
 - **G-code flavors** other than Marlin 2 and Klipper.
 - **Sending prints to Bambu Lab printers.** Their profiles load and slice, untested.
 
