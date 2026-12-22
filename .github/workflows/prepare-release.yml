@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Provenance: original
+#
+# Step 1 of a release: opens a "Release X.Y.Z" pull request that sets the workspace version
+# and adds a CHANGELOG.md section for it. Merging that pull request is what publishes: see
+# release.yml. Run it from the Actions tab (Prepare release > Run workflow).
+name: Prepare release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "New version, X.Y.Z (must be higher than the current one)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$VERSION' is not X.Y.Z"; exit 1
+          fi
+          current="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' Cargo.toml | head -1)"
+          echo "current=$current" >>"$GITHUB_ENV"
+          if [ "$(printf '%s\n%s\n' "$current" "$VERSION" | sort -V | tail -1)" != "$VERSION" ] || [ "$current" = "$VERSION" ]; then
+            echo "::error::$VERSION is not higher than the current version $current"; exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null 2>&1; then
+            echo "::error::tag v$VERSION already exists"; exit 1
+          fi
+      - name: Set the version and add the changelog section
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 -I - Cargo.toml "$VERSION" <<'PY'
+          import re, sys
+          path, version = sys.argv[1], sys.argv[2]
+          text = open(path).read()
+          head, sep, rest = text.partition("[workspace.package]")
+          rest = re.sub(r'(?m)^version = "[^"]*"', f'version = "{version}"', rest, count=1)
+          open(path, "w").write(head + sep + rest)
+          PY
+          cargo update --workspace
+          if ! grep -q "^## $VERSION\$" CHANGELOG.md; then
+            prev="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+            range="${prev:+$prev..}HEAD"
+            {
+              echo "## $VERSION"
+              echo
+              echo "Edit this text before merging: it becomes the release notes and the app's What's new."
+              echo
+              echo "### Changes"
+              echo
+              git log --no-merges --format='- %s' "$range" | head -60
+              echo
+            } >/tmp/section.md
+            python3 -I - CHANGELOG.md /tmp/section.md <<'PY'
+          import re, sys
+          path, section = sys.argv[1], open(sys.argv[2]).read()
+          text = open(path).read()
+          m = re.search(r'(?m)^## ', text)
+          i = m.start() if m else len(text)
+          open(path, "w").write(text[:i] + section + text[i:])
+          PY
+          fi
+      - name: Open the pull request
+        env:
+          # A pull request opened with the default token does not start CI. Set the
+          # RELEASE_TOKEN secret (a fine-grained token with contents + pull requests write)
+          # to have the checks run on it automatically (docs/fork/ci-release.md).
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="release/$VERSION"
+          git checkout -b "$branch"
+          git add Cargo.toml Cargo.lock CHANGELOG.md
+          git commit -m "Release $VERSION"
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" --title "Release $VERSION" \
+            --body "Sets the version to $VERSION (was $current) and adds the CHANGELOG.md section.
+
+          1. Edit the CHANGELOG.md section: it is the release notes and the app's What's new.
+          2. Wait for the checks (if none start, close and reopen this pull request).
+          3. Merge it: the Release workflow then builds the packages and publishes v$VERSION.
+
+          🤖 Generated with [Claude Code](https://claude.com/claude-code)"

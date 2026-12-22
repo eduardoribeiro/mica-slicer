@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Provenance: original
+#
+# Step 2 of a release. Runs on every push to main (a merge) and builds nothing unless the
+# workspace version has no GitHub release yet, i.e. unless the merge was a "Release X.Y.Z"
+# pull request (prepare-release.yml). Then it builds the packages with scripts/release.sh
+# and publishes a GitHub pre-release v<version> whose text is the CHANGELOG.md section.
+#
+# The packages are the script's --dry-run kind: not code-signed or notarized, and without
+# update signatures, because the signing keys are not CI secrets (docs/fork/ci-release.md).
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  MICA_PACKAGED: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    name: Is this a new version?
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' Cargo.toml | head -1)"
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v$version is already released: nothing to do."
+            echo "publish=false" >>"$GITHUB_OUTPUT"
+          else
+            python3 -I scripts/update-manifest.py --notes-only --changelog CHANGELOG.md --version "$version" >/dev/null \
+              || { echo "::error::CHANGELOG.md has no '## $version' section"; exit 1; }
+            echo "v$version has no release yet: building."
+            echo "publish=true" >>"$GITHUB_OUTPUT"
+          fi
+
+  macos:
+    name: Package (macOS)
+    needs: detect
+    if: needs.detect.outputs.publish == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tools
+        uses: actions/cache@v6
+        with:
+          path: ~/.cargo/bin/cargo-packager
+          key: cargo-packager-0.11.8-${{ runner.os }}
+      - run: command -v cargo-packager || cargo install --locked cargo-packager@0.11.8
+      - run: scripts/fetch-upstream.sh --profiles orca
+      - run: scripts/release.sh --dry-run --build-only --platforms macos
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages-macos
+          path: |
+            dist/*/MicaSlicer_*
+          if-no-files-found: error
+
+  linux-windows:
+    name: Package (Linux, Windows)
+    needs: detect
+    if: needs.detect.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build tools (apt)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends nsis clang lld llvm pkg-config \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+      - name: Tools (cargo)
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/bin/cargo-packager
+            ~/.cargo/bin/cargo-xwin
+          key: cargo-tools-packager-0.11.8-xwin-${{ runner.os }}
+      - run: command -v cargo-packager || cargo install --locked cargo-packager@0.11.8
+      - run: command -v cargo-xwin || cargo install --locked cargo-xwin
+      - run: scripts/fetch-upstream.sh --profiles orca
+      - run: scripts/release.sh --dry-run --build-only --platforms windows,linux
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages-linux-windows
+          path: |
+            dist/*/MicaSlicer_*
+          if-no-files-found: error
+
+  publish:
+    name: Publish pre-release
+    needs: [detect, macos, linux-windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Create the GitHub pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.detect.outputs.version }}
+        run: |
+          # Local-build provenance files are not release assets.
+          find packages -name '*.build' -delete
+          mapfile -t files < <(find packages -type f -name 'MicaSlicer_*' | sort)
+          [ "${#files[@]}" -gt 0 ] || { echo "::error::no packages were built"; exit 1; }
+          (cd "$(dirname "${files[0]}")" && sha256sum MicaSlicer_* >SHA256SUMS) || true
+          python3 -I scripts/update-manifest.py --notes-only --changelog CHANGELOG.md --version "$VERSION" >notes.md
+          printf '\n---\nBuilt by CI from %s. These packages are **not code-signed or notarized** and carry no update signature; check them against `SHA256SUMS`.\n' "$GITHUB_SHA" >>notes.md
+          extra=()
+          [ -f "$(dirname "${files[0]}")/SHA256SUMS" ] && extra+=("$(dirname "${files[0]}")/SHA256SUMS")
+          # --target makes GitHub create the tag v<version> on this exact commit.
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Mica Slicer $VERSION" --prerelease --notes-file notes.md \
+            "${files[@]}" "${extra[@]}"

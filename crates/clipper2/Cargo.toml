@@ -25,3 +25,7 @@ path = "src/lib.rs"
 
 [dependencies]
 num-traits = "0.2"
+
+# Vendored code keeps its own lint level: it does not inherit the workspace's (`unsafe_code =
+# forbid`, clippy all=warn). An empty table says so and silences cargo's "missing [lints]" warning.
+[lints]

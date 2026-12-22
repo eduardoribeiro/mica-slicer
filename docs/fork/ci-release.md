@@ -1,0 +1,55 @@
+# CI/CD, versioning and releases
+
+Before this work the fork had CI checks on every push but nothing on merge, and releasing was a manual,
+local `scripts/release.sh` run ([docs/release.md](../release.md)). Now there are three workflows in
+`.github/workflows/`.
+
+## How it works
+
+| Workflow | Runs on | Does |
+|---|---|---|
+| `ci.yml` | pull requests, pushes to `main`, manual | Provenance, fmt, clippy, tests and the quick corpus on macOS, Linux and Windows. Newer pushes cancel older runs of a PR. A final job, **CI passed**, is the one check to require. |
+| `prepare-release.yml` | manual (Actions > Prepare release, input `X.Y.Z`) | Checks the version is higher and untagged, sets `[workspace.package] version`, runs `cargo update --workspace`, adds a `## X.Y.Z` CHANGELOG section (commit subjects since the last tag, to be edited) and opens a **Release X.Y.Z** pull request. |
+| `release.yml` | pushes to `main`, manual | Reads the workspace version. If no GitHub release `vX.Y.Z` exists it requires the CHANGELOG section, builds macOS (arm64 `.app`/`.dmg`), Windows (NSIS, cross-built) and Linux (AppImage) with `scripts/release.sh --dry-run --build-only`, and creates the pre-release `vX.Y.Z` (tag on the merged commit) with the packages, `SHA256SUMS` and the CHANGELOG section as notes. Any other merge does nothing. |
+
+Release flow: run **Prepare release** → edit the CHANGELOG text in the PR → checks pass → merge → the release appears.
+
+Versioning: the workspace version in `Cargo.toml` is the single source. Tags are `vX.Y.Z`. All releases are
+pre-releases, as upstream's are (alpha software).
+
+## What CI releases are not
+
+- **Not code-signed or notarized** (macOS Gatekeeper and Windows SmartScreen will warn), and the Docker image is not
+  rebuilt (`docker.yml` does not fire for releases made with the default token; run it manually if needed).
+- **No update signatures or `latest.json`.** The in-app updater still points at upstream's
+  `https://micaslicer.com/updates/alpha/` and trusts no keys. Fork builds therefore see "no update" (404 is safe).
+  A fork updater needs a decision: host a manifest on the fork (e.g. a stable `updates-alpha` release asset),
+  change `UPDATE_BASE_URL`/`CHANNEL` together with the tests in `mica-update`, and create a fork minisign key
+  (public half in `crates/mica-update/update-key.pub`, private half as a secret). Not done: owner's call.
+- The macOS signing identity, notary profile and Windows signing command stay local-machine concerns
+  (`docs/release.md`); a signed release can still be made locally and attached with `scripts/release.sh`.
+
+## The macOS runner shortage
+
+GitHub's macOS arm64 runners are often short of capacity: the job waits 15 minutes and is cancelled with "not acquired by
+Runner of type hosted". The macOS tests still run on every PR, but for now **a macOS job that never started does not block**
+`CI passed` (it shows as a warning; re-run the job when runners are free). A macOS job that ran and failed still blocks, and so
+does any other job that did not run. The check reads the run's jobs through the API: cancelled, zero steps, no runner. Make it
+strict again by deleting that exception in the `ci-ok` job once macOS capacity is reliable. The macOS reference hashes are only
+asserted there, so a long run of unstarted macOS jobs means they are not being checked.
+
+## One-time repository setup (owner)
+
+1. **Enable Actions** if needed: the fork has never run a workflow (0 runs). Settings > Actions > General.
+2. Settings > Actions > General > Workflow permissions: tick **Allow GitHub Actions to create and approve pull requests**
+   (needed by Prepare release).
+3. Optional secret `RELEASE_TOKEN` (fine-grained token, contents + pull requests write on this repo). Pull requests
+   opened with the default token do not start CI; with the secret they do. Without it, close and reopen the PR.
+4. **Branch protection** on `main`: require a pull request and the `CI passed` check. Not changed by us.
+
+## Caveats
+
+- Written and parsed (YAML) but **not yet run on GitHub**; the first run will likely need small fixes, especially the
+  Windows/Linux packaging job (apt packages, `cargo-xwin`, Docker AppImage build) and runner time.
+- `release.yml` triggers on the merge itself and does not wait for the merge's own CI run; branch protection on
+  `main` is what guarantees the code was tested.
