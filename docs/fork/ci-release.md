@@ -29,6 +29,15 @@ pre-releases, as upstream's are (alpha software).
 - The macOS signing identity, notary profile and Windows signing command stay local-machine concerns
   (`docs/release.md`); a signed release can still be made locally and attached with `scripts/release.sh`.
 
+## The macOS runner shortage
+
+GitHub's macOS arm64 runners are often short of capacity: the job waits 15 minutes and is cancelled with "not acquired by
+Runner of type hosted". The macOS tests still run on every PR, but for now **a macOS job that never started does not block**
+`CI passed` (it shows as a warning; re-run the job when runners are free). A macOS job that ran and failed still blocks, and so
+does any other job that did not run. The check reads the run's jobs through the API: cancelled, zero steps, no runner. Make it
+strict again by deleting that exception in the `ci-ok` job once macOS capacity is reliable. The macOS reference hashes are only
+asserted there, so a long run of unstarted macOS jobs means they are not being checked.
+
 ## One-time repository setup (owner)
 
 1. **Enable Actions** if needed: the fork has never run a workflow (0 runs). Settings > Actions > General.

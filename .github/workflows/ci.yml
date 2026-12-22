@@ -128,17 +128,38 @@ jobs:
           path: out/corpus-report.md
           if-no-files-found: ignore
 
-  # The one check branch protection requires: green only when provenance and every test
-  # platform passed (a skipped or cancelled job counts as a failure).
+  # The one check branch protection requires. Green when provenance and every test platform
+  # passed. One exception, for now: a macOS job that GitHub never started ("not acquired by
+  # Runner of type hosted", the macOS arm64 runners are often short of capacity) does not block;
+  # it is reported as a warning. A macOS job that ran and failed still blocks.
   ci-ok:
     name: CI passed
     if: always()
     needs: [provenance, test]
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
     steps:
       - name: All jobs succeeded
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          GH_TOKEN: ${{ github.token }}
+          PROVENANCE: ${{ needs.provenance.result }}
         run: |
-          echo "job results: $RESULTS"
-          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
+          echo "provenance: $PROVENANCE"
+          [ "$PROVENANCE" = success ] || exit 1
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name | startswith("Test (")) | [.name, .conclusion, (.steps | length), .runner_name] | @tsv' >jobs.tsv
+          cat jobs.tsv
+          [ -s jobs.tsv ] || { echo "no test jobs found"; exit 1; }
+          status=0
+          while IFS=$'\t' read -r name conclusion steps runner; do
+            if [ "$conclusion" = success ]; then
+              continue
+            elif [ "$conclusion" = cancelled ] && [ "$steps" = 0 ] && [ -z "$runner" ] && [[ "$name" == *macos* ]]; then
+              echo "::warning::$name never got a runner (capacity): not blocking. Re-run the job when macOS runners are free."
+            else
+              echo "::error::$name: $conclusion"
+              status=1
+            fi
+          done <jobs.tsv
+          exit $status
