@@ -43,7 +43,7 @@ pub fn run(root: &Path) -> ExitCode {
                     let bin = root
                         .join("target")
                         .join(crate::profile_dir(&profile))
-                        .join(format!("mica{}", std::env::consts::EXE_SUFFIX));
+                        .join(format!("vellum{}", std::env::consts::EXE_SUFFIX));
                     ["--binary".to_string(), bin.display().to_string()]
                 })
                 .into_iter()

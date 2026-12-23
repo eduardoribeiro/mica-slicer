@@ -120,7 +120,7 @@ def main():
     parser.add_argument('--quick', action='store_true')
     parser.add_argument('--case', action='append', help='case id (repeatable)')
     parser.add_argument('--printer', choices=list(json.loads(MANIFEST.read_text())['printers']))
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/mica')
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/vellum')
     parser.add_argument('--record-reference', action='append', default=[], metavar='CASE/PRINTER=FILE')
     parser.add_argument('--role-tolerance', type=float, default=25., help='maximum role delta percent; role amounts <1mm ignored')
     args = parser.parse_args()

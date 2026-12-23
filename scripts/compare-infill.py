@@ -110,7 +110,7 @@ def main():
             for key, value in settings.items():
                 cmd += ['--'+key.replace('_', '-')] + ([] if key == 'ironing' else [value])
             run(cmd+[source], ref.with_suffix('.log'))
-        cmd = [ROOT / 'target/release/mica', 'slice', source, '--bundle', REFERENCE / 'datadir/vendor/PrusaResearch.ini', '-o', mica]
+        cmd = [ROOT / 'target/release/vellum', 'slice', source, '--bundle', REFERENCE / 'datadir/vendor/PrusaResearch.ini', '-o', mica]
         for key, value in settings.items():
             cmd += ['--set', key+'='+value]
         if args.preview:

@@ -65,7 +65,7 @@ def main():
         (out / 'xl.ini').write_text(ini)
         embedded = ''.join('; ' + line + '\n' for line in ini.splitlines() if line and not line.startswith('#'))
         colormix.generate(out, embedded)
-        binary = ROOT / 'target/release/mica'
+        binary = ROOT / 'target/release/vellum'
         profiles = json.loads((ROOT / 'tests/corpus/manifest.json').read_text())['printers']['xl']
         results = {}
         for case in colormix.CASES:

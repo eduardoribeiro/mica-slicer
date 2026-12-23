@@ -119,7 +119,7 @@ def structure(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/mica')
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/vellum')
     parser.add_argument('--orca', type=Path, default=Path('/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer'))
     parser.add_argument('--case', action='append')
     parser.add_argument('--reuse-references', action='store_true', help='Reuse successful reference G-code already present in --output')

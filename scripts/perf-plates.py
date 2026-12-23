@@ -22,7 +22,7 @@ spec.loader.exec_module(perf)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model', type=Path)
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/mica')
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/vellum')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--plates', nargs='+', default=['1', '2', '3', '4', '5'])
     parser.add_argument('--compare', type=Path)
