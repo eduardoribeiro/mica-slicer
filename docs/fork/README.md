@@ -1,4 +1,4 @@
-# Mica fork: native filament management and single-extruder multi-material
+# Vellum (a fork of Mica Slicer): native filament management and single-extruder multi-material
 
 This folder holds the fork's own goals, plans and progress, kept apart from upstream's `docs/` so
 merges from `steenfeldt/mica-slicer` stay clean. Start here when you come back to the project.
@@ -7,7 +7,12 @@ merges from `steenfeldt/mica-slicer` stay clean. Start here when you come back t
 |---|---|
 | [README.md](README.md) (this page) | Goals, principles, phases, status, decisions |
 | [audit.md](audit.md) | How the codebase is built, where the fork's features plug in, the `ex3lite/Bambu-Mica` review |
+| [state-and-decisions.md](state-and-decisions.md) | **Start here on a new machine**: current state, owner decisions, open questions, tool setup, what to do next |
+| [windshift.md](windshift.md) | The tracker (workspace `VE`): epics, stories, milestones and working rules |
 | [phase-1-post-processing.md](phase-1-post-processing.md) | The plan, file by file, for running post-processing scripts |
+| [phase-2-filament-provider.md](phase-2-filament-provider.md) | The FilamentProvider / FilaMan plan |
+| [ci-release.md](ci-release.md) | CI, prepare-release and release workflows |
+| [rename-inventory.md](rename-inventory.md) | Rules and inventory for the rename to Vellum |
 
 ## What we are building
 
@@ -54,7 +59,7 @@ Plan and as-built notes: [phase-1-post-processing.md](phase-1-post-processing.md
 - ☑ `docs/post-processing.md`, README/ROADMAP/PROVENANCE/THIRD_PARTY updated (CHANGELOG waits for the release that ships it)
 - ☐ Windows run on real hardware (`.bat`, `.pl`, quoting)
 
-### Phase 2: `FilamentProvider` trait and FilaMan ☐ (plan: [phase-2-filament-provider.md](phase-2-filament-provider.md))
+### Phase 2: `FilamentProvider` trait and FilaMan ◐ (P2.0-P2.2 merged; plan: [phase-2-filament-provider.md](phase-2-filament-provider.md))
 - New workspace crate `vellum-inventory` with the trait:
   - `list_spools()`: vendor, material, hex colour, remaining weight, price/cost
   - `active_slots(printer)`
@@ -83,14 +88,30 @@ Much of the multi-tool machinery already exists (wipe towers, Orca toolchanges, 
 starts at the explicit refusal in `vellum-core/src/wipe_tower/mod.rs` (`single_extruder_multi_material`).
 Details in [audit.md](audit.md#phase-3-starting-point).
 
-### CI/CD and releases ☐ (workflows written, not yet run on GitHub)
+### CI/CD and releases ◐ (merged and running; signing and branch protection still open)
 Plan and operating guide: [ci-release.md](ci-release.md).
 - ☑ `ci.yml`: runs on pull requests and on pushes to `main`, cancels superseded runs, and ends in one `CI passed` check.
 - ☑ `prepare-release.yml`: opens a "Release X.Y.Z" pull request (version bump + CHANGELOG section).
 - ☑ `release.yml`: a merge to `main` with a new version builds the packages and publishes a GitHub pre-release.
-- ☐ First real run on the fork (enable Actions if needed), then fix what it shows.
+- ☑ First real runs on the fork; fixed what they showed (Windows backslashes, advisories, credits). A release only builds when the version changed (VE-13). macOS hosted runners are never assigned to this fork, so macOS is not checked in CI (VE-20).
 - ☐ Branch protection on `main` requiring `CI passed` (needs the owner's go-ahead).
 - ☐ Updater and signing: repoint `vellum-update` to a fork-hosted manifest and add the fork's minisign key (owner decision).
+
+### Rebrand to Vellum ◐ (epic VE-4; rules in [rename-inventory.md](rename-inventory.md))
+- ☑ VE-81 Inventory of every Mica reference and the compatibility rules for saved names
+- ◐ VE-82 Crates, folders and binaries renamed to `vellum-*` (PR #9)
+- ☐ VE-83 `VELLUM_*` environment variables with `MICA_*` aliases
+- ☐ VE-84 Saved names (setting keys, 3MF entries, G-code header, settings folder, keychain) with read-old, write-new
+- ☐ VE-85 / VE-24 UI text and docs wording, attribution kept
+- ☐ VE-23 Packaging, Docker and bundle id (`io.github.eduardoribeiro.vellum`)
+- ☐ VE-25 GitHub repository renamed to `vellum` (ask the owner first)
+
+### Process and tracking ◐ (epic VE-1)
+- ☑ VE-15 `AGENTS.md`, `CLAUDE.md` symlink, `.agents/`
+- ☑ VE-18 Windshift as the tracker ([windshift.md](windshift.md))
+- ◐ VE-86 Agent handoff: workflow rules, state and tool setup in the repo
+- ☐ VE-16 VE keys enforced on branches, commits and PR titles
+- ☐ VE-17 Semantic versions and Conventional Commits driving releases
 
 ## Decisions log
 
@@ -107,6 +128,11 @@ Plan and operating guide: [ci-release.md](ci-release.md).
 | 2026-12-22 | All commits go to the fork (`origin`), never upstream; `docs/fork/` ships in the Phase 1 commit | User instruction |
 | 2026-12-22 | Don't cherry-pick from `ex3lite/Bambu-Mica` for now | No multi-material logic there; its shared-geometry changes add risk ([audit.md](audit.md#takeaways-from-ex3litebambu-mica)) |
 | 2026-12-22 | Releases come from CI on merge: a "Release X.Y.Z" PR bumps the version, merging it publishes a GitHub **pre-release** | `main` had no way to version or publish; one reviewed PR is the single trigger |
+| 2026-12-22 | The project becomes **Vellum** (AGPL-3.0-only), full rename, attribution kept; GitHub repo renamed later | Owner's decision; the fork now has its own direction |
+| 2026-12-22 | Windshift (workspace `VE`) tracks all work; epics = phases, stories = deliveries; VE key in every branch, commit and PR title | Owner's decision; one trackable source of truth |
+| 2026-12-22 | Windshift status follows the work: In Progress when it starts, Done when merged | Owner's rule |
+| 2026-12-22 | macOS bundle id `io.github.eduardoribeiro.vellum` | No domain yet; `com.micaslicer.app` is upstream's |
+| 2026-12-22 | A push to `main` releases only if it changes the workspace version and no release exists | The inherited 0.0.6 was never published, so every merge looked like a release (VE-13) |
 | 2026-12-22 | CI packages are the release script's `--dry-run` kind (unsigned, no update signature) until signing secrets exist | No Apple, Windows or minisign secrets in the fork; never fake them |
 
 ## Repository setup

@@ -5,13 +5,29 @@ Instructions for AI coding agents working in this repository (Claude Code, Codex
 
 ## What this is
 
-**Mica Slicer**: a 3D-printing slicer in Rust (AGPL-3.0). It follows PrusaSlicer's and OrcaSlicer's
-slicing rules and writes the **same G-code byte for byte** from the CLI (`mica`) and the desktop app
-(`vellum-gui`).
+**Vellum**: a 3D-printing slicer in Rust (AGPL-3.0), a fork of [Mica Slicer](https://github.com/steenfeldt/mica-slicer)
+that is moving forward as its own brand. It follows PrusaSlicer's and OrcaSlicer's slicing rules and writes the
+**same G-code byte for byte** from the CLI (`vellum`) and the desktop app (`vellum-gui`). Attribution to Mica Slicer and
+every other inspiration stays in PROVENANCE, THIRD_PARTY, the credits and the README.
 
-This checkout is a **fork** (`origin` = `eduardoribeiro/mica-slicer`) of `steenfeldt/mica-slicer`. The fork's
-goals, phase tracker, decisions log and plans are in [`docs/fork/`](docs/fork/README.md): **read
-`docs/fork/README.md` first and keep it up to date** (tick boxes, add decision rows) as work lands.
+This checkout is a **fork** (`origin` = `eduardoribeiro/mica-slicer`, to be renamed `vellum`) of `steenfeldt/mica-slicer`.
+The rebrand is in progress: crate and binary names are already `vellum-*`; saved names (`mica_*` setting keys, the
+`"mica"` G-code identity, `MICA_*` env vars, the user data folder) still use the old names until their stories land
+(see the rename epic VE-4). The fork's goals, phase tracker, decisions log and plans are in
+[`docs/fork/`](docs/fork/README.md): **read `docs/fork/README.md` and
+[`docs/fork/state-and-decisions.md`](docs/fork/state-and-decisions.md) first and keep them up to date** as work lands.
+
+## Tracking: Windshift and VE keys
+
+All work is tracked in **Windshift**, workspace **Vellum**, key **`VE`** (workspace id 3; setup and the MCP server are in
+[`docs/fork/state-and-decisions.md`](docs/fork/state-and-decisions.md)). Structure and rules: [`docs/fork/windshift.md`](docs/fork/windshift.md).
+
+- Epic = a phase or big effort; **Story = one delivery**; Task = a piece of a story. Find or create the Story/Task
+  **before** starting.
+- Branch `type/VE-n-short-slug`; commit and PR title `type(scope): summary (VE-n)` (Conventional Commits).
+- Status: set the item **In Progress** when you start and **Done when the PR is merged**, not before. Say in the story what
+  was not verified (Windows, real printers, macOS CI).
+- Windshift wins over the docs when they disagree about status.
 
 ## Hard rules
 
@@ -79,5 +95,6 @@ workspace version publishes a GitHub pre-release (`prepare-release.yml` → `rel
 ## Where things are decided
 
 - Roadmap: Phase 1 post-processing (done) → Phase 2 FilamentProvider/FilaMan (in progress) → Phase 3 single-extruder
-  multi-material → then Support Fins (by gittrahan, MIT, credit by name). Do them in that order.
+  multi-material → then Support Fins (by gittrahan, MIT, credit by name). Do them in that order; the rebrand and the
+  CI/process work run alongside. Current state, open decisions and what to do next: `docs/fork/state-and-decisions.md`.
 - Phase 2 is read-only against the user's FilaMan instance in development: never call write tools or log test jobs there.
