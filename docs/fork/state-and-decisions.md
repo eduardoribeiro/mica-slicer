@@ -15,7 +15,7 @@ _Last updated: 2026-12-23 (after PR #8 merged; PRs #9 and this one open)._
 | CI/CD and releases | Merged and running. A merge to `main` publishes a release only when the workspace version changed | [ci-release.md](ci-release.md), VE-1 |
 | Rebrand to Vellum | Inventory merged. Crate and binary rename in PR #9 (VE-82). Env vars, saved names, text, packaging and the repo rename are still to do | [rename-inventory.md](rename-inventory.md), VE-4 |
 | Phase 3: single-extruder multi-material | Not started | [audit.md](audit.md#phase-3-starting-point), VE-5 |
-| Support Fins (gittrahan) | Planned, on hold until Phases 2 and 3 are done | VE-6 (plan doc is on a separate branch until merged) |
+| Support Fins (gittrahan) | Planned, on hold until Phases 2 and 3 are done | [support-fins.md](support-fins.md), VE-6 |
 | Version | Still `0.0.6` (inherited). No release or tag has been published from the fork | VE-17, VE-19 |
 
 Order of work: Phase 2 → Phase 3 → Support Fins. The rebrand and process work run alongside because the owner asked for them.
