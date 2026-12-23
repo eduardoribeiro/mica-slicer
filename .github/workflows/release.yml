@@ -82,7 +82,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cargo/bin/cargo-packager
-          key: cargo-packager-0.11.8-${{ runner.os }}
+          key: cargo-packager-0.11.8-${{ runner.os }}-${{ runner.arch }}
       - run: command -v cargo-packager || cargo install --locked cargo-packager@0.11.8
       - run: scripts/fetch-upstream.sh --profiles orca
       - run: scripts/release.sh --dry-run --build-only --platforms macos
@@ -114,7 +114,7 @@ jobs:
           path: |
             ~/.cargo/bin/cargo-packager
             ~/.cargo/bin/cargo-xwin
-          key: cargo-tools-packager-0.11.8-xwin-${{ runner.os }}
+          key: cargo-tools-packager-0.11.8-xwin-${{ runner.os }}-${{ runner.arch }}
       - run: command -v cargo-packager || cargo install --locked cargo-packager@0.11.8
       - run: command -v cargo-xwin || cargo install --locked cargo-xwin
       - run: scripts/fetch-upstream.sh --profiles orca
