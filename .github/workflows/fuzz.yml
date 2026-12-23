@@ -6,13 +6,13 @@ on:
   pull_request:
     paths:
       - "Cargo.lock"
-      - "crates/mica-core/src/threemf/**"
+      - "crates/vellum-core/src/threemf/**"
       - "fuzz/**"
       - ".github/workflows/fuzz.yml"
   push:
     paths:
       - "Cargo.lock"
-      - "crates/mica-core/src/threemf/**"
+      - "crates/vellum-core/src/threemf/**"
       - "fuzz/**"
       - ".github/workflows/fuzz.yml"
   schedule:

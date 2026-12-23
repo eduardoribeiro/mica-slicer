@@ -12,7 +12,7 @@ release assets. Called by scripts/release.sh; see docs/release.md.
 
 The release notes come from CHANGELOG.md, the one place they are written: --changelog takes
 the `## <version>` section of that file (the app shows the same section as "What's new";
-crates/mica-gui/src/panels/whats_new.rs reads it with the same rules). --notes-only prints that
+crates/vellum-gui/src/panels/whats_new.rs reads it with the same rules). --notes-only prints that
 section and exits (scripts/release.sh writes it as the GitHub release text). A missing or
 empty section is an error. --notes-file FILE takes the notes from FILE as they are instead.
 

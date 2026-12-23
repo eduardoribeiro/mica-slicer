@@ -3,7 +3,7 @@
 # Provenance: original
 """Infill and surface-finishing oracle. Outputs, logs and previews stay in a system-temp directory.
 
-Build with cargo build --offline --release -p mica-cli first.
+Build with cargo build --offline --release -p vellum-cli first.
 Example: python3 scripts/compare-infill.py --patterns concentric,honeycomb --models cube30,3DBenchy
 """
 import argparse
@@ -110,7 +110,7 @@ def main():
             for key, value in settings.items():
                 cmd += ['--'+key.replace('_', '-')] + ([] if key == 'ironing' else [value])
             run(cmd+[source], ref.with_suffix('.log'))
-        cmd = [ROOT / 'target/release/mica', 'slice', source, '--bundle', REFERENCE / 'datadir/vendor/PrusaResearch.ini', '-o', mica]
+        cmd = [ROOT / 'target/release/vellum', 'slice', source, '--bundle', REFERENCE / 'datadir/vendor/PrusaResearch.ini', '-o', mica]
         for key, value in settings.items():
             cmd += ['--set', key+'='+value]
         if args.preview:

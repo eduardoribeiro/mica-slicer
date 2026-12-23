@@ -97,7 +97,7 @@ After rebuilding, Mica's layer-2 plain `M104` lines exactly matched the referenc
 A second reference run with `--bed-temperature 0,0,0,0,0` emitted
 `M140 S0 ; set bed temperature` on layer 2.
 
-`crates/mica-gcode/tests/second_layer.rs` covers Prusa/Marlin and Orca/Klipper output
+`crates/vellum-gcode/tests/second_layer.rs` covers Prusa/Marlin and Orca/Klipper output
 with two tools on an XL-sized bed, both idle-temperature modes, ooze disabled, equal/zero
 nozzle targets, layer-1 active versus layer-2 first-tool selection, explicit Prusa bed-tool
 override (including unused and invalid tools), Orca bed formulas, zero bed target, start

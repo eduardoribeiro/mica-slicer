@@ -1,7 +1,7 @@
 # Security and secrets
 
 - API keys, tokens and passwords never go into the repository, a commit, a PR body, a log line, a test fixture or an
-  agent memory file. In the app they are stored with `mica-printers`'s secret store (OS keychain); config files hold
+  agent memory file. In the app they are stored with `vellum-printers`'s secret store (OS keychain); config files hold
   only a reference. `inventory.toml` refuses an inline key.
 - If a user pastes a key in chat: use it only as an environment variable for the one command that needs it, never write
   it to disk, and tell them to rotate it (it stays in the transcript).

@@ -1,6 +1,6 @@
 # Normal supports
 
-The module is in `crates/mica-core/src/support/`. It adapts the pinned PrusaSlicer normal-support
+The module is in `crates/vellum-core/src/support/`. It adapts the pinned PrusaSlicer normal-support
 pipeline in the survey's order: layer/parameter types, shared layers/interfaces/raft/toolpaths,
 then snug and grid contact detection, downward projection and the build-plate coverage mask.
 The original Python model generator writes T and bridge STL fixtures.
@@ -44,7 +44,7 @@ The CLI adds repeatable `--set key=value` overrides using the existing typed con
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --release --offline -p mica-cli
+cargo build --release --offline -p vellum-cli
 python3 tests/models/support_overhangs.py /tmp/mica-support-models
 ./target/release/mica slice /tmp/mica-support-models/support_t.stl \
   -o /tmp/mica-t-snug.gcode \

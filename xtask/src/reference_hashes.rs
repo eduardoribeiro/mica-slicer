@@ -16,7 +16,7 @@ pub fn run(root: &Path) -> ExitCode {
             "--profile",
             &profile,
             "-p",
-            "mica-cli",
+            "vellum-cli",
         ])
         .current_dir(root)
         .status();

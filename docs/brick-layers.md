@@ -6,14 +6,14 @@ strength tests by CNC Kitchen.
 
 Brick layers is a **hidden** feature: Settings › Features does not list it and the print
 settings do not show its group until it is turned on by hand in Mica's settings folder
-(`mica.toml`, see `mica_core::user_data::config_dir`):
+(`mica.toml`, see `vellum_core::user_data::config_dir`):
 
 ```toml
 [features]
 brick_layers = true
 ```
 
-The GUI and `mica slice` read the same table (`mica_profiles::features`), so the same settings
+The GUI and `mica slice` read the same table (`vellum_profiles::features`), so the same settings
 folder gives the same G-code from both. Without it, a project that sets `mica_brick_layers`
 slices without brick layers, keeps the settings when saved, and says so.
 
@@ -32,7 +32,7 @@ settings, and work under PrusaSlicer rules (CORE One, XL) and Orca rules (U1).
 
 ## Product rules
 
-These hold for every print; `mica_gcode::brick_check` verifies them on the G-code (see
+These hold for every print; `vellum_gcode::brick_check` verifies them on the G-code (see
 Validation).
 
 1. **Every bead is at least as tall as its layer.** No extrusion is thinner than the nominal
@@ -51,7 +51,7 @@ Validation).
 With variable layer heights the raise is half the object's thinnest layer, the same on every
 layer, so a raised bead on a raised bead is exactly as tall as its own layer.
 
-## How it works (`mica_core::brick_layers`)
+## How it works (`vellum_core::brick_layers`)
 
 - Walls are numbered from the outside (outer wall 0). Inner walls with an odd number are the
   raised walls (Classic and Arachne alike; around holes the numbering counts from the hole).
@@ -86,15 +86,15 @@ layer, so a raised bead on a raised bead is exactly as tall as its own layer.
 
 ## Validation
 
-- Unit tests: `mica-core` `brick_layers::tests` (table, cutting, hole next to the outline with
+- Unit tests: `vellum-core` `brick_layers::tests` (table, cutting, hole next to the outline with
   Classic and Arachne, a step's top shell, variable layer heights, settings).
-- G-code checks: `mica-cli` `tests/brick_layers.rs` slices CORE One, U1 and XL models with and
-  without brick layers and runs `mica_gcode::brick_check`:
+- G-code checks: `vellum-cli` `tests/brick_layers.rs` slices CORE One, U1 and XL models with and
+  without brick layers and runs `vellum_gcode::brick_check`:
   - every extrusion's measured bead (nozzle Z minus the highest material below its centreline)
     and declared `;HEIGHT:` are at least the layer height;
   - every wall's filament per mm³ of bead is at least the print's without brick layers;
   - nothing prints at layer height after a raised wall on a one-object layer;
   - the first 4 and last 6 layers print the same extrusions as without brick layers.
 - GUI and CLI print the same (`cli_parity_tests::brick_layers_*`).
-- Any pair of files: `MICA_BRICK_ON=on.gcode MICA_BRICK_OFF=off.gcode cargo test -p mica-cli
+- Any pair of files: `MICA_BRICK_ON=on.gcode MICA_BRICK_OFF=off.gcode cargo test -p vellum-cli
   --test brick_layers -- --ignored check_files`.

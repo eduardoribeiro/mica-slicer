@@ -6,10 +6,10 @@
 //!
 //! The website lives in its own repository: `$MICA_WEBSITE_DIR`, by default `../mica-website`
 //! next to this workspace. The manifest is read from there and the images are written there;
-//! the screenshots themselves are rendered by this repository's `mica-gui`, and the manifest's
+//! the screenshots themselves are rendered by this repository's `vellum-gui`, and the manifest's
 //! `model` paths are files in this repository.
 //!
-//! Every `[[shot]]` is one run of the GUI's offscreen screenshot tool (`mica-gui --screenshot`)
+//! Every `[[shot]]` is one run of the GUI's offscreen screenshot tool (`vellum-gui --screenshot`)
 //! with a fresh temporary `MICA_CONFIG_DIR`, so Mica's own settings folder is never touched.
 //! A shot can first start the loopback mock printers (`mock_printer`, for the Machine view)
 //! and run Mica MCP tool calls in the window (`mcp`). The raw PNG (window size × scale) goes to
@@ -217,7 +217,7 @@ fn try_run(root: &Path, args: &[String]) -> Result<(), String> {
     }
     let profile = crate::profile();
     let bin_dir = root.join("target").join(crate::profile_dir(&profile));
-    let gui = bin_dir.join(format!("mica-gui{}", std::env::consts::EXE_SUFFIX));
+    let gui = bin_dir.join(format!("vellum-gui{}", std::env::consts::EXE_SUFFIX));
     let mock = bin_dir
         .join("examples")
         .join(format!("mock_printer{}", std::env::consts::EXE_SUFFIX));
@@ -243,12 +243,12 @@ fn try_run(root: &Path, args: &[String]) -> Result<(), String> {
     }
     let build = Command::new("cargo")
         .args(["build", "--offline", "--profile", &profile])
-        .args(["-p", "mica-gui", "-p", "mica-printhost"])
-        .args(["--bin", "mica-gui", "--example", "mock_printer"])
+        .args(["-p", "vellum-gui", "-p", "vellum-printhost"])
+        .args(["--bin", "vellum-gui", "--example", "mock_printer"])
         .current_dir(root)
         .status();
     if !build.is_ok_and(|s| s.success()) {
-        return Err("could not build mica-gui and the mock printers".into());
+        return Err("could not build vellum-gui and the mock printers".into());
     }
     fs::create_dir_all(&raw_dir).map_err(|e| e.to_string())?;
     fs::create_dir_all(web.join(IMG_DIR)).map_err(|e| e.to_string())?;
@@ -350,7 +350,7 @@ fn shoot(
     };
     let args = s.args(d, mcp_file.as_deref());
     println!(
-        "== {}: mica-gui --screenshot {} {}",
+        "== {}: vellum-gui --screenshot {} {}",
         s.name,
         raw.display(),
         shell_join(&args)

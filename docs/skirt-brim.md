@@ -1,6 +1,6 @@
 # Skirt and brim
 
-`mica-core::brim::generate(AdhesionInput)` prepares one `AdhesionPlan` for a plate. Borrowed
+`vellum-core::brim::generate(AdhesionInput)` prepares one `AdhesionPlan` for a plate. Borrowed
 `FirstLayerIsland`s carry object IDs, per-object brim settings and actual mesh height. Pass placed
 coordinates, support/raft contact regions, and `SkirtHull`s containing object/support points through
 the skirt height. Equal object IDs are grouped before per-object skirt collision merging.
@@ -25,7 +25,7 @@ No dependencies or new command are needed. Options use the existing `--set key=v
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 ./target/release/mica slice tests/models/hole_block.stl -o /tmp/brim.gcode \
   --set skirts=1 --set skirt_distance=3 \
   --set brim_type=outer_and_inner --set brim_width=3 --set brim_separation=0.1
@@ -121,7 +121,7 @@ The +24.9 % U1 Benchy brim reported earlier is Orca's CLI arrange rotating the m
 ## Skirt and brim past the bed (2026-10-18)
 
 As in PrusaSlicer and Orca, an object outside the print area is a warning before slicing and a
-toolpath outside it an error after. `mica_core::adhesion_check` does both for skirts and brims:
+toolpath outside it an error after. `vellum_core::adhesion_check` does both for skirts and brims:
 
 - **Before slicing** (`preflight`, run by `input::prepare_plate` and the GUI's plate warnings):
   the object's section at half the first layer height, grown by the outer brim (PrusaSlicer's whole

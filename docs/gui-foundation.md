@@ -3,7 +3,7 @@
 Part 2 (theme, bed and plates, lighting, gizmos, camera, preview overlays) is described in
 [gui-viewport.md](gui-viewport.md); the screenshot command there supersedes the one below.
 
-The native `mica-gui` binary uses eframe 0.37 with the wgpu backend (no glow).
+The native `vellum-gui` binary uses eframe 0.37 with the wgpu backend (no glow).
 All new GUI code is original. It reuses Mica's existing geometry, profile, slicing,
 tower, G-code, PNG and binary G-code implementations.
 Dependency license expressions were checked in the fetched crate manifests and recorded
@@ -15,15 +15,15 @@ retained in `docs/licenses/egui-fonts/`.
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo run --offline -p mica-gui
+cargo run --offline -p vellum-gui
 ```
 
 Profiles come from a development checkout's pinned `upstream/` first, then (packaged builds) the
 OrcaSlicer subset shipped in the app and the Prusa bundle downloaded from Prusa once
-(`mica_profiles::vendor_profiles`, `prusa_download.rs`), then installed PrusaSlicer / OrcaSlicer.
+(`vellum_profiles::vendor_profiles`, `prusa_download.rs`), then installed PrusaSlicer / OrcaSlicer.
 Override locations with `MICA_PRUSA_BUNDLE=/path/PrusaResearch.ini` or
 `MICA_ORCA_PROFILES=/path/to/profiles`. Prusa's Mica user profiles are registered from
-`mica_profiles::user::Store::default_root()`; Orca native user presets are loaded from
+`vellum_profiles::user::Store::default_root()`; Orca native user presets are loaded from
 its macOS/Linux `user/default` directories. Printer compatibility filters print and
 filament choices. Each nozzle gets its own filament selection. Snapmaker exposes
 plate selection; Prusa uses the plate dimensions/settings from its printer profile.
@@ -46,16 +46,16 @@ or time-analysis postpass must finish before cancellation takes effect. Export u
 a native save dialog and copies the selected completed `.gcode` / `.bgcode` on a
 background thread. Klipper exports text only. Temporary jobs are removed when the
 last preview/export reference is released; a force-killed process can leave its
-`mica-gui-*` temporary directory behind.
+`vellum-gui-*` temporary directory behind.
 
 ## APIs and rendering
 
-- `mica_core::input::{load, Loaded, InputObject, append}` is the former CLI import
+- `vellum_core::input::{load, Loaded, InputObject, append}` is the former CLI import
   and placement logic without eager slicing. It returns warnings instead of printing
   them. The CLI wrapper prepares the objects as before and retains its diagnostics.
 - `LayerSource::is_cancelled()` defaults to false. Export checks it between layers;
   existing CLI/library callers have unchanged behavior.
-- `mica_gcode::multi::objects_info` is now public for binary export metadata.
+- `vellum_gcode::multi::objects_info` is now public for binary export metadata.
 - `scene/` contains camera math, CPU triangle picking, immutable shared indexed
   meshes and object transforms. Bounds are cached; edits do not copy large meshes.
 - `render/` owns indexed mesh uploads, three WGSL pipelines, colour/depth viewport
@@ -122,12 +122,12 @@ Screenshots of the same cases:
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-gui
-./target/release/mica-gui --screenshot /tmp/mica-prepare.png tests/models/3DBenchy.stl
-./target/release/mica-gui --screenshot /tmp/mica-preview.png tests/models/3DBenchy.stl --preview
-./target/release/mica-gui --screenshot /tmp/mica-xl.png tests/models/cube20.stl tests/models/cube20.stl --preview --xl --color tool
+cargo build --offline --release -p vellum-gui
+./target/release/vellum-gui --screenshot /tmp/mica-prepare.png tests/models/3DBenchy.stl
+./target/release/vellum-gui --screenshot /tmp/mica-preview.png tests/models/3DBenchy.stl --preview
+./target/release/vellum-gui --screenshot /tmp/mica-xl.png tests/models/cube20.stl tests/models/cube20.stl --preview --xl --color tool
 python3 scripts/gui-dense-fixture.py /tmp/mica-dense.stl
-./target/release/mica-gui --screenshot /tmp/mica-dense.png /tmp/mica-dense.stl --preview
+./target/release/vellum-gui --screenshot /tmp/mica-dense.png /tmp/mica-dense.stl --preview
 ```
 
 ## Scope and close review
@@ -157,7 +157,7 @@ bundled profile assets.
 ## Opening G-code files
 
 File › Open, drag and drop and the Library's Open accept `.gcode` and `.bgcode` (also `.gco`, `.g`).
-The file opens read-only over the scene (`crates/mica-gui/src/gcode_doc/`): Preview shows it with a
+The file opens read-only over the scene (`crates/vellum-gui/src/gcode_doc/`): Preview shows it with a
 "Viewing G-code file" chip and Close, the title and header name it, Prepare, slicing and every
 editing command are off, and Close returns to the plate and its Preview state untouched (nothing
 is discarded, so no unsaved-changes prompt is needed; quitting still asks about the plate).
@@ -199,7 +199,7 @@ later, and the whole screenshot process peaks at 150 MB resident against 125 MB 
 without a file.
 
 ```sh
-MICA_CONFIG_DIR=$(mktemp -d) ./target/fast/mica-gui --screenshot /tmp/gcode.png out/plate1_u1.gcode
-MICA_CONFIG_DIR=$(mktemp -d) ./target/fast/mica-gui --screenshot /tmp/send.png benchy.bgcode \
+MICA_CONFIG_DIR=$(mktemp -d) ./target/fast/vellum-gui --screenshot /tmp/gcode.png out/plate1_u1.gcode
+MICA_CONFIG_DIR=$(mktemp -d) ./target/fast/vellum-gui --screenshot /tmp/send.png benchy.bgcode \
     --printer-host 'Mock CORE One=prusalink@127.0.0.1:18083' --print-dialog
 ```

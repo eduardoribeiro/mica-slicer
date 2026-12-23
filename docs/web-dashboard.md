@@ -3,23 +3,23 @@ SPDX-License-Identifier: AGPL-3.0-only
 Provenance: original
 -->
 
-# Web dashboard (`mica-web`)
+# Web dashboard (`vellum-web`)
 
 A small companion page for running Mica on a home server: the printers Mica knows with their
 live status, their cameras and the model library, in any browser (a phone too), and, when you
 allow it, G-code uploads and prints. The full Mica window is streamed separately (the Docker
 image, `docs/docker.md`, runs both); the dashboard's **Open in Mica** button links there.
 
-It is one binary, `mica-web`, serving one static page. The page (`crates/mica-web/src/page/`:
+It is one binary, `vellum-web`, serving one static page. The page (`crates/vellum-web/src/page/`:
 HTML, CSS and a little JavaScript, no framework, no build step) is embedded in the binary and
 only draws the JSON the server sends; the logic is in Mica's crates.
 
 ## Running it
 
 ```sh
-cargo build --release -p mica-web
-MICA_CONFIG_DIR=/srv/mica/config ./target/release/mica-web --open-url https://mica-box.example.ts.net/
-# mica-web: open http://127.0.0.1:7380
+cargo build --release -p vellum-web
+MICA_CONFIG_DIR=/srv/mica/config ./target/release/vellum-web --open-url https://mica-box.example.ts.net/
+# vellum-web: open http://127.0.0.1:7380
 ```
 
 | Flag | Environment | Meaning |
@@ -55,7 +55,7 @@ preflight checks are the window's; a print started here uses the printer's own d
 ## What it reads
 
 - **Printers** come from `printers.toml`, exactly as the window's *My printers* keeps it (the
-  shared code is `crates/mica-printers`). The file is re-read when it changes. Printers are
+  shared code is `crates/vellum-printers`). The file is re-read when it changes. Printers are
   polled only while a page is open (at the window's rates: every 2 s while printing, 10 s
   otherwise, backing off when a printer is unreachable).
 - **Cameras** are played on the server (MJPEG, snapshots, RTSP, camera-streamer WebRTC, as in
@@ -68,12 +68,12 @@ preflight checks are the window's; a print started here uses the printer's own d
 ## Secrets
 
 `printers.toml` never holds secrets, only references, and the dashboard reads them from the
-same store as the window (`mica-printers/src/secrets.rs`, see `docs/gui-printers.md`): the
+same store as the window (`vellum-printers/src/secrets.rs`, see `docs/gui-printers.md`): the
 macOS Keychain, on Linux `secrets.toml` in Mica's settings folder. That covers printer API keys
 and passwords and camera passwords (`camera_keychain`). `api_key_env` / `password_env` entries
-read an environment variable of the `mica-web` process instead.
+read an environment variable of the `vellum-web` process instead.
 
-On Linux the secrets file must belong to the user running `mica-web` and be readable by it
+On Linux the secrets file must belong to the user running `vellum-web` and be readable by it
 alone (mode 0600), as for the window: run the dashboard as the same user as Mica (the Docker
 image does). If a secret cannot be read, the printer's card says why (a missing entry, a file
 others can read, and so on) and what to do.
@@ -84,7 +84,7 @@ The dashboard has **no login**. Anyone who can reach its address can see the pri
 cameras and the library, and, with `--allow-printing`, send files to the printers. So:
 
 - By default it listens on 127.0.0.1 only. Any other address must be given with `--listen`,
-  and `mica-web` warns about it when it starts.
+  and `vellum-web` warns about it when it starts.
 - Reach it over your own network or Tailscale; never forward the port to the internet.
 - It only answers requests addressed to names a web page elsewhere cannot point at it (DNS
   rebinding): IP addresses, `localhost`, single-label names (`mica-box`, LAN or Tailscale
@@ -97,11 +97,11 @@ cameras and the library, and, with `--allow-printing`, send files to the printer
 
 ## In a container
 
-The Docker image (`docs/docker.md`) runs `mica-web` next to the streamed Mica, on port 3002,
+The Docker image (`docs/docker.md`) runs `vellum-web` next to the streamed Mica, on port 3002,
 as Mica's user with Mica's settings folder, read-only unless `MICA_WEB_ALLOW_PRINTING=1`, with
 **Open in Mica** pointing to port 3001 (HTTPS) of the same host.
 
-`mica-web` needs no display or GPU. On Linux, `mica-camera` decodes H.264 (RTSP and WebRTC
+`vellum-web` needs no display or GPU. On Linux, `vellum-camera` decodes H.264 (RTSP and WebRTC
 cameras) with GStreamer: building needs `libgstreamer1.0-dev` and
 `libgstreamer-plugins-base1.0-dev`; at run time the GStreamer libraries and an H.264 decoder
 plugin. MJPEG and snapshot cameras need neither.
@@ -125,9 +125,9 @@ The page uses these; they are not a stable public API.
 
 ## Why a separate binary
 
-`mica-web` is its own crate and binary rather than a `mica serve` subcommand: the CLI stays
+`vellum-web` is its own crate and binary rather than a `mica serve` subcommand: the CLI stays
 free of the camera stack (RTSP, WebRTC, video decoding) and the library index, and the
 server never links the window's GPU and windowing crates (eframe, wgpu). It shares the
-printer list, secrets, camera choice and polling with the window through `mica-printers`, the
-printer connections through `mica-printhost`, the cameras through `mica-camera` and the
-library through `mica-library`.
+printer list, secrets, camera choice and polling with the window through `vellum-printers`, the
+printer connections through `vellum-printhost`, the cameras through `vellum-camera` and the
+library through `vellum-library`.

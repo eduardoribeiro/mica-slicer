@@ -5,7 +5,7 @@ plate that uses more than one tool shows its prime tower (Snapmaker / Orca namin
 (Prusa naming) as a translucent box of its real footprint and height, with the brim, cone and
 U1 ribs as a flat slab under it. The box is selected, dragged, nudged and turned like an object,
 its position is kept **per plate**, saved into projects and used by the slice. Code:
-`crates/mica-core/src/wipe_tower/estimate.rs` (size), `crates/mica-gui/src/tower.rs`
+`crates/vellum-core/src/wipe_tower/estimate.rs` (size), `crates/vellum-gui/src/tower.rs`
 (placement, clamping, overlap, free spot, picking, the `App` side), `panels/tower.rs` (card and
 sidebar scope), and the viewport / object list / arrange hooks.
 
@@ -93,14 +93,14 @@ The cat's estimate before slicing says 48.85 mm tall (the tallest cat); the exac
 slice is 36.25 mm (the last tool change), the same 35 × 13.5 mm body and the same footprint.
 The U1 profile's `0.20 Standard` / `Snapmaker PLA @U1` / High Temp Plate CLI job and the
 GUI's project-settings job agree on the footprint; the GUI uses the project's own settings.
-`mica-gui::tower::sliced_tower_stands_where_the_box_was_drawn` checks the same thing in the
+`vellum-gui::tower::sliced_tower_stands_where_the_box_was_drawn` checks the same thing in the
 test suite: the sliced job's `Finished.tower` has the plate's placement, the estimate's width
 and footprint X extents, and replaces the estimate on the plate.
 
 ## Screenshots (`out/work/gui11-*.png`)
 
 ```sh
-B=./target/release/mica-gui; F="$MICA_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
+B=./target/release/vellum-gui; F="$MICA_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
 U1="Snapmaker U1 (0.4 nozzle)"
 $B --screenshot out/work/gui11-cat-tower.png "$F" --printer "$U1"
 $B --screenshot out/work/gui11-cat-tower-selected.png "$F" --printer "$U1" --select-tower --gizmo move
@@ -117,12 +117,12 @@ line with the drawn placement, body, height and footprint (estimated, and exact 
 
 ## Tests
 
-- `mica_core::wipe_tower::estimate`: estimate within 15 % of the exact plan (XL two and three
+- `vellum_core::wipe_tower::estimate`: estimate within 15 % of the exact plan (XL two and three
   tools, U1 four tools), the documented XL footprint (X 176.8–243.2, Y 134.5–149.7, 60 × 4.25
   body), the U1 four-tool body with ribs and brim (35 × 13.5 body, 46.89 × 28.45 footprint),
   no tower for one tool or a disabled tower, an off-bed estimate that can be translated, whole
   layers and a turned footprint.
-- `mica-gui::tower`: clamping to the bed and out of exclusion zones, overlap detection naming
+- `vellum-gui::tower`: clamping to the bed and out of exclusion zones, overlap detection naming
   the object and a free spot that clears it, picking the body and the brim (also turned),
   rotation support by tower type, and the app round: two cubes on two XL tools show a wipe
   tower; a drag is one undo entry (undo / redo), an off-bed drag clamps, typed values and

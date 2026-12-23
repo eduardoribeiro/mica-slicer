@@ -2,7 +2,7 @@
 
 Tuning a new filament from the desktop GUI, on top of the headless generators in
 [calibration.md](calibration.md). Three steps, no modal dialogs, and the user's profiles are
-not touched until a result is saved. Code: `crates/mica-gui/src/calibration.rs` (the model:
+not touched until a result is saved. Code: `crates/vellum-gui/src/calibration.rs` (the model:
 tests, defaults, the estimate, reading a result, the per-firmware setting),
 `panels/calibration.rs` (the cards and the painted pictograms), `worker.rs` (`Job::Calibration`),
 `plates.rs` (`Plate::calibration`).
@@ -61,13 +61,13 @@ mm, or the embossed temperature. The computed value appears at once with its for
 place, a system preset gets `<name> tuned`), selects it for the tool, drops any unsaved sidebar
 edit of the same key, and shows the confirmation with the next test to run. The system preset
 is never written. Orca-only keys such as `pressure_advance` are now typed when a user profile
-is applied (`mica_profiles::orca::set_option_text`) and composed per tool, so the U1's exporter
+is applied (`vellum_profiles::orca::set_option_text`) and composed per tool, so the U1's exporter
 sees them.
 
 ## Screenshots (`out/work/gui12-*.png`)
 
 ```sh
-B=./target/release/mica-gui; U1="Snapmaker U1 (0.4 nozzle)"
+B=./target/release/vellum-gui; U1="Snapmaker U1 (0.4 nozzle)"
 $B --screenshot out/work/gui12-menu.png tests/models/cube20.stl --click 233,24 --pointer 240,180
 $B --screenshot out/work/gui12-pa-tower-card.png tests/models/cube20.stl --calibrate pa-tower
 $B --screenshot out/work/gui12-flow-card.png --calibrate flow1
@@ -85,25 +85,25 @@ synchronously), `--calibrate-result V`, `--calibrate-save` (into the throwaway s
 
 ## Tests
 
-- `mica-gui::calibration`: `M572` reading and editing (the nozzle branch only, a plain command,
+- `vellum-gui::calibration`: `M572` reading and editing (the nozzle branch only, a plain command,
   no branch, no command, a commented one), defaults from the filament (every test generates),
   the estimate's plausibility, every result → setting per firmware (flow %, PA tower formula and
   clamping, PA line index, Klipper vs Buddy changes, temperature snapping and the first-layer
   offset, retraction schedule, volumetric margin), a second tool tested with its own nozzle,
   filament and current values; the saved job reads back exactly.
-- `mica-gui::panels::calibration`: the CORE One round trip (create → locked named plate with the
+- `vellum-gui::panels::calibration`: the CORE One round trip (create → locked named plate with the
   job and untouched global settings → reading → a one-key user profile inheriting the system
   preset, selected, printing with 0.042 while the preset keeps 0.036 → saving again updates the
   same profile → undo removes the plate); every card opens with an estimate; flow and
   temperature save their keys into one profile.
-- `mica-gui::worker`: the calibration job's G-code equals the engine's own export of the same
+- `vellum-gui::worker`: the calibration job's G-code equals the engine's own export of the same
   parameters, with 51 sample comments and the `M572` sweep; the binary file and preview exist.
 - `screenshot`: the new flags parse.
-- `mica-gui::save`: a calibration plate for XL tool 3 survives Save/Open in both flavours (test,
+- `vellum-gui::save`: a calibration plate for XL tool 3 survives Save/Open in both flavours (test,
   tool, parameters, samples, overrides and the typed reading); the reopened project is
-  unmodified and reads the same result. `mica-core/tests/threemf_write.rs` checks that the
+  unmodified and reads the same result. `vellum-core/tests/threemf_write.rs` checks that the
   `mica_` plate key is only in `Metadata/mica.json`.
-- `mica-gui::regressions`: a U1 temperature tower for tool 2's PETG prints on T1 alone and
+- `vellum-gui::regressions`: a U1 temperature tower for tool 2's PETG prints on T1 alone and
   validates against the plate's configuration.
 
 ## Saving calibration plates in a project

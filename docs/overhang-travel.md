@@ -8,10 +8,10 @@ merged branch; it adds external multi-object routing and records the remaining f
 
 ## API and CLI
 
-- `mica_core::toolpath::ExtrusionPath::overhang` is an optional boxed array of 16-byte
+- `vellum_core::toolpath::ExtrusionPath::overhang` is an optional boxed array of 16-byte
   `OverhangSection` records. Each record ends at a point index and carries start/end support
   distance and curl proximity. Ordinary constructors initialize it to `None`.
-- `mica_gcode::overhang::OverhangProcessor::process` annotates paths in output order, retaining
+- `vellum_gcode::overhang::OverhangProcessor::process` annotates paths in output order, retaining
   only the preceding object's boundary and external extrusion/curl lines. Support-only layers
   do not advance that history. Supplied annotations are preserved. Export invokes it across
   its existing 32-layer batches. Missing outlines leave paths unannotated.
@@ -29,7 +29,7 @@ No new CLI syntax or dependencies. Existing `--set` options are now effective:
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 ./target/release/mica slice tests/models/3DBenchy.stl -o /tmp/benchy.gcode \
   --set enable_dynamic_overhang_speeds=1 \
   --set enable_dynamic_fan_speeds=1 \

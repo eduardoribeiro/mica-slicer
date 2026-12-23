@@ -137,5 +137,5 @@ Klipper selects those slots.
   validator (0 errors).
 
 In a restricted build environment (no loopback sockets, no file-system events), the socket tests
-of `mica-camera` and `mica-update` and the file-event test of `mica-library` cannot pass; all
+of `vellum-camera` and `vellum-update` and the file-event test of `vellum-library` cannot pass; all
 G-code and profile tests pass.

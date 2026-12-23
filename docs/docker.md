@@ -8,7 +8,7 @@ desktop app, not a separate web version. Next to it runs Mica's **web dashboard*
 (`docs/web-dashboard.md`) on port 3002: a light page for a phone with the printers' status,
 their cameras and the library.
 
-Files: `crates/mica-gui/packaging/docker/` (`Dockerfile`, `compose.yaml`, the Unraid template
+Files: `crates/vellum-gui/packaging/docker/` (`Dockerfile`, `compose.yaml`, the Unraid template
 `unraid/mica-slicer.xml`); the published image is built by `.github/workflows/docker.yml`.
 
 ## The published image
@@ -37,9 +37,9 @@ trusts, put a reverse proxy in front of 3001, such as `tailscale serve` or Traef
 From the repository root:
 
 ```sh
-docker compose -f crates/mica-gui/packaging/docker/compose.yaml up -d --build
+docker compose -f crates/vellum-gui/packaging/docker/compose.yaml up -d --build
 # or
-docker build -f crates/mica-gui/packaging/docker/Dockerfile -t mica-slicer .
+docker build -f crates/vellum-gui/packaging/docker/Dockerfile -t mica-slicer .
 ```
 
 The image builds for the machine it is built on (x86-64 or arm64). The build compiles Mica
@@ -49,7 +49,7 @@ from this checkout and fetches the pinned OrcaSlicer profiles
 ## Unraid
 
 Add the template from
-`https://raw.githubusercontent.com/steenfeldt/mica-slicer/main/crates/mica-gui/packaging/docker/unraid/mica-slicer.xml`
+`https://raw.githubusercontent.com/steenfeldt/mica-slicer/main/crates/vellum-gui/packaging/docker/unraid/mica-slicer.xml`
 (Docker › Add Container › Template repositories, or save it to
 `/boot/config/plugins/dockerMan/templates-user/`). It uses the published image, the host's
 network (Mica on 3001, the dashboard on 3002), `/mnt/user/appdata/mica-slicer` for
@@ -84,7 +84,7 @@ Mica's file dialogs show the container's folders.
 
 ## The web dashboard (port 3002)
 
-The image runs `mica-web` as a second service (an s6-rc service, `svc-mica-web`, beside
+The image runs `vellum-web` as a second service (an s6-rc service, `svc-vellum-web`, beside
 Selkies' own), as the same user as Mica (`abc`) and with the same home (`/config`). So it
 reads the same `printers.toml`, the same printer secrets file (which only that user may read)
 and the same library index; it never writes any of them. Inside the container it listens on

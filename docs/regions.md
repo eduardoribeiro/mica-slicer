@@ -6,7 +6,7 @@ embedded project presets are retained by the importer but are not loaded as prof
 
 ## API and configuration precedence
 
-`mica_core::regions::{RegionModel, Volume, HeightRange}` describes an instance's volumes in bed
+`vellum_core::regions::{RegionModel, Volume, HeightRange}` describes an instance's volumes in bed
 coordinates with sparse canonical `Config` patches. `PrintObject::prepare_regions` prepares one
 instance from its combined model mesh, region model, base configuration and object tool assignments.
 The combined mesh supplies bounds and mesh-dependent infill/seam context; slice booleans use the
@@ -16,7 +16,7 @@ Precedence is base profiles → object → height range → model part → inter
 order. A modifier inherits the configuration of each region it intersects, so overlapping modifiers
 accumulate settings and the later value wins. `extruder` resets perimeter, sparse and solid tool
 defaults; explicit role tool keys in the same patch take precedence. Existing one-based CLI tool
-selection remains supported. Orca metadata uses `mica_profiles::orca::mapping::map_metadata`, which
+selection remains supported. Orca metadata uses `vellum_profiles::orca::mapping::map_metadata`, which
 shares the preset key translations but starts from an empty configuration. It must not inject preset
 defaults into a sparse object/part patch.
 
@@ -139,7 +139,7 @@ modifiers relevant to regions.
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 python3 scripts/make-regions-oracle.py /tmp/mica-regions-oracle
 out/ref/PrusaSlicer-2.9.6.app/Contents/MacOS/PrusaSlicer \
   --datadir out/ref/datadir \

@@ -1,6 +1,6 @@
 # Printer connections
 
-`mica-printhost` is a blocking library with no GUI, persistence, background polling or real-printer
+`vellum-printhost` is a blocking library with no GUI, persistence, background polling or real-printer
 tests. The caller supplies a `PrinterConfig`, `Credentials` and `Timeouts`, then calls `connect` to
 obtain a `Box<dyn PrinterHost>`. Concrete `PrusaLink`, `PrusaConnect`, `Moonraker` and `SnapmakerU1` constructors are
 also public. Run calls on a worker thread in the future GUI.
@@ -231,7 +231,7 @@ is available to API callers; the CLI does not infer it from arbitrary custom G-c
 
 ## Automated and manual verification
 
-`cargo test --offline -p mica-printhost` uses original realistic responses and a local std
+`cargo test --offline -p vellum-printhost` uses original realistic responses and a local std
 `TcpListener` server with exact request-body/header assertions. If the operating system
 denies a loopback bind, the **same assertions** run through a test-only in-process ureq byte
 transport. It exercises the actual HTTP encoder/decoder, digest, streaming and configured timeout
@@ -300,7 +300,7 @@ only a requested start sends `print=true`. A returned `print_started=true` confi
 Mica accepts both a direct upload receipt and a `result` envelope and does not issue a second
 start request. The public Rust API, diagnostics and warning order stay unchanged.
 
-Polling in `mica-printers/src/poll.rs` (shared by the window and the web dashboard) is original Mica scheduling policy. A visible
+Polling in `vellum-printers/src/poll.rs` (shared by the window and the web dashboard) is original Mica scheduling policy. A visible
 printing or paused job refreshes every 2 seconds so the Machine view feels responsive;
 an idle card refreshes every 10 seconds to reduce unnecessary requests. A hidden running job
 keeps a 10-second watch for completion/error notifications; other hidden printers do not poll.

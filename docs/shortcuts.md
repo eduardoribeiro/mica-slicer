@@ -1,7 +1,7 @@
 # Keyboard shortcuts
 
 Mica uses OrcaSlicer's keys so the muscle memory carries over; PrusaSlicer's keys fill the gaps
-where Orca has none. Everything is defined in one table, `crates/mica-gui/src/keymap.rs`
+where Orca has none. Everything is defined in one table, `crates/vellum-gui/src/keymap.rs`
 (`BINDINGS`). That table drives the key handling, the shortcut labels in the menus and the
 **Keyboard shortcuts** window (`?`, or Help › Keyboard shortcuts).
 
@@ -224,7 +224,7 @@ free for it.
 
 ## Tests
 
-`crates/mica-gui/src/keymap.rs` tests:
+`crates/vellum-gui/src/keymap.rs` tests:
 
 - No chord is bound twice in a scope.
 - Orca's keys map to Orca's actions in Prepare, Preview, painting and the Machine view.

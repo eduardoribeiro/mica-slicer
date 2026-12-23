@@ -3,7 +3,7 @@
 # Provenance: original
 """Offline end-to-end calibration gate. Outputs live in the system temp directory.
 
-Run after cargo build --offline -p mica-cli:
+Run after cargo build --offline -p vellum-cli:
     python3 tests/calibration/check.py [target/debug/mica]
 The independent source schedule oracle is documented in docs/calibration.md.
 """

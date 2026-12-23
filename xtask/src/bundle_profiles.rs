@@ -3,14 +3,14 @@
 
 //! `cargo xtask bundle-profiles <out-dir>`: the OrcaSlicer vendor profiles a packaged Mica
 //! ships, copied from the pinned `upstream/orca` checkout into `<out-dir>/orca/` (the vendors
-//! in `mica_profiles::vendor_profiles::SHIPPED_ORCA_VENDORS`, everything they inherit from,
+//! in `vellum_profiles::vendor_profiles::SHIPPED_ORCA_VENDORS`, everything they inherit from,
 //! and their printers' bed models, textures and gallery covers), with OrcaSlicer's license
 //! and a NOTICE naming the source. `scripts/release.sh` runs it and puts the folder into each
 //! package. Prusa's profiles are never bundled (PROVENANCE.md): Mica downloads them.
 
-use mica_profiles::vendor_profiles::{SHIPPED_ORCA_VENDORS, write_orca_subset};
 use std::path::Path;
 use std::process::{Command, ExitCode};
+use vellum_profiles::vendor_profiles::{SHIPPED_ORCA_VENDORS, write_orca_subset};
 
 pub fn run(root: &Path, out: Option<&str>) -> ExitCode {
     let Some(out) = out else {

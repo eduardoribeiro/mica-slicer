@@ -34,7 +34,7 @@ section (`###` headings, `-` bullets, `**bold**`, `[links](https://…)`). That 
 
 - the **What's new** window the app shows once after updating to that version (and from
   Help › What's new…): the app bundles `CHANGELOG.md` at build time
-  (`crates/mica-gui/src/panels/whats_new.rs`);
+  (`crates/vellum-gui/src/panels/whats_new.rs`);
 - the GitHub release text (`dist/X.Y.Z/release-notes.md`);
 - the `notes` of the update manifest (`scripts/update-manifest.py --changelog`), which the
   update notification's *What's new* shows before installing.
@@ -108,7 +108,7 @@ secrets, private test models (including names inside 3MF metadata) and stray fil
 
 ## The update server: one setting
 
-`crates/mica-update/src/lib.rs`: `UPDATE_BASE_URL = "https://micaslicer.com/updates"` and
+`crates/vellum-update/src/lib.rs`: `UPDATE_BASE_URL = "https://micaslicer.com/updates"` and
 `CHANNEL = "alpha"`. The app reads `<base>/<channel>/latest.json`; the release script reads the
 same two constants (and writes the manifest to the matching path under the website
 repository's `site/`), so they are
@@ -120,7 +120,7 @@ tests); signatures are still checked against the trusted keys compiled into the 
 ## Identity (decide before the first tester build)
 
 - **Bundle identifier: `com.micaslicer.app`** (`[package.metadata.packager]` in
-  `crates/mica-gui/Cargo.toml`), on the micaslicer.com domain. Never change it after testers
+  `crates/vellum-gui/Cargo.toml`), on the micaslicer.com domain. Never change it after testers
   installed a build: macOS would see a different app, and updates, Keychain items (printer
   passwords are stored per app) and file associations would not carry over.
 - **Update signing keys** (step 3): every build trusts a small list of public keys: the main
@@ -130,11 +130,11 @@ tests); signatures are still checked against the trusted keys compiled into the 
 ## Vendor profiles in the packages
 
 `scripts/release.sh` first runs `cargo xtask bundle-profiles target/bundled-profiles`: the
-OrcaSlicer vendors in `SHIPPED_ORCA_VENDORS` (`crates/mica-profiles/src/vendor_profiles.rs`, the
+OrcaSlicer vendors in `SHIPPED_ORCA_VENDORS` (`crates/vellum-profiles/src/vendor_profiles.rs`, the
 one place to change the list), everything they inherit from (`OrcaFilamentLibrary`), their bed
 models, textures and covers, OrcaSlicer's LICENSE.txt and a NOTICE, copied from the pinned
 `upstream/orca` (needs `scripts/fetch-upstream.sh orca`; refused when the checkout is not at the
-pinned commit). cargo-packager puts it into the app (`resources` in `crates/mica-gui/Cargo.toml`:
+pinned commit). cargo-packager puts it into the app (`resources` in `crates/vellum-gui/Cargo.toml`:
 macOS `Contents/Resources/profiles/orca`, Windows `<install dir>\profiles\orca`), the AppImage
 script into `usr/share/mica-slicer/profiles/orca`; the macOS build stops if it is missing. About
 24 MB (7,800 files, ~8.7 MB compressed).
@@ -143,22 +143,22 @@ Prusa profiles are never packaged (PROVENANCE.md): the app downloads the pinned 
 Prusa's profile repository on first use and checks its SHA-256 (`mica profiles fetch` on the
 command line). Moving the Prusa pin means updating `prusa::VERSION`, `BUNDLE_SHA256` and
 `vendor_profiles/prusa_assets.tsv` together. Check a package without network: `MICA_CONFIG_DIR=$(mktemp -d)
-"…/Mica Slicer.app/Contents/MacOS/mica-gui" --list-printers` lists the shipped printers and says
+"…/Mica Slicer.app/Contents/MacOS/vellum-gui" --list-printers` lists the shipped printers and says
 the Prusa profiles still need downloading.
 
 ## H.264 and OpenH264
 
 Packaged builds contain **no OpenH264 code** (H.264 patent licensing covers only Cisco's own
 prebuilt binaries, not builds from source). H.264 camera video is decoded by the operating
-system (`crates/mica-videodec`: VideoToolbox on macOS, Media Foundation on Windows, the
+system (`crates/vellum-videodec`: VideoToolbox on macOS, Media Foundation on Windows, the
 distribution's GStreamer on Linux). OpenH264 is only a development alternative behind the
-cargo feature `openh264` (`mica-videodec` / `mica-camera`, forwarded by `mica-gui`), **off by
-default**; `cargo run -p mica-gui --features openh264` turns it on. The release script never
+cargo feature `openh264` (`vellum-videodec` / `vellum-camera`, forwarded by `vellum-gui`), **off by
+default**; `cargo run -p vellum-gui --features openh264` turns it on. The release script never
 passes `--features` and fails if a built binary contains OpenH264 symbols.
 
 ## Linux: GStreamer and the AppImage
 
-`mica-videodec` links GStreamer core and gst-plugins-base (app, video) dynamically. So:
+`vellum-videodec` links GStreamer core and gst-plugins-base (app, video) dynamically. So:
 
 - The Linux binary is built in an **Ubuntu 22.04 container** (`scripts/linux-appimage.sh`,
   started by the release script) against Ubuntu's GStreamer 1.20 rather than cross-built
@@ -172,7 +172,7 @@ passes `--features` and fails if a built binary contains OpenH264 symbols.
   were built for; bundling the core unconditionally would break those plugins on newer
   distributions. Without GStreamer, Mica still starts and an H.264 camera says it needs
   GStreamer with an H.264 decoder; MJPEG and snapshot cameras work either way.
-- Cleaner long-term alternative: load GStreamer at run time (dlopen) in `mica-videodec`;
+- Cleaner long-term alternative: load GStreamer at run time (dlopen) in `vellum-videodec`;
   then the AppImage would need no fallback libraries.
 
 ## The macOS disk image
@@ -186,10 +186,10 @@ named "Mica Slicer".
 - **Built with [dmgbuild](https://github.com/dmgbuild/dmgbuild)** (MIT), which writes the
   window layout into the image's `.DS_Store` directly: no AppleScript or Finder automation, so
   it works without a GUI session or permission prompts and gives the same layout every run.
-  Its settings are `crates/mica-gui/packaging/macos/dmg/settings.py` (window 640 × 420 pt of
+  Its settings are `crates/vellum-gui/packaging/macos/dmg/settings.py` (window 640 × 420 pt of
   content, icon centers at (160, 175) and (480, 175), 13 pt labels).
 - **Pinned:** dmgbuild 1.6.7 with ds-store 1.3.3 and mac-alias 2.2.3, by version and sha256 in
-  `crates/mica-gui/packaging/macos/dmg/requirements.txt` (wheels only). The script installs
+  `crates/vellum-gui/packaging/macos/dmg/requirements.txt` (wheels only). The script installs
   them into a private virtual environment under `~/Library/Caches/mica-release/dmgbuild-<hash
   of the requirements file>/` (`MICA_RELEASE_CACHE` overrides the folder) and rebuilds it when
   the pins change; never into the system or user Python. To update: new versions and wheel
@@ -211,8 +211,8 @@ named "Mica Slicer".
   whatever the background. Each label sits on a mid-violet plate dark enough for white and
   light enough for black text (about 4.4:1 and 4.8:1 contrast); keep that if the design
   changes.
-- **Regenerate** after editing an SVG: `crates/mica-gui/packaging/macos/dmg/render.sh`
-  (headless Google Chrome, IBM Plex Sans from `crates/mica-gui/assets/fonts`). With `--mock
+- **Regenerate** after editing an SVG: `crates/vellum-gui/packaging/macos/dmg/render.sh`
+  (headless Google Chrome, IBM Plex Sans from `crates/vellum-gui/assets/fonts`). With `--mock
   DIR` it also writes a mock of the mounted window per variant (title bar, the real app icon,
   the system Applications folder icon, Finder-style labels) for comparing designs.
 - Finder's path bar and status bar are global Finder settings (View menu): someone who has
@@ -240,18 +240,18 @@ scripts/release.sh --dry-run --platforms windows --profile fast   # ~8 min
   likewise: `AppRun --list-printers` uses the bundled fallback GStreamer (no unresolved
   libraries), finds the shipped Orca profiles in `usr/share/mica-slicer/profiles/orca` (79
   printers, all U1 variants) and says the Prusa profiles are not downloaded yet; a Linux
-  `mica` CLI copied next to `usr/bin/mica-gui` slices the U1 cube to the reference
+  `mica` CLI copied next to `usr/bin/vellum-gui` slices the U1 cube to the reference
   `d86e39a8`; with the pinned Prusa bundle placed in the default settings folder
   (`~/.config/mica-slicer/vendor-profiles/PrusaResearch/2.5.12.ini`, `$HOME` with spaces)
   the CORE One cube gives the reference `d833d655`. The window itself was not opened (no
   display in the container).
-- **Windows** (`MicaSlicer_<v>_x64-setup.exe`, ~28 MB; `mica-gui.exe` ~70 MB). The installer
-  (per user, `%LOCALAPPDATA%\Mica Slicer`) holds `mica-gui.exe` and `profiles\orca` with all
+- **Windows** (`MicaSlicer_<v>_x64-setup.exe`, ~28 MB; `vellum-gui.exe` ~70 MB). The installer
+  (per user, `%LOCALAPPDATA%\Mica Slicer`) holds `vellum-gui.exe` and `profiles\orca` with all
   8,515 files (listed with `7z l`, e.g. from Ubuntu's `7zip` package in a container). The C
   runtime is linked statically (`+crt-static`): the first build imported `VCRUNTIME140.dll`,
   which the installer does not ship and a fresh Windows may lack; the script now fails if the
   exe imports the Visual C++ runtime. The exe finds `profiles` next to itself
-  (`mica_profiles::vendor_profiles::bundled_root`, unit-tested for each package layout under
+  (`vellum_profiles::vendor_profiles::bundled_root`, unit-tested for each package layout under
   a path with spaces and non-ASCII letters). **Not run on Windows yet** (no Windows machine
   or wine here): install, first start, window, profile list, slicing, the updater and the
   uninstaller still need a real Windows check.
@@ -324,7 +324,7 @@ None of these secrets ever goes into the repository; the script reads them at ru
 3. Before releasing: `export MICA_SIGN_IDENTITY="Developer ID Application: <Your Name> (TEAMID)"`.
 
 The script signs with the hardened runtime (`--options runtime`), a secure timestamp and
-`crates/mica-gui/packaging/macos/entitlements.plist` (no sandbox; see the comments there).
+`crates/vellum-gui/packaging/macos/entitlements.plist` (no sandbox; see the comments there).
 
 ### 2. Notarization credentials
 
@@ -346,13 +346,13 @@ The script signs with the hardened runtime (`--options runtime`), a secure times
    ```sh
    t=$(mktemp -d)
    chmod 700 "$t"
-   cargo packager signer generate --path "$t/mica-update-main.key"
-   cargo packager signer generate --path "$t/mica-update-backup.key"
+   cargo packager signer generate --path "$t/vellum-update-main.key"
+   cargo packager signer generate --path "$t/vellum-update-backup.key"
    ```
    Choose strong passwords. Each command writes a private `.key` file and a public
    `.key.pub` file (both base64 single lines).
-2. Put **both public lines** below the comments in `crates/mica-update/update-key.pub`:
-   `mica-update-main.key.pub` first, then `mica-update-backup.key.pub`. Commit the public
+2. Put **both public lines** below the comments in `crates/vellum-update/update-key.pub`:
+   `vellum-update-main.key.pub` first, then `vellum-update-backup.key.pub`. Commit the public
    list. Every build trusts any key on its embedded list. Never put private keys in this file
    or anywhere in the repository.
 3. Store the backup private key and its password in a separate **password-manager vault
@@ -362,15 +362,15 @@ The script signs with the hardened runtime (`--options runtime`), a secure times
    temporary directory after confirming the vault items and public lines:
    ```sh
    mkdir -p ~/.mica-release && chmod 700 ~/.mica-release
-   mv "$t/mica-update-main.key" ~/.mica-release/mica-update.key
-   chmod 600 ~/.mica-release/mica-update.key
+   mv "$t/vellum-update-main.key" ~/.mica-release/vellum-update.key
+   chmod 600 ~/.mica-release/vellum-update.key
    rm -r "$t"
    ```
    Store the main key's password in the Keychain so the script can read it at run time:
    ```sh
-   security add-generic-password -a "$USER" -s mica-update-key -w
+   security add-generic-password -a "$USER" -s vellum-update-key -w
    ```
-4. Before releasing: `export CARGO_PACKAGER_SIGN_PRIVATE_KEY=~/.mica-release/mica-update.key`
+4. Before releasing: `export CARGO_PACKAGER_SIGN_PRIVATE_KEY=~/.mica-release/vellum-update.key`
    (the password comes from the Keychain item, or `CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD`).
    The script signs with whichever private key this variable names. After signing it reports
    the matching trusted public key's short SHA-256 fingerprint, using the minisign key ID
@@ -434,7 +434,7 @@ update signature is made.
 ## The in-app updater
 
 - **Check for updates…** sits in the Mica application menu on macOS and in **Help** on
-  Windows/Linux (one menu description, `crates/mica-gui/src/menu/mod.rs`).
+  Windows/Linux (one menu description, `crates/vellum-gui/src/menu/mod.rs`).
 - A quiet check runs at start at most once a day (Settings › Files › *Check for
   Mica updates*, default on).
 - A newer version shows a notification "Mica Slicer 0.x is available" with *What's new*
@@ -461,7 +461,7 @@ update signature is made.
 
 The manifest and signature format is cargo-packager-updater's (`latest.json` with a
 `platforms` map, base64 minisign signatures), so cargo-packager's signer and docs apply. The
-client itself is Mica's (`crates/mica-update`, on `ureq` and `minisign-verify`) instead of
+client itself is Mica's (`crates/vellum-update`, on `ureq` and `minisign-verify`) instead of
 the `cargo-packager-updater` crate, because that crate pulls in a second HTTP stack (reqwest,
 hyper, tokio, quinn, ~60 crates), ends the process with `std::process::exit` during a Windows
 install (no chance to save), panics if the installer cannot start, and on macOS would
@@ -469,7 +469,7 @@ replace the executable's parent folder when not run from an `.app` bundle.
 
 ## Testing the updater locally
 
-`cargo test -p mica-update` runs the end-to-end test on loopback: throwaway keys made in
+`cargo test -p vellum-update` runs the end-to-end test on loopback: throwaway keys made in
 memory, a manifest and package behind redirects (including GitHub's redirect to another host,
 with the size limits and time limits still applied), check, download, verify, and refusal of a
 tampered package, a package signed with an unrelated third key, a garbled or swapped signature,
@@ -504,7 +504,7 @@ MICA_RELEASE_ASSET_BASE=http://127.0.0.1:8000 \
 - Windows: cargo-packager's NSIS template closes a running Mica before installing (its
   `/P` passive mode); the updater runs the installer only after Mica has quit.
 - Windows N/KN editions without the Media Feature Pack lack `mfplat.dll`, which
-  `mica-gui.exe` imports directly (Media Foundation, for H.264 cameras): Mica would not start
+  `vellum-gui.exe` imports directly (Media Foundation, for H.264 cameras): Mica would not start
   there. Delay-loading it (`/DELAYLOAD:mfplat.dll`) and treating a failed load as "no H.264
   decoder" would fix that; untested so far.
 - appimagetool 1.9.0 downloads its AppImage runtime from the `continuous` release of

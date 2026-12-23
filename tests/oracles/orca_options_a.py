@@ -96,7 +96,7 @@ def prepare(out):
             model,overrides=cases[name]
             cases[name+'-off']=(model,overrides | {key:'0'})
     commands=[]
-    mica=ROOT/'target/release/mica'
+    mica=ROOT/'target/release/vellum'
     for name,(model,overrides) in cases.items():
         case=out/name;case.mkdir(exist_ok=True)
         for file,settings in [('machine',machine),('process',process|overrides),('filament',filament | {k:[v] for k,v in overrides.items() if k=='slow_down_for_layer_cooling'})]:

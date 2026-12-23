@@ -4,7 +4,7 @@
 """ColorMix CLI oracle: six generated XL 5T projects, 100 layers each, no user models.
 Reference outputs/config and Mica's settings directory live in the system temporary directory.
 Usage: python3 tests/oracles/colormix.py [--output TEMP_DIRECTORY] [--reference PRUSASLICER]
-Build the release mica-cli first. No packages beyond Python's standard library are needed.
+Build the release vellum-cli first. No packages beyond Python's standard library are needed.
 """
 import argparse
 import importlib.util
@@ -65,7 +65,7 @@ def main():
         (out / 'xl.ini').write_text(ini)
         embedded = ''.join('; ' + line + '\n' for line in ini.splitlines() if line and not line.startswith('#'))
         colormix.generate(out, embedded)
-        binary = ROOT / 'target/release/mica'
+        binary = ROOT / 'target/release/vellum'
         profiles = json.loads((ROOT / 'tests/corpus/manifest.json').read_text())['printers']['xl']
         results = {}
         for case in colormix.CASES:

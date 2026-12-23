@@ -15,15 +15,15 @@ Before this change Mica chose the engine for each feature in one of two ways:
 
 So a Klipper printer with a Prusa-style profile got an untested mix. On the CORE One and the XL,
 merely setting an Orca option flipped seams, supports or bridges to Orca's algorithm (settings-menu
-audit, findings 3 and 4). Every engine decision now asks one helper, `mica_core::rules::Rules::of(&config)`.
+audit, findings 3 and 4). Every engine decision now asks one helper, `vellum_core::rules::Rules::of(&config)`.
 
 ## The option
 
 | | |
 |---|---|
-| Key | `mica_slicing_rules` (`crates/mica-core/src/config/mica_options.tsv`, printer scope) |
+| Key | `mica_slicing_rules` (`crates/vellum-core/src/config/mica_options.tsv`, printer scope) |
 | Values | `prusaslicer` (the option default), `orcaslicer` |
-| Helper | `mica_core::rules::Rules::of`, `crates/mica-core/src/rules.rs` |
+| Helper | `vellum_core::rules::Rules::of`, `crates/vellum-core/src/rules.rs` |
 | Companion | `mica_orca_values` = `orca_profile` (default) \| `orca_defaults`: where Orca-only values come from (see below) |
 
 **Default by profile origin:**
@@ -31,9 +31,9 @@ audit, findings 3 and 4). Every engine decision now asks one helper, `mica_core:
 | Profile | Rules | Where |
 |---|---|---|
 | Prusa bundle printer | PrusaSlicer | the option default (`Config::defaults`) |
-| Orca vendor profile (Snapmaker, RatRig, Orca's own Prusa profiles, …) | OrcaSlicer | `mica_profiles::orca::map_config` |
-| Custom printer (user printer preset with no system parent) | OrcaSlicer | `mica_profiles::prusa::Bundle::full_config` |
-| Orca project / Prusa project | the project's dialect, unless it records its own choice | `ProjectSettings::default_rules` (`crates/mica-profiles/src/project.rs`) |
+| Orca vendor profile (Snapmaker, RatRig, Orca's own Prusa profiles, …) | OrcaSlicer | `vellum_profiles::orca::map_config` |
+| Custom printer (user printer preset with no system parent) | OrcaSlicer | `vellum_profiles::prusa::Bundle::full_config` |
+| Orca project / Prusa project | the project's dialect, unless it records its own choice | `ProjectSettings::default_rules` (`crates/vellum-profiles/src/project.rs`) |
 
 A config without the key, such as a hand-built test config, follows PrusaSlicer.
 
@@ -55,7 +55,7 @@ A config without the key, such as a hand-built test config, follows PrusaSlicer.
 
 ## Filling in the other engine's settings
 
-`crates/mica-profiles/src/rules_fill.rs`:
+`crates/vellum-profiles/src/rules_fill.rs`:
 
 - **Orca rules on a PrusaSlicer profile.** Options PrusaSlicer has no equivalent for are filled in.
   These are Orca's own keys (Z-hop type, Orca's scarf extras, Orca's bridge density, …; not the merged
@@ -71,7 +71,7 @@ A config without the key, such as a hand-built test config, follows PrusaSlicer.
     PrusaSlicer option (`outer_wall_speed`, `nozzle_temperature`, …), keep the Prusa value.
   - **Filament overrides.** Orca's filament overrides of a filled option (`filament_z_hop_types`)
     are left unset (`nil`), so the printer value applies.
-  - **Where it runs.** The CLI (`mica_cli` `apply_slicing_rules`) and the GUI (`App::recompute_config`)
+  - **Where it runs.** The CLI (`vellum_cli` `apply_slicing_rules`) and the GUI (`App::recompute_config`)
     run the same fill, so their G-code stays identical.
   - **Reporting.** The CLI prints a note naming the source, e.g. "367 Orca-only settings from
     OrcaSlicer's profiles Prusa CORE One HF 0.4 nozzle / 0.20mm SPEED @CORE One HF 0.4 /
@@ -100,72 +100,72 @@ printers' profiles come from Orca, and Orca rules mean Orca's variable set.
 
 | # | Site | Old test | Now |
 |---|---|---|---|
-| 1 | `crates/mica-core/src/layer_profile.rs:70` | `initial_layer_print_height` present | Orca's tool-index rule for layer heights |
-| 2 | `crates/mica-core/src/resolve.rs:329` | `initial_layer_print_height` present | complete layer heights |
-| 3 | `crates/mica-core/src/resolve.rs:390` | `support_remove_small_overhang` present | Orca support semantics (audit finding 3) |
-| 4 | `crates/mica-core/src/resolve.rs:445` | `min_width_top_surface` present | Orca's top-surface wall extension |
-| 5 | `crates/mica-core/src/resolve.rs:466` | `bridge_density` present | Orca bridge style (audit finding 3) |
-| 6 | `crates/mica-core/src/resolve.rs:516` | `top_bottom_infill_wall_overlap` present | Orca's top/bottom infill-wall overlap (25% if unset) |
-| 7 | `crates/mica-core/src/sequential.rs:50` (`orca_rules`, used at `:62`, `:102`, `print_job.rs:572`) | `initial_layer_print_height` present | Orca's sequential clearance and order |
-| 8 | `crates/mica-core/src/brim/settings.rs:124` | `initial_layer_print_height` present | Orca skirt/brim (`adhesion.orca`; also gates `infill_first` at `print.rs:1166`) |
-| 9 | `crates/mica-core/src/seam/settings.rs:189` | `seam_slope_type` present | Orca seam placer and scarf (audit finding 3); the scarf values themselves are one merged setting (`mica_core::merged`) |
-| 10 | `crates/mica-core/src/wall_options.rs:54` | `bridge_line_width` present | Orca's overhang bridge width; ignored under Prusa rules |
-| 11 | `crates/mica-gcode/src/cooling.rs:79` | `slow_down_for_layer_cooling` present | Orca CoolingBuffer (uniform slowdown, fan rules) |
-| 12 | `crates/mica-gcode/src/overhang_plan.rs:276` | same | Orca cooling slows bridges |
-| 13 | `crates/mica-gcode/src/multi.rs:470` | same (absent) | Prusa's load/unload time in the cooling estimate |
-| 14 | `crates/mica-gcode/src/orca_motion.rs:63` (`enabled`; used by `travels.rs`'s `is_orca`, `export.rs:813,1206,1571,1829`, `multi.rs:291`, `prusa_wipe.rs:103`, `export_batch.rs:103`, `wipe_tower.rs:333`) | `z_hop_types` present | Orca travel/lift/wipe/toolchange motion |
-| 15 | `crates/mica-gcode/src/extrusion_speed.rs:43` | `outer_wall_speed` present | Orca small-perimeter speed |
-| 16 | `crates/mica-gcode/src/extrusion_speed.rs:70` | `initial_layer_infill_speed` present | Orca first-layer infill speed |
-| 17 | `crates/mica-gui/src/brim_ears.rs:84` | `initial_layer_print_height` present | ear brim types offered |
-| 18 | custom G-code `Dialect`: `crates/mica-gcode/src/custom_gcode.rs:36` (`Plan::new(…, orca)`), `crates/mica-gui/src/preview/color_print.rs:21` | `klipper` | Orca counts filaments / Orca layer rule |
+| 1 | `crates/vellum-core/src/layer_profile.rs:70` | `initial_layer_print_height` present | Orca's tool-index rule for layer heights |
+| 2 | `crates/vellum-core/src/resolve.rs:329` | `initial_layer_print_height` present | complete layer heights |
+| 3 | `crates/vellum-core/src/resolve.rs:390` | `support_remove_small_overhang` present | Orca support semantics (audit finding 3) |
+| 4 | `crates/vellum-core/src/resolve.rs:445` | `min_width_top_surface` present | Orca's top-surface wall extension |
+| 5 | `crates/vellum-core/src/resolve.rs:466` | `bridge_density` present | Orca bridge style (audit finding 3) |
+| 6 | `crates/vellum-core/src/resolve.rs:516` | `top_bottom_infill_wall_overlap` present | Orca's top/bottom infill-wall overlap (25% if unset) |
+| 7 | `crates/vellum-core/src/sequential.rs:50` (`orca_rules`, used at `:62`, `:102`, `print_job.rs:572`) | `initial_layer_print_height` present | Orca's sequential clearance and order |
+| 8 | `crates/vellum-core/src/brim/settings.rs:124` | `initial_layer_print_height` present | Orca skirt/brim (`adhesion.orca`; also gates `infill_first` at `print.rs:1166`) |
+| 9 | `crates/vellum-core/src/seam/settings.rs:189` | `seam_slope_type` present | Orca seam placer and scarf (audit finding 3); the scarf values themselves are one merged setting (`vellum_core::merged`) |
+| 10 | `crates/vellum-core/src/wall_options.rs:54` | `bridge_line_width` present | Orca's overhang bridge width; ignored under Prusa rules |
+| 11 | `crates/vellum-gcode/src/cooling.rs:79` | `slow_down_for_layer_cooling` present | Orca CoolingBuffer (uniform slowdown, fan rules) |
+| 12 | `crates/vellum-gcode/src/overhang_plan.rs:276` | same | Orca cooling slows bridges |
+| 13 | `crates/vellum-gcode/src/multi.rs:470` | same (absent) | Prusa's load/unload time in the cooling estimate |
+| 14 | `crates/vellum-gcode/src/orca_motion.rs:63` (`enabled`; used by `travels.rs`'s `is_orca`, `export.rs:813,1206,1571,1829`, `multi.rs:291`, `prusa_wipe.rs:103`, `export_batch.rs:103`, `wipe_tower.rs:333`) | `z_hop_types` present | Orca travel/lift/wipe/toolchange motion |
+| 15 | `crates/vellum-gcode/src/extrusion_speed.rs:43` | `outer_wall_speed` present | Orca small-perimeter speed |
+| 16 | `crates/vellum-gcode/src/extrusion_speed.rs:70` | `initial_layer_infill_speed` present | Orca first-layer infill speed |
+| 17 | `crates/vellum-gui/src/brim_ears.rs:84` | `initial_layer_print_height` present | ear brim types offered |
+| 18 | custom G-code `Dialect`: `crates/vellum-gcode/src/custom_gcode.rs:36` (`Plan::new(…, orca)`), `crates/vellum-gui/src/preview/color_print.rs:21` | `klipper` | Orca counts filaments / Orca layer rule |
 
 ### Former `gcode_flavor == "klipper"` checks
 
 | Site | Class | Decision |
 |---|---|---|
-| `crates/mica-core/src/wipe_tower/mod.rs:98` | **engine** | Orca WipeTower2 vs Prusa tower |
-| `crates/mica-gcode/src/travels.rs:58` | **engine** | Prusa ramping lift off under Orca rules (Z-hop type decides) |
-| `crates/mica-gcode/src/writer.rs:162` | **engine** | Prusa CoolingBuffer feed-rate rules: a retraction's repeated F and a zero-length layer arrival at the current F are dropped, each layer starts without a current F; travels use `XYZ_EPSILON` and truncated scaled Z |
-| `crates/mica-gcode/src/travels.rs:85` | **engine** | Prusa elevated travels on scaled points with Marlin 2's parabola blend (`get_smoothing_params` keeps the firmware check: only `marlin2` blends) |
-| `crates/mica-gcode/src/multi.rs:240` | **engine** | Prusa runs the toolchange template at startup |
-| `crates/mica-gcode/src/multi.rs:393` | **engine** | Prusa CoolingBuffer re-emits the fan after a toolchange |
-| `crates/mica-gcode/src/multi.rs:433` | **engine** | Prusa OozePrevention waits after a toolchange |
-| `crates/mica-gcode/src/export.rs:361` | **engine** | Orca `bed_temperature_formula` vs Prusa `bed_temperature_extruder` |
-| `crates/mica-gcode/src/export.rs:580` | **engine** | Prusa autoemit of temperatures around the start G-code |
-| `crates/mica-gcode/src/export.rs:662` | **engine** | Prusa ooze-prevention wait after start |
-| `crates/mica-gcode/src/export.rs:677` | **engine** | Orca: explicit `T<n>`, fan reset and aux fan after start |
-| `crates/mica-gcode/src/export.rs:784` | **engine** | Orca `initial_layer_travel_speed` |
-| `crates/mica-gcode/src/export.rs:825,851` (`sequential.rs`) | **engine** | Orca/Prusa move to the next object, first-layer temperatures |
-| `crates/mica-gcode/src/export.rs:1109` | **engine** | Prusa CoolingBuffer times custom G-code |
-| `crates/mica-gcode/src/export.rs:1159,1314` | **engine** | fan before (Prusa) / after (Orca, `;_SET_FAN_SPEED_CHANGING_LAYER`) the layer change |
-| `crates/mica-gcode/src/export.rs:1172-1177,1229-1234` | **engine** | Orca runs the layer templates on layer 1, with `max_layer_z` incl. the current layer |
-| `crates/mica-gcode/src/export.rs:1195` | **engine** | Prusa starts the layer's first label before the layer-change retraction |
-| `crates/mica-gcode/src/export.rs:1298,1326-1345` | **engine** | Prusa vs Orca placement of per-layer custom G-code; Orca aux fan and first-layer accel |
-| `crates/mica-gcode/src/export.rs:1381` | **engine** | Prusa "move after unknown position" after a toolchange |
-| `crates/mica-gcode/src/export.rs:1446` | **engine** | Orca opens the label at once |
-| `crates/mica-gcode/src/export.rs:1589,1683` | **engine** | Orca travel/role acceleration + jerk vs Prusa `M204` (the writer emits per flavor) |
-| `crates/mica-gcode/src/export.rs:1609` | **engine** | Prusa short-travel acceleration onto external perimeters |
-| `crates/mica-gcode/src/export.rs:1624` | **engine** | Orca descends in the move to a sequential object |
-| `crates/mica-gcode/src/export.rs:1743,1774` | **engine** | Prusa resets the default acceleration after paths/layers |
-| `crates/mica-gcode/src/export.rs:1803-1804` | **engine** | label kept across layers (Prusa) / closed per layer (Orca) |
-| `crates/mica-gcode/src/export.rs:1840` | **engine** | end: Orca fan off + aux fan vs Prusa `M107` |
-| `crates/mica-gui/src/tower.rs:75,495`, `crates/mica-gui/src/panels/tower.rs:192` | **engine** | tower kind, name and options in the GUI |
-| `crates/mica-gcode/src/export.rs:456,473,488,643,1873,1883` | templates | Orca variables, `orca::run`, layer var −1 at start, current extruder per filament end |
-| `crates/mica-gcode/src/export.rs:413` | firmware | Klipper needs relative E |
-| `crates/mica-gcode/src/export.rs:434,1224,1347,1837` | firmware | EXCLUDE_OBJECT define/start/end |
-| `crates/mica-gcode/src/export.rs:502,559,629,1888` | firmware | Klipper file layout (HEADER/EXECUTABLE blocks, `G90/G21`) |
-| `crates/mica-gcode/src/export.rs:540`, `thumbnails/mod.rs:145` | firmware | thumbnail block format and camera |
-| `crates/mica-gcode/src/export.rs:670` | firmware | `SET_PRESSURE_ADVANCE` at start |
-| `crates/mica-gcode/src/export.rs:1165-1166,1696` | firmware | Klipper hosts' comment formats (`;Z:` decimals, Orca `;TYPE:` names) |
-| `crates/mica-gcode/src/export.rs:1777,1893` | firmware | M486 labels, `objects_info` (Prusa firmware) |
-| `crates/mica-gcode/src/multi.rs:174,188,199,222` | firmware | EXCLUDE_OBJECT vs M486 labels |
-| `crates/mica-gcode/src/multi.rs:448`, `orca_toolchange.rs:181`, `calib.rs:124,287,308`, `writer.rs:275` | firmware | `SET_PRESSURE_ADVANCE` vs `M572` |
-| `crates/mica-gcode/src/writer.rs:397,415` | firmware | `SET_VELOCITY_LIMIT` vs `M204/M205` |
-| `crates/mica-gcode/src/smooth_path.rs:40` | firmware | Klipper's G2/G3 parser has no `R` |
-| `crates/mica-gcode/src/export.rs:199` (`machine_envelope`) | firmware | `M201`… only for Marlin 2 |
-| `crates/mica-gcode/src/time_estimate/mod.rs:206,778`, `planner.rs` | firmware | the estimator models the firmware (junction deviation, silent mode, M73 format) |
-| `crates/mica-gcode/src/validate.rs:139` | firmware | validator dialect |
-| `crates/mica-gui/src/preview/layer_gcode.rs:125` | firmware | Klipper has no M600: "Change filament" pause |
+| `crates/vellum-core/src/wipe_tower/mod.rs:98` | **engine** | Orca WipeTower2 vs Prusa tower |
+| `crates/vellum-gcode/src/travels.rs:58` | **engine** | Prusa ramping lift off under Orca rules (Z-hop type decides) |
+| `crates/vellum-gcode/src/writer.rs:162` | **engine** | Prusa CoolingBuffer feed-rate rules: a retraction's repeated F and a zero-length layer arrival at the current F are dropped, each layer starts without a current F; travels use `XYZ_EPSILON` and truncated scaled Z |
+| `crates/vellum-gcode/src/travels.rs:85` | **engine** | Prusa elevated travels on scaled points with Marlin 2's parabola blend (`get_smoothing_params` keeps the firmware check: only `marlin2` blends) |
+| `crates/vellum-gcode/src/multi.rs:240` | **engine** | Prusa runs the toolchange template at startup |
+| `crates/vellum-gcode/src/multi.rs:393` | **engine** | Prusa CoolingBuffer re-emits the fan after a toolchange |
+| `crates/vellum-gcode/src/multi.rs:433` | **engine** | Prusa OozePrevention waits after a toolchange |
+| `crates/vellum-gcode/src/export.rs:361` | **engine** | Orca `bed_temperature_formula` vs Prusa `bed_temperature_extruder` |
+| `crates/vellum-gcode/src/export.rs:580` | **engine** | Prusa autoemit of temperatures around the start G-code |
+| `crates/vellum-gcode/src/export.rs:662` | **engine** | Prusa ooze-prevention wait after start |
+| `crates/vellum-gcode/src/export.rs:677` | **engine** | Orca: explicit `T<n>`, fan reset and aux fan after start |
+| `crates/vellum-gcode/src/export.rs:784` | **engine** | Orca `initial_layer_travel_speed` |
+| `crates/vellum-gcode/src/export.rs:825,851` (`sequential.rs`) | **engine** | Orca/Prusa move to the next object, first-layer temperatures |
+| `crates/vellum-gcode/src/export.rs:1109` | **engine** | Prusa CoolingBuffer times custom G-code |
+| `crates/vellum-gcode/src/export.rs:1159,1314` | **engine** | fan before (Prusa) / after (Orca, `;_SET_FAN_SPEED_CHANGING_LAYER`) the layer change |
+| `crates/vellum-gcode/src/export.rs:1172-1177,1229-1234` | **engine** | Orca runs the layer templates on layer 1, with `max_layer_z` incl. the current layer |
+| `crates/vellum-gcode/src/export.rs:1195` | **engine** | Prusa starts the layer's first label before the layer-change retraction |
+| `crates/vellum-gcode/src/export.rs:1298,1326-1345` | **engine** | Prusa vs Orca placement of per-layer custom G-code; Orca aux fan and first-layer accel |
+| `crates/vellum-gcode/src/export.rs:1381` | **engine** | Prusa "move after unknown position" after a toolchange |
+| `crates/vellum-gcode/src/export.rs:1446` | **engine** | Orca opens the label at once |
+| `crates/vellum-gcode/src/export.rs:1589,1683` | **engine** | Orca travel/role acceleration + jerk vs Prusa `M204` (the writer emits per flavor) |
+| `crates/vellum-gcode/src/export.rs:1609` | **engine** | Prusa short-travel acceleration onto external perimeters |
+| `crates/vellum-gcode/src/export.rs:1624` | **engine** | Orca descends in the move to a sequential object |
+| `crates/vellum-gcode/src/export.rs:1743,1774` | **engine** | Prusa resets the default acceleration after paths/layers |
+| `crates/vellum-gcode/src/export.rs:1803-1804` | **engine** | label kept across layers (Prusa) / closed per layer (Orca) |
+| `crates/vellum-gcode/src/export.rs:1840` | **engine** | end: Orca fan off + aux fan vs Prusa `M107` |
+| `crates/vellum-gui/src/tower.rs:75,495`, `crates/vellum-gui/src/panels/tower.rs:192` | **engine** | tower kind, name and options in the GUI |
+| `crates/vellum-gcode/src/export.rs:456,473,488,643,1873,1883` | templates | Orca variables, `orca::run`, layer var −1 at start, current extruder per filament end |
+| `crates/vellum-gcode/src/export.rs:413` | firmware | Klipper needs relative E |
+| `crates/vellum-gcode/src/export.rs:434,1224,1347,1837` | firmware | EXCLUDE_OBJECT define/start/end |
+| `crates/vellum-gcode/src/export.rs:502,559,629,1888` | firmware | Klipper file layout (HEADER/EXECUTABLE blocks, `G90/G21`) |
+| `crates/vellum-gcode/src/export.rs:540`, `thumbnails/mod.rs:145` | firmware | thumbnail block format and camera |
+| `crates/vellum-gcode/src/export.rs:670` | firmware | `SET_PRESSURE_ADVANCE` at start |
+| `crates/vellum-gcode/src/export.rs:1165-1166,1696` | firmware | Klipper hosts' comment formats (`;Z:` decimals, Orca `;TYPE:` names) |
+| `crates/vellum-gcode/src/export.rs:1777,1893` | firmware | M486 labels, `objects_info` (Prusa firmware) |
+| `crates/vellum-gcode/src/multi.rs:174,188,199,222` | firmware | EXCLUDE_OBJECT vs M486 labels |
+| `crates/vellum-gcode/src/multi.rs:448`, `orca_toolchange.rs:181`, `calib.rs:124,287,308`, `writer.rs:275` | firmware | `SET_PRESSURE_ADVANCE` vs `M572` |
+| `crates/vellum-gcode/src/writer.rs:397,415` | firmware | `SET_VELOCITY_LIMIT` vs `M204/M205` |
+| `crates/vellum-gcode/src/smooth_path.rs:40` | firmware | Klipper's G2/G3 parser has no `R` |
+| `crates/vellum-gcode/src/export.rs:199` (`machine_envelope`) | firmware | `M201`… only for Marlin 2 |
+| `crates/vellum-gcode/src/time_estimate/mod.rs:206,778`, `planner.rs` | firmware | the estimator models the firmware (junction deviation, silent mode, M73 format) |
+| `crates/vellum-gcode/src/validate.rs:139` | firmware | validator dialect |
+| `crates/vellum-gui/src/preview/layer_gcode.rs:125` | firmware | Klipper has no M600: "Change filament" pause |
 
 ## GUI
 
@@ -173,7 +173,7 @@ printers' profiles come from Orca, and Orca rules mean Orca's variable set.
   (PrusaSlicer / OrcaSlicer). The page opens with one line: "Slicing rules: which slicer's behaviour
   Mica follows for walls, seams, travel, cooling and tool changes. Firmware commands are set by
   G-code flavor."
-  - The row lives in `crates/mica-gui/src/settings/mica_text.tsv`, its help text in `help_text.tsv`, the placement in `mica_pages.tsv`.
+  - The row lives in `crates/vellum-gui/src/settings/mica_text.tsv`, its help text in `help_text.tsv`, the placement in `mica_pages.tsv`.
     Both are hand-written next to the generated tables.
 - **Printer card badge.** "PrusaSlicer rules" or "Orca rules". It is accented when the choice
   differs from the profile's origin, and clicking it opens Basic information.
@@ -181,7 +181,7 @@ printers' profiles come from Orca, and Orca rules mean Orca's variable set.
   PrusaSlicer. G-code will follow OrcaSlicer's rules." It adds the choice to take the Orca-only
   settings from OrcaSlicer's own matching printer profile (or Orca's defaults). In the other
   direction it says that PrusaSlicer-only settings use PrusaSlicer's defaults.
-- **Merged settings show once, on every printer** (`mica_core::merged`, the full list in
+- **Merged settings show once, on every printer** (`vellum_core::merged`, the full list in
   [setting-names.md](setting-names.md)). Wall order (Orca's `wall_sequence`), the scarf seam
   (`seam_slope_*`) and Label objects (`gcode_label_objects`) are one row each under both rules.
   - The Orca key is Mica's. A PrusaSlicer profile has only the counterpart
@@ -229,14 +229,14 @@ printers' profiles come from Orca, and Orca rules mean Orca's variable set.
 
 ## Tests
 
-- **`crates/mica-cli/tests/slicing_rules.rs`.** Three cases:
+- **`crates/vellum-cli/tests/slicing_rules.rs`.** Three cases:
   - **CORE One like OrcaSlicer.** Orca cooling markers appear; no Klipper commands; Auto Lift and
     Normal Lift differ; Orca scarf takes effect; the result validates with 0 errors.
   - **U1 like PrusaSlicer.** The Prusa path, with EXCLUDE_OBJECT and SET_VELOCITY_LIMIT kept;
     0 errors.
   - **Orca keys on the CORE One under PrusaSlicer rules.** The G-code is byte-identical to the
     untouched preset.
-- **`crates/mica-gui/src/cli_parity_tests.rs`.** GUI = CLI for Orca rules on the CORE One and
+- **`crates/vellum-gui/src/cli_parity_tests.rs`.** GUI = CLI for Orca rules on the CORE One and
   PrusaSlicer rules on the U1, both direct and through a saved Prusa or Orca project (sidecar).
 - **Unit tests.** `rules.rs`, `rules_fill.rs` (name matching, fill scope, idempotence) and
   `project.rs` (project dialect and explicit choice).

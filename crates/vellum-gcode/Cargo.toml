@@ -1,0 +1,21 @@
+[package]
+name = "vellum-gcode"
+description = "Mica Slicer G-code output: text (Klipper, Prusa) and Prusa binary G-code"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+flate2 = "1.1.10"
+jiff = "0.2.38"
+vellum-core.workspace = true
+vellum-template = { path = "../vellum-template" }
+
+[dev-dependencies]
+vellum-testkit.workspace = true
+
+[lints]
+workspace = true

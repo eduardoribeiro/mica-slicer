@@ -23,7 +23,7 @@ converts them with `thick_polyline_to_multi_path`, and returns ordered runs in
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --release --offline -p mica-cli
+cargo build --release --offline -p vellum-cli
 ./target/release/mica slice tests/models/thin_features.stl \
   --perimeter-generator arachne -o /tmp/thin-arachne.gcode \
   --preview /tmp/thin-arachne-preview --layers 1,10

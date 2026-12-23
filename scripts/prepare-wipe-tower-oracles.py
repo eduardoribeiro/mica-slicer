@@ -114,7 +114,7 @@ def profiles(root, profiles_dir):
                ('filament', 'Snapmaker PLA @U1')]
     flattened = {kind: flatten(kind, name) for kind, name in presets}
     explicit = set().union(*(data.keys() for data in flattened.values()))
-    schema_path = pathlib.Path(__file__).resolve().parents[1] / 'crates/mica-profiles/src/orca/orca_schema.json'
+    schema_path = pathlib.Path(__file__).resolve().parents[1] / 'crates/vellum-profiles/src/orca/orca_schema.json'
     schema = json.loads(schema_path.read_text())
     for kind, name in presets:
         data = dict(flattened[kind])

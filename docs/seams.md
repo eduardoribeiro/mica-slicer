@@ -155,7 +155,7 @@ scarf start. All reference and preview artifacts are temporary.
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 mkdir -p /tmp/mica-seams-oracle
 python3 - <<'PY'
 import runpy

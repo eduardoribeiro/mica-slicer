@@ -16,7 +16,7 @@ The drawing stage consumes this API; see [Organic tree drawing](tree3d-drawing.m
 [tree-supports.md](tree-supports.md) for how it is wired in. The statements below record the
 pathing baseline as first delivered, before it was wired.
 
-`mica_core::support::tree3d::create_tree_pathing` consumes the foundation settings and
+`vellum_core::support::tree3d::create_tree_pathing` consumes the foundation settings and
 model volumes, overhang polygons on the combined raft/object grid, resolved
 `TreeSupportInfill` parameters and optional `TreeRaftContact`. It returns
 `TreePathing { move_bounds, roofs }`. `move_bounds` is a vector of per-layer
@@ -171,7 +171,7 @@ fixtures), with zero failures. `cargo fmt --all`, `cargo fmt --all --check`,
 
 `MICA_PROFILE=fast cargo xtask corpus --quick` passed all 14 applicable cases,
 with zero validation errors. The final CLI was built with
-`cargo build --offline --profile fast -p mica-cli` through the corpus task.
+`cargo build --offline --profile fast -p vellum-cli` through the corpus task.
 The four final slices were compared byte-for-byte with pre-change slices and
 validated with their matching printer/process/filament/bed settings. All were
 identical and had zero validation errors; existing layer/bridge warnings remain.
@@ -186,7 +186,7 @@ The CORE One Benchy base at the time was `728711a7`.
 
 `cargo test --offline --workspace --no-fail-fast`: every unit, integration, GUI and
 documentation target passed (core units 450, GUI units 372) except the socket tests of
-`mica-camera` and the file-event test of `mica-library`, which cannot pass in a restricted
+`vellum-camera` and the file-event test of `vellum-library`, which cannot pass in a restricted
 build environment (no loopback sockets, no file-system events).
 
 ## Ported-From trailers

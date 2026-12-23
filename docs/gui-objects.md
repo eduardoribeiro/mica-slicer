@@ -97,7 +97,7 @@ added by what they are for (`gui-objects-*.png`).
   while the card is open moves the card to it. Texts read from Mica, PrusaSlicer and Orca
   3MFs (`slic3rpe:text` / `slic3rpe:shape`) edit the same way.
 - **Add shape** (`builtin.rs`, gallery `panels/shapes.rs`, models
-  `mica_core::builtin_models`): the last entry of "+ Add" (with or without a selection) and
+  `vellum_core::builtin_models`): the last entry of "+ Add" (with or without a selection) and
   part of the 3D view toolbar's Add menu (Add model, Text and SVG, then the gallery). A grid of
   small rendered thumbnails (made once on a background thread, kept for the session) with
   names: Benchy (the official #3DBenchy STL, CC0, credited in the tooltip and the Credits tab),
@@ -120,7 +120,7 @@ added by what they are for (`gui-objects-*.png`).
   and Shift+Tab (hide the sidebar) while an object with parts is selected in Prepare
   (`keymap::Scope::Parts`).
 
-Screenshots (`target/fast/mica-gui`, B = the binary):
+Screenshots (`target/fast/vellum-gui`, B = the binary):
 
 ```sh
 M=tests/models/3DBenchy.stl; C=tests/models/cube20.stl; O=out/work
@@ -205,7 +205,7 @@ Tab, the tree's rows and folding, scope bar clicks and edits at each scope, hove
   `scene::config_from(overrides)` as their sparse config, then the ranges in bed Z. The 100 %
   modifier box in a 20 mm cube raises the filament from 1.18 m to 1.53 m; the negative
   cylinder lowers it to 1.35 m and leaves a hole in the preview (`gui9-*-preview.png`).
-- **Arrange** (`mica_core::arrange`, original): convex-hull footprints inflated by half the
+- **Arrange** (`vellum_core::arrange`, original): convex-hull footprints inflated by half the
   spacing, packed largest first bottom-left-fill style with centre-preferring cost, 0/90
   (and 45/135 with rotations on) tried per item, exclusion zones and the wipe tower's
   footprint forbidden, non-rectangular beds respected; items that do not fit spill onto a
@@ -213,14 +213,14 @@ Tab, the tree's rows and folding, scope bar clicks and edits at each scope, hove
   else `min_object_distance` when objects print one at a time, else 6 mm. *A* arranges the
   plate, *Shift+A* / *Arrange all plates* gathers every unlocked plate's objects and packs
   them over as many plates as needed. 50 mixed objects pack in ~12 ms (release).
-- **Auto-orient** (`mica_core::orient`, adapted from OrcaSlicer's `Orient.cpp`
+- **Auto-orient** (`vellum_core::orient`, adapted from OrcaSlicer's `Orient.cpp`
   `AutoOrienter`, itself derived from Tweaker-3): candidates from area-weighted face-normal
   clusters, hull normals and the axis directions; cost = Orca's weighted overhang area,
   bottom contact and hull contact, contour length, low-angle faces and a penalty for a tiny
   footprint, with Orca's default (`min_area`) weights; the best candidate's normal is turned
   onto −Z about the object's pivot and the object dropped to the bed. Hint line: "Auto-orient:
   overhang 454 mm², contact 454 mm², height 48.0 mm".
-- **Cut** (`cut.rs`, `mica_core::mesh_cut` adapted from PrusaSlicer's `cut_mesh`): *C* or the
+- **Cut** (`cut.rs`, `vellum_core::mesh_cut` adapted from PrusaSlicer's `cut_mesh`): *C* or the
   scissors open a translucent plane through the middle of the selected object; the Move
   gizmo drags it along Z (and X/Y for tilted planes), *R* tilts it with the rings, the card
   has Height, Tilt X / Y, Keep upper / lower / both, Place on cut face, Flip, Reset,
@@ -228,7 +228,7 @@ Tab, the tree's rows and folding, scope bar clicks and edits at each scope, hove
   facets share their split points, the caps are ear-clipped with holes), named
   `name (upper)` / `name (lower)`, placed on their cut faces when asked, set beside each
   other and selected. Painting is not carried over (face indices change).
-- **Cut connectors** (`cut.rs`, `panels/subcards.rs`, `mica_core::cut_connectors` ported from
+- **Cut connectors** (`cut.rs`, `panels/subcards.rs`, `vellum_core::cut_connectors` ported from
   PrusaSlicer's `GLGizmoCut3D` / `CutUtils` / `its_make_*`): *Add connectors* switches the
   view to placing: the gizmo hides, a click on the cut face places a connector (a click on
   one selects it), *Delete* removes the selected one, *Clear all* removes all, *Esc* or
@@ -249,7 +249,7 @@ Tab, the tree's rows and folding, scope bar clicks and edits at each scope, hove
   negative volumes save as ordinary 3MF volumes (`normal_part` / `negative_part` for Orca,
   `ModelPart` / `NegativeVolume` for PrusaSlicer), so projects reopen as the same scene and
   slice to the same G-code.
-- **Dovetail joint** (`cut.rs`, `panels/subcards.rs`, `mica_core::cut_groove` ported from
+- **Dovetail joint** (`cut.rs`, `panels/subcards.rs`, `vellum_core::cut_groove` ported from
   PrusaSlicer's tongue and groove cut, `Cut::perform_with_groove`): *Joint: Flat / Dovetail*
   in the card. A dovetail cuts along a stepped surface: the upper half gets a tongue that
   slides into a groove between two flaps of the lower half. The card has Depth, Width (the
@@ -272,7 +272,7 @@ Tab, the tree's rows and folding, scope bar clicks and edits at each scope, hove
 - **Make it big…** (right-click › Make it big…): scale past the printer and split into pieces
   that fit, with dowels; see [large-prints.md](large-prints.md).
 - **Split**: *to objects* makes one object per connected component
-  (`mica_core::mesh_edit::connected_components`); *to parts* keeps one object whose
+  (`vellum_core::mesh_edit::connected_components`); *to parts* keeps one object whose
   components become model parts of its regions model.
 - **Export as STL…** writes the placed, merged selection as binary STL
   (`mesh_edit::write_stl`).
@@ -280,7 +280,7 @@ Tab, the tree's rows and folding, scope bar clicks and edits at each scope, hove
 ## Headless screenshots (`out/work/gui9-*.png`)
 
 ```sh
-B=./target/release/mica-gui; M=tests/models/3DBenchy.stl; C=tests/models/cube20.stl; H=tests/models/hole_block.stl
+B=./target/release/vellum-gui; M=tests/models/3DBenchy.stl; C=tests/models/cube20.stl; H=tests/models/hole_block.stl
 F="$MICA_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
 $B --screenshot out/work/gui9-plates-fixed.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --plate 2
 $B --screenshot out/work/gui9-plates-fixed-top.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --view top --plates 5
@@ -325,17 +325,17 @@ none` (how loose models are laid out), `--tilt X,Y` (tilt the selected object), 
 
 ## Tests
 
-- `mica_core::mesh_cut`: box and tilted cuts with watertight halves and exact volumes, a
+- `vellum_core::mesh_cut`: box and tilted cuts with watertight halves and exact volumes, a
   through-hole frame keeps its hole in the caps, misses, `cap = false`, determinism, dense
   sphere / cylinder / `hole_block.stl` stress cuts. `mesh_edit`: components, STL round trip,
   watertight primitives, mirrored transforms.
-- `mica_core::arrange`: 12 and 50 items packed without overlap and inside the bed (with the
+- `vellum_core::arrange`: 12 and 50 items packed without overlap and inside the bed (with the
   spacing), spill, exclusion zone and tower avoided, a bar that only fits rotated, an
   octagonal bed, centring, fixed items, determinism, timing.
-- `mica_core::orient`: a flat box stays, a tilted box comes back flat, wedges pick their large
+- `vellum_core::orient`: a flat box stays, a tilted box comes back flat, wedges pick their large
   face, a pyramid its base, a T prism the overhang-free side, `rotation_to_down`,
   determinism, a 100k-triangle mesh in well under a second.
-- `mica-gui`: `scene` (placed regions with volumes and ranges, imported modifiers become
+- `vellum-gui`: `scene` (placed regions with volumes and ranges, imported modifiers become
   editable, volume deltas in the object's frame, range normalisation and instance sync, free
   spots), `commands` (selection toggling, copy / paste / duplicate, instances sharing and
   syncing, group commands incl. move to plate, volumes and ranges feeding the regions model,

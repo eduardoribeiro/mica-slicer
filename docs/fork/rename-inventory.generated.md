@@ -16,97 +16,97 @@ Total occurrences: 9800. Paths with `mica` in the name: 851.
 
 ## Paths containing `mica` (by top folder)
 
-- `crates/mica-core`: 285
-- `crates/mica-gui`: 274
-- `crates/mica-gcode`: 82
-- `crates/mica-profiles`: 52
-- `crates/mica-cli`: 47
-- `crates/mica-printhost`: 20
-- `crates/mica-library`: 16
-- `crates/mica-camera`: 12
-- `crates/mica-videodec`: 11
-- `crates/mica-web`: 11
-- `crates/mica-inventory`: 10
-- `crates/mica-template`: 9
-- `crates/mica-update`: 8
-- `crates/mica-printers`: 7
-- `crates/mica-postprocess`: 5
-- `crates/mica-testkit`: 2
+- `crates/vellum-core`: 285
+- `crates/vellum-gui`: 274
+- `crates/vellum-gcode`: 82
+- `crates/vellum-profiles`: 52
+- `crates/vellum-cli`: 47
+- `crates/vellum-printhost`: 20
+- `crates/vellum-library`: 16
+- `crates/vellum-camera`: 12
+- `crates/vellum-videodec`: 11
+- `crates/vellum-web`: 11
+- `crates/vellum-inventory`: 10
+- `crates/vellum-template`: 9
+- `crates/vellum-update`: 8
+- `crates/vellum-printers`: 7
+- `crates/vellum-postprocess`: 5
+- `crates/vellum-testkit`: 2
 
 ## Spots that need a decision
 
 ### user agent / window title (7)
 
-- `crates/mica-camera/src/http.rs:24`: `.user_agent("Mica Slicer")`
-- `crates/mica-camera/src/rtsp.rs:104`: `.user_agent("Mica Slicer".into());`
-- `crates/mica-gui/packaging/docker/Dockerfile:33`: `ENV TITLE="Mica Slicer"`
-- `crates/mica-gui/src/main.rs:202`: `.with_title("Mica Slicer")`
-- `crates/mica-gui/src/menu/mod.rs:293`: `title: "Mica",`
-- `crates/mica-profiles/src/vendor_profiles.rs:359`: `.user_agent(format!("MicaSlicer/{}", env!("CARGO_PKG_VERSION")))`
-- `crates/mica-update/src/lib.rs:342`: `.user_agent(format!("Mica Slicer/{}", env!("CARGO_PKG_VERSION")))`
+- `crates/vellum-camera/src/http.rs:24`: `.user_agent("Mica Slicer")`
+- `crates/vellum-camera/src/rtsp.rs:104`: `.user_agent("Mica Slicer".into());`
+- `crates/vellum-gui/packaging/docker/Dockerfile:33`: `ENV TITLE="Mica Slicer"`
+- `crates/vellum-gui/src/main.rs:202`: `.with_title("Mica Slicer")`
+- `crates/vellum-gui/src/menu/mod.rs:293`: `title: "Mica",`
+- `crates/vellum-profiles/src/vendor_profiles.rs:359`: `.user_agent(format!("MicaSlicer/{}", env!("CARGO_PKG_VERSION")))`
+- `crates/vellum-update/src/lib.rs:342`: `.user_agent(format!("Mica Slicer/{}", env!("CARGO_PKG_VERSION")))`
 
 ### user data / keychain / bundle id (109)
 
-- `crates/mica-cli/src/main.rs:10`: `mica_core::user_data::config_dir()`
-- `crates/mica-cli/src/mcp/live.rs:36`: `/// Mica's settings folder (`MICA_CONFIG_DIR` when set).`
-- `crates/mica-cli/src/mcp/live.rs:38`: `mica_core::user_data::config_dir()`
-- `crates/mica-cli/src/printer_cmd.rs:69`: `"this printer's secret was saved by Mica's My printers (in the macOS Keychain, or \`
-- `crates/mica-cli/src/printer_cmd.rs:386`: `&config.replace("api_key_env='MICA_KEY'", "keychain='id'"),`
-- `crates/mica-cli/tests/brick_layers.rs:44`: `.env("MICA_CONFIG_DIR", settings)`
-- `crates/mica-cli/tests/brick_layers.rs:161`: `.env("MICA_CONFIG_DIR", settings(&dir, true))`
-- `crates/mica-cli/tests/features.rs:23`: `.env("MICA_CONFIG_DIR", settings)`
-- `crates/mica-cli/tests/gcode_config.rs:22`: `.env("MICA_CONFIG_DIR", dir.join("settings"))`
-- `crates/mica-cli/tests/gcode_config.rs:83`: `.env("MICA_CONFIG_DIR", dir.join("settings"))`
-- `crates/mica-cli/tests/normal_support.rs:200`: `.env("MICA_CONFIG_DIR", dir.join("config"))`
-- `crates/mica-cli/tests/packaged_profiles.rs:39`: `.env("MICA_CONFIG_DIR", self.root.join("config"))`
-- `crates/mica-cli/tests/packaged_profiles.rs:99`: `let r = app.mica(&["profiles", "printer", "--vendor", "Snapmaker"]);`
-- `crates/mica-cli/tests/packaged_profiles.rs:110`: `let r = app.mica(&["profiles", "printer", "--vendor", "Flashforge"]);`
-- `crates/mica-cli/tests/packaged_profiles.rs:131`: `let r = app.mica(&args);`
-- `crates/mica-cli/tests/packaged_profiles.rs:151`: `let r = app.mica(&["profiles", "printer"]);`
-- `crates/mica-cli/tests/packaged_profiles.rs:155`: `let r = app.mica(&["profiles", "printer"]);`
-- `crates/mica-cli/tests/prusa_printer_templates.rs:214`: `cmd.env("MICA_CONFIG_DIR", dir.join(format!("settings-{i}")))`
-- `crates/mica-cli/tests/prusa_printer_templates.rs:286`: `.env("MICA_CONFIG_DIR", dir.join("settings"))`
-- `crates/mica-cli/tests/reference_hashes.rs:87`: `.env("MICA_CONFIG_DIR", dir.0.join("config"))`
-- `crates/mica-cli/tests/thread_determinism.rs:91`: `.env("MICA_CONFIG_DIR", dir.join("config"))`
-- `crates/mica-cli/tests/xl_preheat_temperatures.rs:101`: `cmd.env("MICA_CONFIG_DIR", dir.join(format!("settings-{name}")))`
-- `crates/mica-core/src/user_data.rs:12`: `//! detected), [`config_dir`] is `MICA_CONFIG_DIR` or else a fresh folder of this process in`
-- `crates/mica-core/src/user_data.rs:17`: `//! monkey test). Pointing `MICA_CONFIG_DIR` of an isolated process at the real settings`
-- `crates/mica-core/src/user_data.rs:111`: `/// Mica's settings folder: `MICA_CONFIG_DIR` if set, else the platform's application-support`
-- `crates/mica-core/src/user_data.rs:116`: `/// In an isolated process whose `MICA_CONFIG_DIR` is the real settings folder.`
-- `crates/mica-core/src/user_data.rs:118`: `if let Some(dir) = std::env::var_os("MICA_CONFIG_DIR").filter(|d| !d.is_empty()) {`
-- `crates/mica-core/src/user_data.rs:151`: `"a test (or test tool) opened the real Mica settings folder {}: set MICA_CONFIG_DIR to a temporary folder",`
-- `crates/mica-core/src/user_data.rs:227`: `if std::env::var_os("MICA_CONFIG_DIR").is_none() {`
-- `crates/mica-gui/Cargo.toml:77`: `identifier = "com.micaslicer.app"`
-- `crates/mica-gui/src/app.rs:725`: `.then(mica_library::default_data_dir),`
-- `crates/mica-gui/src/main.rs:145`: `mica_core::user_data::config_dir()`
-- `crates/mica-gui/src/panels/add_printer.rs:2493`: `mica_printhost::CameraService::Mjpeg`
-- `crates/mica-gui/src/panels/add_printer.rs:2494`: `| mica_printhost::CameraService::Rtsp`
-- `crates/mica-gui/src/panels/add_printer.rs:2495`: `| mica_printhost::CameraService::Snapshot`
-- `crates/mica-gui/src/panels/printers.rs:12`: `//! macOS Keychain or, on Linux, Mica's secrets file; `printers.toml` only gets a reference),`
-- `crates/mica-gui/src/printhost/mod.rs:18`: `pub use mica_printers::{poll, secrets as keychain};`
-- `crates/mica-gui/src/render/bench.rs:6`: `//! app. Run it through the 3D screenshot tool, always with a throwaway `MICA_CONFIG_DIR`:`
-- `crates/mica-gui/src/state/mod.rs:341`: `/// `~/Library/Application Support/Mica Slicer/mica.toml` (or `MICA_CONFIG_DIR`).`
-- `crates/mica-gui/src/state/printers.rs:129`: `assert!(!mica_library::default_data_dir().starts_with(&real));`
+- `crates/vellum-cli/src/main.rs:10`: `vellum_core::user_data::config_dir()`
+- `crates/vellum-cli/src/mcp/live.rs:36`: `/// Mica's settings folder (`MICA_CONFIG_DIR` when set).`
+- `crates/vellum-cli/src/mcp/live.rs:38`: `vellum_core::user_data::config_dir()`
+- `crates/vellum-cli/src/printer_cmd.rs:69`: `"this printer's secret was saved by Mica's My printers (in the macOS Keychain, or \`
+- `crates/vellum-cli/src/printer_cmd.rs:386`: `&config.replace("api_key_env='MICA_KEY'", "keychain='id'"),`
+- `crates/vellum-cli/tests/brick_layers.rs:44`: `.env("MICA_CONFIG_DIR", settings)`
+- `crates/vellum-cli/tests/brick_layers.rs:161`: `.env("MICA_CONFIG_DIR", settings(&dir, true))`
+- `crates/vellum-cli/tests/features.rs:23`: `.env("MICA_CONFIG_DIR", settings)`
+- `crates/vellum-cli/tests/gcode_config.rs:22`: `.env("MICA_CONFIG_DIR", dir.join("settings"))`
+- `crates/vellum-cli/tests/gcode_config.rs:83`: `.env("MICA_CONFIG_DIR", dir.join("settings"))`
+- `crates/vellum-cli/tests/normal_support.rs:200`: `.env("MICA_CONFIG_DIR", dir.join("config"))`
+- `crates/vellum-cli/tests/packaged_profiles.rs:39`: `.env("MICA_CONFIG_DIR", self.root.join("config"))`
+- `crates/vellum-cli/tests/packaged_profiles.rs:99`: `let r = app.mica(&["profiles", "printer", "--vendor", "Snapmaker"]);`
+- `crates/vellum-cli/tests/packaged_profiles.rs:110`: `let r = app.mica(&["profiles", "printer", "--vendor", "Flashforge"]);`
+- `crates/vellum-cli/tests/packaged_profiles.rs:131`: `let r = app.mica(&args);`
+- `crates/vellum-cli/tests/packaged_profiles.rs:151`: `let r = app.mica(&["profiles", "printer"]);`
+- `crates/vellum-cli/tests/packaged_profiles.rs:155`: `let r = app.mica(&["profiles", "printer"]);`
+- `crates/vellum-cli/tests/prusa_printer_templates.rs:214`: `cmd.env("MICA_CONFIG_DIR", dir.join(format!("settings-{i}")))`
+- `crates/vellum-cli/tests/prusa_printer_templates.rs:286`: `.env("MICA_CONFIG_DIR", dir.join("settings"))`
+- `crates/vellum-cli/tests/reference_hashes.rs:87`: `.env("MICA_CONFIG_DIR", dir.0.join("config"))`
+- `crates/vellum-cli/tests/thread_determinism.rs:91`: `.env("MICA_CONFIG_DIR", dir.join("config"))`
+- `crates/vellum-cli/tests/xl_preheat_temperatures.rs:101`: `cmd.env("MICA_CONFIG_DIR", dir.join(format!("settings-{name}")))`
+- `crates/vellum-core/src/user_data.rs:12`: `//! detected), [`config_dir`] is `MICA_CONFIG_DIR` or else a fresh folder of this process in`
+- `crates/vellum-core/src/user_data.rs:17`: `//! monkey test). Pointing `MICA_CONFIG_DIR` of an isolated process at the real settings`
+- `crates/vellum-core/src/user_data.rs:111`: `/// Mica's settings folder: `MICA_CONFIG_DIR` if set, else the platform's application-support`
+- `crates/vellum-core/src/user_data.rs:116`: `/// In an isolated process whose `MICA_CONFIG_DIR` is the real settings folder.`
+- `crates/vellum-core/src/user_data.rs:118`: `if let Some(dir) = std::env::var_os("MICA_CONFIG_DIR").filter(|d| !d.is_empty()) {`
+- `crates/vellum-core/src/user_data.rs:151`: `"a test (or test tool) opened the real Mica settings folder {}: set MICA_CONFIG_DIR to a temporary folder",`
+- `crates/vellum-core/src/user_data.rs:227`: `if std::env::var_os("MICA_CONFIG_DIR").is_none() {`
+- `crates/vellum-gui/Cargo.toml:77`: `identifier = "com.micaslicer.app"`
+- `crates/vellum-gui/src/app.rs:725`: `.then(vellum_library::default_data_dir),`
+- `crates/vellum-gui/src/main.rs:145`: `vellum_core::user_data::config_dir()`
+- `crates/vellum-gui/src/panels/add_printer.rs:2493`: `vellum_printhost::CameraService::Mjpeg`
+- `crates/vellum-gui/src/panels/add_printer.rs:2494`: `| vellum_printhost::CameraService::Rtsp`
+- `crates/vellum-gui/src/panels/add_printer.rs:2495`: `| vellum_printhost::CameraService::Snapshot`
+- `crates/vellum-gui/src/panels/printers.rs:12`: `//! macOS Keychain or, on Linux, Mica's secrets file; `printers.toml` only gets a reference),`
+- `crates/vellum-gui/src/printhost/mod.rs:18`: `pub use vellum_printers::{poll, secrets as keychain};`
+- `crates/vellum-gui/src/render/bench.rs:6`: `//! app. Run it through the 3D screenshot tool, always with a throwaway `MICA_CONFIG_DIR`:`
+- `crates/vellum-gui/src/state/mod.rs:341`: `/// `~/Library/Application Support/Mica Slicer/mica.toml` (or `MICA_CONFIG_DIR`).`
+- `crates/vellum-gui/src/state/printers.rs:129`: `assert!(!vellum_library::default_data_dir().starts_with(&real));`
 - ... 69 more
 
 ### file extension or mime (22)
 
-- `crates/mica-cli/src/project_settings.rs:57`: `s.mica = mica.clone();`
-- `crates/mica-cli/tests/packaged_profiles.rs:56`: `let r = self.mica(&args);`
-- `crates/mica-cli/tests/packaged_profiles.rs:99`: `let r = app.mica(&["profiles", "printer", "--vendor", "Snapmaker"]);`
-- `crates/mica-cli/tests/packaged_profiles.rs:110`: `let r = app.mica(&["profiles", "printer", "--vendor", "Flashforge"]);`
-- `crates/mica-cli/tests/packaged_profiles.rs:131`: `let r = app.mica(&args);`
-- `crates/mica-cli/tests/packaged_profiles.rs:151`: `let r = app.mica(&["profiles", "printer"]);`
-- `crates/mica-cli/tests/packaged_profiles.rs:155`: `let r = app.mica(&["profiles", "printer"]);`
-- `crates/mica-core/src/threemf/write.rs:64`: `".mica-3mf-{}-{}.tmp",`
-- `crates/mica-gui/src/app.rs:4992`: `s.mica = loaded.mica_settings.clone();`
-- `crates/mica-profiles/src/project.rs:527`: `for (key, value) in &self.mica {`
-- `crates/mica-profiles/src/project.rs:534`: `|| self.mica.contains_key(KEY);`
-- `crates/mica-profiles/src/project.rs:1024`: `s.mica.insert(KEY.into(), "prusaslicer".into());`
+- `crates/vellum-cli/src/project_settings.rs:57`: `s.mica = mica.clone();`
+- `crates/vellum-cli/tests/packaged_profiles.rs:56`: `let r = self.mica(&args);`
+- `crates/vellum-cli/tests/packaged_profiles.rs:99`: `let r = app.mica(&["profiles", "printer", "--vendor", "Snapmaker"]);`
+- `crates/vellum-cli/tests/packaged_profiles.rs:110`: `let r = app.mica(&["profiles", "printer", "--vendor", "Flashforge"]);`
+- `crates/vellum-cli/tests/packaged_profiles.rs:131`: `let r = app.mica(&args);`
+- `crates/vellum-cli/tests/packaged_profiles.rs:151`: `let r = app.mica(&["profiles", "printer"]);`
+- `crates/vellum-cli/tests/packaged_profiles.rs:155`: `let r = app.mica(&["profiles", "printer"]);`
+- `crates/vellum-core/src/threemf/write.rs:64`: `".mica-3mf-{}-{}.tmp",`
+- `crates/vellum-gui/src/app.rs:4992`: `s.mica = loaded.mica_settings.clone();`
+- `crates/vellum-profiles/src/project.rs:527`: `for (key, value) in &self.mica {`
+- `crates/vellum-profiles/src/project.rs:534`: `|| self.mica.contains_key(KEY);`
+- `crates/vellum-profiles/src/project.rs:1024`: `s.mica.insert(KEY.into(), "prusaslicer".into());`
 - `docs/release.md:364`: `mkdir -p ~/.mica-release && chmod 700 ~/.mica-release`
-- `docs/release.md:365`: `mv "$t/mica-update-main.key" ~/.mica-release/mica-update.key`
-- `docs/release.md:366`: `chmod 600 ~/.mica-release/mica-update.key`
-- `docs/release.md:373`: `4. Before releasing: `export CARGO_PACKAGER_SIGN_PRIVATE_KEY=~/.mica-release/mica-update.key``
+- `docs/release.md:365`: `mv "$t/vellum-update-main.key" ~/.mica-release/vellum-update.key`
+- `docs/release.md:366`: `chmod 600 ~/.mica-release/vellum-update.key`
+- `docs/release.md:373`: `4. Before releasing: `export CARGO_PACKAGER_SIGN_PRIVATE_KEY=~/.mica-release/vellum-update.key``
 - `scripts/compare-adhesion.py:86`: `result = compare(args.reference, args.mica)`
 - `scripts/compare-cooling.py:104`: `args=p.parse_args();r=compare(args.reference,args.mica)`
 - `scripts/compare-gcode-layers.py:99`: `rows = compare(parse(args.reference), parse(args.mica))`

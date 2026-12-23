@@ -65,7 +65,7 @@ def compare(name, baseline, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/mica')
+    parser.add_argument('--binary', type=Path, default=ROOT / 'target/release/vellum')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--compare', type=Path)
     parser.add_argument('--street', type=Path, help='read-only dense-painted 3MF')

@@ -177,16 +177,16 @@ one plate where the project summary is not offered); legend and sliders live in 
   `theme = system|dark|light`); the toolbar's theme button cycles and persists it. Floating
   panels use `theme::overlay_frame`; the sidebar's controls use the theme's fills and the accent
   for hover/focus.
-- **One model loader.** `mica_core::input::load` (STL/3MF, placement, tool assignments, the
+- **One model loader.** `vellum_core::input::load` (STL/3MF, placement, tool assignments, the
   regions model with modifiers, negative/support volumes, height ranges and per-object/part
   settings) serves the CLI and the GUI; `InputObject::prepare` slices with regions when the
   object has them. Dialect-specific settings mapping is injected through
-  `input::SettingsMapper` (`mica_profiles::project::Mapper` handles Orca names), so the engine
+  `input::SettingsMapper` (`vellum_profiles::project::Mapper` handles Orca names), so the engine
   stays free of profile and GUI code. The CLI is a thin wrapper that prints the loader's
   warnings and the preparation statistics. In the GUI, a 3MF object's own settings become its
   overrides, and the worker applies overrides and the moved regions model
   (`Object::placed_region`) when it prepares each object.
-- **Preview times and speeds come from the export.** `mica_core::print::LayerSource::emitted`
+- **Preview times and speeds come from the export.** `vellum_core::print::LayerSource::emitted`
   (default no-op) is called by the exporter once a layer's cooling slowdown has run, with one
   `PathEmission` (path index, point range, final feedrate, fan) per emitted stretch and the
   layer time; `LayerPlan::emissions` produces them. The GUI's capture keeps the current batch's
@@ -212,11 +212,11 @@ and debounced to once a second.
 ## Settings data
 
 `cargo xtask gen-option-text [orca-dir] [prusaslicer-dir]` regenerates
-`crates/mica-gui/src/settings/option_text.tsv` (label, full label, category, unit, min, max,
+`crates/vellum-gui/src/settings/option_text.tsv` (label, full label, category, unit, min, max,
 Simple/Advanced, tooltip, enum choices, source per canonical key) and `pages.tsv` (tab, page,
 group, line label, key). It needs the pinned `orca` and `prusaslicer` checkouts (or two
 directories with `src/libslic3r/PrintConfig.cpp` and `src/slic3r/GUI/Tab.cpp`). Orca keys are
-translated through `crates/mica-profiles/src/orca/mapping.tsv`; canonical options Orca does not
+translated through `crates/vellum-profiles/src/orca/mapping.tsv`; canonical options Orca does not
 show land in a "More settings" group of the page their PrusaSlicer category suggests.
 
 Edits live in `overlays.rs` (print, printer, one per filament tool) as PrusaSlicer text on top
@@ -256,7 +256,7 @@ comparing the G-code byte for byte.
 
 ## Headless screenshots
 
-`mica-gui --screenshot out.png model.stl …` renders the **whole window** (egui + 3D view) into
+`vellum-gui --screenshot out.png model.stl …` renders the **whole window** (egui + 3D view) into
 a wgpu texture: `[--preview] [--xl] [--printer name] [--select N] [--gizmo move|rotate|scale]
 [--plates N] [--tab Essentials|Quality|…] [--collapse Section] [--advanced] [--search text] [--changed]
 [--object-mode] [--object-set key=value] [--set key=value] [--printer-editor]
@@ -267,7 +267,7 @@ viewport-only path from gui-viewport.md. The review set lives in `out/work/gui3-
 
 ## Tests
 
-`cargo test -p mica-gui`: printer detection from a sample `PrusaSlicer.ini`, preferences
+`cargo test -p vellum-gui`: printer detection from a sample `PrusaSlicer.ini`, preferences
 round trip and broken-file fallback, compatibility filtering and user-profile save/restore,
 overlay application per tool, undo stack (limit, redo, coalesced drags), per-tool cost math and
 G-code footer parsing, plate warnings, per-object overrides changing one object's slice, guard

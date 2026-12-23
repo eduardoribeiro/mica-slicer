@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Provenance: original
+# Mica Slicer streamed to the browser (docs/docker.md). Run from the repository root:
+#   docker compose -f crates/vellum-gui/packaging/docker/compose.yaml up -d --build
+# then open https://<host>:3001 (Selkies needs HTTPS; plain HTTP on 3000 only works on the
+# server itself) and http://<host>:3002 for the dashboard. Keep it on your own network or
+# behind Tailscale: whoever reaches the page drives Mica, and Mica can start prints.
+services:
+  mica:
+    build:
+      context: ../../../..
+      dockerfile: crates/vellum-gui/packaging/docker/Dockerfile
+    image: mica-slicer
+    container_name: mica-slicer
+    environment:
+      - PUID=1000 # the host user that owns the mounted folders (id -u)
+      - PGID=1000 # (id -g)
+      - TZ=Etc/UTC
+      # Optional login for the page:
+      # - CUSTOM_USER=mica
+      # - PASSWORD=change-me
+      # The web dashboard on port 3002 (docs/web-dashboard.md). It has no login of its own
+      # (CUSTOM_USER / PASSWORD protect only port 3000/3001) and is read-only by default.
+      # Let it take uploads and send / start prints:
+      # - MICA_WEB_ALLOW_PRINTING=1
+      # Full DNS names it may be opened with besides IP addresses, short names and .local
+      # (e.g. a Tailscale name; ".tailnet-name.ts.net" allows every name under it):
+      # - MICA_WEB_ALLOW_HOSTS=mica-box.tailnet-name.ts.net
+      # Where its "Open in Mica" button goes ({host}: the name the dashboard was opened with):
+      # (default https://{host}:3001/; e.g. behind tailscale serve or Traefik):
+      # - MICA_WEB_OPEN_URL=https://mica.tailnet-name.ts.net/
+    volumes:
+      # Mica's settings, profiles, printers (and their secrets file), library index.
+      - ./config:/config
+      # Your models and projects, e.g. a NAS share mounted on the host.
+      # - /mnt/3dprint:/prints
+    # A GPU for rendering (and video encoding): Intel or AMD.
+    # devices:
+    #   - /dev/dri:/dev/dri
+    # Finding printers that announce themselves (U1, Moonraker) needs the host's network: mDNS
+    # does not cross Docker's bridge. With it the ports below do nothing (the container uses
+    # 3000, 3001, 3002 and 8082 on the host). Printers added by address work either way.
+    # network_mode: host
+    ports:
+      - 3000:3000 # HTTP (only from the server itself)
+      - 3001:3001 # HTTPS (self-signed)
+      - 3002:3002 # web dashboard (printers, cameras, library)
+    shm_size: 1gb
+    restart: unless-stopped

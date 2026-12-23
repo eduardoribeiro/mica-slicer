@@ -7,7 +7,7 @@ executable blocks. This change adds no Cargo dependencies.
 
 ## API and CLI
 
-`mica_gcode::full_config::entries(&Config)` supplies sorted upstream key/value pairs;
+`vellum_gcode::full_config::entries(&Config)` supplies sorted upstream key/value pairs;
 `text(&Config, used_tools)` supplies the upstream text footer and Orca compatibility
 fields. `bgcode_metadata` uses the same serializer. The public `Config::native`
 snapshot retains resolved Orca option text separately from template extras and the
@@ -127,14 +127,14 @@ stop before the configuration block.
 
 ## Where the code is
 
-- `mica-gcode`: new `full_config.rs`, `identity.rs`, generated option inventory;
+- `vellum-gcode`: new `full_config.rs`, `identity.rs`, generated option inventory;
   small export/encoder hooks and unified `prusa_metadata.rs` settings.
-- `mica-core`: native snapshot/current-value helper and identity option validation;
+- `vellum-core`: native snapshot/current-value helper and identity option validation;
   no engine/toolpath changes.
-- `mica-profiles`: native text capture during mapping and project layering, U1 default,
+- `vellum-profiles`: native text capture during mapping and project layering, U1 default,
   upstream filament-self-index bookkeeping; snapshot baselines survive scope changes.
-- `mica-cli`: flag and project-colour metadata parity with the GUI when presets change.
-- `mica-gui`: fixed-epoch binary timestamp and parity/round-trip test updates.
+- `vellum-cli`: flag and project-colour metadata parity with the GUI when presets change.
+- `vellum-gui`: fixed-epoch binary timestamp and parity/round-trip test updates.
 - `xtask`, corpus/performance scripts, provenance register and third-party data inventory.
 
 The option inventory has a

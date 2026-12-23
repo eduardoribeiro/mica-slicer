@@ -72,7 +72,7 @@ whole embedded configuration:
 ### Which changed settings are portable
 
 Each print option is classified once, by where OrcaSlicer's own Tab puts it
-(`crates/mica-gui/src/settings/pages.tsv`, generated from Orca's `Tab.cpp`), plus a short list
+(`crates/vellum-gui/src/settings/pages.tsv`, generated from Orca's `Tab.cpp`), plus a short list
 of key exceptions:
 
 | Orca page / group | Converted |
@@ -186,7 +186,7 @@ by a U1 one unless chosen.
 
 ## Building it
 
-- `mica-profiles::project`: `Mode::Converted { nozzle_same }`: the listed or computed changes,
+- `vellum-profiles::project`: `Mode::Converted { nozzle_same }`: the listed or computed changes,
   filtered by a `portability(key) -> Portable | NozzleBound | Machine` table generated with the
   page table (xtask) plus the exceptions; returns the layer and a `ConversionReport`.
 - Changed settings for unlisted projects: `ProjectSettings` diff against the named system

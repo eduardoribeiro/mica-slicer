@@ -16,7 +16,7 @@ and headless otherwise; see [Live mode](#live-mode-the-open-mica-window).
 
 ## Setting it up
 
-Build or install the `mica` binary (`cargo build --release -p mica-cli` gives
+Build or install the `mica` binary (`cargo build --release -p vellum-cli` gives
 `target/release/mica`), then register it with the client. The server talks MCP over stdin and
 stdout; it opens no network port.
 
@@ -100,7 +100,7 @@ kept.
   `triangle` sets one facet, `sphere` is the GUI's sphere brush (with facet splitting), the band
   is the GUI's height range. Undo keeps snapshots of the painting streams, part/object settings,
   slot colors and mixed colors.
-- **Rendering** (`crates/mica-cli/src/mcp/render.rs`): a CPU z-buffer rasterizer, so it needs no
+- **Rendering** (`crates/vellum-cli/src/mcp/render.rs`): a CPU z-buffer rasterizer, so it needs no
   GPU, window or display (it works over SSH and in tests) and its output is deterministic. An
   orthographic orbit camera frames the objects; every painted leaf triangle is drawn in its tool's
   filament color with the thumbnail renderer's two-light shading, 2x supersampled. Next to the
@@ -149,7 +149,7 @@ kept.
 
 ## Tests
 
-`crates/mica-cli/tests/mcp.rs` drives the server through rmcp's own client over an in-process
+`crates/vellum-cli/tests/mcp.rs` drives the server through rmcp's own client over an in-process
 duplex pipe:
 
 - `ai_paints_the_benchy_for_the_u1`: opens `tests/models/3DBenchy.stl` (CC0) for the U1 with
@@ -169,7 +169,7 @@ duplex pipe:
   (`paint::fill_preview_honours_the_spread_limit`), the save folder and source-checkout rules.
 - `bands_directions_tools_and_clearing`: a cube on the U1: a height band (its area), the top by
   direction, the object's tool, sides, clear and undo, and the single-tool printer message.
-- Live mode (`crates/mica-gui/src/mcp_live_tests.rs`: a headless window serving the socket in a
+- Live mode (`crates/vellum-gui/src/mcp_live_tests.rs`: a headless window serving the socket in a
   temporary folder, `MicaMcp::call` on a client thread while the test pumps frames): live and
   headless renders and `paint_at` results are identical on the same model, an AI edit is one
   `Mica MCP: paint` undo step (Edit › Undo removes it; the `undo` tool undoes AI steps only), part
@@ -209,7 +209,7 @@ fails clearly while none answers; `--headless` never uses it. The `status` tool 
 the socket, and in live mode the window's project, unsaved state, printer and last undo step; the
 server instructions name the mode at start.
 
-**Transport and protocol** (`crates/mica-cli/src/mcp/live.rs`): a Unix domain socket in Mica's
+**Transport and protocol** (`crates/vellum-cli/src/mcp/live.rs`): a Unix domain socket in Mica's
 settings folder (`$MICA_CONFIG_DIR/mcp.sock` when set), mode 0600, created by the window at start
 and removed when it closes. A socket file nobody answers on (a crashed window) is replaced; one
 another window answers on is left alone (that window says so). No TCP, nothing reachable from the
@@ -220,7 +220,7 @@ answered by the connection itself; a request of another protocol version gets an
 Windows live mode is not supported yet: `mica mcp` stays headless (`--live` says why) and the
 window opens no endpoint.
 
-**Same tools, same results** (`crates/mica-cli/src/mcp/tools.rs`, `crates/mica-gui/src/mcp_live.rs`):
+**Same tools, same results** (`crates/vellum-cli/src/mcp/tools.rs`, `crates/vellum-gui/src/mcp_live.rs`):
 the painting, rendering and inspection tools are one set of functions over JSON arguments that
 both the headless server and the window call. The window runs them on a scene opened from its
 project exactly as File › Save writes it (`App::build_project`, written to a temporary 3MF and
@@ -301,5 +301,5 @@ against the GUI Draft/Add path for all three patterns (byte equality with a fixe
 
 For environments that deny Unix sockets, the new live create-mix test can use the same window
 request queue, worker and undo/apply path in process:
-`MICA_MCP_TEST_IN_PROCESS=1 SOURCE_DATE_EPOCH=0 cargo test --offline -p mica-gui live_create_mix`.
+`MICA_MCP_TEST_IN_PROCESS=1 SOURCE_DATE_EPOCH=0 cargo test --offline -p vellum-gui live_create_mix`.
 Without that environment variable it uses the real socket transport.

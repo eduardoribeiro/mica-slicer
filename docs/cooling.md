@@ -8,7 +8,7 @@ some solid/mixed-fill layers and Benchy role averages remain outside tolerance.
 
 ## API and CLI
 
-`mica_gcode::cooling::CoolingConfig::from_config` resolves a single tool's settings.
+`vellum_gcode::cooling::CoolingConfig::from_config` resolves a single tool's settings.
 `slow_down_multi(&mut [Move], fixed_time, &[CoolingConfig])` accepts source-ordered
 extrusion blocks and physical tool indices, updates their feedrates and protected
 tail lengths, and returns the whole layer's nominal duration. `slow_down` remains
@@ -21,7 +21,7 @@ The CLI uses imported profiles without new switches or dependencies. Existing
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 ./target/release/mica slice tests/models/cube20.stl -o /tmp/cube.gcode \
   --set cooling_slowdown_logic=consistent_surface \
   --set cooling_perimeter_transition_distance=10
@@ -88,7 +88,7 @@ Deliberate adaptations and remaining limitations:
 `cargo fmt --all`, workspace Clippy with `-D warnings`, and provenance passed.
 The workspace test run passed **401 tests**, with one pre-existing ignored test
 and the live Orca launch test excluded. After the final cooling changes, the complete
-`mica-gcode` suite passed 100 tests, with its one pre-existing ignored test.
+`vellum-gcode` suite passed 100 tests, with its one pre-existing ignored test.
 
 The workspace command:
 

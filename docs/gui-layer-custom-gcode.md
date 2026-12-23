@@ -2,11 +2,11 @@
 
 Colour changes, pauses, custom and template G-code and tool switches at a layer
 (PrusaSlicer's `custom_gcode_per_print_z`, Orca's per-plate `custom_gcode_per_layer`).
-The engine side is `mica_core::custom_gcode`; this page covers the editor.
+The engine side is `vellum_core::custom_gcode`; this page covers the editor.
 
 ## Where it lives
 
-- Each plate stores a `mica_core::custom_gcode::Info` (`plates::Plate::custom_gcode`). It is part
+- Each plate stores a `vellum_core::custom_gcode::Info` (`plates::Plate::custom_gcode`). It is part
   of the undo snapshot and the unsaved-changes check (`app::PlateState`), opens from 3MF projects
   per plate (`LoadedPlate::custom_gcode`, or `Loaded::custom_gcode` for projects without plates)
   and saves into `Project::custom_gcodes` with the printer's colour change / pause / template
@@ -40,7 +40,7 @@ G-code below. The shader reads one packed value per layer (`preview::color_print
 
 ## Headless checks
 
-`mica-gui --screenshot out.png model.stl --preview --layer-gcode 'color:5;pause:10:Magnets'`
+`vellum-gui --screenshot out.png model.stl --preview --layer-gcode 'color:5;pause:10:Magnets'`
 preloads items; `--layer-menu` and `--layer-dialog pause|custom[:TEXT]` open the menu or editor at
 `--layer N`. The monkey test adds, removes and edits items and checks that projects round-trip
 them.

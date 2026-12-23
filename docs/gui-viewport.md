@@ -4,7 +4,7 @@
 > printer's real bed sheet and texture, bed-level rotation ring, preview legend/slider cards.
 > Where this file and the app disagree, the app is current.
 
-The 3D view of `mica-gui`: theme, bed and plates, model rendering, gizmos, camera and the
+The 3D view of `vellum-gui`: theme, bed and plates, model rendering, gizmos, camera and the
 G-code preview. Everything here is original Mica code (no upstream GUI ports, no bundled
 vendor textures or models); it builds on the foundation in [gui-foundation.md](gui-foundation.md).
 
@@ -69,7 +69,7 @@ incremental (snapped increments when Shift is held), so the editor can record th
   0.3 × min(width, height) at both ends to close joints. Colour modes: feature, filament/tool
   (profile colours), speed, fan, width, height, layer time (per-layer storage buffer looked up
   by binary search on record index). Gradient ranges come from the real statistics. Speeds and
-  fans go through the same layer-time slowdown (`mica_gcode::cooling`) as the exporter, so
+  fans go through the same layer-time slowdown (`vellum_gcode::cooling`) as the exporter, so
   they reflect emitted values apart from travel routing. Feature and tool visibility are
   shader masks; the GPU batch buffer stays 2 MiB.
 
@@ -227,8 +227,8 @@ stalled depending on the view.
 ## Headless screenshots
 
 ```sh
-cargo build --offline --release -p mica-gui
-./target/release/mica-gui --screenshot out.png model.stl [more.stl] [--preview] [--xl]
+cargo build --offline --release -p vellum-gui
+./target/release/vellum-gui --screenshot out.png model.stl [more.stl] [--preview] [--xl]
     [--color feature|tool|speed|fan|width|height|layertime] [--view iso|top|bottom|front|rear|left|right]
     [--select N] [--hover N] [--gizmo move|rotate|scale|none] [--drag-ring DEG[,RATIO[,x|y|z]]]
     [--lay-on-face] [--plates N]
@@ -250,7 +250,7 @@ Headless renders of the Benchy preview peak around 110–125 MB RSS including sl
 
 ## Tests
 
-`cargo test -p mica-gui` covers: hex colour parsing and palettes; bed from `bed_shape`
+`cargo test -p vellum-gui` covers: hex colour parsing and palettes; bed from `bed_shape`
 (size label, grid line counts and placement on multiples of the step, centre-origin beds,
 exclusion zones from typed points and extras text, placement classification, triangulation,
 outline strips, CW normalisation); plate grid layout and lookup; object deltas, lay-on-face

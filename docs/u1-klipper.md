@@ -99,7 +99,7 @@ Z are emitted. Thumbnails (48×48 and 300×300 PNG) are rendered from the placed
 ## Template inventory
 
 The call sites were checked in `orca@8500fcdcca src/libslic3r/GCode.cpp`: `_do_export`,
-`process_layer`, `set_extruder`, and `PlaceholderParserIntegration`. The unchanged `mica-template`
+`process_layer`, `set_extruder`, and `PlaceholderParserIntegration`. The unchanged `vellum-template`
 language handles the U1 templates, including local variables, conditionals and string arithmetic;
 no language workaround was needed. The source option schema now supplies numeric, boolean,
 nullable and string-vector types for Orca extras. Unknown options remain strings. Typed values
@@ -162,7 +162,7 @@ OrcaSlicer --datadir "$ref/data" \
 Use an absolute model path and run in `$ref` (a system temporary directory): Orca can also create
 `00000.log` in its working directory. The initial reference remains in the system temp directory;
 only its custom startup/preamble and custom ending are stored in
-`crates/mica-profiles/tests/fixtures/u1_cube20_orcaslicer.gcode`.
+`crates/vellum-profiles/tests/fixtures/u1_cube20_orcaslicer.gcode`.
 
 `u1_custom_gcode_matches_orcaslicer` compares that fixture against the absolute pinned profiles,
 skipping when unavailable. `u1_live_orcaslicer_start_end_and_layer_structure` reproduces the CLI run
@@ -186,7 +186,7 @@ Orca walls/infill, support footprints, wipe/spiral Z-hop and role cooling. Multi
 Prusa timing planner with Orca Klipper limit handling. The timing oracle on Orca's own U1 cube G-code
 is 911.694 seconds versus Orca 2.4.1's 908 seconds. After the role-parity changes,
 Mica's own cube is 15m 18s versus Orca's 15m 8s.
-See `crates/mica-gcode/tests/fixtures/README.md` for the timing API, scope and other oracle results. Raw custom
+See `crates/vellum-gcode/tests/fixtures/README.md` for the timing API, scope and other oracle results. Raw custom
 G-code moves are measured by the postprocessor but are not parsed back into the generator's motion state; templates can explicitly update writable state.
 Point-group options and all source-specific percentage fallback semantics are not a complete Orca
 PlaceholderParser port. No required U1 template uses those unsupported forms.

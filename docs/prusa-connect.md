@@ -12,7 +12,7 @@ Mica supports the API-key uploader from pinned PrusaSlicer 2.9.6,
 
 ## API and entry points
 
-- `mica_printhost::PrusaConnect::new(PrinterConfig, Timeouts)` and
+- `vellum_printhost::PrusaConnect::new(PrinterConfig, Timeouts)` and
   `PrinterKind::PrusaConnect` through the existing `connect` factory.
 - `CONNECT_URL = "https://connect.prusa3d.com"`; an empty address defaults to it.
   Other origins are refused, except numeric loopback addresses for mock testing.
@@ -185,16 +185,16 @@ Those are browser functions.
 
 ## Where the code is
 
-- `mica-printhost/src/connect.rs`: protocol and fixed origin; `lib.rs`: action/outcome
+- `vellum-printhost/src/connect.rs`: protocol and fixed origin; `lib.rs`: action/outcome
   API and host factory; `http.rs`: status-preserving upload response and shared bounded
   body reader; `moonraker.rs`: visibility-only reuse of multipart boundary helper;
   `discovery.rs`: cloud transport is never probed during LAN discovery.
-- `mica-gui/src/printhost/{config,mod,job,explain}.rs`: type, non-secret Connect ID,
+- `vellum-gui/src/printhost/{config,mod,job,explain}.rs`: type, non-secret Connect ID,
   existing credential store, explicit cloud stage, warning propagation, no watcher.
-- `mica-gui/src/panels/{printers,print,machine,dashboard,add_printer}.rs`: settings,
+- `vellum-gui/src/panels/{printers,print,machine,dashboard,add_printer}.rs`: settings,
   send choices, browser link and honest cloud status labels.
-- `mica-cli/src/{printer_cmd,lib}.rs`: kind, secret references, action flags and help.
-- `mica-printhost/src/{tests,connect_tests}.rs`: recording mock HTTP server/transport;
+- `vellum-cli/src/{printer_cmd,lib}.rs`: kind, secret references, action flags and help.
+- `vellum-printhost/src/{tests,connect_tests}.rs`: recording mock HTTP server/transport;
   GUI and CLI unit tests cover credential references, cloud state and warnings.
 - `PROVENANCE.md`: registers for the upstream-derived uploader and the printer-page
   URL pattern in the GUI config (the only use of `PrusaConnectNew::upload`).
@@ -208,7 +208,7 @@ credential-store tests use MemoryStore. No real service or printer was contacted
 
 ## Verification
 
-- `cargo test --offline -p mica-printhost`: 43 passed, including five Connect request tests;
+- `cargo test --offline -p vellum-printhost`: 43 passed, including five Connect request tests;
   the focused GUI Connect tests and the CLI Connect config/flags test pass.
 - `cargo xtask corpus --quick`: 14 cases pass, zero validation errors.
 - cube20 and 3DBenchy for CORE One, XL and U1 are byte-identical before and after the

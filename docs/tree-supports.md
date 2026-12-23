@@ -48,7 +48,7 @@ were run with the real profile checkout linked. Force automatic detection and th
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --release --offline -p mica-cli
+cargo build --release --offline -p vellum-cli
 python3 tests/models/support_overhangs.py /tmp/mica-tree-oracle
 python3 tests/models/support_organic.py /tmp/mica-tree-oracle
 ./target/release/mica slice /tmp/mica-tree-oracle/support_figurine.stl \
@@ -206,7 +206,7 @@ union of all support extrusion projected onto XY, rasterized at 0.2 mm:
 
 Supports now appear only under the painted areas. The base/interface split (Orca 25 %, Mica 5 %
 here) was closed later:
-upstream's smooth-support interface closing and Orca's interface count give 297.5 vs 291.4 mm. `crates/mica-core/tests/painting.rs` checks, for tree, organic and snug, that enforcers
+upstream's smooth-support interface closing and Orca's interface count give 297.5 vs 291.4 mm. `crates/vellum-core/tests/painting.rs` checks, for tree, organic and snug, that enforcers
 only without paint gives no support, a painted half-roof gets support only under that half, an
 enforcer volume only under its half, and automatic mode covers the whole roof.
 
@@ -286,13 +286,13 @@ figurine 1.2 / 1.2 s, Benchy 5.2 / 4.5 s (XL 5.2 / 4.8 s), U1 arms 0.6 / 0.7 s, 
 0.8 / 0.9 s, cat 7.6 / 9.7 s (1.28x), cow 33.2 / 31.4 s. Pathing (`create_layer_pathing`) is still
 serial.
 
-`crates/mica-cli/tests/organic_figurine_support.rs` keeps CORE One figurine support filament
+`crates/vellum-cli/tests/organic_figurine_support.rs` keeps CORE One figurine support filament
 within 6 % of PrusaSlicer's 697.3 mm (legacy was +12.8 %).
 
 
 ### Prusa support order (2026-10-18)
 
-`mica-gcode::support_order` ports the entity selection/chaining of PrusaSlicer
+`vellum-gcode::support_order` ports the entity selection/chaining of PrusaSlicer
 `b028299c77` `GCode/ExtrusionOrder.cpp::get_support_extrusions`, using the existing
 `ShortestPath.cpp::chain_extrusion_entities` / `chain_extrusion_references` port. Bounded
 export preparation orders each object's supports per tool before curve fitting. Base and
@@ -364,7 +364,7 @@ the support fixture without its explicit Marlin 2 flavor; the rebuilt workspace 
 binary passes (47.000 mm travel).
 
 In a restricted build environment (no loopback sockets, no file-system events), the socket tests
-of `mica-camera` and the file-event test of `mica-library` cannot pass; everything else passes.
+of `vellum-camera` and the file-event test of `vellum-library` cannot pass; everything else passes.
 
 Ported-From: prusaslicer@b028299c77 src/libslic3r/GCode/ExtrusionOrder.cpp
 Ported-From: prusaslicer@b028299c77 src/libslic3r/ShortestPath.cpp
@@ -421,7 +421,7 @@ No-support cube20 / Benchy outputs compare byte-for-byte and retain SHA-256 pref
 CORE One `65f08d88` / `98eba153`; XL `cc06b5d7` / `90fc179d`; U1
 `02c2be3a` / `e13da618`.
 
-`mica-cli/tests/normal_support.rs` reconstructs the same watertight arm fixture, slices
+`vellum-cli/tests/normal_support.rs` reconstructs the same watertight arm fixture, slices
 with an isolated config directory, and checks the stored PrusaSlicer oracle: support
 travel ±5%, retractions ±3, support filament ±1%, total travel ±20% (the latter includes
 remaining object-tour differences). Unit tests cover the unseeded normal tour versus
@@ -448,11 +448,11 @@ binaries built before three support-test expectations were corrected: Clipper op
 collinear with a boundary, a seeded-tour fixture that coincidentally matched the unseeded
 tour, and the old emitted-order regression's assumption that normal supports use the
 organic seed. Rebuilt `fill::connect::support::tests`, the two `normal_support` motion/order
-units, and `mica-gcode --test support_order` all pass. The emitted-order test now checks
+units, and `vellum-gcode --test support_order` all pass. The emitted-order test now checks
 grid, snug, organic and Orca output explicitly.
 
 In a restricted build environment (no loopback sockets, no file-system events), the socket tests
-of `mica-camera` and the file-event test of `mica-library` cannot pass; everything else passes.
+of `vellum-camera` and the file-event test of `vellum-library` cannot pass; everything else passes.
 
 ### Tip sampling grid and support base connector (2026-10-19)
 

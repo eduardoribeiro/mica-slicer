@@ -30,7 +30,7 @@ Binary G-code carries the same encoded image bytes in `BgcodeMetadata.thumbnails
 
 ## Library API
 
-- `mica_gcode::thumbnails::generate(&Config, &TriangleMesh)` returns encoded `bgcode::Thumbnail`s.
+- `vellum_gcode::thumbnails::generate(&Config, &TriangleMesh)` returns encoded `bgcode::Thumbnail`s.
 - `render(mesh, width, height, rgb, Camera::{Prusa,Orca})` returns an `Image` with top-down RGBA8 pixels.
 - `encode_png`, `encode_png_rgb`, and `encode_qoi` validate dimensions/buffer lengths and return bytes.
 - `make_and_check_thumbnail_list(value, default_format)` returns requests plus accumulated error flags.
@@ -80,7 +80,7 @@ Reproduce the generated images and dense-mesh timing with:
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo test --release --offline -p mica-gcode --lib render_oracle -- --ignored --nocapture
+cargo test --release --offline -p vellum-gcode --lib render_oracle -- --ignored --nocapture
 ```
 
 Images go in `std::env::temp_dir()/mica-thumbnail-oracle`. Optionally set

@@ -10,7 +10,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-mica-core = { path = "../crates/mica-core" }
+vellum-core = { path = "../crates/vellum-core" }
 zip = { version = "=9.4.2", default-features = false, features = ["deflate-flate2"] }
 
 [[bin]]
