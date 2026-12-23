@@ -38,6 +38,10 @@ does any other job that did not run. The check reads the run's jobs through the 
 strict again by deleting that exception in the `ci-ok` job once macOS capacity is reliable. The macOS reference hashes are only
 asserted there, so a long run of unstarted macOS jobs means they are not being checked.
 
+**Releases.** The same shortage must not block a release. `publish` runs when the Linux/Windows packages succeeded and the macOS job
+either succeeded or was cancelled (no runner); a macOS job that ran and failed still blocks. In that case the release notes say
+there is no macOS package, and it is added later by re-running "Package (macOS)" or by building on a Mac with `scripts/release.sh`.
+
 What was tried (VE-20): a probe job on `macos-latest`, `macos-15`, `macos-26` and `macos-15-intel` never got a runner either, and
 `macos-14` is retired, so switching labels does not help; the cause looks account-level (check Settings > Billing). The release
 script cross-compiles the arm64 app (`--target aarch64-apple-darwin`) and runs nothing on the host, so the macOS release job
