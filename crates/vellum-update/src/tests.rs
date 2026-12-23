@@ -441,7 +441,7 @@ fn time_limits_hold_across_redirects() {
 fn alpha_channel_on_the_website_and_the_placeholder_manifest() {
     assert_eq!(CHANNEL, "alpha");
     assert_eq!(UPDATE_BASE_URL, "https://micaslicer.com/updates");
-    if std::env::var(URL_ENV).is_err() {
+    if vellum_env::var(URL_ENV).is_err() {
         assert_eq!(
             manifest_url(),
             "https://micaslicer.com/updates/alpha/latest.json"

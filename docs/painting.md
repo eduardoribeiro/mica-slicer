@@ -155,7 +155,7 @@ filament after retraction repayment, by role and zero-based tool, and report eve
 `cargo run --offline --release -p vellum-profiles --example slice_painting -- project.3mf` is a
 read-only U1 smoke helper. It centers and slices every printable instance individually, releases
 finished path batches, and reports geometric filament totals as JSON. This tests all plates' objects
-without claiming support for a multi-plate G-code schedule. `MICA_PAINTING_OBJECT` selects one
+without claiming support for a multi-plate G-code schedule. `VELLUM_PAINTING_OBJECT` selects one
 zero-based object for diagnosis.
 
 ## Validation

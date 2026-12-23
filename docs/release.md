@@ -9,8 +9,8 @@ manifest. Publishing has two parts: the packages go to a **GitHub pre-release** 
 `https://micaslicer.com/updates/alpha/latest.json`), where the in-app updater finds it.
 
 The website is a separate repository. The release script finds its checkout at
-`$MICA_WEBSITE_DIR` (default `../mica-website`, next to this repository) and writes the
-manifest into its `site/` folder (`MICA_RELEASE_SITE` overrides that folder directly);
+`$VELLUM_WEBSITE_DIR` (default `../mica-website`, next to this repository) and writes the
+manifest into its `site/` folder (`VELLUM_RELEASE_SITE` overrides that folder directly);
 `--publish` stops before publishing anything when the checkout is missing.
 
 ```sh
@@ -114,7 +114,7 @@ same two constants (and writes the manifest to the matching path under the websi
 repository's `site/`), so they are
 the only place to change. The GitHub repository the packages go to is the workspace
 `repository` in `Cargo.toml`. The updater follows redirects.
-`MICA_UPDATE_URL=<manifest url>` overrides the manifest URL at run time (a staging server,
+`VELLUM_UPDATE_URL=<manifest url>` overrides the manifest URL at run time (a staging server,
 tests); signatures are still checked against the trusted keys compiled into the app.
 
 ## Identity (decide before the first tester build)
@@ -142,7 +142,7 @@ script into `usr/share/mica-slicer/profiles/orca`; the macOS build stops if it i
 Prusa profiles are never packaged (PROVENANCE.md): the app downloads the pinned 2.5.12 bundle from
 Prusa's profile repository on first use and checks its SHA-256 (`mica profiles fetch` on the
 command line). Moving the Prusa pin means updating `prusa::VERSION`, `BUNDLE_SHA256` and
-`vendor_profiles/prusa_assets.tsv` together. Check a package without network: `MICA_CONFIG_DIR=$(mktemp -d)
+`vendor_profiles/prusa_assets.tsv` together. Check a package without network: `VELLUM_CONFIG_DIR=$(mktemp -d)
 "…/Mica Slicer.app/Contents/MacOS/vellum-gui" --list-printers` lists the shipped printers and says
 the Prusa profiles still need downloading.
 
@@ -191,7 +191,7 @@ named "Mica Slicer".
 - **Pinned:** dmgbuild 1.6.7 with ds-store 1.3.3 and mac-alias 2.2.3, by version and sha256 in
   `crates/vellum-gui/packaging/macos/dmg/requirements.txt` (wheels only). The script installs
   them into a private virtual environment under `~/Library/Caches/mica-release/dmgbuild-<hash
-  of the requirements file>/` (`MICA_RELEASE_CACHE` overrides the folder) and rebuilds it when
+  of the requirements file>/` (`VELLUM_RELEASE_CACHE` overrides the folder) and rebuilds it when
   the pins change; never into the system or user Python. To update: new versions and wheel
   hashes from PyPI into `requirements.txt`.
 - **Order unchanged:** the image is made from the already signed (and, in a real release,
@@ -236,7 +236,7 @@ scripts/release.sh --dry-run --platforms windows --profile fast   # ~8 min
   on Apple Silicon (OrbStack/Rosetta): a first build takes ~40 minutes, later ones reuse
   `target/linux-container` and the `mica-release-*` volumes. Checked in an `ubuntu:22.04`
   amd64 container with `--network none`, the AppImage extracted (`--appimage-extract`, no
-  FUSE in containers) under a folder with spaces and non-ASCII letters, a `MICA_CONFIG_DIR`
+  FUSE in containers) under a folder with spaces and non-ASCII letters, a `VELLUM_CONFIG_DIR`
   likewise: `AppRun --list-printers` uses the bundled fallback GStreamer (no unresolved
   libraries), finds the shipped Orca profiles in `usr/share/mica-slicer/profiles/orca` (79
   printers, all U1 variants) and says the Prusa profiles are not downloaded yet; a Linux
@@ -264,7 +264,7 @@ Where packaged builds keep their data:
 | Windows | `%APPDATA%\Mica Slicer` | `%LOCALAPPDATA%\Mica Slicer\library` | `%LOCALAPPDATA%\Mica Slicer\Logs` |
 | Linux | `$XDG_CONFIG_HOME/mica-slicer` (`~/.config/mica-slicer`) | `$XDG_DATA_HOME/mica-slicer/library` | `~/.local/state/mica-slicer/logs` |
 
-`MICA_CONFIG_DIR` replaces the settings folder and holds the library too. The Prusa download
+`VELLUM_CONFIG_DIR` replaces the settings folder and holds the library too. The Prusa download
 stays in the settings folder rather than a cache folder on purpose: a cleaned cache would
 take the Prusa printers away offline. On Windows the home folder is `USERPROFILE` (`HOME` is
 normally unset there; before this, Windows builds found no PrusaSlicer/OrcaSlicer presets to
@@ -321,7 +321,7 @@ None of these secrets ever goes into the repository; the script reads them at ru
    it lands in the **login** keychain next to its private key.
 2. Check: `security find-identity -v -p codesigning` lists
    `Developer ID Application: <Your Name> (TEAMID)`.
-3. Before releasing: `export MICA_SIGN_IDENTITY="Developer ID Application: <Your Name> (TEAMID)"`.
+3. Before releasing: `export VELLUM_SIGN_IDENTITY="Developer ID Application: <Your Name> (TEAMID)"`.
 
 The script signs with the hardened runtime (`--options runtime`), a secure timestamp and
 `crates/vellum-gui/packaging/macos/entitlements.plist` (no sandbox; see the comments there).
@@ -335,7 +335,7 @@ The script signs with the hardened runtime (`--options runtime`), a secure times
    xcrun notarytool store-credentials mica-notary \
      --apple-id <your Apple ID> --team-id <TEAMID> --password <app-specific password>
    ```
-3. The script uses the profile `mica-notary` (override with `MICA_NOTARY_PROFILE`). It
+3. The script uses the profile `mica-notary` (override with `VELLUM_NOTARY_PROFILE`). It
    notarizes and staples both the `.app` (before packing the update `.tar.gz`) and the `.dmg`.
 
 ### 3. Update signing keys (minisign / Ed25519)
@@ -376,7 +376,7 @@ The script signs with the hardened runtime (`--options runtime`), a secure times
    the matching trusted public key's short SHA-256 fingerprint, using the minisign key ID
    from the signature as a diagnostic.
 
-For a test build, `MICA_UPDATE_PUBKEY` at **build time** overrides the entire public list;
+For a test build, `VELLUM_UPDATE_PUBKEY` at **build time** overrides the entire public list;
 separate keys with newlines or commas. An unset or whitespace-only override uses the file.
 Blank lines and `#` comment lines are ignored. The Linux container receives this override
 too. An empty list cannot verify updates, and a real release refuses to build with it.
@@ -401,7 +401,7 @@ reinstall.
    releases on `github.com/steenfeldt/mica-slicer`. Only `--publish` calls it.
 2. The website is a Cloudflare Worker in its own repository (see the website repository's
    README and docs); check it out next to this one as `../mica-website`, or set
-   `MICA_WEBSITE_DIR`. Deploying it needs Node's `npx` and a Cloudflare login
+   `VELLUM_WEBSITE_DIR`. Deploying it needs Node's `npx` and a Cloudflare login
    (`npx wrangler login`) or an API token that may deploy Workers. The release script never
    deploys; it prints the command, to run in the website repository.
 3. The website must serve `/updates/*` with `Cache-Control: no-cache` (its `site/_headers`),
@@ -426,9 +426,9 @@ into a private cache on first use (see "The macOS disk image").
 ### 6. Windows code signing (optional hook)
 
 Unsigned installers trigger SmartScreen warnings. When a certificate exists (e.g. Azure
-Trusted Signing or an OV/EV certificate), set `MICA_WINDOWS_SIGN_COMMAND` to a command that
+Trusted Signing or an OV/EV certificate), set `VELLUM_WINDOWS_SIGN_COMMAND` to a command that
 signs the file passed as its last argument (for example
-`MICA_WINDOWS_SIGN_COMMAND="jsign --storetype TRUSTEDSIGNING ... "`). It runs before the
+`VELLUM_WINDOWS_SIGN_COMMAND="jsign --storetype TRUSTEDSIGNING ... "`). It runs before the
 update signature is made.
 
 ## The in-app updater
@@ -448,7 +448,7 @@ update signature is made.
   Settings › Files); nothing is silent.
 - Version comparison is semver: `0.2.0-beta.1` < `0.2.0` < `0.2.1`.
 - A development build (any binary under cargo's `target/` folder) never replaces itself; set
-  `MICA_UPDATE_FORCE=1` to try the updater from one. Headless runs (tests, screenshots, the
+  `VELLUM_UPDATE_FORCE=1` to try the updater from one. Headless runs (tests, screenshots, the
   monkey) never go online. A build without a key in `update-key.pub` says it cannot verify
   updates when asked.
 - Not updatable in place: an app run from the mounted `.dmg` or a translocated location (the
@@ -456,8 +456,8 @@ update signature is made.
 - Updated from outside: in a Linux container (`/.dockerenv` or `/run/.containerenv`, and not
   an AppImage) Mica still checks, but only announces the new version (*What's new*, *Later*,
   and a note to pull the new image and recreate the container); there is no *Install*.
-  `MICA_UPDATES=notify` asks for this anywhere (a container image sets it explicitly);
-  `MICA_UPDATES=install` lets Mica update itself even in a container.
+  `VELLUM_UPDATES=notify` asks for this anywhere (a container image sets it explicitly);
+  `VELLUM_UPDATES=install` lets Mica update itself even in a container.
 
 The manifest and signature format is cargo-packager-updater's (`latest.json` with a
 `platforms` map, base64 minisign signatures), so cargo-packager's signer and docs apply. The
@@ -484,13 +484,13 @@ A full app-level test with a packaged build (never the real release key):
 ```sh
 t=$(mktemp -d)
 cargo packager signer generate --ci --password "" --path "$t/test.key"
-export MICA_UPDATE_PUBKEY="$(cat "$t/test.key.pub")"     # compiled into this test build only
+export VELLUM_UPDATE_PUBKEY="$(cat "$t/test.key.pub")"     # compiled into this test build only
 CARGO_PACKAGER_SIGN_PRIVATE_KEY="$t/test.key" CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD="" \
-MICA_RELEASE_ASSET_BASE=http://127.0.0.1:8000 \
+VELLUM_RELEASE_ASSET_BASE=http://127.0.0.1:8000 \
   scripts/release.sh --dry-run --platforms macos --profile fast
 # python3 -m http.server -d dist/<v> -b 127.0.0.1 8000, set
-# MICA_UPDATE_URL=http://127.0.0.1:8000/latest.json, open the app copied out of the .dmg with
-# a temporary MICA_CONFIG_DIR, and Check for Updates.
+# VELLUM_UPDATE_URL=http://127.0.0.1:8000/latest.json, open the app copied out of the .dmg with
+# a temporary VELLUM_CONFIG_DIR, and Check for Updates.
 ```
 
 ## Known gaps

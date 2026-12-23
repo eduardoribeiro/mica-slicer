@@ -3,7 +3,7 @@
 
 //! Offscreen GPU tests of the G-code preview renderer: a synthetic preview drawn through the
 //! same egui paint-callback path as the app. Each test skips (passes) on a machine without a
-//! GPU adapter, and on Windows with only a software adapter (WARP) unless `MICA_GPU_TESTS=1`:
+//! GPU adapter, and on Windows with only a software adapter (WARP) unless `VELLUM_GPU_TESTS=1`:
 //! the GitHub Windows runner's in-box WARP took the test process down with an access
 //! violation (STATUS_ACCESS_VIOLATION, no panic, no backtrace). The tests run one at a time
 //! (one device at a time), whatever the test harness's thread count.
@@ -55,11 +55,11 @@ pub fn gpu() -> Option<Gpu> {
         );
         if cfg!(windows)
             && info.device_type == wgpu::DeviceType::Cpu
-            && std::env::var_os("MICA_GPU_TESTS").is_none_or(|v| v != "1")
+            && vellum_env::var_os("VELLUM_GPU_TESTS").is_none_or(|v| v != "1")
         {
             eprintln!(
                 "skipped: software adapter on Windows (WARP crashed the test process on CI); \
-                 MICA_GPU_TESTS=1 runs it anyway"
+                 VELLUM_GPU_TESTS=1 runs it anyway"
             );
             return None;
         }
@@ -341,9 +341,9 @@ fn difference(a: &[u8], b: &[u8]) -> (f64, f64) {
         off as f64 / (a.len() / 3) as f64,
     )
 }
-/// Saves a test image to `$MICA_TEST_DUMP/<name>.png` when that is set (for looking at it).
+/// Saves a test image to `$VELLUM_TEST_DUMP/<name>.png` when that is set (for looking at it).
 fn dump(name: &str, rgb: &[u8]) {
-    if let Ok(dir) = std::env::var("MICA_TEST_DUMP") {
+    if let Ok(dir) = vellum_env::var("VELLUM_TEST_DUMP") {
         let png =
             vellum_gcode::thumbnails::encode_png_rgb(NEAR_SIZE[0], NEAR_SIZE[1], rgb).unwrap();
         std::fs::write(std::path::Path::new(&dir).join(format!("{name}.png")), png).unwrap();

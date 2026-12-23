@@ -181,7 +181,7 @@ looked up at runtime (`crates/vellum-gui/src/scene/bed_assets.rs`) in the pinned
 ignored by version control) and in the user's installed applications (`/Applications/Original Prusa
 Drivers/PrusaSlicer.app`, `/Applications/PrusaSlicer.app`, `/Applications/OrcaSlicer.app`,
 `/Applications/Snapmaker Orca.app`, PrusaSlicer's downloaded vendor directory, the Linux and Flatpak
-equivalents; `MICA_BED_ASSETS` overrides). Without them the plate falls back to the drawn grid.
+equivalents; `VELLUM_BED_ASSETS` overrides). Without them the plate falls back to the drawn grid.
 The logos in those textures are trademarks of Prusa Research a.s. and Snapmaker; they are shown only
 on their own printers' beds, as the vendors' slicers show them, and imply no affiliation.
 

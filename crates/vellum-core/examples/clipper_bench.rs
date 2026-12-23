@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Replays a `MICA_CLIPPER_DUMP` capture (format in `crates/clipper2/src/capture.rs`) through the
+//! Replays a `VELLUM_CLIPPER_DUMP` capture (format in `crates/clipper2/src/capture.rs`) through the
 //! vendored `clipper2-rust`, timing only the clipper calls; `scripts/bench-clipper2.cpp` replays the
 //! same file through C++ Clipper2. Nested records (an offset's own finishing union) are skipped,
 //! since the offset record times them. `--hashes FILE` writes one result hash per record, so two

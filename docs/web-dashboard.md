@@ -18,20 +18,20 @@ only draws the JSON the server sends; the logic is in Mica's crates.
 
 ```sh
 cargo build --release -p vellum-web
-MICA_CONFIG_DIR=/srv/mica/config ./target/release/vellum-web --open-url https://mica-box.example.ts.net/
+VELLUM_CONFIG_DIR=/srv/mica/config ./target/release/vellum-web --open-url https://mica-box.example.ts.net/
 # vellum-web: open http://127.0.0.1:7380
 ```
 
 | Flag | Environment | Meaning |
 |---|---|---|
 | `--listen ADDR:PORT` | | Where to listen. Default `127.0.0.1:7380`: this computer only. |
-| `--allow-printing` | `MICA_WEB_ALLOW_PRINTING=1` | Take G-code uploads and send / start prints. **Off by default**: the dashboard is read-only. |
-| `--allow-host NAME` | `MICA_WEB_ALLOW_HOSTS` (comma-separated) | Also answer requests addressed to the DNS name `NAME` (`mica-box.tailnet.ts.net`; `.tailnet.ts.net` allows every name under it). Repeatable. See *Security*. |
-| `--open-url URL` | `MICA_WEB_OPEN_URL` | Where **Open in Mica** goes. `{host}` stands for the name the dashboard was opened with (`https://{host}:3001/`). Without it the button is hidden. |
+| `--allow-printing` | `VELLUM_WEB_ALLOW_PRINTING=1` | Take G-code uploads and send / start prints. **Off by default**: the dashboard is read-only. |
+| `--allow-host NAME` | `VELLUM_WEB_ALLOW_HOSTS` (comma-separated) | Also answer requests addressed to the DNS name `NAME` (`mica-box.tailnet.ts.net`; `.tailnet.ts.net` allows every name under it). Repeatable. See *Security*. |
+| `--open-url URL` | `VELLUM_WEB_OPEN_URL` | Where **Open in Mica** goes. `{host}` stands for the name the dashboard was opened with (`https://{host}:3001/`). Without it the button is hidden. |
 | `--printers FILE` | | The printer list. Default: `printers.toml` in Mica's settings folder. |
-| `--library DIR` | | The library's data folder. Default: Mica's (`$MICA_CONFIG_DIR/library` when set). |
+| `--library DIR` | | The library's data folder. Default: Mica's (`$VELLUM_CONFIG_DIR/library` when set). |
 
-`MICA_CONFIG_DIR` (or `HOME`) works as for the window: point the dashboard and Mica at the
+`VELLUM_CONFIG_DIR` (or `HOME`) works as for the window: point the dashboard and Mica at the
 same settings folder and both see the same printers, secrets and library.
 
 ## Read-only unless you allow printing
@@ -41,7 +41,7 @@ The page then has no upload, send or start controls, and the server refuses ever
 would send a file or start a print (`403`, saying how to turn it on), however it is made.
 `/api/info` tells the page which mode it is in (`"printing": false`).
 
-Start it with `--allow-printing` (or `MICA_WEB_ALLOW_PRINTING=1`) to add:
+Start it with `--allow-printing` (or `VELLUM_WEB_ALLOW_PRINTING=1`) to add:
 
 - **Uploads** of a dropped or picked `.gcode` / `.bgcode` file, through the server to the
   printer with progress, optionally starting the print. Starting is refused while the printer
@@ -90,7 +90,7 @@ cameras and the library, and, with `--allow-printing`, send files to the printer
   rebinding): IP addresses, `localhost`, single-label names (`mica-box`, LAN or Tailscale
   MagicDNS short names) and `.local` names. Any other DNS name, such as a full Tailscale name
   (`mica-box.tailnet.ts.net`) or the name a reverse proxy like `tailscale serve` passes on,
-  must be listed with `--allow-host` / `MICA_WEB_ALLOW_HOSTS`; others get `421`.
+  must be listed with `--allow-host` / `VELLUM_WEB_ALLOW_HOSTS`; others get `421`.
 - Every request that changes something carries a header a plain cross-site form cannot send,
   and the server never allows cross-site scripts to send it.
 - The page is served with a strict content security policy (its own scripts and styles only).
@@ -98,7 +98,7 @@ cameras and the library, and, with `--allow-printing`, send files to the printer
 ## In a container
 
 The Docker image (`docs/docker.md`) runs `vellum-web` next to the streamed Mica, on port 3002,
-as Mica's user with Mica's settings folder, read-only unless `MICA_WEB_ALLOW_PRINTING=1`, with
+as Mica's user with Mica's settings folder, read-only unless `VELLUM_WEB_ALLOW_PRINTING=1`, with
 **Open in Mica** pointing to port 3001 (HTTPS) of the same host.
 
 `vellum-web` needs no display or GPU. On Linux, `vellum-camera` decodes H.264 (RTSP and WebRTC

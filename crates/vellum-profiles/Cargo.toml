@@ -9,6 +9,7 @@ authors.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+vellum-env = { path = "../vellum-env" }
 vellum-core.workspace = true
 vellum-gcode = { path = "../vellum-gcode" }
 vellum-template = { path = "../vellum-template" }

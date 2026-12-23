@@ -40,7 +40,7 @@ def main():
     profiles = json.loads((ROOT/'tests/corpus/manifest.json').read_text())['printers']
     results = []
     with tempfile.TemporaryDirectory(prefix='mica-hash-settings-') as settings:
-        env = dict(os.environ, SOURCE_DATE_EPOCH='0', MICA_CONFIG_DIR=settings)
+        env = dict(os.environ, SOURCE_DATE_EPOCH='0', VELLUM_CONFIG_DIR=settings)
         for model in ['cube20', '3DBenchy']:
             for printer, profile in profiles.items():
                 path = output/f'after-{model}-{printer}.gcode'

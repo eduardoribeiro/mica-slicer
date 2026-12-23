@@ -16,7 +16,7 @@ publish = false
 default = []
 # Mirrors the C++ USINGZ ifdef: adds a z field to Point<T> and z-callback support.
 using_z = []
-# Opt-in input capture for benchmarking (`MICA_CLIPPER_DUMP=<file>`); never enable for releases.
+# Opt-in input capture for benchmarking (`VELLUM_CLIPPER_DUMP=<file>`); never enable for releases.
 capture = []
 
 [lib]

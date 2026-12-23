@@ -3,7 +3,7 @@
 
 //! Preview benchmark (development tool): frame times while orbiting, the hover pick and
 //! level-of-detail screenshots, offscreen through the same egui paint-callback path as the
-//! app. Run it through the 3D screenshot tool, always with a throwaway `MICA_CONFIG_DIR`:
+//! app. Run it through the 3D screenshot tool, always with a throwaway `VELLUM_CONFIG_DIR`:
 //!
 //! `vellum-gui --screenshot-3d x.png MODEL --preview --size 3420x2000 --bench DIR [--tag NAME]
 //! [--frames N] [--only orbit,hover,shots] [--printer NAME] [--first-plate]`

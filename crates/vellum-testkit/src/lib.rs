@@ -9,7 +9,7 @@
 //! `upstream/`, fetched with `scripts/fetch-upstream.sh`) checks for it up front with
 //! [`require_fixture`] (or one of the `require_*` shorthands) and returns when it is missing.
 //! Locally that prints `SKIP <test>: <why>` so the gap is visible; with
-//! `MICA_REQUIRE_FIXTURES=1` (set in CI, where the data is fetched) a missing fixture **fails**
+//! `VELLUM_REQUIRE_FIXTURES=1` (set in CI, where the data is fetched) a missing fixture **fails**
 //! the test instead, so CI can never pass by skipping. Tests never decide to skip by matching
 //! an error message: a real failure must stay a failure.
 //!
@@ -19,7 +19,7 @@
 use std::path::{Path, PathBuf};
 
 /// Set to `1` to turn every missing fixture into a test failure (CI does).
-pub const REQUIRE_VAR: &str = "MICA_REQUIRE_FIXTURES";
+pub const REQUIRE_VAR: &str = "VELLUM_REQUIRE_FIXTURES";
 
 /// The pinned PrusaSlicer vendor bundle Mica slices Prusa printers with.
 pub const PRUSA_BUNDLE: &str = "prusa-profiles/PrusaResearch/2.5.12.ini";
@@ -71,9 +71,9 @@ pub fn reference_gcode(gcode: &[u8]) -> Vec<u8> {
     out
 }
 
-/// Whether fixtures are required (`MICA_REQUIRE_FIXTURES=1`).
+/// Whether fixtures are required (`VELLUM_REQUIRE_FIXTURES=1`).
 pub fn fixtures_required() -> bool {
-    std::env::var(REQUIRE_VAR).is_ok_and(|v| v == "1")
+    vellum_env::var(REQUIRE_VAR).is_ok_and(|v| v == "1")
 }
 
 /// `true` when `path` exists. Otherwise prints why the calling test skips and returns `false`,
@@ -162,19 +162,19 @@ pub fn require_profiles_for<S: AsRef<str>>(args: &[S]) -> bool {
 }
 
 /// A file only a developer's machine has (private models), for `#[ignore]`d tests: the path
-/// under `MICA_PRIVATE_MODELS` (default: `~/models/private`). Panics when it is missing, since an
+/// under `VELLUM_PRIVATE_MODELS` (default: `~/models/private`). Panics when it is missing, since an
 /// ignored test only runs when asked for.
 #[track_caller]
 pub fn private_file(rel: &str) -> PathBuf {
-    let base = std::env::var_os("MICA_PRIVATE_MODELS")
+    let base = vellum_env::var_os("VELLUM_PRIVATE_MODELS")
         .filter(|v| !v.is_empty() && v != "1")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join("models/private")))
-        .expect("set MICA_PRIVATE_MODELS to the folder holding the private models");
+        .expect("set VELLUM_PRIVATE_MODELS to the folder holding the private models");
     let path = base.join(rel);
     assert!(
         path.is_file(),
-        "{} is missing (private model; MICA_PRIVATE_MODELS names the folder that holds {rel})",
+        "{} is missing (private model; VELLUM_PRIVATE_MODELS names the folder that holds {rel})",
         path.display()
     );
     path

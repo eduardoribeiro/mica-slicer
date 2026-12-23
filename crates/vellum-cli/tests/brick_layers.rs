@@ -41,7 +41,7 @@ fn model(name: &str) -> String {
 fn slice(settings: &Path, dir: &Path, out: &str, model: &str, args: &[&str]) -> (String, String) {
     let out = dir.join(out);
     let r = Command::new(env!("CARGO_BIN_EXE_vellum"))
-        .env("MICA_CONFIG_DIR", settings)
+        .env("VELLUM_CONFIG_DIR", settings)
         .env("SOURCE_DATE_EPOCH", "0")
         .arg("slice")
         .arg(model)
@@ -158,7 +158,7 @@ fn variable_layer_height() {
     let dir = temp("adaptive-project");
     let project = dir.join("adaptive.3mf");
     let r = Command::new(env!("CARGO_BIN_EXE_vellum"))
-        .env("MICA_CONFIG_DIR", settings(&dir, true))
+        .env("VELLUM_CONFIG_DIR", settings(&dir, true))
         .env("SOURCE_DATE_EPOCH", "0")
         .args(["slice", &model("shells.stl"), "--adaptive-layers", "0.5"])
         .arg("--export-3mf")
@@ -250,14 +250,14 @@ fn hidden_unless_unlocked_and_identical_when_off() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// Checks a pair of G-code files: `MICA_BRICK_ON`, `MICA_BRICK_OFF` (text G-code), shells
-/// from `MICA_BRICK_SHELLS` ("bottom,top", default "4,6").
+/// Checks a pair of G-code files: `VELLUM_BRICK_ON`, `VELLUM_BRICK_OFF` (text G-code), shells
+/// from `VELLUM_BRICK_SHELLS` ("bottom,top", default "4,6").
 #[test]
 #[ignore = "checks files named by environment variables"]
 fn check_files() {
-    let on = std::fs::read_to_string(std::env::var("MICA_BRICK_ON").unwrap()).unwrap();
-    let off = std::fs::read_to_string(std::env::var("MICA_BRICK_OFF").unwrap()).unwrap();
-    let shells = std::env::var("MICA_BRICK_SHELLS").unwrap_or_else(|_| "4,6".into());
+    let on = std::fs::read_to_string(vellum_env::var("VELLUM_BRICK_ON").unwrap()).unwrap();
+    let off = std::fs::read_to_string(vellum_env::var("VELLUM_BRICK_OFF").unwrap()).unwrap();
+    let shells = vellum_env::var("VELLUM_BRICK_SHELLS").unwrap_or_else(|_| "4,6".into());
     let (b, t) = shells.split_once(',').unwrap();
     let report =
         vellum_gcode::brick_check::check(&on, &off, b.parse().unwrap(), t.parse().unwrap());

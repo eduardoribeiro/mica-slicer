@@ -20,7 +20,7 @@ fn settings(dir: &Path, name: &str, features: &str) -> PathBuf {
 
 fn mica(settings: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_vellum"))
-        .env("MICA_CONFIG_DIR", settings)
+        .env("VELLUM_CONFIG_DIR", settings)
         .env("SOURCE_DATE_EPOCH", "0")
         .args(args)
         .stdin(Stdio::null())

@@ -513,7 +513,7 @@
         "xl",
         "u1"
       ],
-      "private_env": "MICA_CORPUS_CAT",
+      "private_env": "VELLUM_CORPUS_CAT",
       "private_default": "~/models/private/five-plates.3mf",
       "args": [
         "--plate",
@@ -522,7 +522,7 @@
     },
     {
       "id": "dense_painted",
-      "private_env": "MICA_CORPUS_DENSE_PAINTED",
+      "private_env": "VELLUM_CORPUS_DENSE_PAINTED",
       "private_default": "~/models/private/dense-painted.3mf"
     },
     {

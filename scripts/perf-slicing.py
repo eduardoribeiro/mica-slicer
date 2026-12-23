@@ -26,7 +26,7 @@ def measure(binary, name, model, options, output):
     with (output / (name + '.log')).open('w') as log:
         start = time.monotonic()
         child = subprocess.Popen(command, stdout=log, stderr=log,
-                                 env=dict(os.environ, MICA_TIMINGS='1', SOURCE_DATE_EPOCH='0'))
+                                 env=dict(os.environ, VELLUM_TIMINGS='1', SOURCE_DATE_EPOCH='0'))
         _, status, usage = os.wait4(child.pid, 0)
         child.returncode = os.waitstatus_to_exitcode(status)
         result = dict(elapsed_s=time.monotonic() - start,

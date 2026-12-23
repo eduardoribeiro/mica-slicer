@@ -7,6 +7,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+vellum-env = { path = "../crates/vellum-env" }
 # `bundle-profiles`: the shipped Orca vendor list and the copy (one implementation, tested there).
 vellum-profiles.workspace = true
 # `site-shots`: the screenshot manifest (site/screenshots.toml in the website repository) and

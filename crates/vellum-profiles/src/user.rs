@@ -550,7 +550,7 @@ fn file_name(name: &str) -> String {
 }
 
 impl Store {
-    /// The default location: `MICA_CONFIG_DIR` if set, else the platform's application-support
+    /// The default location: `VELLUM_CONFIG_DIR` if set, else the platform's application-support
     /// folder (never the real one in tests: `vellum_core::user_data`).
     pub fn default_root() -> PathBuf {
         vellum_core::user_data::config_dir().join("profiles")

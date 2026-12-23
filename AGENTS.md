@@ -57,7 +57,7 @@ Toolchain: Rust stable ≥ 1.99 (`rust-toolchain.toml`; `rustup update stable` i
 scripts/fetch-upstream.sh --profiles prusa-profiles orca snapmaker-orca   # pinned test data (once; ~330 MB)
 cargo fmt --all --check
 cargo clippy --workspace --all-targets
-MICA_REQUIRE_FIXTURES=1 cargo test --workspace --locked --profile fast --no-fail-fast   # what CI runs
+VELLUM_REQUIRE_FIXTURES=1 cargo test --workspace --locked --profile fast --no-fail-fast   # what CI runs
 cargo test -p <crate> --profile fast                 # a single crate: much faster while iterating
 cargo xtask provenance                               # header/register check
 cargo xtask parity                                   # CLI = GUI byte parity (release; slow)
@@ -80,7 +80,7 @@ hashes impractically slow. Reference hashes are asserted on macOS arm64 only.
 
 - Read before you write: use the existing patterns of the crate you touch. Keep changes focused; no drive-by refactors.
 - Tests with the change; prefer the fixtures and helpers in `vellum-testkit`. A test that needs data must fail under
-  `MICA_REQUIRE_FIXTURES=1`, never skip silently.
+  `VELLUM_REQUIRE_FIXTURES=1`, never skip silently.
 - User-facing text is plain language for makers (the About/What's-new tone), never raw error internals.
 - Do not edit `CHANGELOG.md` for a feature until the release that ships it; sections are tied to versions and read by
   `vellum-update` tests. The "Prepare release" workflow creates the section.

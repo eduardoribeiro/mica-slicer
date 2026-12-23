@@ -17,7 +17,7 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
-  MICA_PACKAGED: "1"
+  VELLUM_PACKAGED: "1"
 
 permissions:
   contents: read

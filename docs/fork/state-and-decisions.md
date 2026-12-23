@@ -56,7 +56,7 @@ Nothing below contains a secret; keys never go in the repo, a commit, a log or m
 
 - **Rust:** stable ≥ 1.99 (`rustup update stable`). Use `--profile fast` for tests.
 - **Test data:** `scripts/fetch-upstream.sh --profiles prusa-profiles orca snapmaker-orca` once (~330 MB). Set
-  `MICA_REQUIRE_FIXTURES=1` so missing data fails instead of skipping (this variable becomes `VELLUM_REQUIRE_FIXTURES` in VE-83,
+  `VELLUM_REQUIRE_FIXTURES=1` so missing data fails instead of skipping (this variable becomes `VELLUM_REQUIRE_FIXTURES` in VE-83,
   with the old name still accepted).
 - **GitHub:** `gh` logged in as the owner, repo `eduardoribeiro/mica-slicer` (renamed to `vellum` later). Always pass `--repo`.
 - **Windshift MCP:** an MCP server named `Windshift` with access to workspace **Vellum** (id 3, key `VE`). Statuses: Open, In

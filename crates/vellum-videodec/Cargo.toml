@@ -39,3 +39,6 @@ unsafe_code = "deny"
 [lints.clippy]
 all = { level = "warn", priority = -1 }
 undocumented_unsafe_blocks = "warn"
+
+[dev-dependencies]
+vellum-env = { path = "../vellum-env" }

@@ -53,7 +53,7 @@ fn slice(dir: &Path, values: &[(&str, Value)]) -> (String, String) {
     let source = project(dir, values);
     let output = dir.join("project.gcode");
     let result = Command::new(env!("CARGO_BIN_EXE_vellum"))
-        .env("MICA_ISOLATED", "1")
+        .env("VELLUM_ISOLATED", "1")
         .env("SOURCE_DATE_EPOCH", "0")
         .arg("slice")
         .arg(&source)

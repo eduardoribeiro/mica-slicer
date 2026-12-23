@@ -4,8 +4,8 @@
 //! Read-only 3MF oracles. No user file is copied, extracted or modified.
 //!
 //! The pinned Snapmaker Orca Benchy runs everywhere the upstream data is fetched. The checks
-//! against the PrusaSlicer 2.9.6 reference app (`out/ref`, or `MICA_PRUSASLICER` +
-//! `MICA_PRUSA_DATADIR`) and against private projects are `#[ignore]`d: run them with
+//! against the PrusaSlicer 2.9.6 reference app (`out/ref`, or `VELLUM_PRUSASLICER` +
+//! `VELLUM_PRUSA_DATADIR`) and against private projects are `#[ignore]`d: run them with
 //! `cargo test -p vellum-core --test threemf_oracles -- --ignored`, where a missing app or file
 //! fails instead of passing.
 use std::path::{Path, PathBuf};
@@ -16,16 +16,16 @@ use vellum_core::threemf::{PartKind, Project, load_3mf};
 /// The PrusaSlicer 2.9.6 reference executable and its data folder.
 fn prusa() -> (PathBuf, PathBuf) {
     let reference = vellum_testkit::root().join("out/ref");
-    let app = std::env::var_os("MICA_PRUSASLICER").map_or_else(
+    let app = vellum_env::var_os("VELLUM_PRUSASLICER").map_or_else(
         || reference.join("PrusaSlicer-2.9.6.app/Contents/MacOS/PrusaSlicer"),
         PathBuf::from,
     );
-    let data = std::env::var_os("MICA_PRUSA_DATADIR")
+    let data = vellum_env::var_os("VELLUM_PRUSA_DATADIR")
         .map_or_else(|| reference.join("datadir"), PathBuf::from);
     assert!(
         app.is_file() && data.is_dir(),
-        "the PrusaSlicer 2.9.6 reference app is missing ({} / {}): set MICA_PRUSASLICER and \
-         MICA_PRUSA_DATADIR",
+        "the PrusaSlicer 2.9.6 reference app is missing ({} / {}): set VELLUM_PRUSASLICER and \
+         VELLUM_PRUSA_DATADIR",
         app.display(),
         data.display()
     );
@@ -86,9 +86,9 @@ fn compare_prusa(path: &Path, project: &Project) {
 }
 
 #[test]
-#[ignore = "needs private models and the PrusaSlicer reference app: set MICA_PRIVATE_MODELS, cargo test -- --ignored"]
+#[ignore = "needs private models and the PrusaSlicer reference app: set VELLUM_PRIVATE_MODELS, cargo test -- --ignored"]
 fn user_projects() {
-    // Relative to MICA_PRIVATE_MODELS (default: ~/models/private): private U1 projects, a
+    // Relative to VELLUM_PRIVATE_MODELS (default: ~/models/private): private U1 projects, a
     // densely painted single object, a 20-object 5-plate project, an object with a modifier
     // and a 5-object 5-plate project.
     let files = [
@@ -157,16 +157,16 @@ fn upstream_benchy_matches_the_stl() {
 }
 
 #[test]
-#[ignore = "needs the PrusaSlicer 2.9.6 reference app (out/ref or MICA_PRUSASLICER): cargo test -- --ignored"]
+#[ignore = "needs the PrusaSlicer 2.9.6 reference app (out/ref or VELLUM_PRUSASLICER): cargo test -- --ignored"]
 fn upstream_benchy_matches_prusaslicer_info() {
     let (path, p) = pinned_benchy().expect("the pinned Snapmaker Orca Benchy 3MF");
     compare_prusa(&path, &p);
 }
 
 #[test]
-#[ignore = "needs a PrusaSlicer 3MF export: set MICA_PRUSA_3MF, cargo test -- --ignored"]
+#[ignore = "needs a PrusaSlicer 3MF export: set VELLUM_PRUSA_3MF, cargo test -- --ignored"]
 fn prusa_export() {
-    let path = std::env::var_os("MICA_PRUSA_3MF").expect("set MICA_PRUSA_3MF to a 3MF file");
+    let path = vellum_env::var_os("VELLUM_PRUSA_3MF").expect("set VELLUM_PRUSA_3MF to a 3MF file");
     let path = Path::new(&path);
     assert!(path.is_file(), "{} is missing", path.display());
     let p = load_3mf(path).unwrap();

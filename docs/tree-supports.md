@@ -321,7 +321,7 @@ the same profile/model. Grid/snug use the arm-out T, automatic supports and
 `support_material_style=grid` / `snug`, respectively. B/A/R means baseline / after / Prusa
 reference. Total travel counts XY moves with non-positive E in metres, including wipes;
 support travel and retracts use the original script's same-layer, support-to-support definition. All slicing and
-validation runs use isolated `MICA_CONFIG_DIR`s.
+validation runs use isolated `VELLUM_CONFIG_DIR`s.
 
 | Case | Support travel m B/A/R | Support retracts B/A/R | Total travel m B/A/R |
 |---|---:|---:|---:|
@@ -350,7 +350,7 @@ arrival), endpoint carry across batches, fixed anchor/double-wall ranges, tool/o
 boundaries and Prusa versus Orca don't-care tool selection.
 
 Validation: `cargo fmt --all --check`, workspace clippy with `-D warnings`, and provenance
-(541 files, 328 ported/adapted) pass. `MICA_PROFILE=fast cargo xtask corpus` passes all
+(541 files, 328 ported/adapted) pass. `VELLUM_PROFILE=fast cargo xtask corpus` passes all
 33 corpus cases and all 26 CLI/GUI parity tests. All 18 main comparison/hash outputs pass
 `mica validate` with zero errors. The two experiment-helper outputs are byte-identical
 to their already validated grid/snug counterparts.
@@ -403,7 +403,7 @@ Baseline: main `5ce8f4f4ca08`. References are unmodified PrusaSlicer 2.9.6 CLI o
 model is the arm-out T (`support_arms.stl`). CORE One HF0.4 SPEED and
 XL 5T IS 0.4 SPEED use Prusament PLA and automatic supports, centered at 125,110 and
 180,180 respectively. Organic uses the same arm-out T. Every Mica launch has a temporary
-`MICA_CONFIG_DIR`. Support travel/retractions are same-layer support-to-support measures;
+`VELLUM_CONFIG_DIR`. Support travel/retractions are same-layer support-to-support measures;
 support E is positive base + interface filament, excluding unretractions. Total travel
 is non-positive-E XY motion, including wipes. Values below are B/A/R (before / after /
 PrusaSlicer 2.9.6).
@@ -430,7 +430,7 @@ with holes, disconnected islands, interfaces, thresholds and both retraction/avo
 flags.
 
 Validation: formatting, workspace clippy (`-D warnings`) and provenance pass
-(551 files, 329 ported/adapted). `MICA_PROFILE=fast cargo xtask corpus` passes all
+(551 files, 329 ported/adapted). `VELLUM_PROFILE=fast cargo xtask corpus` passes all
 33 corpus cases and all 26 CLI/GUI parity tests. All 11 verification outputs pass
 `mica validate` with zero errors; the final binary produces byte-identical copies of
 those validated outputs. The grid oracle regression and corrected connector/motion

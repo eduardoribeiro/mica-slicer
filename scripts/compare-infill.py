@@ -18,8 +18,8 @@ import subprocess
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-# The reference apps (default: out/ref in the checkout; MICA_REF_DIR overrides).
-REFERENCE = pathlib.Path(os.environ.get('MICA_REF_DIR', ROOT / 'out/ref'))
+# The reference apps (default: out/ref in the checkout; VELLUM_REF_DIR overrides).
+REFERENCE = pathlib.Path(os.environ.get('VELLUM_REF_DIR', ROOT / 'out/ref'))
 PRUSA = REFERENCE / 'PrusaSlicer-2.9.6.app/Contents/MacOS/PrusaSlicer'
 PATTERNS = 'concentric,honeycomb,3dhoneycomb,hilbertcurve,archimedeanchords,octagramspiral,adaptivecubic,supportcubic,lightning'
 

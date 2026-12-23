@@ -6,7 +6,7 @@ Phase 1 (engine, 3MF, CLI) comes first; phase 2 (patterns, the GUI, the color mo
 ## Phase 1
 
 Mica slices PrusaSlicer 2.9.6 virtual-extruder projects from the CLI without additional flags:
-`MICA_CONFIG_DIR=$(mktemp -d) ./target/release/mica slice project.3mf -o print.gcode`.
+`VELLUM_CONFIG_DIR=$(mktemp -d) ./target/release/mica slice project.3mf -o print.gcode`.
 A project with embedded printer/process/filament settings uses those settings normally. A geometry-only
 fixture needs the usual XL profile selection. No physical filament slots are added.
 
@@ -256,7 +256,7 @@ tests. It is only a prediction; it never affects G-code.
 - Phase 1's PrusaSlicer oracle cases (corpus) and the reference hashes are unchanged: without
   mixes nothing changes, and the Layers pattern is the phase 1 resolver.
 
-Screenshots (temp `MICA_CONFIG_DIR`; `--mix SPEC` adds a mix, `--mix-editor N|new` opens the
+Screenshots (temp `VELLUM_CONFIG_DIR`; `--mix SPEC` adds a mix, `--mix-editor N|new` opens the
 editor, `--brush-height H` sets the Height brush):
 
 ```sh

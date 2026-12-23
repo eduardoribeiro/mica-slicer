@@ -358,7 +358,7 @@ pub fn to_toml(printers: &[Printer]) -> String {
     )
 }
 
-/// `~/Library/Application Support/Mica Slicer/printers.toml` (or `MICA_CONFIG_DIR`): next to
+/// `~/Library/Application Support/Mica Slicer/printers.toml` (or `VELLUM_CONFIG_DIR`): next to
 /// `mica.toml` in Mica's settings folder.
 pub fn default_path() -> PathBuf {
     vellum_core::user_data::config_dir().join(FILE_NAME)

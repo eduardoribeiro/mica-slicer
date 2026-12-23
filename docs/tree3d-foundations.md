@@ -113,8 +113,8 @@ wall tunneling that a single large negative offset would permit.
 
 Final targeted foundation run: **15 passed, 0 failed**. `cargo fmt --all` and
 `cargo fmt --all --check` passed. `cargo clippy --offline --workspace --all-targets
--- -D warnings` passed. `MICA_PROFILE=fast cargo xtask provenance` passed (526
-source files checked, 316 ported/adapted). `MICA_PROFILE=fast cargo xtask corpus
+-- -D warnings` passed. `VELLUM_PROFILE=fast cargo xtask provenance` passed (526
+source files checked, 316 ported/adapted). `VELLUM_PROFILE=fast cargo xtask corpus
 --quick` passed all 14 applicable cases, with zero validation errors.
 
 The final CLI was built with `cargo build --offline --profile fast -p vellum-cli`.

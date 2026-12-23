@@ -96,5 +96,5 @@ layer, so a raised bead on a raised bead is exactly as tall as its own layer.
   - nothing prints at layer height after a raised wall on a one-object layer;
   - the first 4 and last 6 layers print the same extrusions as without brick layers.
 - GUI and CLI print the same (`cli_parity_tests::brick_layers_*`).
-- Any pair of files: `MICA_BRICK_ON=on.gcode MICA_BRICK_OFF=off.gcode cargo test -p vellum-cli
+- Any pair of files: `VELLUM_BRICK_ON=on.gcode VELLUM_BRICK_OFF=off.gcode cargo test -p vellum-cli
   --test brick_layers -- --ignored check_files`.

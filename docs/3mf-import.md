@@ -103,7 +103,7 @@ and enforcers feed normal/tree contact detection. Supports must still be enabled
 
 Subsequent setting/modifier slicing validation is recorded in [regions.md](regions.md).
 
-The private projects (`MICA_PRIVATE_MODELS`) are read in place; none are copied or extracted into the
+The private projects (`VELLUM_PRIVATE_MODELS`) are read in place; none are copied or extracted into the
 repository. PrusaSlicer 2.9.6 `--info` was
 run on every oracle. Volume units below are mm³. Mica's totals include printable model instances at
 build placement. `--info` reports Orca modifier meshes separately; its `number_of_parts` counts mesh
@@ -166,7 +166,7 @@ Prusa's CLI exposes no modifier-add option; generated XML/ZIP fixtures exercise 
 settings and Prusa volume splitting instead. Hand-made tests additionally cover every unit, nested
 noncommuting transforms, mirroring, printable flags, repeated instances, Production paths and local
 IDs, alternate root relationships, raw config retention and malformed input. Optional local oracle
-tests skip absent files; `MICA_PRUSA_3MF` enables a generated Prusa export oracle.
+tests skip absent files; `VELLUM_PRUSA_3MF` enables a generated Prusa export oracle.
 
 `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`
 (192 tests) and `cargo xtask provenance` passed. Profile tests need the pinned profiles from
@@ -180,7 +180,7 @@ Reproduce inspection without slicing:
 
 ```sh
 cargo run --offline --release -p vellum-core --example inspect_3mf -- /path/to/project.3mf
-MICA_PRUSA_3MF=/tmp/mica-threemf-oracle/hole_block.3mf \
+VELLUM_PRUSA_3MF=/tmp/mica-threemf-oracle/hole_block.3mf \
   cargo test --offline -p vellum-core --test threemf_oracles -- --nocapture
 ```
 

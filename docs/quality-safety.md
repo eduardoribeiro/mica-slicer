@@ -48,7 +48,7 @@ installed PrusaSlicer or OrcaSlicer, and all paths are repo-relative (no machine
 checks its fixture up front with `vellum_testkit::require_fixture(path, why)` (or
 `require_prusa_profiles`, `require_orca_profiles`, `require_snapmaker_orca_profiles`,
 `require_profiles_for(args)`). When it is missing the test prints `SKIP <test>: … (why)` and
-returns; with `MICA_REQUIRE_FIXTURES=1` (CI) it **fails** instead. No test decides to skip by
+returns; with `VELLUM_REQUIRE_FIXTURES=1` (CI) it **fails** instead. No test decides to skip by
 matching an error message, so a real failure always fails. The same rule covers the
 `mock_printer` example the GUI's send tests start (`cargo test --workspace` builds it).
 
@@ -57,15 +57,15 @@ when run (`cargo test -- --ignored`) without it:
 
 | Test | Needs |
 |---|---|
-| `vellum-core` `threemf_oracles::user_projects` | private projects under `MICA_PRIVATE_MODELS` (default: `~/models/private`) and the PrusaSlicer 2.9.6 reference app |
-| `vellum-core` `threemf_oracles::upstream_benchy_matches_prusaslicer_info`, `prusa_export` | the PrusaSlicer 2.9.6 reference app (`out/ref`, or `MICA_PRUSASLICER` + `MICA_PRUSA_DATADIR`); `prusa_export` also `MICA_PRUSA_3MF` |
+| `vellum-core` `threemf_oracles::user_projects` | private projects under `VELLUM_PRIVATE_MODELS` (default: `~/models/private`) and the PrusaSlicer 2.9.6 reference app |
+| `vellum-core` `threemf_oracles::upstream_benchy_matches_prusaslicer_info`, `prusa_export` | the PrusaSlicer 2.9.6 reference app (`out/ref`, or `VELLUM_PRUSASLICER` + `VELLUM_PRUSA_DATADIR`); `prusa_export` also `VELLUM_PRUSA_3MF` |
 | `vellum-gcode` `time_estimate::live_prusaslicer_cube_and_benchy` | the PrusaSlicer 2.9.6 reference app |
-| `vellum-profiles` `u1_gcode::u1_live_orcaslicer_start_end_and_layer_structure` | OrcaSlicer 2.4.1 in `/Applications` (or `MICA_U1_ORCA_REFERENCE`) |
-| `vellum-profiles` `u1_gcode::saved_benchy_motion_estimator` | `MICA_U1_BENCHY_REFERENCE` (a saved Orca U1 Benchy) |
-| `vellum-cli` `project_settings_export::private_cat_no_change_export_is_verbatim` | a private project (`MICA_CAT_PROJECT` or `MICA_PRIVATE_MODELS`) |
+| `vellum-profiles` `u1_gcode::u1_live_orcaslicer_start_end_and_layer_structure` | OrcaSlicer 2.4.1 in `/Applications` (or `VELLUM_U1_ORCA_REFERENCE`) |
+| `vellum-profiles` `u1_gcode::saved_benchy_motion_estimator` | `VELLUM_U1_BENCHY_REFERENCE` (a saved Orca U1 Benchy) |
+| `vellum-cli` `project_settings_export::private_cat_no_change_export_is_verbatim` | a private project (`VELLUM_CAT_PROJECT` or `VELLUM_PRIVATE_MODELS`) |
 | `vellum-gui` `cli_parity_tests::binary_outputs_match_with_the_same_timestamp`, the 3DBenchy parity cases | `SOURCE_DATE_EPOCH=0` and release speed: `cargo xtask parity` runs them |
-| `vellum-core` `shortest_path::tests::reference_cases_from_env` | the C++ harness output (`MICA_SHORTEST_PATH_CASES`, `MICA_SHORTEST_PATH_EXPECTED`) |
-| `vellum-videodec` `a_missing_system_decoder_is_reported` | a system without an H.264 decoder (`MICA_VIDEODEC_EXPECT_UNAVAILABLE=1`) |
+| `vellum-core` `shortest_path::tests::reference_cases_from_env` | the C++ harness output (`VELLUM_SHORTEST_PATH_CASES`, `VELLUM_SHORTEST_PATH_EXPECTED`) |
+| `vellum-videodec` `a_missing_system_decoder_is_reported` | a system without an H.264 decoder (`VELLUM_VIDEODEC_EXPECT_UNAVAILABLE=1`) |
 | `vellum-profiles` `orca_vendors` reports | (reports, not checks) |
 
 Tests that need the environment rather than data (a GPU for `render::gpu_tests`, a loopback
@@ -83,20 +83,20 @@ G-code change updates the prefixes in the same commit, with the reason.
 
 **CI** (`.github/workflows/ci.yml`), on macOS, Ubuntu and Windows: fetch (cached by the hash of
 `UPSTREAM.lock` and the fetch script) the pinned profiles as above, `cargo fmt --check`, `cargo
-clippy`, `cargo test --workspace --profile fast` with `MICA_REQUIRE_FIXTURES=1` (the reference
+clippy`, `cargo test --workspace --profile fast` with `VELLUM_REQUIRE_FIXTURES=1` (the reference
 hashes, Benchy included, on the macOS arm64 runner), then `cargo xtask corpus --quick` (macOS and
-Ubuntu; `MICA_CORPUS_QUICK_BUDGET=300` widens the 60 s local budget for shared runners). Expected
+Ubuntu; `VELLUM_CORPUS_QUICK_BUDGET=300` widens the 60 s local budget for shared runners). Expected
 time per runner: ~15 s fetch (0 when cached), 10–20 min cold build (~3–6 min with the Rust
 cache), ~3–5 min tests, ~1–3 min corpus. The full corpus and `cargo xtask parity` stay in the
 local merge gate.
 
 **Packaged builds** never read the build machine's checkout. A development binary reads the
 pinned profiles of the checkout it was built in (`vellum_core::user_data::upstream_dir`) first, but
-only while it runs from inside that checkout; `scripts/release.sh` compiles with `MICA_PACKAGED=1`,
+only while it runs from inside that checkout; `scripts/release.sh` compiles with `VELLUM_PACKAGED=1`,
 which removes that source entirely: packaged builds read the shipped OrcaSlicer subset and the
 Prusa bundle downloaded from Prusa (`vellum_profiles::vendor_profiles`), then installed slicers.
 Tests never download: `crates/vellum-cli/tests/packaged_profiles.rs` simulates a packaged build.
-`MICA_UPSTREAM_DIR` names the folder explicitly (the corpus runs a copy of the CLI outside the
+`VELLUM_UPSTREAM_DIR` names the folder explicitly (the corpus runs a copy of the CLI outside the
 checkout and sets it).
 
 ## Corpus
@@ -130,7 +130,7 @@ MK3.5 references are PrusaSlicer 2.9.6 slices with the pinned 2.5.12 profiles (a
 prints `sequential_cubes_small` (three cubes 60 mm apart, right to left).
 Printer-specific fixtures are marked N/A on other printers, not reported as passes.
 
-Private projects are read in place. `MICA_CORPUS_CAT` and `MICA_CORPUS_DENSE_PAINTED` override the
+Private projects are read in place. `VELLUM_CORPUS_CAT` and `VELLUM_CORPUS_DENSE_PAINTED` override the
 optional paths; absent files are reported as skipped. The `cat_plate1` case is multi-tool and therefore
 runs on XL/U1. No private geometry or G-code is copied into the repository.
 
@@ -232,7 +232,7 @@ step, to reproduce a slice with `mica slice`), `--no-new-features` (the action s
 before the October 2026 feature actions, to reproduce an older seed) and `--verbose`.
 Every seed runs in its own child process, so aborts, stack overflows and hangs that
 `catch_unwind` cannot contain are still reported per seed. Crash logs of contained panics go to
-`MICA_CRASH_LOG_DIR` (the job boundary honours this variable; xtask points it at the system
+`VELLUM_CRASH_LOG_DIR` (the job boundary honours this variable; xtask points it at the system
 temporary folder). An unoptimised build (`target/debug/vellum-gui --monkey …`) also checks
 integer overflow and debug assertions; its timeouts are ten times longer.
 

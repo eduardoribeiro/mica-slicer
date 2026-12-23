@@ -138,7 +138,7 @@ impl SecretStore for Unsupported {
 const UNSUPPORTED: &str = "Saving printer secrets is not supported yet on this platform; use an api_key_env entry in printers.toml";
 
 /// The platform's store: the Keychain on macOS, `secrets.toml` in Mica's settings folder (the
-/// folder of `printers.toml`, `MICA_CONFIG_DIR` when set) on other Unix systems, the
+/// folder of `printers.toml`, `VELLUM_CONFIG_DIR` when set) on other Unix systems, the
 /// unsupported stub elsewhere (Windows).
 pub fn system() -> Box<dyn SecretStore> {
     assert!(

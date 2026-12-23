@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 //
-// Replays a `MICA_CLIPPER_DUMP` capture (format in crates/clipper2/src/capture.rs) through the C++
+// Replays a `VELLUM_CLIPPER_DUMP` capture (format in crates/clipper2/src/capture.rs) through the C++
 // Clipper2 library, timing only the clipper calls, so the same inputs can be compared with
 // `cargo run --release -p vellum-core --example clipper_bench`. Build with USINGZ to match Mica:
 //

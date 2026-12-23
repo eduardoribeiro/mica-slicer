@@ -37,7 +37,7 @@ Fresh native OrcaSlicer **2.4.1** CLI runs succeeded for both STLs. Inputs were 
 `scripts/prepare-u1-oracle.py` from installed profiles, with four explicit copies of the
 filament JSON, `--slice 0 --arrange 1`, fresh data directories and no extra setting edits.
 Mica uses the U1 arguments in [u1-klipper.md](u1-klipper.md), with a temporary
-`MICA_CONFIG_DIR`.
+`VELLUM_CONFIG_DIR`.
 
 The counts below strip semicolon comments, trim whitespace and discard blank lines.
 They count **deleted plus added lines** using Git's Myers diff with the indent heuristic
@@ -85,7 +85,7 @@ Final checks:
 - `cargo clippy --offline --workspace --all-targets -- -D warnings`: passed.
 - `cargo xtask provenance`: passed (549 files, 328 ported/adapted).
 - Final G-code library tests: 130 passed, one ignored; all six second-layer tests passed.
-- `MICA_PROFILE=fast cargo xtask corpus`: passed, 33 applicable slicing cases with zero
+- `VELLUM_PROFILE=fast cargo xtask corpus`: passed, 33 applicable slicing cases with zero
   errors, plus all 26 CLI/GUI parity tests (including Benchy).
 - `cargo test --offline --profile fast --workspace --no-fail-fast`: everything passes except
   the socket tests of `vellum-camera` and the file-event test of `vellum-library`, which cannot

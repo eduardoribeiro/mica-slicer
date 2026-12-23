@@ -87,7 +87,7 @@ mica slice model.stl --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)'
 | `crates/vellum-camera`, `crates/vellum-videodec` | Printer cameras and H.264 decoding with the system's decoder |
 | `crates/vellum-library` | The model library: a read-only index of your model folders |
 | `crates/vellum-update` | In-app updater: signed update manifests, download, verify, install |
-| `crates/vellum-testkit` | Test helpers: fixture paths, and skips that fail when `MICA_REQUIRE_FIXTURES=1` (CI) |
+| `crates/vellum-testkit` | Test helpers: fixture paths, and skips that fail when `VELLUM_REQUIRE_FIXTURES=1` (CI) |
 | `crates/clipper2`, `crates/boostvoronoi` | Vendored forks of the polygon clipping and Voronoi libraries |
 | `xtask` | Repository tasks: `provenance`, `corpus` (reference prints), `parity` (CLI = app), `monkey` (random GUI testing) |
 | `docs/` | Design notes per feature; start with [`docs/slicing-rules.md`](docs/slicing-rules.md) and [`docs/upstream-map.md`](docs/upstream-map.md) |

@@ -28,12 +28,12 @@ pub fn run(root: &Path) -> ExitCode {
     }
     // The CLI reads no user profiles from the real settings folder (the PrusaSlicer vendor
     // bundle it finds is still the installed one, as for the reference hashes).
-    let config = std::env::var_os("MICA_CONFIG_DIR").map_or_else(
+    let config = vellum_env::var_os("VELLUM_CONFIG_DIR").map_or_else(
         || std::env::temp_dir().join(format!("mica-corpus-config-{}", std::process::id())),
         std::path::PathBuf::from,
     );
     let corpus = match Command::new("python3")
-        .env("MICA_CONFIG_DIR", &config)
+        .env("VELLUM_CONFIG_DIR", &config)
         .env("SOURCE_DATE_EPOCH", "0")
         .arg(root.join("tests/corpus/run.py"))
         .args(std::env::args().skip(2))

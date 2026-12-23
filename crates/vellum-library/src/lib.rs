@@ -126,10 +126,10 @@ pub struct Library {
 
 /// `~/Library/Application Support/Mica Slicer/library` on macOS,
 /// `%LOCALAPPDATA%\Mica Slicer\library` on Windows, `$XDG_DATA_HOME/mica-slicer/library`
-/// (`~/.local/share/…`) elsewhere; `$MICA_CONFIG_DIR/library` when that is set.
+/// (`~/.local/share/…`) elsewhere; `$VELLUM_CONFIG_DIR/library` when that is set.
 pub fn default_data_dir() -> PathBuf {
     use vellum_core::user_data;
-    if std::env::var_os("MICA_CONFIG_DIR").is_some()
+    if vellum_env::var_os("VELLUM_CONFIG_DIR").is_some()
         || user_data::isolated()
         || cfg!(target_os = "macos")
     {

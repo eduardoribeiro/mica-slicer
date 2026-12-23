@@ -52,12 +52,12 @@ impl AssetFiles {
 }
 
 /// Directories searched for a vendor's bed assets, in order: an explicit override
-/// (`MICA_BED_ASSETS`), the pinned upstream data of a development checkout (never in a
+/// (`VELLUM_BED_ASSETS`), the pinned upstream data of a development checkout (never in a
 /// packaged build), the Orca profiles a packaged Mica ships and the Prusa assets it downloaded
 /// (`vellum_profiles::vendor_profiles`), then the installed slicers.
 pub fn asset_roots(vendor: &str) -> Vec<PathBuf> {
     let mut roots = Vec::new();
-    if let Some(p) = std::env::var_os("MICA_BED_ASSETS") {
+    if let Some(p) = vellum_env::var_os("VELLUM_BED_ASSETS") {
         roots.push(PathBuf::from(p));
     }
     if let Some(upstream) = vellum_core::user_data::upstream_dir() {

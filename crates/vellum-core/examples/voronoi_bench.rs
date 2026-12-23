@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Replay MICA_VORONOI_DUMP inputs without validation, copying or cache hits.
+//! Replay VELLUM_VORONOI_DUMP inputs without validation, copying or cache hits.
 use boostvoronoi::prelude::{Builder, Line, Point};
 use std::{hint::black_box, time::Instant};
 

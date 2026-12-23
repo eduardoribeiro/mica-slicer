@@ -4224,7 +4224,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         limits.slice_wait = Duration::from_secs(10);
     }
     // Crash logs of contained panics stay with the run (children inherit the variable).
-    let logs = std::env::var_os("MICA_CRASH_LOG_DIR")
+    let logs = vellum_env::var_os("VELLUM_CRASH_LOG_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| std::env::temp_dir().join("mica-monkey-crash-logs"));
     if let Some(seed) = number("--seed")? {
@@ -4272,7 +4272,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             std::thread::spawn(move || {
                 while let Some(seed) = queue.lock().ok().and_then(|mut q| q.pop_front()) {
                     let mut cmd = std::process::Command::new(&exe);
-                    cmd.env("MICA_CRASH_LOG_DIR", &logs)
+                    cmd.env("VELLUM_CRASH_LOG_DIR", &logs)
                         .env(vellum_core::user_data::ISOLATED_VAR, "1");
                     // Seeds run side by side: share the cores instead of oversubscribing them
                     // (which would stretch cancel latencies past the hang timeout).

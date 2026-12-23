@@ -21,8 +21,8 @@ cargo run --offline -p vellum-gui
 Profiles come from a development checkout's pinned `upstream/` first, then (packaged builds) the
 OrcaSlicer subset shipped in the app and the Prusa bundle downloaded from Prusa once
 (`vellum_profiles::vendor_profiles`, `prusa_download.rs`), then installed PrusaSlicer / OrcaSlicer.
-Override locations with `MICA_PRUSA_BUNDLE=/path/PrusaResearch.ini` or
-`MICA_ORCA_PROFILES=/path/to/profiles`. Prusa's Mica user profiles are registered from
+Override locations with `VELLUM_PRUSA_BUNDLE=/path/PrusaResearch.ini` or
+`VELLUM_ORCA_PROFILES=/path/to/profiles`. Prusa's Mica user profiles are registered from
 `vellum_profiles::user::Store::default_root()`; Orca native user presets are loaded from
 its macOS/Linux `user/default` directories. Printer compatibility filters print and
 filament choices. Each nozzle gets its own filament selection. Snapmaker exposes
@@ -199,7 +199,7 @@ later, and the whole screenshot process peaks at 150 MB resident against 125 MB 
 without a file.
 
 ```sh
-MICA_CONFIG_DIR=$(mktemp -d) ./target/fast/vellum-gui --screenshot /tmp/gcode.png out/plate1_u1.gcode
-MICA_CONFIG_DIR=$(mktemp -d) ./target/fast/vellum-gui --screenshot /tmp/send.png benchy.bgcode \
+VELLUM_CONFIG_DIR=$(mktemp -d) ./target/fast/vellum-gui --screenshot /tmp/gcode.png out/plate1_u1.gcode
+VELLUM_CONFIG_DIR=$(mktemp -d) ./target/fast/vellum-gui --screenshot /tmp/send.png benchy.bgcode \
     --printer-host 'Mock CORE One=prusalink@127.0.0.1:18083' --print-dialog
 ```

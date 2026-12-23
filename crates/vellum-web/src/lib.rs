@@ -74,7 +74,7 @@ struct App {
 }
 
 /// What a read-only dashboard answers to a request that would send or start a print.
-pub const READ_ONLY: &str = "This dashboard is read-only: uploads and printing are off. Start vellum-web with --allow-printing (or MICA_WEB_ALLOW_PRINTING=1) to allow them.";
+pub const READ_ONLY: &str = "This dashboard is read-only: uploads and printing are off. Start vellum-web with --allow-printing (or VELLUM_WEB_ALLOW_PRINTING=1) to allow them.";
 
 /// The running dashboard. Dropping it stops the server and the printer polling.
 pub struct Dashboard {
@@ -210,7 +210,7 @@ impl App {
         {
             return Some(Response::error(
                 421,
-                "This dashboard does not answer to that name; add it with --allow-host (MICA_WEB_ALLOW_HOSTS).",
+                "This dashboard does not answer to that name; add it with --allow-host (VELLUM_WEB_ALLOW_HOSTS).",
             ));
         }
         let parts: Vec<String> = req

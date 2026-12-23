@@ -33,7 +33,7 @@ pub const MAX_REQUEST: usize = 4 << 20;
 /// most one request waiting, so this also bounds the window's queue.
 pub const MAX_CONNECTIONS: usize = 8;
 
-/// Mica's settings folder (`MICA_CONFIG_DIR` when set).
+/// Mica's settings folder (`VELLUM_CONFIG_DIR` when set).
 pub fn config_dir() -> PathBuf {
     vellum_core::user_data::config_dir()
 }

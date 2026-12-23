@@ -45,12 +45,12 @@ pub const UPDATE_BASE_URL: &str = "https://micaslicer.com/updates";
 pub const CHANNEL: &str = "alpha";
 /// Overrides the manifest URL (tests, a staging server). The signature check still uses the
 /// keys compiled into the app, so this cannot make Mica install anything unsigned.
-pub const URL_ENV: &str = "MICA_UPDATE_URL";
+pub const URL_ENV: &str = "VELLUM_UPDATE_URL";
 /// Enables the updater in a development build (one run from cargo's `target/` folder).
-pub const FORCE_ENV: &str = "MICA_UPDATE_FORCE";
+pub const FORCE_ENV: &str = "VELLUM_UPDATE_FORCE";
 /// How this copy of Mica is updated: `notify` (a container image sets it) means from outside,
 /// so new versions are only announced; `install` lets Mica update itself even in a container.
-pub const UPDATES_ENV: &str = "MICA_UPDATES";
+pub const UPDATES_ENV: &str = "VELLUM_UPDATES";
 
 /// The embedded public key list (see `update-key.pub`).
 const KEY_FILE: &str = include_str!("../update-key.pub");
@@ -92,18 +92,21 @@ fn timeouts() -> Timeouts {
 
 /// The manifest URL of the channel: [`URL_ENV`] when set, else the official one.
 pub fn manifest_url() -> String {
-    match std::env::var(URL_ENV) {
+    match vellum_env::var(URL_ENV) {
         Ok(u) if !u.trim().is_empty() => u.trim().to_string(),
         _ => format!("{UPDATE_BASE_URL}/{CHANNEL}/latest.json"),
     }
 }
 
-/// Trusted public keys: a nonblank `MICA_UPDATE_PUBKEY` at build time overrides
+/// Trusted public keys: a nonblank `VELLUM_UPDATE_PUBKEY` (or the old `MICA_UPDATE_PUBKEY`) at build time overrides
 /// `update-key.pub`. The file has one key per line; the override also accepts commas.
 /// Blank lines and lines starting with `#` are ignored. The first key is the main key,
 /// followed by backups; any one may sign an update. An empty list disables updates.
 pub fn public_keys() -> Vec<&'static str> {
-    configured_keys(KEY_FILE, option_env!("MICA_UPDATE_PUBKEY"))
+    configured_keys(
+        KEY_FILE,
+        option_env!("VELLUM_UPDATE_PUBKEY").or(option_env!("MICA_UPDATE_PUBKEY")),
+    )
 }
 
 fn configured_keys<'a>(file: &'a str, build_env: Option<&'a str>) -> Vec<&'a str> {
@@ -165,7 +168,7 @@ pub fn updated_from_outside() -> bool {
         && (Path::new("/.dockerenv").exists() || Path::new("/run/.containerenv").exists());
     let appimage = std::env::var_os("APPIMAGE").is_some();
     outside(
-        std::env::var(UPDATES_ENV).ok().as_deref(),
+        vellum_env::var(UPDATES_ENV).ok().as_deref(),
         in_container,
         appimage,
     )
@@ -181,7 +184,7 @@ fn outside(setting: Option<&str>, in_container: bool, appimage: bool) -> bool {
 
 /// Whether [`FORCE_ENV`] asks for the updater in a development build.
 pub fn forced() -> bool {
-    std::env::var(FORCE_ENV).is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+    vellum_env::var(FORCE_ENV).is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
 }
 
 /// What a package is.

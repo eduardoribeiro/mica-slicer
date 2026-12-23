@@ -1,9 +1,9 @@
 # Testing
 
 - Run the narrowest thing first: `cargo test -p <crate> --profile fast`, then the workspace with
-  `MICA_REQUIRE_FIXTURES=1 cargo test --workspace --locked --profile fast --no-fail-fast` before a PR.
+  `VELLUM_REQUIRE_FIXTURES=1 cargo test --workspace --locked --profile fast --no-fail-fast` before a PR.
 - Fixtures come from `scripts/fetch-upstream.sh --profiles prusa-profiles orca snapmaker-orca`. Use
-  `vellum_testkit::require_*` helpers: a missing fixture prints `SKIP` locally and **fails** under `MICA_REQUIRE_FIXTURES=1`.
+  `vellum_testkit::require_*` helpers: a missing fixture prints `SKIP` locally and **fails** under `VELLUM_REQUIRE_FIXTURES=1`.
   Never skip a test by matching an error message.
 - **Reference hashes** (`crates/vellum-cli/tests/reference_hashes.rs`): asserted on macOS arm64 only. If G-code
   changes on purpose, update the prefixes in the same commit and say why. If it changes by accident, that is the bug.

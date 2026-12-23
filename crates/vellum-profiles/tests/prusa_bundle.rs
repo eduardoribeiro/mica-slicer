@@ -3,7 +3,7 @@
 
 //! Resolves real Prusa presets from the pinned vendor bundle and compares every value with the
 //! full config PrusaSlicer 2.9.6 wrote for the same selection. Skipped (reported; a failure with
-//! MICA_REQUIRE_FIXTURES=1) when the upstream data is missing (scripts/fetch-upstream.sh).
+//! VELLUM_REQUIRE_FIXTURES=1) when the upstream data is missing (scripts/fetch-upstream.sh).
 
 use vellum_profiles::prusa::Bundle;
 

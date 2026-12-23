@@ -94,14 +94,14 @@ It is **read-only by default**: status, cameras and library only. To let it take
 uploads and send or start prints, set
 
 ```yaml
-      - MICA_WEB_ALLOW_PRINTING=1
+      - VELLUM_WEB_ALLOW_PRINTING=1
 ```
 
 It answers requests addressed by IP address, a short host name (`mica-box`) or a `.local`
 name. Opened by a full DNS name, such as a Tailscale name, that name must be listed:
-`MICA_WEB_ALLOW_HOSTS=mica-box.tailnet-name.ts.net` (comma-separated; `.tailnet-name.ts.net`
+`VELLUM_WEB_ALLOW_HOSTS=mica-box.tailnet-name.ts.net` (comma-separated; `.tailnet-name.ts.net`
 for every name under it). Its **Open in Mica** button goes to port 3001 (HTTPS) of the host the
-dashboard was opened with; `MICA_WEB_OPEN_URL` changes that (`{host}` stands for that host,
+dashboard was opened with; `VELLUM_WEB_OPEN_URL` changes that (`{host}` stands for that host,
 e.g. `https://mica.example.ts.net/` behind a proxy). The lines are in `compose.yaml`, commented out.
 
 The dashboard has no login of its own: `CUSTOM_USER` / `PASSWORD` protect only ports 3000 and
@@ -110,7 +110,7 @@ The dashboard has no login of its own: `CUSTOM_USER` / `PASSWORD` protect only p
 ## Updates
 
 The image is updated as a whole: pull the new image (or rebuild) and recreate the container;
-`/config` keeps everything. The image sets `MICA_UPDATES=notify`, so Mica checks for new
+`/config` keeps everything. The image sets `VELLUM_UPDATES=notify`, so Mica checks for new
 versions but only announces them (no *Install*). Mica also recognizes a container by itself
 (`/.dockerenv`, `/run/.containerenv`); see `docs/release.md`.
 
@@ -131,7 +131,7 @@ display scale once, at start).
 
 Whoever reaches the page drives Mica, and Mica can start prints on your printers; whoever
 reaches port 3002 sees the printers, their cameras and the library (and can send prints when
-`MICA_WEB_ALLOW_PRINTING=1`). Keep the ports on your own network or behind Tailscale; do not
+`VELLUM_WEB_ALLOW_PRINTING=1`). Keep the ports on your own network or behind Tailscale; do not
 forward them to the internet. Selkies can ask for a login (`CUSTOM_USER`, `PASSWORD`); it does
 not cover the dashboard.
 

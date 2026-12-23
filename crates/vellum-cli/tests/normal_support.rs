@@ -197,8 +197,8 @@ fn core_one_grid_support_motion_matches_prusaslicer() {
     let output = dir.join("arms.gcode");
     write_arms(&model);
     let result = Command::new(env!("CARGO_BIN_EXE_vellum"))
-        .env("MICA_CONFIG_DIR", dir.join("config"))
-        .env("MICA_ISOLATED", "1")
+        .env("VELLUM_CONFIG_DIR", dir.join("config"))
+        .env("VELLUM_ISOLATED", "1")
         .args([
             "slice",
             model.to_str().unwrap(),

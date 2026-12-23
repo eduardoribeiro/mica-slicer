@@ -21,7 +21,7 @@ backend protocol logic stays in `vellum-printhost` and is registered there.
   `vellum-printers/src/secrets_file.rs`). On macOS: one generic-password item per printer under the
   service "Mica Slicer" (`security-framework` 3.7.0), the account being an opaque reference like
   `mica-printer-19c6…-3`. On Linux (the AppImage, the Docker image) and other Unix systems:
-  `secrets.toml` in Mica's settings folder (next to `printers.toml`, `MICA_CONFIG_DIR` when set),
+  `secrets.toml` in Mica's settings folder (next to `printers.toml`, `VELLUM_CONFIG_DIR` when set),
   a `[secrets]` table of reference = secret lines. It is created with mode 0600 (a temporary file
   in the same folder, made 0600 before the secret is written, then renamed over the old one); a
   settings folder Mica has to create is created 0700. If the file can be read or written by
@@ -300,7 +300,7 @@ before).
 Pictures: PrusaSlicer's `thumbnail` and Orca's `<model>_cover.png`, read at runtime from the
 pinned upstream checkouts or installed slicers, never bundled (THIRD_PARTY.md).
 
-Screenshots (mock printers with `--mdns`; temp `MICA_CONFIG_DIR`):
+Screenshots (mock printers with `--mdns`; temp `VELLUM_CONFIG_DIR`):
 
 ```sh
 ./target/fast/examples/mock_printer --xl 28081 --u1 28082 --coreone 28083 --rtsp 28554 --ipcam 28090 --mdns 25353 &
@@ -367,7 +367,7 @@ camera-streamer encoding the simulated job live):
 
 ```sh
 ./target/fast/examples/mock_printer --xl off --coreone off --u1 28082 --rtsp off --ipcam off --u1-camera webrtc --camera-streamer 28091 &
-MICA_CONFIG_DIR=$(mktemp -d) ./target/fast/vellum-gui --screenshot out/work/gui-machine-webrtc.png tests/models/cube20.stl \
+VELLUM_CONFIG_DIR=$(mktemp -d) ./target/fast/vellum-gui --screenshot out/work/gui-machine-webrtc.png tests/models/cube20.stl \
    --printer-host "Snapmaker U1=u1@127.0.0.1:28082" --machine-printer "Snapmaker U1" --settle 6000
 # A player without the GUI (frames per second, for `ps` CPU figures); --serve needs --features mock,openh264.
 ./target/fast/examples/camera_probe http://127.0.0.1:28091/webcam/webrtc 15
@@ -384,7 +384,7 @@ one connection, pause when unwatched).
 ## Every brand in the gallery (allbrands)
 
 The gallery lists every printer vendor of the OrcaSlicer `profiles` folder Mica uses
-(`MICA_ORCA_PROFILES`, an installed OrcaSlicer, else the pinned checkout): RatRig, Voron, Bambu
+(`VELLUM_ORCA_PROFILES`, an installed OrcaSlicer, else the pinned checkout): RatRig, Voron, Bambu
 Lab, Creality, Elegoo, Anycubic, Qidi, Sovol, Flashforge and ~55 more (Orca's own copy of the
 Prusa profiles and its test printer are left out; Prusa comes from PrusaSlicer's bundle, whose
 pinned settings repo has no other vendors). It stays fast:

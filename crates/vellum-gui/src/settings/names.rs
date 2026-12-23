@@ -306,12 +306,12 @@ mod tests {
 
     const DOC: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/setting-names.md");
 
-    /// `docs/setting-names.md` matches the tables; `MICA_WRITE_SETTING_NAMES=1` rewrites it
+    /// `docs/setting-names.md` matches the tables; `VELLUM_WRITE_SETTING_NAMES=1` rewrites it
     /// (`cargo xtask gen-setting-names`).
     #[test]
     fn setting_names_doc_is_current() {
         let doc = markdown();
-        if std::env::var_os("MICA_WRITE_SETTING_NAMES").is_some() {
+        if vellum_env::var_os("VELLUM_WRITE_SETTING_NAMES").is_some() {
             std::fs::write(DOC, &doc).unwrap();
             return;
         }

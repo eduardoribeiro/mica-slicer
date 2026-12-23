@@ -149,7 +149,7 @@ reconstructed. There is no source mesh reload, topology repair, arrangement or G
 `cargo fmt --all`, offline workspace clippy with `-D warnings`, the release CLI build and
 `cargo xtask provenance` pass (262 files checked, 160 ported/adapted). The offline workspace
 suite passed: 607 tests, zero failures, three ignored. The U1 time oracle reused its saved Orca
-reference (`MICA_U1_ORCA_REFERENCE`) instead of relaunching Orca after the crash. Writer and
+reference (`VELLUM_U1_ORCA_REFERENCE`) instead of relaunching Orca after the crash. Writer and
 G-code round-trip tests passed again after the final ZIP content-type declaration change.
 
 Regression tests cover both repository fixtures, repeated saves in both flavours, all part kinds,
@@ -287,7 +287,7 @@ passes (so a scripted paint stroke is in the file), `--save-as` opens the dialog
 `--unsaved-prompt` the prompt.
 
 ```sh
-B=./target/release/vellum-gui; F="$MICA_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
+B=./target/release/vellum-gui; F="$VELLUM_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
 $B --screenshot out/work/gui10-save-as.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --save-as
 $B --screenshot out/work/gui10-title-modified.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --select 0 --command modifier:box --focus --crop-height 60
 $B --screenshot out/work/gui10-unsaved-prompt.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --select 0 --command modifier:box --unsaved-prompt
@@ -416,7 +416,7 @@ checked by a regression and all 40 native matrices in the corrected cat archive.
 launched again, following the stop-after-one-failure rule. **Native written/source filament
 parity is therefore still unverified**; the whitespace diagnosis is based on source inspection.
 
-The workspace U1 oracle reuses its saved Orca reference (`MICA_U1_ORCA_REFERENCE`) rather than
+The workspace U1 oracle reuses its saved Orca reference (`VELLUM_U1_ORCA_REFERENCE`) rather than
 relaunching Orca.
 
 Final checks passed: `cargo fmt --all --check`, offline workspace clippy with `-D warnings`,

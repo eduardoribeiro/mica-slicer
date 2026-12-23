@@ -102,7 +102,7 @@ const DEFAULT_PRINT: &str = "0.20mm SPEED @COREONE HF0.4";
 const DEFAULT_FILAMENT: &str = "Prusament PLA @COREONE HF0.4";
 
 /// Prusa's vendor profiles (Mica does not redistribute them, see PROVENANCE.md): `--bundle`,
-/// `MICA_PRUSA_BUNDLE`, a development checkout's pinned copy, the copy `mica profiles fetch`
+/// `VELLUM_PRUSA_BUNDLE`, a development checkout's pinned copy, the copy `mica profiles fetch`
 /// downloaded from Prusa, else the user's PrusaSlicer installation
 /// (`vellum_profiles::vendor_profiles::prusa::find_bundle`).
 fn find_bundle(explicit: Option<&Path>) -> Result<PathBuf, String> {

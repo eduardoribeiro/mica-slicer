@@ -2,9 +2,9 @@
 // Provenance: original
 
 //! A packaged Mica on a computer without PrusaSlicer or OrcaSlicer: no checkout `upstream/`
-//! (`MICA_UPSTREAM_DIR` names an empty folder), no home folder (`MICA_ISOLATED`), an empty
+//! (`VELLUM_UPSTREAM_DIR` names an empty folder), no home folder (`VELLUM_ISOLATED`), an empty
 //! settings folder, and only the Orca subset `cargo xtask bundle-profiles` writes
-//! (`MICA_BUNDLED_PROFILES`). Orca printers come from the shipped subset; Prusa printers say
+//! (`VELLUM_BUNDLED_PROFILES`). Orca printers come from the shipped subset; Prusa printers say
 //! they need `mica profiles fetch`, and once the pinned bundle is in the download folder they
 //! slice to the reference hash.
 
@@ -34,10 +34,12 @@ impl Packaged {
 
     fn mica(&self, args: &[&str]) -> Output {
         Command::new(env!("CARGO_BIN_EXE_vellum"))
-            .env("MICA_UPSTREAM_DIR", self.root.join("upstream"))
-            .env("MICA_BUNDLED_PROFILES", self.root.join("app/profiles"))
-            .env("MICA_CONFIG_DIR", self.root.join("config"))
-            .env("MICA_ISOLATED", "1")
+            .env("VELLUM_UPSTREAM_DIR", self.root.join("upstream"))
+            .env("VELLUM_BUNDLED_PROFILES", self.root.join("app/profiles"))
+            .env("VELLUM_CONFIG_DIR", self.root.join("config"))
+            .env("VELLUM_ISOLATED", "1")
+            .env_remove("VELLUM_PRUSA_BUNDLE")
+            .env_remove("VELLUM_ORCA_PROFILES")
             .env_remove("MICA_PRUSA_BUNDLE")
             .env_remove("MICA_ORCA_PROFILES")
             .env("SOURCE_DATE_EPOCH", "0")

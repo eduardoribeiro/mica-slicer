@@ -118,7 +118,7 @@ All pass on macOS (Rust 1.100.1); the platform-specific Windows paths are writte
 
 1. `rustup update stable` (done: 1.100.1); `scripts/fetch-upstream.sh --profiles prusa-profiles orca snapmaker-orca` (done).
 2. `cargo xtask provenance && cargo fmt --all --check && cargo clippy --workspace --all-targets`.
-3. `MICA_REQUIRE_FIXTURES=1 cargo test --workspace --locked --profile fast --no-fail-fast`, then `cargo xtask parity`.
+3. `VELLUM_REQUIRE_FIXTURES=1 cargo test --workspace --locked --profile fast --no-fail-fast`, then `cargo xtask parity`.
 4. By hand (macOS `sed` syntax):
    `mica slice tests/models/cube20.stl --set 'post_process="sed -i \"\" -e \"1s/^/; pp\\n/\""' -o /tmp/a.gcode`
    → `/tmp/a.gcode` starts with `; pp`. Export the same from the app and compare the two files.

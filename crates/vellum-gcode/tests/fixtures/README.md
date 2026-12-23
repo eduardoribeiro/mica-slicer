@@ -191,7 +191,7 @@ compatibility clause); see PROVENANCE.md.
 The existing `cube20_ps.gcode` is also the always-on timing fixture. No new complete G-code
 fixtures are checked in. `tests/time_estimate.rs` generates cube20 and 3DBenchy in the system
 temporary directory with PrusaSlicer 2.9.6, CORE One HF0.4, 0.20mm SPEED and Prusament PLA.
-Set `MICA_PRUSASLICER` and `MICA_PRUSA_DATADIR` to run this oracle on another installation;
+Set `VELLUM_PRUSASLICER` and `VELLUM_PRUSA_DATADIR` to run this oracle on another installation;
 it skips if the application or settings directory is absent. Expected numbers are stored in
 the test, and estimated-time comments are explicitly excluded from estimator configuration.
 

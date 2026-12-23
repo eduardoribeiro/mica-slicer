@@ -398,7 +398,7 @@ pub fn setting_names(root: &Path) -> ExitCode {
             "--exact",
             "settings::names::tests::setting_names_doc_is_current",
         ])
-        .env("MICA_WRITE_SETTING_NAMES", "1")
+        .env("VELLUM_WRITE_SETTING_NAMES", "1")
         .current_dir(root)
         .status();
     if status.is_ok_and(|s| s.success()) {

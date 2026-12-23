@@ -18,7 +18,7 @@
 //! `bundle-profiles <out-dir>` writes the OrcaSlicer profiles a packaged Mica ships (see
 //! bundle_profiles.rs).
 //! `site-shots` regenerates the website's screenshots from site/screenshots.toml in the website
-//! repository (`$MICA_WEBSITE_DIR`, default `../mica-website`; see site_shots.rs).
+//! repository (`$VELLUM_WEBSITE_DIR`, default `../mica-website`; see site_shots.rs).
 
 mod bundle_profiles;
 mod corpus;
@@ -49,11 +49,11 @@ const SOURCE_DIRS: &[&str] = &["crates", "xtask"];
 const SOURCE_EXTS: &[&str] = &["rs", "wgsl"];
 const MIN_COMMIT_PREFIX: usize = 10;
 
-/// The cargo profile the build-and-run tasks (corpus, monkey, parity) use: `MICA_PROFILE`, else
+/// The cargo profile the build-and-run tasks (corpus, monkey, parity) use: `VELLUM_PROFILE`, else
 /// `release`. `fast` (no LTO, parallel codegen) builds in a fraction of the time and gives the
 /// same G-code; `release` is what ships.
 pub(crate) fn profile() -> String {
-    std::env::var("MICA_PROFILE")
+    vellum_env::var("VELLUM_PROFILE")
         .ok()
         .filter(|p| !p.is_empty())
         .unwrap_or_else(|| "release".into())

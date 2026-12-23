@@ -91,7 +91,7 @@ their historical before/after hashes; this is the footer-change hash list.
 The directory contains both binaries, all twelve outputs, six validator reports,
 the two nonempty `.diff` files, `verification.json`, and
 `oracle-footer-comparison.json`. Every manual Mica launch used a fresh temporary
-`MICA_CONFIG_DIR`.
+`VELLUM_CONFIG_DIR`.
 
 ## Saved real Orca U1 comparison
 

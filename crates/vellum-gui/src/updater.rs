@@ -10,8 +10,8 @@
 //! (unsaved changes are still asked about).
 //!
 //! A development build (run from cargo's `target/` folder) never updates itself unless
-//! `MICA_UPDATE_FORCE=1`; headless runs (tests, screenshots, the monkey) never go online.
-//! A copy updated from outside (a container image: `MICA_UPDATES=notify`, or a Linux
+//! `VELLUM_UPDATE_FORCE=1`; headless runs (tests, screenshots, the monkey) never go online.
+//! A copy updated from outside (a container image: `VELLUM_UPDATES=notify`, or a Linux
 //! container detected at start) still checks, but only announces: no Install anywhere.
 
 use crate::app::App;
@@ -111,7 +111,7 @@ impl Updater {
         if vellum_update::is_dev_build(&exe) && !vellum_update::forced() {
             return Self::disabled(
                 "this is a development build (it runs from cargo's target folder), which never \
-                 replaces itself; set MICA_UPDATE_FORCE=1 to try the updater anyway",
+                 replaces itself; set VELLUM_UPDATE_FORCE=1 to try the updater anyway",
             );
         }
         let mut u = Self::disabled("");

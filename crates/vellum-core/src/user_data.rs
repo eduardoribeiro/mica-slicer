@@ -9,12 +9,12 @@
 //! An **isolated** process never sees the real data: [`home`] is `None` (so nothing under the
 //! home folder is found: PrusaSlicer's vendor bundle falls back to the pinned upstream copy,
 //! no PrusaSlicer or OrcaSlicer user presets are imported, no last-used filament is
-//! detected), [`config_dir`] is `MICA_CONFIG_DIR` or else a fresh folder of this process in
-//! the temporary directory, and crash logs go to `MICA_CRASH_LOG_DIR` or the temporary
+//! detected), [`config_dir`] is `VELLUM_CONFIG_DIR` or else a fresh folder of this process in
+//! the temporary directory, and crash logs go to `VELLUM_CRASH_LOG_DIR` or the temporary
 //! directory. A process is isolated when it is a Cargo test executable (every unit and
-//! integration test, whatever `HOME` is), when `MICA_ISOLATED` is set (test harnesses pass
+//! integration test, whatever `HOME` is), when `VELLUM_ISOLATED` is set (test harnesses pass
 //! it to the Mica binaries they start), or after [`isolate`] (the screenshot tools and the
-//! monkey test). Pointing `MICA_CONFIG_DIR` of an isolated process at the real settings
+//! monkey test). Pointing `VELLUM_CONFIG_DIR` of an isolated process at the real settings
 //! folder panics.
 
 use std::path::{Path, PathBuf};
@@ -24,7 +24,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 static ISOLATED: AtomicBool = AtomicBool::new(false);
 
 /// The environment variable that isolates a Mica process (any non-empty value).
-pub const ISOLATED_VAR: &str = "MICA_ISOLATED";
+pub const ISOLATED_VAR: &str = "VELLUM_ISOLATED";
 
 /// From now on this process reads and writes none of the user's real data (see the module
 /// documentation). Children it starts should get [`ISOLATED_VAR`] too.
@@ -36,7 +36,7 @@ pub fn isolate() {
 pub fn isolated() -> bool {
     static TEST_EXE: OnceLock<bool> = OnceLock::new();
     ISOLATED.load(Ordering::SeqCst)
-        || std::env::var_os(ISOLATED_VAR).is_some_and(|v| !v.is_empty())
+        || vellum_env::var_os(ISOLATED_VAR).is_some_and(|v| !v.is_empty())
         || *TEST_EXE.get_or_init(|| std::env::current_exe().is_ok_and(|p| is_test_exe(&p)))
 }
 
@@ -108,14 +108,14 @@ fn default_config_dir(home: &Path) -> PathBuf {
     }
 }
 
-/// Mica's settings folder: `MICA_CONFIG_DIR` if set, else the platform's application-support
+/// Mica's settings folder: `VELLUM_CONFIG_DIR` if set, else the platform's application-support
 /// folder (`~/Library/Application Support/Mica Slicer` on macOS); in an isolated process,
 /// else a folder of this process in the temporary directory.
 ///
 /// # Panics
-/// In an isolated process whose `MICA_CONFIG_DIR` is the real settings folder.
+/// In an isolated process whose `VELLUM_CONFIG_DIR` is the real settings folder.
 pub fn config_dir() -> PathBuf {
-    if let Some(dir) = std::env::var_os("MICA_CONFIG_DIR").filter(|d| !d.is_empty()) {
+    if let Some(dir) = vellum_env::var_os("VELLUM_CONFIG_DIR").filter(|d| !d.is_empty()) {
         let dir = PathBuf::from(dir);
         if isolated() {
             guard(&dir);
@@ -148,16 +148,16 @@ fn guard(dir: &Path) {
     };
     if same(dir, &real) {
         panic!(
-            "a test (or test tool) opened the real Mica settings folder {}: set MICA_CONFIG_DIR to a temporary folder",
+            "a test (or test tool) opened the real Mica settings folder {}: set VELLUM_CONFIG_DIR to a temporary folder",
             real.display()
         );
     }
 }
 
-/// Where crash logs go: `MICA_CRASH_LOG_DIR`, else the platform's log folder (the temporary
+/// Where crash logs go: `VELLUM_CRASH_LOG_DIR`, else the platform's log folder (the temporary
 /// directory in an isolated process).
 pub fn crash_log_dir() -> PathBuf {
-    if let Some(dir) = std::env::var_os("MICA_CRASH_LOG_DIR").filter(|d| !d.is_empty()) {
+    if let Some(dir) = vellum_env::var_os("VELLUM_CRASH_LOG_DIR").filter(|d| !d.is_empty()) {
         return PathBuf::from(dir);
     }
     let Some(home) = home() else {
@@ -177,22 +177,26 @@ pub fn crash_log_dir() -> PathBuf {
 
 /// The environment variable naming a folder of pinned upstream data (a checkout's `upstream/`)
 /// for a binary that does not run from its checkout (the corpus runs a copy of the CLI).
-pub const UPSTREAM_VAR: &str = "MICA_UPSTREAM_DIR";
+pub const UPSTREAM_VAR: &str = "VELLUM_UPSTREAM_DIR";
 
 /// The pinned upstream data (`upstream/`, see `upstream/UPSTREAM.lock`) that a development
-/// build falls back to when no PrusaSlicer or OrcaSlicer is installed: `MICA_UPSTREAM_DIR` if
+/// build falls back to when no PrusaSlicer or OrcaSlicer is installed: `VELLUM_UPSTREAM_DIR` if
 /// set, else the `upstream/` folder of the checkout this binary was built in, but only while
 /// the binary runs from inside that checkout (`target/…`: tests, `cargo run`, the xtasks). A
-/// packaged build (compiled with `MICA_PACKAGED` set, as `scripts/release.sh` does) and any
+/// packaged build (compiled with `VELLUM_PACKAGED` set, as `scripts/release.sh` does) and any
 /// copy installed elsewhere never read the build machine's checkout.
 pub fn upstream_dir() -> Option<PathBuf> {
-    if let Some(dir) = std::env::var_os(UPSTREAM_VAR).filter(|d| !d.is_empty()) {
+    if let Some(dir) = vellum_env::var_os(UPSTREAM_VAR).filter(|d| !d.is_empty()) {
         return Some(PathBuf::from(dir));
     }
     static CHECKOUT: OnceLock<Option<PathBuf>> = OnceLock::new();
     CHECKOUT
         .get_or_init(|| {
-            if option_env!("MICA_PACKAGED").is_some_and(|v| !v.is_empty()) {
+            // Build-time switch of the packaged app; the old MICA_PACKAGED name is still accepted.
+            if option_env!("VELLUM_PACKAGED")
+                .or(option_env!("MICA_PACKAGED"))
+                .is_some_and(|v| !v.is_empty())
+            {
                 return None;
             }
             let root = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -211,9 +215,9 @@ mod tests {
 
     #[test]
     fn a_test_binary_finds_the_checkouts_upstream_folder() {
-        // Test executables live in this checkout's target/ (MICA_UPSTREAM_DIR is never set by
+        // Test executables live in this checkout's target/ (VELLUM_UPSTREAM_DIR is never set by
         // the test harness).
-        if std::env::var_os(UPSTREAM_VAR).is_none() {
+        if vellum_env::var_os(UPSTREAM_VAR).is_none() {
             let dir = upstream_dir().expect("tests run from inside the checkout");
             assert!(dir.join("UPSTREAM.lock").is_file(), "{}", dir.display());
         }
@@ -224,10 +228,10 @@ mod tests {
         assert!(isolated());
         assert_eq!(home(), None);
         assert_eq!(var_dir("HOME"), None);
-        if std::env::var_os("MICA_CONFIG_DIR").is_none() {
+        if vellum_env::var_os("VELLUM_CONFIG_DIR").is_none() {
             assert!(config_dir().starts_with(std::env::temp_dir()));
         }
-        if std::env::var_os("MICA_CRASH_LOG_DIR").is_none() {
+        if vellum_env::var_os("VELLUM_CRASH_LOG_DIR").is_none() {
             assert!(crash_log_dir().starts_with(std::env::temp_dir()));
         }
         assert!(is_test_exe(Path::new(

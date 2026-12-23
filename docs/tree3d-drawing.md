@@ -159,9 +159,9 @@ nonempty bed-reaching base, top contacts and interfaces under both rules,
 including complete polygon equality across repeated runs.
 
 Final `cargo fmt --all` / `--check`, `cargo clippy --offline --workspace
---all-targets -- -D warnings` and `MICA_PROFILE=fast cargo xtask provenance`
+--all-targets -- -D warnings` and `VELLUM_PROFILE=fast cargo xtask provenance`
 passed (539 source files checked, 328 ported/adapted).
-`MICA_PROFILE=fast cargo xtask corpus` passed **33 applicable cases**, all with
+`VELLUM_PROFILE=fast cargo xtask corpus` passed **33 applicable cases**, all with
 0 validation errors; its complete **26-test CLI/GUI parity pass** also passed.
 The private dense-painted fixture is skipped when absent; some other
 corpus cases have no upstream numeric reference and are marked unmeasured.
