@@ -13,6 +13,7 @@ merges from `steenfeldt/mica-slicer` stay clean. Start here when you come back t
 | [phase-2-filament-provider.md](phase-2-filament-provider.md) | The FilamentProvider / FilaMan plan |
 | [ci-release.md](ci-release.md) | CI, prepare-release and release workflows |
 | [rename-inventory.md](rename-inventory.md) | Rules and inventory for the rename to Vellum |
+| [support-fins.md](support-fins.md) | Support Fins by gittrahan: plan and milestones M0-M18 |
 
 ## What we are building
 
@@ -97,6 +98,35 @@ Plan and operating guide: [ci-release.md](ci-release.md).
 - ☐ Branch protection on `main` requiring `CI passed` (needs the owner's go-ahead).
 - ☐ Updater and signing: repoint `vellum-update` to a fork-hosted manifest and add the fork's minisign key (owner decision).
 
+### Feature: Support Fins by gittrahan ☐ (on hold until Phases 2 and 3 are done)
+Source: [gittrahan/support-fins](https://github.com/gittrahan/support-fins) (MIT), pinned at `6c816d0` (v1.0.20).
+Full plan: [support-fins.md](support-fins.md).
+- ☑ Source reviewed end to end, scope and architecture decided, all milestones planned
+Phase A, the engine (crate `vellum-fins`, checked against their goldens):
+- ☐ M0 Groundwork: crate skeleton, vendored goldens and models, licence and provenance, porting guide
+- ☐ M1 Oracle recorder (their engine headless, scratch only, never in CI)
+- ☐ M2 Foundations: mesh, inside test, overhangs, planes, tunables, polygon sections
+- ☐ M3 The breakaway wall (contact line, crest, wall solid, clearance, tracks, placement)
+- ☐ M4 Judging and the races (judge, end rows, rim, raster, lattice, arcs, downhill, curved)
+- ☐ M5 Tines
+- ☐ M6 Drawn lines, fill walls and ties (Auto's traced fins need them)
+- ☐ M7 Sway braces
+- ☐ M8 Cutouts
+- ☐ M9 Auto mode end to end: all 54 golden scenes match at fin level (**engine done**)
+
+Phase B, Support Fins in Vellum:
+- ☐ M10 Slice-time integration: settings, `prepare_plate`, GUI group + preview, CLI, parity (ships experimental)
+- ☐ M11 Full coverage, sway braces and cutouts exposed in Vellum
+- ☐ M12 Bridged counterbores
+- ☐ M13 Draw mode (viewport placement, gussets, paint, leave bare; saved in the 3MF)
+- ☐ M14 Fins in a second filament (interface roles)
+- ☐ M15 Baked export (3MF/STL) and MCP tools
+- ☐ M16 Orientation advisor
+
+Phase C, proof and upkeep:
+- ☐ M17 Calibration prints and real print tests (drops "experimental")
+- ☐ M18 Routine for new Support Fins releases
+
 ### Rebrand to Vellum ◐ (epic VE-4; rules in [rename-inventory.md](rename-inventory.md))
 - ☑ VE-81 Inventory of every Mica reference and the compatibility rules for saved names
 - ◐ VE-82 Crates, folders and binaries renamed to `vellum-*` (PR #9)
@@ -134,6 +164,11 @@ Plan and operating guide: [ci-release.md](ci-release.md).
 | 2026-12-22 | macOS bundle id `io.github.eduardoribeiro.vellum` | No domain yet; `com.micaslicer.app` is upstream's |
 | 2026-12-22 | A push to `main` releases only if it changes the workspace version and no release exists | The inherited 0.0.6 was never published, so every merge looked like a release (VE-13) |
 | 2026-12-22 | CI packages are the release script's `--dry-run` kind (unsigned, no update signature) until signing secrets exist | No Apple, Windows or minisign secrets in the fork; never fake them |
+| 2026-12-22 | Support Fins: core fins first, generated at slice time from the untouched model | Port their engine as a new crate `vellum-fins` (their print-tested algorithm, not a re-derivation) and add its mesh as an extra volume in `prepare_plate`; CLI/GUI parity comes from the shared call |
+| 2026-12-22 | Support Fins port is checked against their own 54 golden scenes at fin level (counts exact, fin numbers within 1e-3 mm), not triangle hashes | Their engine's mesh moves under 1e-13 mm float noise (`ENGINE-SENSITIVITY.md`); they pin at fin level too |
+| 2026-12-22 | Resin features of Support Fins are not ported | Vellum is FDM-only |
+| 2026-12-22 | Support Fins is named and credited to gittrahan everywhere it appears (UI, docs, provenance, THIRD_PARTY) | User instruction; MIT notice kept |
+| 2026-12-22 | Support Fins work starts only after Phase 2 and Phase 3; the order stays Phase 1 → 2 → 3 → Support Fins | User instruction; the plan is written, nothing is built yet |
 
 ## Repository setup
 
