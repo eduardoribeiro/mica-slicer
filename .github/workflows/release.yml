@@ -82,7 +82,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cargo/bin/cargo-packager
-          key: cargo-packager-0.11.8-${{ runner.os }}
+          key: cargo-packager-0.11.8-${{ runner.os }}-${{ runner.arch }}
       - run: command -v cargo-packager || cargo install --locked cargo-packager@0.11.8
       - run: scripts/fetch-upstream.sh --profiles orca
       - run: scripts/release.sh --dry-run --build-only --platforms macos
@@ -114,7 +114,7 @@ jobs:
           path: |
             ~/.cargo/bin/cargo-packager
             ~/.cargo/bin/cargo-xwin
-          key: cargo-tools-packager-0.11.8-xwin-${{ runner.os }}
+          key: cargo-tools-packager-0.11.8-xwin-${{ runner.os }}-${{ runner.arch }}
       - run: command -v cargo-packager || cargo install --locked cargo-packager@0.11.8
       - run: command -v cargo-xwin || cargo install --locked cargo-xwin
       - run: scripts/fetch-upstream.sh --profiles orca
@@ -129,6 +129,12 @@ jobs:
   publish:
     name: Publish pre-release
     needs: [detect, macos, linux-windows]
+    # GitHub often has no macOS runner for this repository: the macOS job is then cancelled before it starts. That
+    # must not block the Linux and Windows packages, so publish runs when macOS succeeded or was cancelled, as long
+    # as the Linux/Windows job succeeded. A macOS job that ran and failed (a real build error) still blocks.
+    if: >-
+      ${{ !cancelled() && needs.detect.outputs.publish == 'true' && needs.linux-windows.result == 'success'
+      && (needs.macos.result == 'success' || needs.macos.result == 'cancelled') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -142,6 +148,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.detect.outputs.version }}
+          MACOS_RESULT: ${{ needs.macos.result }}
         run: |
           # Local-build provenance files are not release assets.
           find packages -name '*.build' -delete
@@ -149,6 +156,9 @@ jobs:
           [ "${#files[@]}" -gt 0 ] || { echo "::error::no packages were built"; exit 1; }
           (cd "$(dirname "${files[0]}")" && sha256sum MicaSlicer_* >SHA256SUMS) || true
           python3 -I scripts/update-manifest.py --notes-only --changelog CHANGELOG.md --version "$VERSION" >notes.md
+          if [ "$MACOS_RESULT" != success ]; then
+            printf '\n**No macOS package in this release:** GitHub did not provide a macOS runner. Re-run the "Package (macOS)" job of the Release workflow, or build it on a Mac with `scripts/release.sh`, and attach it to this release.\n' >>notes.md
+          fi
           printf '\n---\nBuilt by CI from %s. These packages are **not code-signed or notarized** and carry no update signature; check them against `SHA256SUMS`.\n' "$GITHUB_SHA" >>notes.md
           extra=()
           [ -f "$(dirname "${files[0]}")/SHA256SUMS" ] && extra+=("$(dirname "${files[0]}")/SHA256SUMS")
