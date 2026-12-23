@@ -11,12 +11,12 @@ authors = ["Rene Steenfeldt <5940465+steenfeldt@users.noreply.github.com>"]
 rust-version = "1.99"
 
 [workspace.dependencies]
-mica-core = { path = "crates/mica-core" }
-mica-gcode = { path = "crates/mica-gcode" }
-mica-profiles = { path = "crates/mica-profiles" }
-mica-postprocess = { path = "crates/mica-postprocess" }
+vellum-core = { path = "crates/vellum-core" }
+vellum-gcode = { path = "crates/vellum-gcode" }
+vellum-profiles = { path = "crates/vellum-profiles" }
+vellum-postprocess = { path = "crates/vellum-postprocess" }
 # Test helpers (fixture paths, the skip rule); a dev-dependency only.
-mica-testkit = { path = "crates/mica-testkit" }
+vellum-testkit = { path = "crates/vellum-testkit" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

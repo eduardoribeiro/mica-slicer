@@ -88,7 +88,7 @@ Final checks:
 - `MICA_PROFILE=fast cargo xtask corpus`: passed, 33 applicable slicing cases with zero
   errors, plus all 26 CLI/GUI parity tests (including Benchy).
 - `cargo test --offline --profile fast --workspace --no-fail-fast`: everything passes except
-  the socket tests of `mica-camera` and the file-event test of `mica-library`, which cannot
+  the socket tests of `vellum-camera` and the file-event test of `vellum-library`, which cannot
   pass in a restricted build environment (no loopback sockets, no file-system events).
 
 The volumetric-cap calculation also changes Orca extrusion feedrates.

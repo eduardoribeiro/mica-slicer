@@ -30,7 +30,7 @@ FilaMan integration work elsewhere.
 2. **Backend-agnostic inventory.** UI and engine code only know a `FilamentProvider` trait, defined in its
    own workspace crate; FilaMan, Spoolman or SQLite are implementations behind it.
 3. **CLI/GUI parity and regression discipline.** `mica slice` and the app must keep producing
-   byte-identical G-code (`crates/mica-gui/src/cli_parity_tests.rs`, `cargo xtask parity`,
+   byte-identical G-code (`crates/vellum-gui/src/cli_parity_tests.rs`, `cargo xtask parity`,
    reference hashes). Every feature lands in the shared path and gets tests on both sides.
 4. **Upstream hygiene.** Ported code gets the SPDX + `// Provenance:` header and a PROVENANCE.md row
    (`cargo xtask provenance`), pinned in `upstream/UPSTREAM.lock`. Prefer generalizable changes that
@@ -46,7 +46,7 @@ Plan and as-built notes: [phase-1-post-processing.md](phase-1-post-processing.md
 - ☑ Workspace audit, crate boundaries, test suite review ([audit.md](audit.md))
 - ☑ Upstream semantics checked against PrusaSlicer 2.9.6 and Orca 2.4.2 (`PostProcessor.cpp` and its callers)
 - ☑ Toolchain updated to Rust 1.100.1; full `cargo test --workspace` green (2,680 tests), `cargo xtask parity` (52) and `corpus --quick` green
-- ☑ `mica-postprocess` crate (running scripts, environment, renaming the output, errors) with unit tests
+- ☑ `vellum-postprocess` crate (running scripts, environment, renaming the output, errors) with unit tests
 - ☑ CLI: `mica slice` / `--each-plate` / calibrate run scripts; `--allow-project-scripts`; MCP previews never run them
 - ☑ GUI: Export, Export all plates, single and all-plates uploads; approval prompt for project scripts
 - ☑ "Not run yet" warning removed; the setting is shown in the editor
@@ -55,13 +55,13 @@ Plan and as-built notes: [phase-1-post-processing.md](phase-1-post-processing.md
 - ☐ Windows run on real hardware (`.bat`, `.pl`, quoting)
 
 ### Phase 2: `FilamentProvider` trait and FilaMan ☐ (plan: [phase-2-filament-provider.md](phase-2-filament-provider.md))
-- New workspace crate `mica-inventory` with the trait:
+- New workspace crate `vellum-inventory` with the trait:
   - `list_spools()`: vendor, material, hex colour, remaining weight, price/cost
   - `active_slots(printer)`
   - `log_print_job(job)`
 - `FilaManProvider` first (REST, `ApiKey` auth, `/api/v1`), `SpoolmanProvider` second.
 - ☑ FilaMan API read (spools, slots, `slicer-link/jobs` for logging), checked against the user's own instance, plan written
-- ☑ P2.0 Groundwork: crate `mica-inventory` (trait, types, errors, mock provider, `inventory.toml`), 14 tests
+- ☑ P2.0 Groundwork: crate `vellum-inventory` (trait, types, errors, mock provider, `inventory.toml`), 14 tests
 - ☑ P2.1 FilaMan read client (test, spools, printers, slots, job logging) with a fake server; checked read-only against a real instance. HTTPS required off the local network
 - ☑ P2.2 Filament manager screen in My filaments (address, key, test, sync); spools mirrored into My filaments with weight and cost, user edits kept
 - ☐ P2.3 Printer link and slot → spool pre-selection
@@ -70,8 +70,8 @@ Plan and as-built notes: [phase-1-post-processing.md](phase-1-post-processing.md
 - ☐ P2.6 Polish, user doc, real-printer pass
 - ☐ P2.7 Spoolman provider
 - Where it plugs in (see [audit.md](audit.md#where-the-fork-plugs-in)): the existing "My filaments" library
-  (`mica-profiles/src/filament_library.rs`), secrets storage (`mica-printers/src/secrets.rs`), per-filament weights
-  (`mica-gcode/src/time_estimate/filament`), and the delivery point Phase 1 created (job logging).
+  (`vellum-profiles/src/filament_library.rs`), secrets storage (`vellum-printers/src/secrets.rs`), per-filament weights
+  (`vellum-gcode/src/time_estimate/filament`), and the delivery point Phase 1 created (job logging).
 
 ### Phase 3: Single-extruder multi-material (CFS / AMS / MMU) ☐
 Reference: OrcaSlicer G-code for Creality CFS printers as the regression target.
@@ -80,7 +80,7 @@ Reference: OrcaSlicer G-code for Creality CFS printers as the regression target.
 3. Flush into infill / into objects.
 
 Much of the multi-tool machinery already exists (wipe towers, Orca toolchanges, purge into infill); the work
-starts at the explicit refusal in `mica-core/src/wipe_tower/mod.rs` (`single_extruder_multi_material`).
+starts at the explicit refusal in `vellum-core/src/wipe_tower/mod.rs` (`single_extruder_multi_material`).
 Details in [audit.md](audit.md#phase-3-starting-point).
 
 ### CI/CD and releases ☐ (workflows written, not yet run on GitHub)
@@ -90,7 +90,7 @@ Plan and operating guide: [ci-release.md](ci-release.md).
 - ☑ `release.yml`: a merge to `main` with a new version builds the packages and publishes a GitHub pre-release.
 - ☐ First real run on the fork (enable Actions if needed), then fix what it shows.
 - ☐ Branch protection on `main` requiring `CI passed` (needs the owner's go-ahead).
-- ☐ Updater and signing: repoint `mica-update` to a fork-hosted manifest and add the fork's minisign key (owner decision).
+- ☐ Updater and signing: repoint `vellum-update` to a fork-hosted manifest and add the fork's minisign key (owner decision).
 
 ## Decisions log
 
@@ -100,10 +100,10 @@ Plan and operating guide: [ci-release.md](ci-release.md).
 | 2026-12-22 | Scripts from the user's own presets run; scripts embedded in a 3MF project need approval (GUI dialog, remembered per exact script list; CLI `--allow-project-scripts`) | A downloaded 3MF could otherwise run arbitrary code on export |
 | 2026-12-22 | Scripts run on file export **and** printer uploads (`SLIC3R_PP_HOST` set to the host type) | Same as upstream; every way G-code leaves Mica behaves the same |
 | 2026-12-22 | Scripts run through `$SHELL -c` on macOS/Linux, as PrusaSlicer does | Existing user scripts keep working; the trust gate covers safety |
-| 2026-12-22 | Post-processing goes in a new crate `mica-postprocess`, called at the delivery step by both CLI and GUI | Keeps spawning processes out of the engine crates; one code path keeps parity |
+| 2026-12-22 | Post-processing goes in a new crate `vellum-postprocess`, called at the delivery step by both CLI and GUI | Keeps spawning processes out of the engine crates; one code path keeps parity |
 | 2026-12-22 | MCP slices never run scripts | They are previews, not deliveries |
 | 2026-12-22 | After the GUI approval prompt the user repeats the export instead of the app re-running it | Keeps the gate small and uniform across Export, Export all, and uploads |
-| 2026-12-22 | CHANGELOG.md is not edited until a release ships this | Its sections are tied to release versions and read by `mica-update`'s release tests |
+| 2026-12-22 | CHANGELOG.md is not edited until a release ships this | Its sections are tied to release versions and read by `vellum-update`'s release tests |
 | 2026-12-22 | All commits go to the fork (`origin`), never upstream; `docs/fork/` ships in the Phase 1 commit | User instruction |
 | 2026-12-22 | Don't cherry-pick from `ex3lite/Bambu-Mica` for now | No multi-material logic there; its shared-geometry changes add risk ([audit.md](audit.md#takeaways-from-ex3litebambu-mica)) |
 | 2026-12-22 | Releases come from CI on merge: a "Release X.Y.Z" PR bumps the version, merging it publishes a GitHub **pre-release** | `main` had no way to version or publish; one reviewed PR is the single trigger |

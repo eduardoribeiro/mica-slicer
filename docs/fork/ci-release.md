@@ -24,8 +24,8 @@ pre-releases, as upstream's are (alpha software).
 - **No update signatures or `latest.json`.** The in-app updater still points at upstream's
   `https://micaslicer.com/updates/alpha/` and trusts no keys. Fork builds therefore see "no update" (404 is safe).
   A fork updater needs a decision: host a manifest on the fork (e.g. a stable `updates-alpha` release asset),
-  change `UPDATE_BASE_URL`/`CHANNEL` together with the tests in `mica-update`, and create a fork minisign key
-  (public half in `crates/mica-update/update-key.pub`, private half as a secret). Not done: owner's call.
+  change `UPDATE_BASE_URL`/`CHANNEL` together with the tests in `vellum-update`, and create a fork minisign key
+  (public half in `crates/vellum-update/update-key.pub`, private half as a secret). Not done: owner's call.
 - The macOS signing identity, notary profile and Windows signing command stay local-machine concerns
   (`docs/release.md`); a signed release can still be made locally and attached with `scripts/release.sh`.
 

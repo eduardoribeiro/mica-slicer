@@ -3,7 +3,7 @@
 //
 // Replays a `MICA_CLIPPER_DUMP` capture (format in crates/clipper2/src/capture.rs) through the C++
 // Clipper2 library, timing only the clipper calls, so the same inputs can be compared with
-// `cargo run --release -p mica-core --example clipper_bench`. Build with USINGZ to match Mica:
+// `cargo run --release -p vellum-core --example clipper_bench`. Build with USINGZ to match Mica:
 //
 //   clang++ -O3 -DNDEBUG -DUSINGZ -std=c++17 -I$CLIPPER2/include scripts/bench-clipper2.cpp \
 //     $CLIPPER2/src/clipper.engine.cpp $CLIPPER2/src/clipper.offset.cpp -o /tmp/bench-clipper2

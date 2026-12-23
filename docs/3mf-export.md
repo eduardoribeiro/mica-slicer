@@ -1,13 +1,13 @@
 # Saving 3MF projects
 
-`mica_core::threemf::write(path, &Project, Flavour)` saves the editable project without
+`vellum_core::threemf::write(path, &Project, Flavour)` saves the editable project without
 GUI code or new dependencies. It uses the existing `zip` 2.4.2 writer and a 64 KiB buffer.
 Vertices, triangles and their painting attributes go directly into compressed ZIP entries;
 there is no combined mesh allocation or full XML string. A temporary sibling file is finished
 and synced before replacing the destination. Validation and write failures preserve the old file.
 
 ```rust,no_run
-use mica_core::threemf::{self, Flavour};
+use vellum_core::threemf::{self, Flavour};
 let mut project = threemf::load_3mf("input.3mf")?;
 project.objects[0].name = "Edited object".into();
 threemf::write("orca.3mf", &project, Flavour::Orca)?;
@@ -195,7 +195,7 @@ A synthetic 1,000,008-triangle save produced 38,334,494 bytes of uncompressed ob
 
 ### Reproduce
 
-Build with `cargo build --offline --release -p mica-cli`. Use a fresh system temporary directory,
+Build with `cargo build --offline --release -p vellum-cli`. Use a fresh system temporary directory,
 generate regions there, and export both flavours with the CLI above. Prusa comparisons used:
 
 ```sh
@@ -236,7 +236,7 @@ scene (a 3MF now **replaces** the scene, like *Open project* in Orca and PrusaSl
 still added to the current plate). A read-only project file is never overwritten:
 ⌘S turns into Save As.
 
-What is saved (`crates/mica-gui/src/save.rs`, `App::build_project`): every plate (name,
+What is saved (`crates/vellum-gui/src/save.rs`, `App::build_project`): every plate (name,
 `locked`, Orca's plate metadata, the tower position the plate slices with), each GUI object as a
 project object, objects sharing an id as one object with several instances (sorted by
 instance), the instance transform as the GUI's `Mat4` in f64 plus Orca's plate-grid origin
@@ -246,7 +246,7 @@ local transform), height ranges (sorted, clipped at 0), the object's overrides p
 (`extruder` when walls and infills share a tool, else per role; support roles only when they
 differ from the configuration's own), and the settings below. Objects beside their plate's bed
 stay unassigned, as Orca keeps them. Unknown Orca spellings an import kept next to the canonical
-value are dropped before translating (`mica_core::threemf::translate`, new), so an edited value
+value are dropped before translating (`vellum_core::threemf::translate`, new), so an edited value
 cannot be shadowed by its stale source spelling.
 
 Settings are the **effective** configuration (presets + unsaved edits + the project's settings
@@ -282,12 +282,12 @@ PrusaSlicer project's presets were never recognised). "Change tool" now sets the
 roles only; the support roles keep "current tool", which is what PrusaSlicer's wipe tower
 requires for non-soluble supports (an explicit support tool made PrusaSlicer refuse the file).
 
-Headless: `mica-gui --screenshot … --save out.3mf [--flavour orca|prusa]` saves after the
+Headless: `vellum-gui --screenshot … --save out.3mf [--flavour orca|prusa]` saves after the
 passes (so a scripted paint stroke is in the file), `--save-as` opens the dialog,
 `--unsaved-prompt` the prompt.
 
 ```sh
-B=./target/release/mica-gui; F="$MICA_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
+B=./target/release/vellum-gui; F="$MICA_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
 $B --screenshot out/work/gui10-save-as.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --save-as
 $B --screenshot out/work/gui10-title-modified.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --select 0 --command modifier:box --focus --crop-height 60
 $B --screenshot out/work/gui10-unsaved-prompt.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --select 0 --command modifier:box --unsaved-prompt
@@ -385,7 +385,7 @@ continue to flatten to their accumulated f64 transform.
 
 `threemf::load_config` reads effective settings without loading geometry and honours the same
 CRC/size-guarded Mica marker as full import. Printer/preset matching and per-tool assignment
-are shared in `mica_profiles::project`; `ProjectSettings::apply` applies scoped changes and
+are shared in `vellum_profiles::project`; `ProjectSettings::apply` applies scoped changes and
 colours, and `merge_filament` composes the resolved per-tool filament vectors. The CLI applies
 these before object import, then applies explicit setting overrides. An explicit `use` keeps
 the selected printer; matching project process/filament presets and project changes apply to it.
@@ -428,7 +428,7 @@ still needs an oracle run.
 
 ## CLI settings preservation (2026-10-16)
 
-CLI export now uses the same `mica_profiles::project::SaveSettings::write` as GUI Save.
+CLI export now uses the same `vellum_profiles::project::SaveSettings::write` as GUI Save.
 Profile resolution returns the source `RawConfig` only when embedded settings were actually
 used (explicit `--project-settings use`, or the matching-printer default). In the source's
 native flavour, a no-change save writes that text byte-for-byte, regardless of whether

@@ -46,7 +46,7 @@ shows up and can be edited.
 
 ## How it works
 
-`mica_core::painting::selector::TriangleSelector` (a port of PrusaSlicer's `TriangleSelector`,
+`vellum_core::painting::selector::TriangleSelector` (a port of PrusaSlicer's `TriangleSelector`,
 see `PROVENANCE.md`) holds the original triangles plus the subdivision painting made: a facet the
 brush edge crosses is split along its long sides (one, two or three, down to a fifth of the brush
 radius; 0.1 mm for height ranges) and the children are tested again, so patches follow the brush.
@@ -57,7 +57,7 @@ bed regardless of the object's scale or mirror. `serialize()` writes the tree as
 decodes from the attribute text), and `load()` reads them back; `FacetStates::wire_string` gives
 the attribute text for an export.
 
-`crates/mica-gui/src/paint.rs` owns the brush `Settings` and the `Session` (one selector for the
+`crates/vellum-gui/src/paint.rs` owns the brush `Settings` and the `Session` (one selector for the
 selected object and the active kind, rebuilt when the object, kind, placement or painting
 changed, for example after undo). A stroke frame from the viewport (`Action::Paint { index, hit,
 trail, erase }`, the hits from `picking::pick_face` on the selected object) runs
@@ -93,7 +93,7 @@ mirrors (winding flipped with the faces).
 ## Screenshots
 
 ```sh
-B=./target/release/mica-gui; M=tests/models/3DBenchy.stl
+B=./target/release/vellum-gui; M=tests/models/3DBenchy.stl
 $B --screenshot out/work/gui6-3mf-colour.png tests/models/painted-cube.3mf --xl --select 0 --focus --filament "2=Prusament PC Blend"
 $B --screenshot out/work/gui6-3mf-colour-preview.png tests/models/painted-cube.3mf --xl --preview --filament "2=Prusament PC Blend"
 $B --screenshot out/work/gui6-paint-support.png $M --select 0 --focus --paint support --brush-size 4 --drag 460,500,600,522
@@ -120,13 +120,13 @@ tool, by prefix). `tests/models/painted-cube.3mf` is the colour fixture from
 
 ## Tests
 
-- `mica_core::painting::selector`: neighbours and outward normals (also mirrored), brush hit tests
+- `vellum_core::painting::selector`: neighbours and outward normals (also mirrored), brush hit tests
   (circle vs sphere depth, pointer in triangle, edge inside, visibility), split-on-paint (disc
   area, subdivision count, idempotent repaint, erase merges children back), sphere paints through
   and the overhang filter, "paint overhangs" on a lifted cube, height range and smart fill, the
   round trip selector → nibble codes → wire strings → engine decoder → leaf geometry → selector,
   reversed streams, every state nibble form.
-- `mica-gui`: overlay colours, patterns and strengths (a fuzzy stroke over colour painting keeps
+- `vellum-gui`: overlay colours, patterns and strengths (a fuzzy stroke over colour painting keeps
   the colour solid underneath), the visibility rules (`App::paint_show`), `paint::Settings` states, a stroke stored on an object
   and read back (stale after a move, erase, fill, height range, overhangs); the colour-painted 3MF
   sliced through the worker with per-tool filament equal to the CLI's path and tool 2 printing;

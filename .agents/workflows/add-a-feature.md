@@ -6,7 +6,7 @@
 3. **Find the shared seam.** CLI and GUI must go through one function (usually `prepare_plate` / `export_file`, or a leaf
    crate). Use the code graph or `rg` to find existing patterns; copy the style of the neighbouring crate.
 4. **Implement small and tested.** New crate or module: headers, `[lints] workspace = true`, tests with fake servers or
-   `mica-testkit` fixtures. User-facing strings in plain language.
+   `vellum-testkit` fixtures. User-facing strings in plain language.
 5. **Parity.** Output-affecting change → add or extend a case in `cli_parity_tests.rs`; reference hashes untouched unless
    the change is intended (then update them with the reason).
 6. **Verify locally**: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets`, `cargo xtask provenance`,

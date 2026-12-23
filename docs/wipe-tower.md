@@ -13,7 +13,7 @@ The XL and U1 process profiles already enable their tower. For example:
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 ./target/release/mica slice tests/models/cube20.stl tests/models/cube20.stl \
   --object-extruder 1=1 --object-extruder 2=2 \
   --printer 'Original Prusa XL - 5T Input Shaper 0.4 nozzle' \
@@ -331,7 +331,7 @@ generation (`Extruder::retract_length_toolchange`, `GCodeWriter::retract_for_too
 placeholder parser see the result. Mica only did this for a few keys of the first tool and never
 for templates, so the XL start G-code's `{e_retracted[1] = retract_length_toolchange[1]}` parked
 non-initial tools 1.2 mm retracted instead of Prusament PLA @XLIS's 20 mm, and the cooling estimate
-used 1.2 mm. `mica_core::filament_overrides` ports the rule. Export, templates and per-tool
+used 1.2 mm. `vellum_core::filament_overrides` ports the rule. Export, templates and per-tool
 configurations now use it; `nil` elements keep the printer value. The written `filament_*` values
 are unchanged, so `is_nil(filament_…)` still works. The Orca mapping already applies Orca's own
 override list at import (`filament_retraction_length` and so on). Orca has no filament override
@@ -470,7 +470,7 @@ brim); walls, sparse infill and supports are within 9 %. Orca also reports 79 mm
 62 mm bottom surface, which Mica's job has none of (its internal solid infill is 128 mm higher). The cause is not in the tower or toolchange code. The project embeds a complete,
 older Snapmaker U1 configuration, which Orca's CLI uses as is. Its `different_settings_to_system`
 lists only `enable_support;support_type`, and Mica's project import
-(`mica-profiles project::ProjectSettings::apply`, `mica-cli project_settings.rs::compose`) rebuilds
+(`vellum-profiles project::ProjectSettings::apply`, `vellum-cli project_settings.rs::compose`) rebuilds
 the configuration from today's installed presets plus those listed edits. The embedded values differ
 from the current presets: `prime_volume` 45 (now 30), `prime_tower_width` 30 (35),
 `wipe_tower_extra_spacing` 120 % (100 %), `wipe_tower_extra_rib_length` 8 (0),
@@ -666,7 +666,7 @@ tool's block with solid infill more often). Single-tool CORE One/XL and U1 outpu
 `flush_into_objects` map onto them in profiles and 3MF files (`mapping.tsv`). Off by default.
 Ported from `ToolOrdering.cpp` (`is_overriddable`, `collect_extruders`,
 `WipingExtrusions::ensure_perimeters_infills_order`) and `ExtrusionOrder.cpp`
-(`get_extruder_id`, overridden extrusions first) into `mica_core::tool_ordering` and
+(`get_extruder_id`, overridden extrusions first) into `vellum_core::tool_ordering` and
 `PreparedPrint`.
 
 What upstream actually does on a toolchanger (XL, CORE One with tools, U1):

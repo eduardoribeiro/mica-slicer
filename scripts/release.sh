@@ -49,10 +49,10 @@
 #   MICA_NOTARY_PROFILE      notarytool keychain profile name (default: mica-notary)
 #   CARGO_PACKAGER_SIGN_PRIVATE_KEY           path of the minisign private key file
 #   CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD  its password (else Keychain item
-#                                             "mica-update-key", account $USER)
+#                                             "vellum-update-key", account $USER)
 #   MICA_WINDOWS_SIGN_COMMAND  optional: a command run with the installer's path to sign it
 #   MICA_UPDATE_PUBKEY         build-time trusted public keys (newlines or commas), else
-#                              crates/mica-update/update-key.pub (one key per line)
+#                              crates/vellum-update/update-key.pub (one key per line)
 #   gh (GitHub CLI) uses its own login (`gh auth login`); only --publish calls it.
 # Overrides (tests): MICA_RELEASE_REPO (GitHub owner/name; default: the workspace
 # `repository`), MICA_RELEASE_DIST (default dist/), MICA_WEBSITE_DIR (the website repository,
@@ -100,7 +100,7 @@ need() { command -v "$1" >/dev/null 2>&1 || die "$1 is not installed ($2)"; }
 skipped=""
 
 export PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH"
-# Packaged binaries never read this checkout's upstream/ (mica_core::user_data::upstream_dir):
+# Packaged binaries never read this checkout's upstream/ (vellum_core::user_data::upstream_dir):
 # they read the OrcaSlicer profiles shipped inside the package (cargo xtask bundle-profiles,
 # below), the Prusa profiles they download from Prusa, and installed slicers.
 export MICA_PACKAGED=1
@@ -120,8 +120,8 @@ need python3 "Xcode command line tools"
 
 # The one place the update server is configured: the manifest is a static file of the website.
 site_url="https://micaslicer.com"
-base_url="$(sed -n 's/^pub const UPDATE_BASE_URL: &str = "\(.*\)";/\1/p' crates/mica-update/src/lib.rs)"
-channel="$(sed -n 's/^pub const CHANNEL: &str = "\(.*\)";/\1/p' crates/mica-update/src/lib.rs)"
+base_url="$(sed -n 's/^pub const UPDATE_BASE_URL: &str = "\(.*\)";/\1/p' crates/vellum-update/src/lib.rs)"
+channel="$(sed -n 's/^pub const CHANNEL: &str = "\(.*\)";/\1/p' crates/vellum-update/src/lib.rs)"
 [ -n "$base_url" ] && [ -n "$channel" ] || die "cannot read UPDATE_BASE_URL / CHANNEL"
 case "$base_url" in
   "$site_url"/*) manifest_path="${base_url#"$site_url"/}/$channel/latest.json" ;;
@@ -164,7 +164,7 @@ PY
   cargo update --workspace --offline -q
 fi
 version="$(cargo metadata --no-deps --format-version 1 --offline \
-  | python3 -I -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"]=="mica-gui"))')"
+  | python3 -I -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"]=="vellum-gui"))')"
 mode="$( [ $prebuilt = 1 ] && echo 'prebuilt packages' || echo "profile $profile")"
 [ -n "$imported" ] && mode="$mode, prebuilt $imported"
 say "Mica Slicer $version, channel $channel, $mode$( [ $dry_run = 1 ] && echo ', DRY RUN')$( [ $build_only = 1 ] && echo ', BUILD ONLY')$( [ $publish = 1 ] && echo ', PUBLISH')"
@@ -180,7 +180,7 @@ else
   die "write the release notes for $version in $changelog (## $version) and commit them first"
 fi
 
-# Keep these parsing rules in sync with mica_update::public_keys. With a .sig argument,
+# Keep these parsing rules in sync with vellum_update::public_keys. With a .sig argument,
 # report the trusted public key identified by the signature's minisign key ID. This is a
 # diagnostic, not a replacement for signature verification; it never reads the private key.
 update_keys() {
@@ -189,7 +189,7 @@ import base64, hashlib, os, sys
 from pathlib import Path
 
 override = os.environ.get("MICA_UPDATE_PUBKEY", "")
-text = override if override.strip() else Path("crates/mica-update/update-key.pub").read_text()
+text = override if override.strip() else Path("crates/vellum-update/update-key.pub").read_text()
 keys = []
 for line in text.splitlines():
     line = line.strip()
@@ -235,7 +235,7 @@ PY
 key_count="$(update_keys)"
 say "Trusted update keys: $key_count"
 if [ $dry_run = 0 ] && [ $prebuilt = 0 ]; then
-  [ "$key_count" -gt 0 ] || die "no trusted update public keys in MICA_UPDATE_PUBKEY or crates/mica-update/update-key.pub (docs/release.md, step 3)"
+  [ "$key_count" -gt 0 ] || die "no trusted update public keys in MICA_UPDATE_PUBKEY or crates/vellum-update/update-key.pub (docs/release.md, step 3)"
 fi
 
 dist="$dist_root/$version"
@@ -256,8 +256,8 @@ profile_dir() { if [ "$1" = dev ]; then echo debug; else echo "$1"; fi; }
 pdir="$(profile_dir "$profile")"
 
 # The OrcaSlicer vendor profiles every package ships (AGPL-3.0, from the pinned upstream/orca;
-# the vendor list is mica_profiles::vendor_profiles::SHIPPED_ORCA_VENDORS). cargo-packager takes
-# them from here (crates/mica-gui/Cargo.toml `resources`), the AppImage script copies them.
+# the vendor list is vellum_profiles::vendor_profiles::SHIPPED_ORCA_VENDORS). cargo-packager takes
+# them from here (crates/vellum-gui/Cargo.toml `resources`), the AppImage script copies them.
 bundled_profiles="$root/target/bundled-profiles"
 if [ $prebuilt = 0 ]; then
   say "Shipped OrcaSlicer profiles"
@@ -284,8 +284,8 @@ sign_update() {  # $1 file → writes $1.sig (base64 minisign signature); none i
     return
   fi
   if [ -z "${CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD+x}" ]; then
-    CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD="$(security find-generic-password -a "$USER" -s mica-update-key -w 2>/dev/null)" \
-      || die "no key password: set CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD or the Keychain item mica-update-key"
+    CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD="$(security find-generic-password -a "$USER" -s vellum-update-key -w 2>/dev/null)" \
+      || die "no key password: set CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD or the Keychain item vellum-update-key"
     export CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD
   fi
   cargo packager signer sign "$file" >/dev/null 2>&1 \
@@ -344,15 +344,15 @@ build_macos() {
   say "macOS: Apple Silicon binary (arm64)"
   export MACOSX_DEPLOYMENT_TARGET=14.0
   rustup target add aarch64-apple-darwin >/dev/null
-  cargo build --profile "$profile" --target aarch64-apple-darwin -p mica-gui --bin mica-gui
-  check_no_openh264 "$root/target/aarch64-apple-darwin/$pdir/mica-gui"
+  cargo build --profile "$profile" --target aarch64-apple-darwin -p vellum-gui --bin vellum-gui
+  check_no_openh264 "$root/target/aarch64-apple-darwin/$pdir/vellum-gui"
 
   say "macOS: app bundle"
   local out="$dist/macos"
   rm -rf "$out" "$dist"/MicaSlicer_*_arm64.*
   # cargo-packager finds the binary in target/<--target>/<--profile>/ (its --binaries-dir
   # option is ignored for configs in Cargo.toml).
-  (cd crates/mica-gui && env -u CARGO_PACKAGER_SIGN_PRIVATE_KEY cargo packager --formats app \
+  (cd crates/vellum-gui && env -u CARGO_PACKAGER_SIGN_PRIVATE_KEY cargo packager --formats app \
     --profile "$profile" --target aarch64-apple-darwin --out-dir "$out")
   local app="$out/Mica Slicer.app"
   [ -d "$app" ] || die "cargo-packager made no app bundle"
@@ -366,7 +366,7 @@ build_macos() {
     [ -n "${MICA_SIGN_IDENTITY:-}" ] || die "MICA_SIGN_IDENTITY is not set (docs/release.md, step 1)"
     say "macOS: signing with $MICA_SIGN_IDENTITY (hardened runtime)"
     codesign --force --timestamp --options runtime \
-      --entitlements crates/mica-gui/packaging/macos/entitlements.plist \
+      --entitlements crates/vellum-gui/packaging/macos/entitlements.plist \
       --sign "$MICA_SIGN_IDENTITY" "$app"
     codesign --verify --strict --verbose=2 "$app"
     say "macOS: notarizing the app"
@@ -385,10 +385,10 @@ build_macos() {
   say "macOS: disk image"
   # dmgbuild writes the Finder window layout (background, icon positions, hidden bars) into
   # the image's .DS_Store directly, without Finder scripting; its settings and the background
-  # artwork are in crates/mica-gui/packaging/macos/dmg/ (docs/release.md, "The disk image").
+  # artwork are in crates/vellum-gui/packaging/macos/dmg/ (docs/release.md, "The disk image").
   # It sizes the image itself (the files plus 128 MB of room, then compressed), so hdiutil's
   # too-small -srcfolder estimate no longer applies, and copies the app with ditto.
-  local dmgdir="$root/crates/mica-gui/packaging/macos/dmg"
+  local dmgdir="$root/crates/vellum-gui/packaging/macos/dmg"
   local dmgbuild
   dmgbuild="$(dmgbuild_tool "$dmgdir/requirements.txt")"
   local dmg="$dist/MicaSlicer_${version}_arm64.dmg"
@@ -425,24 +425,24 @@ build_windows() {
   # The C runtime linked in statically: the installer ships no Visual C++ Redistributable, and
   # a fresh Windows does not always have VCRUNTIME140.dll.
   CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static" \
-    cargo xwin build --profile "$profile" --target x86_64-pc-windows-msvc -p mica-gui --bin mica-gui
+    cargo xwin build --profile "$profile" --target x86_64-pc-windows-msvc -p vellum-gui --bin vellum-gui
   local bin="$root/target/x86_64-pc-windows-msvc/$pdir"
-  check_no_openh264 "$bin/mica-gui.exe"
+  check_no_openh264 "$bin/vellum-gui.exe"
   local imports
-  imports="$(llvm-readobj --coff-imports "$bin/mica-gui.exe" | sed -n 's/^ *Name: //p' | sort -u)"
+  imports="$(llvm-readobj --coff-imports "$bin/vellum-gui.exe" | sed -n 's/^ *Name: //p' | sort -u)"
   if printf '%s\n' "$imports" | grep -q -i -E '^(vcruntime|msvcp)[0-9]*\.dll$'; then
-    die "mica-gui.exe needs the Visual C++ runtime DLLs (not shipped): $(printf '%s ' $imports)"
+    die "vellum-gui.exe needs the Visual C++ runtime DLLs (not shipped): $(printf '%s ' $imports)"
   fi
-  echo "ok: mica-gui.exe needs only Windows' own DLLs"
+  echo "ok: vellum-gui.exe needs only Windows' own DLLs"
   # The icon (Explorer, taskbar, the installer's shortcuts) and version info come from
-  # crates/mica-gui/build.rs.
-  [ "$(llvm-readobj --coff-resources "$bin/mica-gui.exe" | grep -c -E 'Type: (GROUP_ICON|VERSIONINFO) ')" = 2 ] \
-    || die "mica-gui.exe has no embedded icon or version info (crates/mica-gui/build.rs)"
-  echo "ok: mica-gui.exe has its icon and version info"
+  # crates/vellum-gui/build.rs.
+  [ "$(llvm-readobj --coff-resources "$bin/vellum-gui.exe" | grep -c -E 'Type: (GROUP_ICON|VERSIONINFO) ')" = 2 ] \
+    || die "vellum-gui.exe has no embedded icon or version info (crates/vellum-gui/build.rs)"
+  echo "ok: vellum-gui.exe has its icon and version info"
   say "Windows: NSIS installer"
   local out="$dist/windows"
   rm -rf "$out" "$dist"/MicaSlicer_*-setup.exe
-  (cd crates/mica-gui && env -u CARGO_PACKAGER_SIGN_PRIVATE_KEY cargo packager --formats nsis --target x86_64-pc-windows-msvc \
+  (cd crates/vellum-gui && env -u CARGO_PACKAGER_SIGN_PRIVATE_KEY cargo packager --formats nsis --target x86_64-pc-windows-msvc \
     --profile "$profile" --out-dir "$out")
   local made
   made="$(ls "$out"/*-setup.exe 2>/dev/null | head -1)"
@@ -461,7 +461,7 @@ build_windows() {
 
 # ---------------------------------------------------------------- Linux
 build_linux() {
-  # Built in an Ubuntu 22.04 container (scripts/linux-appimage.sh): mica-videodec links the
+  # Built in an Ubuntu 22.04 container (scripts/linux-appimage.sh): vellum-videodec links the
   # system's GStreamer, so the link needs the target's GStreamer libraries.
   say "Linux: x86_64 binary and AppImage (Ubuntu 22.04 container, glibc 2.35)"
   if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then

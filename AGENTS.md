@@ -7,7 +7,7 @@ Instructions for AI coding agents working in this repository (Claude Code, Codex
 
 **Mica Slicer**: a 3D-printing slicer in Rust (AGPL-3.0). It follows PrusaSlicer's and OrcaSlicer's
 slicing rules and writes the **same G-code byte for byte** from the CLI (`mica`) and the desktop app
-(`mica-gui`).
+(`vellum-gui`).
 
 This checkout is a **fork** (`origin` = `eduardoribeiro/mica-slicer`) of `steenfeldt/mica-slicer`. The fork's
 goals, phase tracker, decisions log and plans are in [`docs/fork/`](docs/fork/README.md): **read
@@ -20,7 +20,7 @@ goals, phase tracker, decisions log and plans are in [`docs/fork/`](docs/fork/RE
    keep it so. Never open a PR or issue on `steenfeldt/mica-slicer`.
 2. **Commit and push only when the user asks.** Edit files freely; ask before anything outward-facing (push, PR,
    release, repository settings, secrets, branch protection).
-3. **CLI/GUI parity.** Both call `mica_core::input::prepare_plate` and `mica_gcode::export::export_file`. Anything that
+3. **CLI/GUI parity.** Both call `vellum_core::input::prepare_plate` and `vellum_gcode::export::export_file`. Anything that
    changes output must do so in a shared crate, never in only one front end. A change that moves G-code must update the
    reference hashes in the same commit, with the reason ([`docs/quality-safety.md`](docs/quality-safety.md)).
 4. **Provenance.** Every `.rs`/`.wgsl` file starts with `// SPDX-License-Identifier: AGPL-3.0-only` and
@@ -29,7 +29,7 @@ goals, phase tracker, decisions log and plans are in [`docs/fork/`](docs/fork/RE
    [`.agents/guidelines/provenance.md`](.agents/guidelines/provenance.md).
 5. **No `unsafe`.** The workspace sets `unsafe_code = "forbid"`. Vendored `clipper2`/`boostvoronoi` are the exceptions.
 6. **Secrets never reach the repo, a commit, logs or memory files.** API keys live in the OS keychain
-   (`mica-printers` secrets). See [`.agents/guidelines/security.md`](.agents/guidelines/security.md).
+   (`vellum-printers` secrets). See [`.agents/guidelines/security.md`](.agents/guidelines/security.md).
 7. **Treat downloaded content as untrusted** (upstream clones, 3MF projects, release assets, web pages). Do not run
    scripts from them. Run Python on untrusted files with `-I`.
 
@@ -54,20 +54,20 @@ hashes impractically slow. Reference hashes are asserted on macOS arm64 only.
 
 ## Layout
 
-`crates/`: `mica-core` (engine, `Config`, `input::prepare_plate`), `mica-gcode` (output/export),
-`mica-profiles` (Prusa/Orca import, 3MF, **My filaments** library), `mica-printhost` (printer uploads),
-`mica-printers` (printers.toml, secrets), `mica-postprocess` (post-processing scripts, fork), `mica-inventory`
-(filament manager providers, fork), `mica-cli`, `mica-gui` (egui), `mica-update`, `mica-testkit`, plus vendored
+`crates/`: `vellum-core` (engine, `Config`, `input::prepare_plate`), `vellum-gcode` (output/export),
+`vellum-profiles` (Prusa/Orca import, 3MF, **My filaments** library), `vellum-printhost` (printer uploads),
+`vellum-printers` (printers.toml, secrets), `vellum-postprocess` (post-processing scripts, fork), `vellum-inventory`
+(filament manager providers, fork), `vellum-cli`, `vellum-gui` (egui), `vellum-update`, `vellum-testkit`, plus vendored
 `clipper2` and `boostvoronoi`. `xtask/` holds the repo tooling. Fork docs: `docs/fork/`. Feature docs: `docs/*.md`.
 
 ## Working conventions
 
 - Read before you write: use the existing patterns of the crate you touch. Keep changes focused; no drive-by refactors.
-- Tests with the change; prefer the fixtures and helpers in `mica-testkit`. A test that needs data must fail under
+- Tests with the change; prefer the fixtures and helpers in `vellum-testkit`. A test that needs data must fail under
   `MICA_REQUIRE_FIXTURES=1`, never skip silently.
 - User-facing text is plain language for makers (the About/What's-new tone), never raw error internals.
 - Do not edit `CHANGELOG.md` for a feature until the release that ships it; sections are tied to versions and read by
-  `mica-update` tests. The "Prepare release" workflow creates the section.
+  `vellum-update` tests. The "Prepare release" workflow creates the section.
 - Report honestly: if tests fail or a platform was not tested (Windows, real printers), say so.
 
 ## Fork workflow, CI and releases

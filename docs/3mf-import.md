@@ -1,6 +1,6 @@
 # 3MF geometry import
 
-`mica_core::threemf::load_3mf(path)` and `read_3mf(Read + Seek)` return a `Project`.
+`vellum_core::threemf::load_3mf(path)` and `read_3mf(Read + Seek)` return a `Project`.
 The importer streams ZIP entries through quick-xml without extracting files or holding XML documents
 in memory. It imports core meshes, nested components, build instances, all six core units, package
 relationships and Production `p:path` references. Resource IDs are scoped by model-file path.
@@ -179,9 +179,9 @@ X=100.225–103.775, Y=120.225–123.775; no modifier extrusion appears. Outputs
 Reproduce inspection without slicing:
 
 ```sh
-cargo run --offline --release -p mica-core --example inspect_3mf -- /path/to/project.3mf
+cargo run --offline --release -p vellum-core --example inspect_3mf -- /path/to/project.3mf
 MICA_PRUSA_3MF=/tmp/mica-threemf-oracle/hole_block.3mf \
-  cargo test --offline -p mica-core --test threemf_oracles -- --nocapture
+  cargo test --offline -p vellum-core --test threemf_oracles -- --nocapture
 ```
 
 ## Deliberate subset and review points

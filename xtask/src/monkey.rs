@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! `cargo xtask monkey [--quick] [mica-gui --monkey options]`: builds the release GUI offline
-//! and runs its monkey test (crates/mica-gui/src/monkey.rs). `--quick` is three seeds of 200
+//! `cargo xtask monkey [--quick] [vellum-gui --monkey options]`: builds the release GUI offline
+//! and runs its monkey test (crates/vellum-gui/src/monkey.rs). `--quick` is three seeds of 200
 //! steps (well under a minute); the full run is 20 seeds of 2,000 steps. Crash logs of
 //! contained panics go to the system temporary folder, not the user's log folder.
 
@@ -21,13 +21,13 @@ pub fn run(root: &Path) -> ExitCode {
             "--profile",
             &profile,
             "-p",
-            "mica-gui",
+            "vellum-gui",
             "-p",
-            "mica-printhost",
+            "vellum-printhost",
             // A target filter applies to every package: without `--bin`, only the example
             // was built and the monkey ran whatever GUI binary was left in target/.
             "--bin",
-            "mica-gui",
+            "vellum-gui",
             "--example",
             "mock_printer",
         ])
@@ -40,7 +40,7 @@ pub fn run(root: &Path) -> ExitCode {
     let exe = root
         .join("target")
         .join(crate::profile_dir(&profile))
-        .join(format!("mica-gui{}", std::env::consts::EXE_SUFFIX));
+        .join(format!("vellum-gui{}", std::env::consts::EXE_SUFFIX));
     let logs = std::env::temp_dir().join("mica-monkey-crash-logs");
     match Command::new(&exe)
         .arg("--monkey")

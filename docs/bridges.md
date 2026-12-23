@@ -1,7 +1,7 @@
 # Bridges
 
 The single-region pipeline now prints bottom bridges and internal bridges over sparse infill.
-`mica_core::bridge` exposes `BridgeSurface`, `BridgeFlow`, and `detector::BridgeDetector`.
+`vellum_core::bridge` exposes `BridgeSurface`, `BridgeFlow`, and `detector::BridgeDetector`.
 `FillSurfaces` retains expanded bottom geometry plus oriented external/internal bridge surfaces.
 Shell classification runs the internal-bridge pass after horizontal shells. Candidate polygons are
 kept per layer; actual sparse toolpaths are generated only for the lower layer being examined.
@@ -58,7 +58,7 @@ belong in a system temporary directory:
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 python3 -B tests/models/bridges.py /tmp/mica-bridge-oracle/models
 ```
 

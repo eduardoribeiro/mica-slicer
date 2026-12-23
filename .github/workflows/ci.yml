@@ -19,7 +19,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
-  # Every test that needs fetched data fails instead of skipping (mica-testkit).
+  # Every test that needs fetched data fails instead of skipping (vellum-testkit).
   MICA_REQUIRE_FIXTURES: "1"
 
 jobs:
@@ -55,7 +55,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           cache-on-failure: true
-      # mica-videodec decodes H.264 with GStreamer on Linux (gstreamer, -app, -video link
+      # vellum-videodec decodes H.264 with GStreamer on Linux (gstreamer, -app, -video link
       # against these). Everything else in the tree is pure Rust or loads its system
       # libraries at run time (winit/wgpu: wayland, xkbcommon, X11 via dlopen).
       - name: Linux build dependencies
@@ -107,13 +107,13 @@ jobs:
           for t in near_views_match_the_tube_rendering far_ribbons_look_like_the_refined_tubes \
                    pick_finds_the_front_move_anywhere_in_the_range; do
             echo "::group::render::gpu_tests::$t"
-            cargo test --locked --profile fast -p mica-gui --bin mica-gui -- --exact \
+            cargo test --locked --profile fast -p vellum-gui --bin vellum-gui -- --exact \
               "render::gpu_tests::$t" --test-threads=1 --nocapture || { echo "FAILED: $t (exit $?)"; status=1; }
             echo "::endgroup::"
           done
           # All three in one process (in turn, as in the test step): if this passes too, the
           # skip can go.
-          cargo test --locked --profile fast -p mica-gui --bin mica-gui -- render::gpu_tests \
+          cargo test --locked --profile fast -p vellum-gui --bin vellum-gui -- render::gpu_tests \
             --nocapture || { echo "FAILED: together (exit $?)"; status=1; }
           exit $status
       # The quick regression corpus (tests/corpus/run.py; os.wait4 is POSIX only).

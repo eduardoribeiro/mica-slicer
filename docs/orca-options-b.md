@@ -81,7 +81,7 @@ it does not disable unrelated profile options to make role totals pass.
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 python3 scripts/orca-options-b-oracle.py --output /tmp/mica-orcaopts-b-review
 ```
 

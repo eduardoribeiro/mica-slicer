@@ -5,8 +5,8 @@ printer-specific line, log the print somewhere, or rename the file. Mica runs th
 the `post_process` setting (**Output options › Post-processing scripts**) the way PrusaSlicer
 and OrcaSlicer do, so scripts written for them keep working.
 
-Code: `crates/mica-postprocess` (the runner), `crates/mica-cli/src/post_process.rs` (`mica
-slice`), `crates/mica-gui/src/scripts.rs` (the app). Ported from PrusaSlicer 2.9.6 and Orca
+Code: `crates/vellum-postprocess` (the runner), `crates/vellum-cli/src/post_process.rs` (`mica
+slice`), `crates/vellum-gui/src/scripts.rs` (the app). Ported from PrusaSlicer 2.9.6 and Orca
 2.4.2 `src/libslic3r/GCode/PostProcessor.cpp`, which are the same apart from a Bambu-only step.
 
 ## When scripts run

@@ -45,7 +45,7 @@ current plate's objects and cuts away the half on the viewer's side.
 
 - **Prepare** cuts the objects in the shaders (fragments beyond the plane are discarded, volumes,
   paint and the selection halo too) and **fills the cut faces** with a hatched cap in the
-  object's colour (`mica_core::mesh_cut::section_cap`, cached per object, transform and plane).
+  object's colour (`vellum_core::mesh_cut::section_cap`, cached per object, transform and plane).
 - **Preview** cuts the toolpath tubes the same way (the layer slider still cuts horizontally);
   lines wholly on the cut side are not hovered.
 
@@ -101,9 +101,9 @@ on disk, nothing extra kept in memory.
 ## Headless screenshots
 
 ```sh
-mica-gui --screenshot out.png model.stl --preview --color-by actual-speed
-mica-gui --screenshot out.png hole_block.stl --measure 462,413 --measure 388,372,shift --pointer 600,330
-mica-gui --screenshot out.png model.stl --section 0,-1,0.3,0.5 [--preview]
+vellum-gui --screenshot out.png model.stl --preview --color-by actual-speed
+vellum-gui --screenshot out.png hole_block.stl --measure 462,413 --measure 388,372,shift --pointer 600,330
+vellum-gui --screenshot out.png model.stl --section 0,-1,0.3,0.5 [--preview]
     [--zoom F] [--orbit YAW,PITCH] [--measure-on]
 ```
 
@@ -112,11 +112,11 @@ it) and prints the result rows; `--zoom` / `--orbit` adjust the camera after fra
 
 ## Tests
 
-`cargo test -p mica-gui`: plane, edge, point, circle and regular-polygon detection on a cube, a
+`cargo test -p vellum-gui`: plane, edge, point, circle and regular-polygon detection on a cube, a
 cylinder, a hexagonal prism and `tests/models/hole_block.stl`; RANSAC; every measurement pair
 (points, edges, perpendicular vs direct, edge / plane / circle angles, parallel and crossing
 circles); the selection rules, rows and clipboard text; the section plane equation, box outline
 and caps (area and cache); the planner (trapezoid / triangle times, straight vs zig-zag, junction
-deviation), attribute packing, emitted accelerations, volumetric flow; legend ranges for every new scheme, tick values (linear / log) and labels. `mica-core`:
+deviation), attribute packing, emitted accelerations, volumetric flow; legend ranges for every new scheme, tick values (linear / log) and labels. `vellum-core`:
 `section_cap` area, orientation and misses. The monkey adds measure clicks (finite results),
 section planes in both modes (caps on their plane), the U key and colour schemes.

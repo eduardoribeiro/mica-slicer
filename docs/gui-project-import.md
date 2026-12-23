@@ -76,7 +76,7 @@ to the nearest current preset and applied only Orca's `different_settings_to_sys
 vendor profile changed after the project was saved silently replaced the project's values
 (an older private Orca 2.3.3 project, plate 3: prime tower 35% smaller and 19% less filament than OrcaSlicer).
 
-- `mica_profiles::project::ProjectSettings::layer(base, dialect, mode)` maps the embedded
+- `vellum_profiles::project::ProjectSettings::layer(base, dialect, mode)` maps the embedded
   configuration (Orca `project_settings.config` through the Orca option table without
   Mica's defaults, `orca::mapping::map_sparse`; Prusa `Slic3r_PE.config` as is) and keeps
   what differs from `base`, the composed presets the project names, as a `Layer`: process
@@ -123,23 +123,23 @@ G-code as before this change, filament within 0.2% of PrusaSlicer per role.
 
 ## How it works
 
-- `mica_core::input::PlateSelection::Each` (new): keeps every instance, moves each plate to
+- `vellum_core::input::PlateSelection::Each` (new): keeps every instance, moves each plate to
   its own bed coordinates and gives unassigned instances the nearest plate.
   `InputObject::plate` indexes `Loaded::plates` (`LoadedPlate { name, locked, tower,
   metadata }`); `Loaded::config` carries the archive's raw project settings. The CLI's `Auto`
   / `Plate(n)` / `All` are unchanged; the CLI prints its own "embedded settings are not
   applied" note now that the loader no longer reports them as ignored.
-- `SettingsMapper::tool_count` (new, default `None`): `mica_profiles::project::Mapper {
+- `SettingsMapper::tool_count` (new, default `None`): `vellum_profiles::project::Mapper {
   project_tools: true }` (the GUI) resolves object tools against the project's filament
   count when it exceeds the printer's, with a warning, instead of failing the import. The
   CLI's `Mapper::default()` keeps the strict check. The project keeps every filament (also more than
   the printer has tools); each plate maps the filaments it uses onto the tools when it slices
   ([filaments and tools](project-conversion.md#filaments-and-tools-built-first)), so "Use
   project settings" after "Keep mine" still finds them.
-- `mica_profiles::project::ProjectSettings::parse(&RawConfig)` reads Orca's
+- `vellum_profiles::project::ProjectSettings::parse(&RawConfig)` reads Orca's
   `project_settings.config` (JSON) and Prusa's `Slic3r_PE.config` (INI): preset names,
   model / variant, filament names, types, colours, per-plate tower positions and `Changes`
-  (`changes_against(&base)`). `crates/mica-gui/src/project.rs` holds the matching
+  (`changes_against(&base)`). `crates/vellum-gui/src/project.rs` holds the matching
   (`match_printer`, `match_name`, `match_filament`, `same_machine`), the `decide` rule, the
   card's `Prompt` / `State` and the overlay builders (`overlays_from`, `colour_overlay`).
   `App::use_project_settings`, `keep_my_settings`, `revert_project_settings` drive it; both
@@ -149,7 +149,7 @@ G-code as before this change, filament within 0.2% of PrusaSlicer per role.
 - `plates::Plates::import` replaces the plates of a blank scene, else appends;
   `Plate::imported` names unnamed plates `Plate N`. `scene::plates::PlateLayout` gained
   `name(i)` / `locked(i)` for the viewport.
-- Headless: `mica-gui --screenshot` loads files **after** the printer and filaments are
+- Headless: `vellum-gui --screenshot` loads files **after** the printer and filaments are
   chosen (so the project's tools resolve against the right printer), `--plate N` shows that
   plate, a project keeps its layout (loose STLs are still arranged), and `--preview` slices
   with the plate's configuration (tower placement included).
@@ -160,7 +160,7 @@ G-code as before this change, filament within 0.2% of PrusaSlicer per role.
 ## Screenshots (`out/work/gui8-*.png`)
 
 ```sh
-B=./target/release/mica-gui; F="$MICA_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
+B=./target/release/vellum-gui; F="$MICA_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
 $B --screenshot out/work/gui8-cat-plate1.png "$F" --printer "Snapmaker U1 (0.4 nozzle)"
 $B --screenshot out/work/gui8-cat-plate1-focus.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --select 0 --focus
 $B --screenshot out/work/gui8-cat-plate2.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --plate 2
@@ -183,12 +183,12 @@ U1 tower as compact as Orca's is engine work outside this change.
 
 ## Tests
 
-- `mica_core::input::plates`: `Each` moves every plate to its bed, adopts unassigned
+- `vellum_core::input::plates`: `Each` moves every plate to its bed, adopts unassigned
   instances onto the nearest plate, grid origins and nearest-plate lookups.
-- `mica_profiles::project`: Orca project settings (names, colours, listed changes mapped to
+- `vellum_profiles::project`: Orca project settings (names, colours, listed changes mapped to
   canonical names per scope and tool, per-plate towers, tool count through the mapper) and
   Prusa settings (names, colours, option-by-option diff against a base).
-- `mica-gui`: `project.rs` (printer matching by name / copy / model, the decision rule,
+- `vellum-gui`: `project.rs` (printer matching by name / copy / model, the decision rule,
   name and filament fallbacks, summary text, overlays from changes and colours),
   `plates.rs` (import into a blank or used scene, names, locks), and the headless app on
   the synthetic fixture: plates with their objects, names, locks, plate-local positions,

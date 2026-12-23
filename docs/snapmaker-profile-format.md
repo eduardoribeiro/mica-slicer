@@ -1,7 +1,7 @@
 # Snapmaker U1 profile formats
 
 Mica reads two pinned Snapmaker profile sets with the same importer
-(`crates/mica-profiles/src/orca.rs`). Both use the Orca vendor layout
+(`crates/vellum-profiles/src/orca.rs`). Both use the Orca vendor layout
 (`Snapmaker.json` index → `machine/`, `process/`, `filament/` JSON, single-name `inherits`
 chains, `instantiation`, `compatible_printers` / `compatible_prints` lists and
 `*_condition` expressions). They differ in how a preset holds per-variant values.

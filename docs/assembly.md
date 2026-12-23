@@ -9,8 +9,8 @@ whole model in one print on a tool changer. The result comes as a card with *Und
 15 pieces into 2 objects"); when something is not carried over (painted supports) the card
 says so and stays until closed.
 
-Code: `crates/mica-gui/src/assembly.rs` (placement, groups, Assemble), the reader and writer in
-`crates/mica-core/src/threemf/metadata.rs` and `write.rs`. Assemble is adapted from Orca's
+Code: `crates/vellum-gui/src/assembly.rs` (placement, groups, Assemble), the reader and writer in
+`crates/vellum-core/src/threemf/metadata.rs` and `write.rs`. Assemble is adapted from Orca's
 (`ObjectList::merge`); the rest is original.
 
 ## In the file
@@ -120,12 +120,12 @@ again leaves; J or another tool leaves too. One undo step.
   taken back into the plate's frame before the snap.
 
 The idea is Orca's Assemble tool ("Face and face assembly", `GLGizmoAssembly`); the code is
-Mica's own (`crates/mica-gui/src/snap.rs`).
+Mica's own (`crates/vellum-gui/src/snap.rs`).
 
 ## Headless screenshot
 
 ```sh
-B=./target/release/mica-gui
+B=./target/release/vellum-gui
 $B --screenshot out/work/assembled.png project.3mf --printer 'Snapmaker U1 (0.4 nozzle)' --command assemble
 ```
 

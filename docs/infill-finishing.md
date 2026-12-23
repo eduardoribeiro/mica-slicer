@@ -6,7 +6,7 @@ registered in `PROVENANCE.md`.
 
 ## API and CLI
 
-`mica_core::fill::Pattern` now accepts `concentric`, `honeycomb`, `3dhoneycomb`, `hilbertcurve`,
+`vellum_core::fill::Pattern` now accepts `concentric`, `honeycomb`, `3dhoneycomb`, `hilbertcurve`,
 `archimedeanchords`, `octagramspiral`, `adaptivecubic`, `supportcubic`, `lightning`, and `crosshatch`.
 `fill::toolpaths` preserves variable widths for solid concentric fill when Arachne is selected.
 The existing `fill::fill` polygon API handles the spatial patterns; object-dependent patterns
@@ -49,7 +49,7 @@ variable-width/overhang splitting. `FuzzySkinPainting::settings_at` is accepted 
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 ./target/release/mica slice tests/models/3DBenchy.stl -o /tmp/benchy.gcode \
   --set fill_pattern=adaptivecubic --set fill_density=20% \
   --preview /tmp/benchy-preview --layers 2,50,95

@@ -132,7 +132,7 @@ and private projects stay outside the repository:
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 python3 scripts/make-painting-oracle.py /tmp/mica-painting-oracle
 out/ref/PrusaSlicer-2.9.6.app/Contents/MacOS/PrusaSlicer \
   --datadir out/ref/datadir \
@@ -152,7 +152,7 @@ Use the CORE One HF0.4 reference/default Mica profiles for `support`, `enforcer`
 and `fuzzy`. Pass `--seams` to the comparison script for the cylinder. Comparisons measure deposited
 filament after retraction repayment, by role and zero-based tool, and report every failed ±3% check.
 
-`cargo run --offline --release -p mica-profiles --example slice_painting -- project.3mf` is a
+`cargo run --offline --release -p vellum-profiles --example slice_painting -- project.3mf` is a
 read-only U1 smoke helper. It centers and slices every printable instance individually, releases
 finished path batches, and reports geometric filament totals as JSON. This tests all plates' objects
 without claiming support for a multi-plate G-code schedule. `MICA_PAINTING_OBJECT` selects one

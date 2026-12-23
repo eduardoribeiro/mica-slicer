@@ -7,7 +7,7 @@ SpoolmanDB (https://github.com/Donkie/SpoolmanDB, MIT, (c) 2024 Donkie) publishe
 filament as https://donkie.github.io/SpoolmanDB/filaments.json, one entry per
 manufacturer × name × material × weight × diameter. Mica keeps the 1.75 mm entries, drops
 the spool fields (weight, spool weight and type) and the duplicates that leaves, and writes the
-fields it uses, gzipped, to crates/mica-profiles/assets/spoolmandb/filaments.json.gz.
+fields it uses, gzipped, to crates/vellum-profiles/assets/spoolmandb/filaments.json.gz.
 
     python3 scripts/update-spoolmandb.py [filaments.json]
 
@@ -21,7 +21,7 @@ import sys
 import urllib.request
 
 URL = "https://donkie.github.io/SpoolmanDB/filaments.json"
-OUT = pathlib.Path(__file__).resolve().parent.parent / "crates/mica-profiles/assets/spoolmandb/filaments.json.gz"
+OUT = pathlib.Path(__file__).resolve().parent.parent / "crates/vellum-profiles/assets/spoolmandb/filaments.json.gz"
 KEYS = (
     "id", "manufacturer", "name", "material", "color_hex", "color_hexes",
     "multi_color_direction", "finish", "pattern", "translucent", "glow", "density",

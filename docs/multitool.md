@@ -5,7 +5,7 @@ oracle results](wipe-tower.md). The tower-off results below document the origina
 `PreparedPrint` also owns one plate adhesion plan and exposes its startup hull; see
 [plate adhesion, travel and combined oracle results](plate-level.md).
 
-`mica_core::print_job::PreparedPrint` wraps independently prepared objects/parts/instances and
+`vellum_core::print_job::PreparedPrint` wraps independently prepared objects/parts/instances and
 implements `LayerSource`. Existing `export_gcode`, `export_gcode_with_mesh` and `export_file` accept
 it, including binary Prusa output. `PrintObject::prepare` takes a positioned mesh, object/instance
 identity, `ToolAssignments` and a resolved profile `Config`. Tools in the Rust API and G-code are

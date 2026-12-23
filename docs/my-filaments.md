@@ -4,9 +4,9 @@ The filaments the user owns, kept across projects: brand, name, material, colour
 translucency, TD, the filament profile it prints with, and notes. One click in a project
 filament's colour square then sets that filament's profile and colour.
 
-Code: `crates/mica-profiles/src/filament_library.rs` (the entries, the file, the catalogue and its
-search, the profile suggestion), `crates/mica-gui/src/panels/my_filaments.rs` (the window, using a
-filament, saving one), the colour popup in `crates/mica-gui/src/panels/colour.rs`. All original.
+Code: `crates/vellum-profiles/src/filament_library.rs` (the entries, the file, the catalogue and its
+search, the profile suggestion), `crates/vellum-gui/src/panels/my_filaments.rs` (the window, using a
+filament, saving one), the colour popup in `crates/vellum-gui/src/panels/colour.rs`. All original.
 
 ## Where it shows
 
@@ -83,7 +83,7 @@ matched to library entries; TD in colour mixing.
 ## Headless screenshots
 
 ```sh
-B=./target/release/mica-gui; P="--printer 'Snapmaker U1 (0.4 nozzle)'"
+B=./target/release/vellum-gui; P="--printer 'Snapmaker U1 (0.4 nozzle)'"
 F="--my-filament 'prusament galaxy black pla' --my-filament 'polymaker panchroma red'"
 eval $B --screenshot out/work/mf-list.png $P $F --my-filaments 1
 eval $B --screenshot out/work/mf-add.png $P $F --my-filaments add:galaxy

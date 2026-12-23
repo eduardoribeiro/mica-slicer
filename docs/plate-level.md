@@ -30,7 +30,7 @@ The existing CLI accepts these changes without new flags or dependencies:
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 python3 scripts/prepare-wipe-tower-oracles.py --plate --output /tmp/mica-plate-inputs
 ./target/release/mica slice /tmp/mica-plate-inputs/xl-cubes.3mf \
   --printer 'Original Prusa XL - 5T Input Shaper 0.4 nozzle' \

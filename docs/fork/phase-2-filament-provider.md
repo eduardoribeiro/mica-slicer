@@ -64,17 +64,17 @@ M-P2.7 and re-uses the same trait.
 
 | Existing code | Role in Phase 2 |
 |---|---|
-| `mica-profiles/src/filament_library.rs` ("My filaments", `MyFilament`, `Library`) | Spools show up as filament choices; colour, material, density and TD map onto `MyFilament`. The library's header already says "Spools (remaining weight, from Spoolman) come later". |
-| `mica-printers/src/secrets.rs` (`SecretStore`: Keychain / `secrets.toml`) | Stores the FilaMan API key. `config.toml`-style settings keep only a reference, like `printers.toml`. |
-| `mica-printers/src/config.rs` (`printers.toml`, `Printer`) | Links a Mica printer to a FilaMan printer id (for slots and job logging). |
-| `mica-printhost` (`ureq` + rustls, `LoadedFilament`, `colour.rs`) | HTTP client conventions, timeouts, error type, and the colour matching used when a printer reports a loaded spool. |
-| `mica-gcode/src/time_estimate/filament*` | Per-filament weight, length and cost of the sliced job: the input of the pre-flight check and the job log. |
-| Phase 1's delivery point (`mica-postprocess::export_copy`, the upload thread in `printhost/job.rs`) | Where a finished export/upload triggers job logging. |
-| `mica-gui/src/money.rs` | Currency and cost display. |
+| `vellum-profiles/src/filament_library.rs` ("My filaments", `MyFilament`, `Library`) | Spools show up as filament choices; colour, material, density and TD map onto `MyFilament`. The library's header already says "Spools (remaining weight, from Spoolman) come later". |
+| `vellum-printers/src/secrets.rs` (`SecretStore`: Keychain / `secrets.toml`) | Stores the FilaMan API key. `config.toml`-style settings keep only a reference, like `printers.toml`. |
+| `vellum-printers/src/config.rs` (`printers.toml`, `Printer`) | Links a Mica printer to a FilaMan printer id (for slots and job logging). |
+| `vellum-printhost` (`ureq` + rustls, `LoadedFilament`, `colour.rs`) | HTTP client conventions, timeouts, error type, and the colour matching used when a printer reports a loaded spool. |
+| `vellum-gcode/src/time_estimate/filament*` | Per-filament weight, length and cost of the sliced job: the input of the pre-flight check and the job log. |
+| Phase 1's delivery point (`vellum-postprocess::export_copy`, the upload thread in `printhost/job.rs`) | Where a finished export/upload triggers job logging. |
+| `vellum-gui/src/money.rs` | Currency and cost display. |
 
 ## Design
 
-**New crate `crates/mica-inventory`** (name from the original brief; "inventory" is neutral), depending on `mica-core`
+**New crate `crates/vellum-inventory`** (name from the original brief; "inventory" is neutral), depending on `vellum-core`
 only for shared types, `serde`, `serde_json` and `ureq`. No GUI types. No manager-specific names in its public trait.
 
 ```rust
@@ -130,13 +130,13 @@ pub struct PrintJob { name, printer: Option<PrinterRef>, slicer: "Mica Slicer <v
 
 | Area | Change |
 |---|---|
-| `crates/mica-inventory/` (new) | trait, types, errors, `filaman.rs`, `mock.rs`, cache, `config.rs` (`inventory.toml`), tests |
+| `crates/vellum-inventory/` (new) | trait, types, errors, `filaman.rs`, `mock.rs`, cache, `config.rs` (`inventory.toml`), tests |
 | `Cargo.toml`, `THIRD_PARTY.md`, `PROVENANCE.md` | workspace member, any new notices; FilaMan API facts are not code, nothing is copied |
-| `crates/mica-profiles/src/filament_library.rs` | `MyFilament.source` (Local / Provider id), spool link fields; load/merge of provider spools |
-| `crates/mica-gui/src/…` | Settings → Inventory panel; "FilaMan" group in filament pickers; weight warning in the print summary; job-log notice |
-| `crates/mica-cli/src/lib.rs` | `--inventory` / `--log-job` flags, the pre-flight text; `mica inventory test|spools|slots` subcommands |
-| `crates/mica-cli/src/mcp/…` | read-only tools: list spools, check weight (job logging stays out of MCP) |
-| `crates/mica-gcode/src/time_estimate/filament*` | expose per-filament grams/length in a form the check can use (if not already public) |
+| `crates/vellum-profiles/src/filament_library.rs` | `MyFilament.source` (Local / Provider id), spool link fields; load/merge of provider spools |
+| `crates/vellum-gui/src/…` | Settings → Inventory panel; "FilaMan" group in filament pickers; weight warning in the print summary; job-log notice |
+| `crates/vellum-cli/src/lib.rs` | `--inventory` / `--log-job` flags, the pre-flight text; `mica inventory test|spools|slots` subcommands |
+| `crates/vellum-cli/src/mcp/…` | read-only tools: list spools, check weight (job logging stays out of MCP) |
+| `crates/vellum-gcode/src/time_estimate/filament*` | expose per-filament grams/length in a form the check can use (if not already public) |
 | Tests | provider contract tests against recorded FilaMan JSON fixtures (from its own test schemas) with an in-process fake HTTP server; weight-check unit tests; CLI test; GUI↔CLI parity for the check text |
 | Docs | `docs/inventory.md` (user doc), README/ROADMAP, this folder |
 
@@ -144,7 +144,7 @@ pub struct PrintJob { name, printer: Option<PrinterRef>, slicer: "Mica Slicer <v
 
 Each milestone is its own branch and PR on the fork, green on tests and parity before the next one starts.
 
-- **P2.0 Groundwork (done):** crate `mica-inventory` with types, trait, errors and the `Mock` provider; `inventory.toml`
+- **P2.0 Groundwork (done):** crate `vellum-inventory` with types, trait, errors and the `Mock` provider; `inventory.toml`
   parsing and tests; docs skeleton. *Exit:* builds, provenance and clippy clean, contract tests run against the mock.
 - **P2.1 FilaMan read client (done, live-checked read-only on 2026-12-22):** `FilaManProvider::test`, `list_spools` (paging, colours, multi-colour, archived
   filter), `active_slots`; fixtures recorded from FilaMan's response schemas; fake HTTP server tests; error mapping;

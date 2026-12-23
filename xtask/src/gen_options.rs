@@ -9,14 +9,14 @@
 //! - default values from a config saved by the pinned PrusaSlicer release with an empty data dir:
 //!   `PrusaSlicer --datadir <empty dir> --save defaults.ini`
 //!
-//! Output: `crates/mica-core/src/config/prusa_options.tsv` (key, type, nullable, scope, default).
+//! Output: `crates/vellum-core/src/config/prusa_options.tsv` (key, type, nullable, scope, default).
 
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 use std::process::ExitCode;
 
-const OUTPUT: &str = "crates/mica-core/src/config/prusa_options.tsv";
+const OUTPUT: &str = "crates/vellum-core/src/config/prusa_options.tsv";
 
 pub fn run(root: &Path, defaults_ini: Option<&str>) -> ExitCode {
     let Some(defaults_ini) = defaults_ini else {

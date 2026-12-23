@@ -54,8 +54,8 @@ Tester packages (macOS `.dmg`, Windows installer, Linux AppImage) and the in-app
 ```sh
 cargo build --workspace
 cargo test --workspace
-cargo run -p mica-cli -- slice --help
-cargo run -p mica-gui --features openh264   # optional: OpenH264 for RTSP cameras (development only)
+cargo run -p vellum-cli -- slice --help
+cargo run -p vellum-gui --features openh264   # optional: OpenH264 for RTSP cameras (development only)
 ```
 
 Slicing needs the printer profiles. The app ships OrcaSlicer's profiles for Snapmaker, RatRig,
@@ -77,17 +77,17 @@ mica slice model.stl --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)'
 
 | Path | What |
 |---|---|
-| `crates/mica-core` | Engine: mesh loading and repair, slicing, regions, walls, infill, supports, seams, toolpaths, 3MF projects |
-| `crates/mica-gcode` | Output: text G-code (Prusa/Marlin 2 and Klipper), Prusa binary G-code, thumbnails, time estimates, G-code validation |
-| `crates/mica-profiles` | Profiles: PrusaSlicer INI bundles and OrcaSlicer JSON vendors, inheritance, user profiles |
-| `crates/mica-template` | The G-code template language of custom G-code (PrusaSlicer's placeholder syntax) |
-| `crates/mica-cli` | The `mica` command (slice, calibrate, validate, profiles, print, MCP server) |
-| `crates/mica-gui` | The desktop app |
-| `crates/mica-printhost` | Printer connections (PrusaLink, Prusa Connect, Moonraker) |
-| `crates/mica-camera`, `crates/mica-videodec` | Printer cameras and H.264 decoding with the system's decoder |
-| `crates/mica-library` | The model library: a read-only index of your model folders |
-| `crates/mica-update` | In-app updater: signed update manifests, download, verify, install |
-| `crates/mica-testkit` | Test helpers: fixture paths, and skips that fail when `MICA_REQUIRE_FIXTURES=1` (CI) |
+| `crates/vellum-core` | Engine: mesh loading and repair, slicing, regions, walls, infill, supports, seams, toolpaths, 3MF projects |
+| `crates/vellum-gcode` | Output: text G-code (Prusa/Marlin 2 and Klipper), Prusa binary G-code, thumbnails, time estimates, G-code validation |
+| `crates/vellum-profiles` | Profiles: PrusaSlicer INI bundles and OrcaSlicer JSON vendors, inheritance, user profiles |
+| `crates/vellum-template` | The G-code template language of custom G-code (PrusaSlicer's placeholder syntax) |
+| `crates/vellum-cli` | The `mica` command (slice, calibrate, validate, profiles, print, MCP server) |
+| `crates/vellum-gui` | The desktop app |
+| `crates/vellum-printhost` | Printer connections (PrusaLink, Prusa Connect, Moonraker) |
+| `crates/vellum-camera`, `crates/vellum-videodec` | Printer cameras and H.264 decoding with the system's decoder |
+| `crates/vellum-library` | The model library: a read-only index of your model folders |
+| `crates/vellum-update` | In-app updater: signed update manifests, download, verify, install |
+| `crates/vellum-testkit` | Test helpers: fixture paths, and skips that fail when `MICA_REQUIRE_FIXTURES=1` (CI) |
 | `crates/clipper2`, `crates/boostvoronoi` | Vendored forks of the polygon clipping and Voronoi libraries |
 | `xtask` | Repository tasks: `provenance`, `corpus` (reference prints), `parity` (CLI = app), `monkey` (random GUI testing) |
 | `docs/` | Design notes per feature; start with [`docs/slicing-rules.md`](docs/slicing-rules.md) and [`docs/upstream-map.md`](docs/upstream-map.md) |

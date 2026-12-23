@@ -33,7 +33,7 @@ Example (CORE One defaults):
 
 ```sh
 python3 tests/models/support_organic.py /tmp
-cargo build --offline --profile fast -p mica-cli
+cargo build --offline --profile fast -p vellum-cli
 target/fast/mica slice /tmp/support_figurine.stl -o /tmp/tree3d.gcode \
   --set support_material=1 --set support_material_auto=1 \
   --set support_material_style=organic --set mica_tree_support_engine=tree3d
@@ -120,7 +120,7 @@ by the existing hollow-path generator; its code is unchanged.
 
 ## Validation
 
-The final CLI was built with `cargo build --offline --profile fast -p mica-cli`.
+The final CLI was built with `cargo build --offline --profile fast -p vellum-cli`.
 All six default slices were compared byte-for-byte with the pre-change binary,
 matched the expected SHA-256 prefixes, and validated with 0 errors.
 
@@ -168,14 +168,14 @@ corpus cases have no upstream numeric reference and are marked unmeasured.
 
 The focused final tree3d suite passed **38 tests**. The complete workspace command
 `cargo test --offline --workspace --profile fast --no-fail-fast` finished with
-exactly two failed crate targets: `mica-camera --lib` and `mica-library --lib`.
+exactly two failed crate targets: `vellum-camera --lib` and `vellum-library --lib`.
 Every other unit, integration and documentation target passed; core units passed
 **458** (one existing ignored), GUI units passed **373** (four existing ignored).
 The default debug workspace command was also run; its redundant passes were
 stopped after the complete fast-profile result was available.
 
-Those two targets hold the socket tests of `mica-camera` and the file-event test of
-`mica-library`, which cannot pass in a restricted build environment (no loopback sockets, no
+Those two targets hold the socket tests of `vellum-camera` and the file-event test of
+`vellum-library`, which cannot pass in a restricted build environment (no loopback sockets, no
 file-system events). The explicit
 GUI hidden-option / shared settings test and default binary-metadata regression
 both passed in the complete workspace run.

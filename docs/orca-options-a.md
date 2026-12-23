@@ -96,7 +96,7 @@ in the system temporary directory.
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 ref=$(mktemp -d /tmp/mica-orcaopts-a.XXXXXX)
 python3 tests/oracles/orca_options_a.py "$ref" --include-off
 sh "$ref/commands.sh"

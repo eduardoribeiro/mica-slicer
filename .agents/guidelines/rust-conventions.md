@@ -2,16 +2,16 @@
 
 - Edition 2024, stable toolchain ≥ 1.99. `unsafe_code = "forbid"`; clippy `all = warn` and CI builds with
   `RUSTFLAGS=-D warnings`, so a warning is a failing build. Fix it, do not `#[allow]` it without a reason in a comment.
-- New crate: copy the manifest shape of a small neighbour (`mica-postprocess`, `mica-inventory`), include
+- New crate: copy the manifest shape of a small neighbour (`vellum-postprocess`, `vellum-inventory`), include
   `[lints] workspace = true`, add `// SPDX…` + `// Provenance:` headers to every source file. A dependency used by one
   crate goes in that crate's `Cargo.toml`; only add it to root `[workspace.dependencies]` if two crates share it (an
   unused workspace dependency warns).
-- Keep process spawning, network and file-system side effects out of the engine crates (`mica-core`, `mica-gcode`).
-  They belong in leaf crates (`mica-postprocess`, `mica-inventory`, `mica-printhost`).
+- Keep process spawning, network and file-system side effects out of the engine crates (`vellum-core`, `vellum-gcode`).
+  They belong in leaf crates (`vellum-postprocess`, `vellum-inventory`, `vellum-printhost`).
 - Errors: typed errors per crate with a person-readable `Display` (what happened and what to do), not `unwrap` on user
   input. The GUI shows these strings to makers.
 - Both front ends must reach the behaviour through one shared function. If you are about to write the same logic in
-  `mica-cli` and `mica-gui`, move it down into a shared crate first.
+  `vellum-cli` and `vellum-gui`, move it down into a shared crate first.
 - Determinism matters: G-code is hashed. No `HashMap` iteration order, timestamps or thread-order effects in output.
 - Network: `ureq` 3 (rustls, `.proxy(None)` for LAN hosts). Plain `http://` only for local-network hosts; anything
   else needs `https://`. Contact the network only on an explicit user action.

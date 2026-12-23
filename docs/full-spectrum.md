@@ -12,7 +12,7 @@ fixture needs the usual XL profile selection. No physical filament slots are add
 
 ## API and implementation
 
-- `mica_core::full_spectrum::{Component, VirtualExtruder, FullSpectrum}`: one-based IDs, optional
+- `vellum_core::full_spectrum::{Component, VirtualExtruder, FullSpectrum}`: one-based IDs, optional
   stored display colour, up to three physical components, normalized ratios and cached cycles.
   `FullSpectrum::new` / `from_json` validate recipes; `VirtualExtruder::build_sequence` ports the
   upstream count quantisation, GCD reduction and strict `>` deficit tie-breaking. `resolve(id, layer)`
@@ -37,7 +37,7 @@ fixture needs the usual XL profile selection. No physical filament slots are add
 - Tool discovery and variable-height profile limits expand recipes into their physical components.
   Instance sharing also compares definitions, preventing different recipes from sharing paths.
 
-Engine work is in `crates/mica-core/src/full_spectrum.rs`, with focused hooks in `input.rs`,
+Engine work is in `crates/vellum-core/src/full_spectrum.rs`, with focused hooks in `input.rs`,
 `print_job.rs`, `regions/{mod,schedule}.rs`, `painting/segmentation.rs`, `instances.rs` and
 `threemf/{mod,json,parse,write}.rs`. The core module is registered in `PROVENANCE.md`. Existing
 explicit `RegionModel` literals gained an empty default; the GUI scene adapter carries that field
@@ -102,7 +102,7 @@ contains no vendor profiles. `references.json` stores validated Prusa numeric su
 tool-sequence hashes. The corpus checks those hashes, required physical tool count, tower presence,
 exact tool-change count and per-tool total filament within 3%, in addition to existing role gates.
 
-`crates/mica-core/tests/full_spectrum.rs` exercises known cycles and tie order, object and volume
+`crates/vellum-core/tests/full_spectrum.rs` exercises known cycles and tie order, object and volume
 assignments, paint states 6 and 17, entirely physical prepared region tables, both export dialects,
 verbatim JSON/paint/assignment preservation, invalid IDs, missing definitions and bad recipes.
 
@@ -149,7 +149,7 @@ Default output SHA-256 prefixes, confirmed by `cmp` before/after:
 `cargo xtask corpus --quick` passes all 20 cases, including all six new ColorMix cases;
 every output has 0 validation errors. Its report is `out/corpus-report.md`.
 In a restricted build environment (no loopback sockets, no file-system events), the socket tests
-of `mica-camera` and `mica-update` and the file-event test of `mica-library` cannot pass; the
+of `vellum-camera` and `vellum-update` and the file-event test of `vellum-library` cannot pass; the
 rest of the workspace passes.
 
 All engine, CLI, G-code, profiles, GUI and other workspace targets pass, including 476 core unit
@@ -164,7 +164,7 @@ as the base, and one **Pattern** per mixed color (Layers / Outer wall first / Gr
 printers, without new global settings. Snapmaker's quirks (rounded ratios, cadence restarting
 per island) are not copied. Left out: Local-Z sub-layers, 4-color dithering, bias/indentation.
 
-### Patterns (engine: `mica_core::full_spectrum`, shared by the CLI and the GUI)
+### Patterns (engine: `vellum_core::full_spectrum`, shared by the CLI and the GUI)
 
 `FullSpectrum::roles(id, layer, span)` returns the layer's physical tools for the **walls**
 (`perimeter_extruder`) and the **inside** (`infill_extruder`, `solid_infill_extruder`).
@@ -201,7 +201,7 @@ plain layer mixing at its start ratio. Mica → Mica is identical: the GUI keeps
 and writes it back verbatim while the list (with fresh predicted colors) is unchanged; otherwise
 `to_json` regenerates it, and `from_json(to_json(x)) == x`.
 
-### GUI (`crates/mica-gui/src/mixes.rs`)
+### GUI (`crates/vellum-gui/src/mixes.rs`)
 
 - **Filaments card, "Mixed colors" section** under the physical tools (printers with two or
   more tools): one row per mix (predicted swatch, a gradient's two ends as a vertical blend,
@@ -232,7 +232,7 @@ and writes it back verbatim while the list (with fresh predicted colors) is unch
   regions model, as the CLI does for a project with mixes. Opening a project loads its mixes;
   Save writes them in both flavours.
 
-### Color model (`mica_core::fdm_mixer`)
+### Color model (`vellum_core::fdm_mixer`)
 
 A Rust port of prusa-fdm-mixer (MIT, github.com/prusa3d/prusa-fdm-mixer `0124582`, the same code
 PrusaSlicer bundles): Yule–Nielsen in linear RGB plus fitted lightness, chroma and cyan-hue
@@ -242,12 +242,12 @@ tests. It is only a prediction; it never affects G-code.
 
 ### Tests
 
-- `crates/mica-core/tests/color_mix_patterns.rs`: Outer wall first cycles and the exact share
+- `crates/vellum-core/tests/color_mix_patterns.rs`: Outer wall first cycles and the exact share
   over eight recipes; gradient prefix and window shares over the height; Layers = Prusa cycles;
   renumbering on delete and swap, including painted states; JSON round trip (identical text) and
   the PrusaSlicer view (the `mica` object stripped: plain Layers with the same ratios); sliced
   regions of a whole and a painted cube for every pattern.
-- `crates/mica-gui/src/mixes.rs`: slider snapping and sums, drafts, red + yellow predicts
+- `crates/vellum-gui/src/mixes.rs`: slider snapping and sums, drafts, red + yellow predicts
   orange, tool changes per layer, flat-surface detection, and an XL editor session: delete
   remaps assignments and painting, undo restores both, swap, the slice job carries the mixes.
 - `cli_parity_tests::mixed_colors_saved_for_the_cli_on_the_{xl,u1}`: an Outer wall first and a
@@ -260,7 +260,7 @@ Screenshots (temp `MICA_CONFIG_DIR`; `--mix SPEC` adds a mix, `--mix-editor N|ne
 editor, `--brush-height H` sets the Height brush):
 
 ```sh
-B=./target/release/mica-gui; U1=(--printer 'Snapmaker U1 (0.4 nozzle)' --colour 1=#C81E23 --colour 2=#F5D728)
+B=./target/release/vellum-gui; U1=(--printer 'Snapmaker U1 (0.4 nozzle)' --colour 1=#C81E23 --colour 2=#F5D728)
 $B --screenshot out/work/mix-editor.png tests/models/3DBenchy.stl $U1 --mix 1:50,2:50 --mix 1:75,2:25/outer --mix 1:75,2:25/dual --mix-editor 3 --select 0 --focus
 $B --screenshot out/work/mix-paint.png tests/models/3DBenchy.stl $U1 --mix 1:50,2:50 --select 0 --focus --paint colour --paint-tool 5 --brush height --brush-height 10 --drag 540,518,600,520 --save /tmp/benchy-mix.3mf
 $B --screenshot out/work/mix-preview.png /tmp/benchy-mix.3mf $U1 --select 0 --focus --preview

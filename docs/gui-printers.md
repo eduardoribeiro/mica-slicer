@@ -5,8 +5,8 @@ see [Prusa Connect](prusa-connect.md) for setup, queue options and the browser l
 Cloud connections do not join the LAN status monitors described below.
 
 The printer workflow in the desktop GUI, on top of [printhost.md](printhost.md) (the
-`mica-printhost` crate) and the earlier GUI rounds. Everything here is original Mica code; the
-backend protocol logic stays in `mica-printhost` and is registered there.
+`vellum-printhost` crate) and the earlier GUI rounds. Everything here is original Mica code; the
+backend protocol logic stays in `vellum-printhost` and is registered there.
 
 ## What it does
 
@@ -17,8 +17,8 @@ backend protocol logic stays in `mica-printhost` and is registered there.
   with. **Test connection** shows what the backend reports (model, firmware, state, tools, what
   it can do, loaded spools) or a plain-language error ("401: XL refused the credentials — check
   the API key in My printers against the printer's Settings → Network → PrusaLink → API key").
-- **Secrets go to the macOS Keychain, on Linux to a private file** (`mica-printers/src/secrets.rs`,
-  `mica-printers/src/secrets_file.rs`). On macOS: one generic-password item per printer under the
+- **Secrets go to the macOS Keychain, on Linux to a private file** (`vellum-printers/src/secrets.rs`,
+  `vellum-printers/src/secrets_file.rs`). On macOS: one generic-password item per printer under the
   service "Mica Slicer" (`security-framework` 3.7.0), the account being an opaque reference like
   `mica-printer-19c6…-3`. On Linux (the AppImage, the Docker image) and other Unix systems:
   `secrets.toml` in Mica's settings folder (next to `printers.toml`, `MICA_CONFIG_DIR` when set),
@@ -82,7 +82,7 @@ backend protocol logic stays in `mica-printhost` and is registered there.
   (refreshed every few seconds; PrusaLink has none and says so); the loaded spools with "Use
   these in the project". Live state comes from one monitor thread per printer
   (`printhost/monitor.rs`), polled at 2 s while printing or paused, 10 s idle, 15 s after a
-  failure (`mica-printers/src/poll.rs`), and **not at all** while the view is hidden or the window is in
+  failure (`vellum-printers/src/poll.rs`), and **not at all** while the view is hidden or the window is in
   the background; the printer being looked at polls at those rates, the other printers in the
   list keep a 10 s watch while the Machine view is open (so the list shows their state; one not
   answered yet reads "Checking…"). A failure names its kind on the chip ("Key refused",
@@ -98,7 +98,7 @@ backend protocol logic stays in `mica-printhost` and is registered there.
   printer reports a material the current preset is not, switches to a matching preset
   (`Generic PLA`-style lookup via `match_filament`). One undo step. Each tool row shows the
   printer's swatch next to the project's, with a dot only when they differ (amber: another
-  filament type; accent: another color). Colors compare by CIEDE2000 (`mica_printhost::colour`,
+  filament type; accent: another color). Colors compare by CIEDE2000 (`vellum_printhost::colour`,
   on the `u1_mapping` DeltaE00 port): below ΔE 6 they are the same spool color (`#FFFFFF`
   loaded for a `#F5F5F5` project is ΔE 2.0, `#000000` for `#1A1A1A` 5.5; yellow `#F8F81C` for
   gold `#F5D020` is 11.5 and is flagged). Hovering the printer swatch says what is loaded (hex
@@ -160,12 +160,12 @@ backend protocol logic stays in `mica-printhost` and is registered there.
 
 ## Mock printers
 
-`crates/mica-printhost/examples/mock_printer.rs` serves realistic PrusaLink (XL 5T printing,
+`crates/vellum-printhost/examples/mock_printer.rs` serves realistic PrusaLink (XL 5T printing,
 CORE One idle) and Moonraker (Snapmaker U1 printing, four slots, camera) responses on loopback,
 with a fake job that advances with the clock and reacts to pause / resume / cancel / start:
 
 ```sh
-cargo run -p mica-printhost --example mock_printer -- --xl 18081 --u1 18082 --coreone 18083 \
+cargo run -p vellum-printhost --example mock_printer -- --xl 18081 --u1 18082 --coreone 18083 \
     [--api-key KEY] [--xl-idle] [--u1-idle] [--slow-upload] [--job-seconds N] \
     [--moonraker-legacy-slicers | --moonraker-modern] [--u1-slots PLA:F8F81C,PLA:FFFFFF,-,PETG:000000]
 ```
@@ -181,11 +181,11 @@ Screenshots and tests never contact real printers. GUI tests use an in-process f
 ## Screenshots (`out/work/gui13-*.png`)
 
 ```sh
-cargo build --release -p mica-gui && cargo build --release -p mica-printhost --example mock_printer
+cargo build --release -p vellum-gui && cargo build --release -p vellum-printhost --example mock_printer
 # A printing XL + U1 + CORE One, and a second, idle XL for the dialog shots.
 ./target/release/examples/mock_printer --xl 18081 --u1 18082 --coreone 18083 --api-key MOCK-KEY --slow-upload &
 ./target/release/examples/mock_printer --xl 18091 --u1 off --coreone off --api-key MOCK-KEY --slow-upload --xl-idle &
-B=./target/release/mica-gui; M=tests/models/3DBenchy.stl; P=--printer-host
+B=./target/release/vellum-gui; M=tests/models/3DBenchy.stl; P=--printer-host
 XL='XL 5T=prusalink@127.0.0.1:18081#MOCK-KEY'; IDLE='XL 5T=prusalink@127.0.0.1:18091#MOCK-KEY'
 U1='U1=u1@127.0.0.1:18082#MOCK-KEY'; C1='CORE One=prusalink@127.0.0.1:18083#WRONG'
 $B --screenshot out/work/gui13-my-printers.png $M --xl $P "$XL" $P "$U1" $P "$C1" --my-printers --test-connection "XL 5T"
@@ -206,7 +206,7 @@ passes so background answers land; printer flags default to 1500 ms).
 
 ## Tests
 
-`cargo test -p mica-gui printhost`: the in-memory secret store and unique references; the
+`cargo test -p vellum-gui printhost`: the in-memory secret store and unique references; the
 secrets file (0600 file and 0700 new folder, atomic rewrites, files open to others or owned by
 another user refused with the fix, broken files reported without their contents); the
 `printers.toml` round trip without secrets (inline secrets, duplicates and unknown keys refused
@@ -216,7 +216,7 @@ other); error explanations per backend; preflight rows and verdicts, busy state 
 mismatch, one-based tool names; polling intervals by state and visibility and the ticker;
 the monitor thread polling only while an interval is set, running commands while hidden,
 reporting and clearing failures, and an unconnectable printer; the dialog's stages (pick →
-check → upload → done), readable failures and stale answers ignored. `mica-cli` accepts the
+check → upload → done), readable failures and stale answers ignored. `vellum-cli` accepts the
 GUI's extra fields.
 
 ## Manual checks on real printers (not done here)
@@ -252,7 +252,7 @@ The first iteration of the approved mockups (`Main`, `Gallery`, `Setup`, `MyPrin
 one name everywhere) opens one window with three screens (`panels/add_printer.rs`):
 
 1. **Found on your network.** When the window opens (and on *Refresh*) Mica sends one mDNS /
-   DNS-SD query (`mica_printhost::discovery`, own code over `UdpSocket`, no crate) for
+   DNS-SD query (`vellum_printhost::discovery`, own code over `UdpSocket`, no crate) for
    `_snapmaker._tcp` (the U1: TXT `machine_type`, `device_name`, `ip`; Moonraker is then asked on
    :7125, not the announced MQTT port 1884; the TXT `sn` / `userid` are dropped on arrival),
    `_moonraker._tcp` (Moonraker's zeroconf component), `_octoprint._tcp` (what Prusa-Link and
@@ -304,7 +304,7 @@ Screenshots (mock printers with `--mdns`; temp `MICA_CONFIG_DIR`):
 
 ```sh
 ./target/fast/examples/mock_printer --xl 28081 --u1 28082 --coreone 28083 --rtsp 28554 --ipcam 28090 --mdns 25353 &
-B=./target/fast/mica-gui; M=tests/models/cube20.stl
+B=./target/fast/vellum-gui; M=tests/models/cube20.stl
 $B --screenshot out/work/gui-addprinter-found.png $M --add-printer found --mdns 127.0.0.1:25353
 $B --screenshot out/work/gui-addprinter-gallery.png $M --add-printer gallery --add-printer-brand Prusa
 $B --screenshot out/work/gui-addprinter-setup.png $M --add-printer setup --add-printer-model "Prusa XL" \
@@ -317,7 +317,7 @@ $B --screenshot out/work/gui-addprinter-myprinters.png $M --printer-host "XL 5T=
    --printer-host "Garage MK4S=prusalink@127.0.0.1:28099" --my-printers --settle 4000
 ```
 
-Tests: `mica-printhost` `discovery_tests` (a compressed Avahi-style answer, truncations and a
+Tests: `vellum-printhost` `discovery_tests` (a compressed Avahi-style answer, truncations and a
 pointer loop, `_http` filtering and merging, a sparse and a full fake responder on loopback, the
 PrusaLink / 401 / U1 probes against the scripted HTTP mock: GETs only, no key sent);
 `printhost::catalog` (grouping of XL, CORE One, MK4S, U1; matching found printers;
@@ -336,7 +336,7 @@ and are filtered out). For Prusa printers that do not announce, *Enter an addres
 
 The U1's `case` camera is a `webrtc-camerastreamer` (stream `/webcam/webrtc`, snapshot
 `/webcam/snapshot.jpg`); it has no MJPEG or RTSP. The Machine view now plays it live
-(`mica-camera/src/webrtc/`, badge "LIVE · case · WebRTC"); dashboard thumbnails keep the
+(`vellum-camera/src/webrtc/`, badge "LIVE · case · WebRTC"); dashboard thumbnails keep the
 snapshot. Signalling is camera-streamer's own (its `html/webrtc.html`, also used by Mainsail):
 three JSON POSTs to the stream URL,
 
@@ -367,13 +367,13 @@ camera-streamer encoding the simulated job live):
 
 ```sh
 ./target/fast/examples/mock_printer --xl off --coreone off --u1 28082 --rtsp off --ipcam off --u1-camera webrtc --camera-streamer 28091 &
-MICA_CONFIG_DIR=$(mktemp -d) ./target/fast/mica-gui --screenshot out/work/gui-machine-webrtc.png tests/models/cube20.stl \
+MICA_CONFIG_DIR=$(mktemp -d) ./target/fast/vellum-gui --screenshot out/work/gui-machine-webrtc.png tests/models/cube20.stl \
    --printer-host "Snapmaker U1=u1@127.0.0.1:28082" --machine-printer "Snapmaker U1" --settle 6000
 # A player without the GUI (frames per second, for `ps` CPU figures); --serve needs --features mock,openh264.
 ./target/fast/examples/camera_probe http://127.0.0.1:28091/webcam/webrtc 15
 ```
 
-Tests (`cargo test -p mica-camera`): end to end over UDP on 127.0.0.1 against the mock (the
+Tests (`cargo test -p vellum-camera`): end to end over UDP on 127.0.0.1 against the mock (the
 three POST bodies, 320×240 frames decoded by VideoToolbox, 15 fps, pongs, the session ending
 when the player goes), light loss repaired by NACKs, heavy loss recovering at key frames, the
 fallback to snapshots on a 404, letting go while unwatched and reconnecting; candidate filtering
@@ -422,7 +422,7 @@ plain floats read their leading number (`"50%"` → 50, `"2mm"` → 2, `"0,0"` �
 rectilinear, `wall_direction` `auto` → ccw, negative `ironing_angle` → 0, and old percentage
 speeds / `support_object_xy_distance` are dropped. Compatibility lists flatten and map the
 printer / process once instead of per preset (Bambu Lab's 2 000 filaments: 127 s → 17 s for
-all 48 printers). `cargo test -p mica-profiles --test orca_vendors -- --ignored --nocapture`
+all 48 printers). `cargo test -p vellum-profiles --test orca_vendors -- --ignored --nocapture`
 reports per vendor what still does not compose (option bounds Orca does not enforce on load,
 BBL's multi-extruder-variant filaments, a few vendor gaps without a process).
 
@@ -435,7 +435,7 @@ Creality grouping, every variant resolving to itself, Moonraker matches across b
 index loading on a thread and its cache), `cli_parity_tests::gallery_printers_of_other_brands_…`
 (RatRig V-Core 4, Voron 2.4, Creality K1 picked in the gallery, vendor loaded only then, added
 slice-only, Orca rules, Klipper G-code byte-identical to `mica slice --vendor …`),
-`mica-profiles` `orca_vendors` (every vendor's printers load and flatten machine-only).
+`vellum-profiles` `orca_vendors` (every vendor's printers load and flatten machine-only).
 
 ## Left for later
 

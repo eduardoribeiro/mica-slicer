@@ -7,8 +7,8 @@ pieces over as many plates as they need.
 Right-click an object › **Make it big…** (or the command palette). A model that is already larger
 than the printer gets **Split to fit** in its "sticks out" warning (next to Scale to fit): the same
 card at 100 %, so it is cut into pieces at the size it has (`App::split_to_fit`). Code:
-`crates/mica-core/src/large_print.rs` (the planner), `crates/mica-gui/src/large_print.rs` (scaling,
-building the pieces, applying), `crates/mica-gui/src/panels/large_print.rs` (the card). All original.
+`crates/vellum-core/src/large_print.rs` (the planner), `crates/vellum-gui/src/large_print.rs` (scaling,
+building the pieces, applying), `crates/vellum-gui/src/panels/large_print.rs` (the card). All original.
 
 ## The card
 
@@ -25,7 +25,7 @@ pins standing in rows, then arranges the current plate, spilling onto new plates
 arrange). Pieces keep the object's settings, tools and overrides; painting, parts and height
 ranges are not carried over (the mesh is cut). One undo step, "Make it big".
 
-## The plan (`mica_core::large_print`)
+## The plan (`vellum_core::large_print`)
 
 A piece fits when its box fits the printable box less a margin per side and 1 mm under the
 printable height. The margin is the object's brim or skirt reach (as the pre-slice brim check
@@ -78,7 +78,7 @@ dovetail as a joint between pieces, and labels on the pieces. See the feature no
 ## Headless screenshots
 
 ```sh
-B=./target/release/mica-gui; M=tests/models/3DBenchy.stl
+B=./target/release/vellum-gui; M=tests/models/3DBenchy.stl
 $B --screenshot out/work/big-card.png $M --select 0 --command make-big --big-scale 1000 --focus
 $B --screenshot out/work/big-result.png $M --select 0 --command make-big --big-scale 1000 --command make-big-apply
 $B --screenshot out/work/big-slice.png $M --select 0 --command make-big --big-scale 1000 --command make-big-apply --preview --layer 300

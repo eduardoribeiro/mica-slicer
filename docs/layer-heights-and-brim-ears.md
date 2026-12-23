@@ -2,7 +2,7 @@
 
 ## Variable layer height
 
-`mica_core::layer_profile` is a port of PrusaSlicer's `Slicing.cpp` / `SlicingAdaptive.cpp`
+`vellum_core::layer_profile` is a port of PrusaSlicer's `Slicing.cpp` / `SlicingAdaptive.cpp`
 (see `PROVENANCE.md`): the slicing parameters an object's tools give (`min_layer_height`,
 `max_layer_height`, 0.75 × nozzle; Orca reads these vectors one tool lower, which is kept),
 the profile from height ranges, the **Adaptive** cusp-height profile, Gaussian **Smooth**,
@@ -77,7 +77,7 @@ OrcaSlicer 2.4.1, U1 0.20 Standard, Snapmaker PLA, High Temp Plate, `--slice 1` 
 | GUI save: cube20, 2 ears + 1 loose ear (dropped by both) | 4.45990 / 4.46100 mm | 6 / 6 | 0.001 mm |
 
 ```sh
-B=./target/release/mica-gui
+B=./target/release/vellum-gui
 $B --screenshot out/work/gui-vlh-adaptive.png tests/models/3DBenchy.stl --select 0 --focus --object-tool layers --adaptive 0.5
 $B --screenshot out/work/gui-vlh-drag.png tests/models/cube20.stl --select 0 --focus --object-tool layers --band 6 --drag 470,480,470,700
 $B --screenshot out/work/gui-brimears-auto.png tests/models/cube20.stl --printer 'Snapmaker U1 (0.4 nozzle)' --select 0 --focus --object-tool ears --auto-ears

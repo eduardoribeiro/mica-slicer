@@ -36,7 +36,7 @@ test on the U1: `M104 T2 S140`, `T2`, the feed check, `M104 S0 T0..T3 A0`, `M104
 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo build --offline --release -p mica-cli
+cargo build --offline --release -p vellum-cli
 ./target/release/mica calibrate flow --pass 1 -o /tmp/flow.gcode
 ./target/release/mica calibrate pa-line --start 0 --end 0.08 --step 0.004 -o /tmp/pa.gcode
 ./target/release/mica calibrate pa-pattern --start 0.02 --end 0.04 --step 0.002 -o /tmp/pattern.gcode
@@ -174,14 +174,14 @@ record Q before integer speed rounding. Existing flow multiplier matters to the 
 ## Engine API and scope
 
 ```rust,ignore
-use mica_core::calib::{self, Kind, Parameters};
+use vellum_core::calib::{self, Kind, Parameters};
 let params = Parameters::new(Kind::PressureAdvanceLine);
 let generated = calib::generate(&params, &resolved_config)?;
 // generated.objects: named Rust-built meshes and relative flow multipliers
 // generated.overrides: canonical config values (plus required Orca template keys)
 // generated.samples: values in spatial order
 let print = generated.prepare(&resolved_config)?;
-mica_gcode::export::export_file(
+vellum_gcode::export::export_file(
     &print, &print.config, &print.settings, "calibration",
     Some(&generated.combined_mesh()), output_path,
 )?;
@@ -217,7 +217,7 @@ see [gui-calibration.md](gui-calibration.md).) Firmware PA is specifically Buddy
 
 ## Verification
 
-`cargo test --offline -p mica-core -p mica-gcode calib --lib` checks sample sets, PA trajectories,
+`cargo test --offline -p vellum-core -p vellum-gcode calib --lib` checks sample sets, PA trajectories,
 boundary schedules, invalid ranges, outward mesh winding, typed Orca template overrides, actual
 extrusion/feedrate changes, startup retraction accounting and firmware commands.
 `python3 tests/calibration/check.py target/release/mica` generates both flow passes plus all six

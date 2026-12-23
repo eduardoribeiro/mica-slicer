@@ -5,7 +5,7 @@ Status: **implemented and verified on macOS** (2026-12-22); committed on branch 
 ## Why
 
 Mica parses `post_process` from PrusaSlicer/Orca profiles and 3MF projects but does not run it.
-`mica-core/src/safety.rs:454` warns "Post-processing scripts aren't run yet", the GUI hides the setting, and
+`vellum-core/src/safety.rs:454` warns "Post-processing scripts aren't run yet", the GUI hides the setting, and
 README/ROADMAP list it as not supported. Users moving from PrusaSlicer/Orca rely on scripts for things like
 timelapse or object cancel helpers, and for filament logging. Phase 2 replaces that last use with native job logging.
 
@@ -48,7 +48,7 @@ identical apart from Bambu's `gcode_add_line_number`).
 ## Trust gate (decided 2026-12-22)
 
 - A script is **from the project** when the final config's `post_process` came from a 3MF's embedded settings
-  (CLI: `project_settings::Resolved.original`; GUI: the import path in `mica-gui/src/import.rs`) and was not
+  (CLI: `project_settings::Resolved.original`; GUI: the import path in `vellum-gui/src/import.rs`) and was not
   replaced by the user's own presets or `--set`.
 - Scripts from the user's presets run.
 - Scripts from the project:
@@ -60,17 +60,17 @@ identical apart from Bambu's `gcode_add_line_number`).
 
 Everything below is in place and covered by tests (see [Tests](#tests)).
 
-1. **`crates/mica-postprocess/`** (new; ported from `PostProcessor.cpp`; depends on `mica-core` and `sha2`).
+1. **`crates/vellum-postprocess/`** (new; ported from `PostProcessor.cpp`; depends on `vellum-core` and `sha2`).
    - `lib.rs`: `scripts(config)`, `fingerprint(scripts)`, `run(&Job) -> Result<Option<Done>, Error>` (the
      `.pp` copy, scripts in order, `.output_name`, errors with upstream's wording, cancel flag),
      `export_copy(src, dest, config, cancel)` (the delivery the app's Export uses).
    - `command.rs`: POSIX `$SHELL -c` line; Windows `CommandLineToArgvW` port, `.bat`, `.pl`.
    - `env.rs`: `SLIC3R_<KEY>`, `SLIC3R_PP_HOST`, `SLIC3R_PP_OUTPUT_NAME`, on the child only.
-2. **`mica-cli`**: `post_process.rs` (`from_project`, `skipped_warning`, `run_on_output`); `slice_job` runs the
+2. **`vellum-cli`**: `post_process.rs` (`from_project`, `skipped_warning`, `run_on_output`); `slice_job` runs the
    scripts after `export_file` unless the slice is an MCP preview (`SliceArgs.run_scripts = false`) or the scripts
    are the project's and `--allow-project-scripts` is absent; `calibrate.rs` runs them too; `--set post_process=…`
    always counts as the user's own.
-3. **`mica-gui`**:
+3. **`vellum-gui`**:
    - `scripts.rs` (new): `script_decision` / `script_config` / `scripts_ready` and the approval `Modal`; project
      origin = no edit in the sidebar, no plate override, and the project layer's scripts equal the plate's.
      Approvals are fingerprints in `Prefs.approved_scripts`; refusals last for the session.
@@ -81,11 +81,11 @@ Everything below is in place and covered by tests (see [Tests](#tests)).
      name becomes the remote name, a failure is the new `Event::ScriptFailed` ("A post-processing script
      failed … Nothing was sent to the printer").
    - `settings/unimplemented.rs`: `post_process` is no longer hidden.
-4. **`mica-core/src/safety.rs`**: the "aren't run yet" warning is gone.
+4. **`vellum-core/src/safety.rs`**: the "aren't run yet" warning is gone.
 5. **Docs**: `docs/post-processing.md` (user doc), README.md and ROADMAP.md updated, PROVENANCE.md rows for the
-   three ported files, THIRD_PARTY.md (`sha2` now also used by `mica-postprocess`).
+   three ported files, THIRD_PARTY.md (`sha2` now also used by `vellum-postprocess`).
    CHANGELOG.md is left for the release that ships this: its sections are tied to release versions and read by
-   the release tests (`mica-update/src/release_tests.rs`).
+   the release tests (`vellum-update/src/release_tests.rs`).
 
 Behaviour that differs from the first plan:
 - The environment is set on the child process only (Mica forbids `unsafe`, so `set_var` is out).
@@ -99,13 +99,13 @@ Behaviour that differs from the first plan:
 All pass on macOS (Rust 1.100.1); the platform-specific Windows paths are written but only the pure parts
 (`split_windows`) run on macOS. CI's Windows job runs the self-calling script fixtures.
 
-- **`mica-postprocess` unit tests (22)**: splitting scripts, fingerprints, shell quoting, Windows command-line
+- **`vellum-postprocess` unit tests (22)**: splitting scripts, fingerprints, shell quoting, Windows command-line
   splitting, environment, working copy, ordering, rename (bare name, absolute path, missing folder, relative path,
   upload), stale `.output_name`, failures (exit code + stderr), deleted file, missing program, missing file,
   stdout log, environment seen by the script, cancel, `export_copy`.
   The scripts are the test binary itself (`current_exe()` + a `mode=…` argument that libtest treats as a filter),
   so there are no shell-script fixtures.
-- **CLI** `crates/mica-cli/tests/post_process.rs` (6): edit, rename, failing script leaves no G-code, no script
+- **CLI** `crates/vellum-cli/tests/post_process.rs` (6): edit, rename, failing script leaves no G-code, no script
   leaves the file alone, and a project's script is skipped until `--allow-project-scripts` while the same script
   given with `--set` runs.
 - **GUI** in `cli_parity_tests.rs`: a script set in the sidebar produces exactly the CLI's bytes through

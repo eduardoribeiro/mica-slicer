@@ -32,7 +32,7 @@ These change Mica's design, not just effort:
   neighbouring layers; supports look at the whole column. Each such stage is its own pass over a window
   of layers. Upstream keeps *every* layer with all intermediate data alive for the whole slice, plus
   every G-code move for the preview afterwards. Those are the two big memory consumers to avoid.
-  Surface typing and shells (`mica-core/src/shells.rs`) are whole-object passes that keep only each
+  Surface typing and shells (`vellum-core/src/shells.rs`) are whole-object passes that keep only each
   layer's typed infill areas, about the size of the outlines; walls and toolpaths are then made in batches
   (the walls are computed twice, once for the infill areas and once for the toolpaths).
 - **Two-pass output.** Generate G-code, then post-process it. Prusa XL tool preheating (`M104.1`), `M73`

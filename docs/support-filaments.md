@@ -110,7 +110,7 @@ follows the tool changes) and `toolchange_tolerance` (UD: 12).
 
 ## GUI guard rails
 
-`crates/mica-gui/src/checks.rs` (plate settings and objects with their own support settings):
+`crates/vellum-gui/src/checks.rs` (plate settings and objects with their own support settings):
 a support tool the printer does not have (fix: Default) or without a filament; a soluble interface
 with a gap to the model (fix: 0 mm, plus synchronized layers for PrusaSlicer's wipe tower); a
 soluble support tool that also prints the model; PrusaSlicer's two wipe tower rules (fixes:

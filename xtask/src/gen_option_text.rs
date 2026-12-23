@@ -11,11 +11,11 @@
 //!   `src/slic3r/GUI/Tab.cpp`;
 //! - PrusaSlicer's `src/libslic3r/PrintConfig.cpp` for enum vocabularies (Mica stores
 //!   PrusaSlicer values) and as a fallback for options Orca does not have;
-//! - `crates/mica-profiles/src/orca/mapping.tsv` to translate Orca names to Mica's canonical
-//!   (PrusaSlicer) names, and `crates/mica-core/src/config/prusa_options.tsv` for the set
+//! - `crates/vellum-profiles/src/orca/mapping.tsv` to translate Orca names to Mica's canonical
+//!   (PrusaSlicer) names, and `crates/vellum-core/src/config/prusa_options.tsv` for the set
 //!   of canonical options and their scopes.
 //!
-//! Outputs: `crates/mica-gui/src/settings/option_text.tsv` and `pages.tsv` (with the
+//! Outputs: `crates/vellum-gui/src/settings/option_text.tsv` and `pages.tsv` (with the
 //! rules-specific groups of `RULE_GROUPS`), then docs/setting-names.md (`setting_names`).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -23,8 +23,8 @@ use std::fs;
 use std::path::Path;
 use std::process::ExitCode;
 
-const TEXT_OUTPUT: &str = "crates/mica-gui/src/settings/option_text.tsv";
-const PAGES_OUTPUT: &str = "crates/mica-gui/src/settings/pages.tsv";
+const TEXT_OUTPUT: &str = "crates/vellum-gui/src/settings/option_text.tsv";
+const PAGES_OUTPUT: &str = "crates/vellum-gui/src/settings/pages.tsv";
 
 #[derive(Default, Clone, Debug)]
 struct Def {
@@ -53,8 +53,8 @@ pub fn run(root: &Path, orca_dir: Option<&str>, prusa_dir: Option<&str>) -> Exit
         read(&orca.join("src/libslic3r/PrintConfig.cpp")),
         read(&orca.join("src/slic3r/GUI/Tab.cpp")),
         read(&prusa.join("src/libslic3r/PrintConfig.cpp")),
-        read(&root.join("crates/mica-profiles/src/orca/mapping.tsv")),
-        read(&root.join("crates/mica-core/src/config/prusa_options.tsv")),
+        read(&root.join("crates/vellum-profiles/src/orca/mapping.tsv")),
+        read(&root.join("crates/vellum-core/src/config/prusa_options.tsv")),
     ];
     if inputs.iter().any(Result::is_err) {
         for e in inputs.iter().filter_map(|r| r.as_ref().err()) {
@@ -65,10 +65,10 @@ pub fn run(root: &Path, orca_dir: Option<&str>, prusa_dir: Option<&str>) -> Exit
     }
     let [orca_cpp, orca_tab, prusa_cpp, mapping, mut options] = inputs.map(Result::unwrap);
     options.push_str(include_str!(
-        "../../crates/mica-core/src/config/orca_options.tsv"
+        "../../crates/vellum-core/src/config/orca_options.tsv"
     ));
     options.push_str(include_str!(
-        "../../crates/mica-core/src/config/orca_options_optional.tsv"
+        "../../crates/vellum-core/src/config/orca_options_optional.tsv"
     ));
 
     let orca_defs = parse_defs(&orca_cpp);
@@ -383,7 +383,7 @@ pub fn run(root: &Path, orca_dir: Option<&str>, prusa_dir: Option<&str>) -> Exit
 }
 
 /// `cargo xtask gen-setting-names`: rewrites docs/setting-names.md from the GUI's tables. The
-/// generator is the mica-gui test that checks the file (`settings::names`), run in write mode.
+/// generator is the vellum-gui test that checks the file (`settings::names`), run in write mode.
 pub fn setting_names(root: &Path) -> ExitCode {
     let profile = crate::profile();
     let status = std::process::Command::new("cargo")
@@ -393,7 +393,7 @@ pub fn setting_names(root: &Path) -> ExitCode {
             "--profile",
             &profile,
             "-p",
-            "mica-gui",
+            "vellum-gui",
             "--",
             "--exact",
             "settings::names::tests::setting_names_doc_is_current",
@@ -981,10 +981,10 @@ fn parse_layout(body: &str) -> Vec<(String, String, String, String)> {
     out
 }
 
-/// Pattern names `mica_core::fill::Pattern::from_config_name` accepts (read from its source so the
+/// Pattern names `vellum_core::fill::Pattern::from_config_name` accepts (read from its source so the
 /// GUI lists stay in step with the engine without a crate dependency).
 fn supported_fill_patterns() -> Vec<String> {
-    let src = include_str!("../../crates/mica-core/src/fill/mod.rs");
+    let src = include_str!("../../crates/vellum-core/src/fill/mod.rs");
     let start = src.find("fn from_config_name").unwrap_or(0);
     let body = &src[start..];
     let body = &body[..body.find("_ => return None").unwrap_or(body.len())];

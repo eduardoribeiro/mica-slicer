@@ -1,10 +1,10 @@
 #!/bin/sh
 # Runs INSIDE an Ubuntu 22.04 (glibc 2.35) x86_64 container, started by
-# scripts/release.sh: builds mica-gui for Linux and assembles the AppImage.
+# scripts/release.sh: builds vellum-gui for Linux and assembles the AppImage.
 #
 #   linux-appimage.sh <cargo profile> <version> <out dir> <rust version>   (repo at /src)
 #
-# Why a container and not cargo-zigbuild: mica-videodec links the system's GStreamer
+# Why a container and not cargo-zigbuild: vellum-videodec links the system's GStreamer
 # (core + gst-plugins-base app/video) dynamically, so linking needs the target's GStreamer
 # libraries, which Ubuntu provides here. Ubuntu 22.04 (supported until 2027) sets the glibc
 # baseline at 2.35: Ubuntu 22.04+, Debian 12+, Fedora 36+ (Debian 11 is end of life).
@@ -37,22 +37,22 @@ cd /src
 export CARGO_TARGET_DIR=/src/target/linux-container
 # Packaged: never fall back to the checkout's upstream/ at runtime.
 export MICA_PACKAGED=1
-cargo build --locked --profile "$profile" -p mica-gui --bin mica-gui
+cargo build --locked --profile "$profile" -p vellum-gui --bin vellum-gui
 dir="$profile"
 [ "$profile" = dev ] && dir=debug
-bin="$CARGO_TARGET_DIR/$dir/mica-gui"
+bin="$CARGO_TARGET_DIR/$dir/vellum-gui"
 strip "$bin"
 if grep -a -q -i -E 'openh264|WelsCreateDecoder' "$bin"; then
   echo "error: the Linux binary contains OpenH264 code" >&2
   exit 1
 fi
-echo "ok: no OpenH264 in mica-gui (linux)"
+echo "ok: no OpenH264 in vellum-gui (linux)"
 
 app="$out/AppDir"
 rm -rf "$app"
 mkdir -p "$app/usr/bin" "$app/usr/lib/fallback" "$app/usr/share/applications" \
   "$app/usr/share/icons/hicolor/512x512/apps"
-cp "$bin" "$app/usr/bin/mica-gui"
+cp "$bin" "$app/usr/bin/vellum-gui"
 # The fallback GStreamer: every library the binary links except glibc itself.
 ldd "$bin" | awk '/=> \// {print $3}' | while read -r lib; do
   case "$(basename "$lib")" in
@@ -66,11 +66,11 @@ ls "$app/usr/lib/fallback"
 [ -f target/bundled-profiles/orca/Snapmaker.json ] || { echo "error: no target/bundled-profiles" >&2; exit 1; }
 mkdir -p "$app/usr/share/mica-slicer/profiles"
 cp -R target/bundled-profiles/orca "$app/usr/share/mica-slicer/profiles/orca"
-cp crates/mica-gui/assets/icon/mica-512.png "$app/mica-slicer.png"
-cp crates/mica-gui/assets/icon/mica-512.png "$app/usr/share/icons/hicolor/512x512/apps/mica-slicer.png"
-cp crates/mica-gui/packaging/linux/mica-slicer.desktop "$app/mica-slicer.desktop"
-cp crates/mica-gui/packaging/linux/mica-slicer.desktop "$app/usr/share/applications/"
-cp crates/mica-gui/packaging/linux/AppRun "$app/AppRun"
+cp crates/vellum-gui/assets/icon/mica-512.png "$app/mica-slicer.png"
+cp crates/vellum-gui/assets/icon/mica-512.png "$app/usr/share/icons/hicolor/512x512/apps/mica-slicer.png"
+cp crates/vellum-gui/packaging/linux/mica-slicer.desktop "$app/mica-slicer.desktop"
+cp crates/vellum-gui/packaging/linux/mica-slicer.desktop "$app/usr/share/applications/"
+cp crates/vellum-gui/packaging/linux/AppRun "$app/AppRun"
 chmod +x "$app/AppRun"
 desktop-file-validate "$app/mica-slicer.desktop"
 

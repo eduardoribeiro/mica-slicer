@@ -18,7 +18,7 @@ Copyright (c) 2021 Ultimaker B.V. CuraEngine is released under AGPLv3 or higher.
 Pathing is documented in [Organic tree pathing](tree3d-pathing.md) and drawing in
 [Organic tree drawing](tree3d-drawing.md).
 
-The `mica_core::support::tree3d` module holds the settings, volumes and element state the
+The `vellum_core::support::tree3d` module holds the settings, volumes and element state the
 pathing and drawing build on. The legacy `tree.rs`, `tree_common.rs`, `tree_volumes.rs` and
 `organic.rs` are unchanged by it. Source pins were checked against the pinned checkouts.
 
@@ -117,7 +117,7 @@ Final targeted foundation run: **15 passed, 0 failed**. `cargo fmt --all` and
 source files checked, 316 ported/adapted). `MICA_PROFILE=fast cargo xtask corpus
 --quick` passed all 14 applicable cases, with zero validation errors.
 
-The final CLI was built with `cargo build --offline --profile fast -p mica-cli`.
+The final CLI was built with `cargo build --offline --profile fast -p vellum-cli`.
 Each final slice was compared byte-for-byte with its pre-change slice, checked
 against the expected SHA-256 prefix, and validated with `mica validate --json`
 using its matching printer/process/filament options. All four were identical and
@@ -131,7 +131,7 @@ had zero validation errors (the pre-existing layer/bridge warnings remain).
 | U1 3DBenchy | `e13da618c421a557609e62eb9f1b87f25989fe8d45f7a0e32939693457602efd` |
 
 In a restricted build environment (no loopback sockets, no file-system events), the socket tests
-of `mica-camera` and the file-event test of `mica-library` cannot pass; every other unit,
+of `vellum-camera` and the file-event test of `vellum-library` cannot pass; every other unit,
 integration and documentation target passed.
 
 ## Ported-From trailers

@@ -3355,241 +3355,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "mica-camera"
-version = "0.0.6"
-dependencies = [
- "aes 0.8.4",
- "aes-gcm 0.10.3",
- "ctr 0.9.2",
- "dimpl",
- "futures-util",
- "hmac 0.12.1",
- "image",
- "mica-videodec",
- "openh264",
- "rcgen",
- "retina",
- "serde_json",
- "sha1",
- "sha2 0.10.9",
- "str0m",
- "time",
- "tokio",
- "ureq",
- "url",
-]
-
-[[package]]
-name = "mica-cli"
-version = "0.0.6"
-dependencies = [
- "mica-core",
- "mica-gcode",
- "mica-postprocess",
- "mica-printhost",
- "mica-profiles",
- "mica-testkit",
- "rmcp",
- "schemars",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tokio",
- "toml 0.9.12+spec-1.1.0",
-]
-
-[[package]]
-name = "mica-core"
-version = "0.0.6"
-dependencies = [
- "boostvoronoi",
- "clipper2-rust",
- "flate2",
- "mica-testkit",
- "png 0.18.1",
- "quick-xml",
- "rayon",
- "sha2 0.10.9",
- "zip",
-]
-
-[[package]]
-name = "mica-gcode"
-version = "0.0.6"
-dependencies = [
- "flate2",
- "jiff",
- "mica-core",
- "mica-template",
- "mica-testkit",
-]
-
-[[package]]
-name = "mica-gui"
-version = "0.0.6"
-dependencies = [
- "arboard",
- "bytemuck",
- "eframe",
- "egui-wgpu",
- "glam",
- "harfrust",
- "image",
- "mica-camera",
- "mica-cli",
- "mica-core",
- "mica-gcode",
- "mica-inventory",
- "mica-library",
- "mica-postprocess",
- "mica-printers",
- "mica-printhost",
- "mica-profiles",
- "mica-testkit",
- "mica-update",
- "muda",
- "objc2-app-kit 0.3.2",
- "rayon",
- "resvg",
- "rfd",
- "serde",
- "serde_json",
- "skrifa",
- "toml 0.9.12+spec-1.1.0",
- "usvg",
- "winit",
-]
-
-[[package]]
-name = "mica-inventory"
-version = "0.0.6"
-dependencies = [
- "serde",
- "serde_json",
- "toml 0.9.12+spec-1.1.0",
- "ureq",
-]
-
-[[package]]
-name = "mica-library"
-version = "0.0.6"
-dependencies = [
- "image",
- "mica-core",
- "mica-gcode",
- "notify",
- "rayon",
- "redb",
- "serde",
- "serde_json",
- "xxhash-rust",
- "zip",
-]
-
-[[package]]
-name = "mica-postprocess"
-version = "0.0.6"
-dependencies = [
- "mica-core",
- "sha2 0.10.9",
-]
-
-[[package]]
-name = "mica-printers"
-version = "0.0.6"
-dependencies = [
- "mica-camera",
- "mica-core",
- "mica-printhost",
- "rustix 1.1.6",
- "security-framework",
- "serde",
- "toml 0.9.12+spec-1.1.0",
-]
-
-[[package]]
-name = "mica-printhost"
-version = "0.0.6"
-dependencies = [
- "mica-camera",
- "mica-core",
- "serde",
- "serde_json",
- "ureq",
-]
-
-[[package]]
-name = "mica-profiles"
-version = "0.0.6"
-dependencies = [
- "flate2",
- "mica-core",
- "mica-gcode",
- "mica-template",
- "mica-testkit",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "toml 0.9.12+spec-1.1.0",
- "ureq",
-]
-
-[[package]]
-name = "mica-template"
-version = "0.0.6"
-dependencies = [
- "regex",
-]
-
-[[package]]
-name = "mica-testkit"
-version = "0.0.6"
-
-[[package]]
-name = "mica-update"
-version = "0.0.6"
-dependencies = [
- "base64 0.22.1",
- "minisign",
- "minisign-verify",
- "semver",
- "serde",
- "serde_json",
- "ureq",
-]
-
-[[package]]
-name = "mica-videodec"
-version = "0.0.6"
-dependencies = [
- "block2 0.6.2",
- "gstreamer",
- "gstreamer-app",
- "gstreamer-video",
- "objc2-core-foundation",
- "objc2-core-media",
- "objc2-core-video",
- "objc2-video-toolbox",
- "openh264",
- "windows",
-]
-
-[[package]]
-name = "mica-web"
-version = "0.0.6"
-dependencies = [
- "httparse",
- "image",
- "mica-camera",
- "mica-core",
- "mica-library",
- "mica-printers",
- "mica-printhost",
- "mica-testkit",
- "serde_json",
-]
-
-[[package]]
 name = "minimal-lexical"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6592,6 +6357,241 @@ dependencies = [
 ]
 
 [[package]]
+name = "vellum-camera"
+version = "0.0.6"
+dependencies = [
+ "aes 0.8.4",
+ "aes-gcm 0.10.3",
+ "ctr 0.9.2",
+ "dimpl",
+ "futures-util",
+ "hmac 0.12.1",
+ "image",
+ "openh264",
+ "rcgen",
+ "retina",
+ "serde_json",
+ "sha1",
+ "sha2 0.10.9",
+ "str0m",
+ "time",
+ "tokio",
+ "ureq",
+ "url",
+ "vellum-videodec",
+]
+
+[[package]]
+name = "vellum-cli"
+version = "0.0.6"
+dependencies = [
+ "rmcp",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tokio",
+ "toml 0.9.12+spec-1.1.0",
+ "vellum-core",
+ "vellum-gcode",
+ "vellum-postprocess",
+ "vellum-printhost",
+ "vellum-profiles",
+ "vellum-testkit",
+]
+
+[[package]]
+name = "vellum-core"
+version = "0.0.6"
+dependencies = [
+ "boostvoronoi",
+ "clipper2-rust",
+ "flate2",
+ "png 0.18.1",
+ "quick-xml",
+ "rayon",
+ "sha2 0.10.9",
+ "vellum-testkit",
+ "zip",
+]
+
+[[package]]
+name = "vellum-gcode"
+version = "0.0.6"
+dependencies = [
+ "flate2",
+ "jiff",
+ "vellum-core",
+ "vellum-template",
+ "vellum-testkit",
+]
+
+[[package]]
+name = "vellum-gui"
+version = "0.0.6"
+dependencies = [
+ "arboard",
+ "bytemuck",
+ "eframe",
+ "egui-wgpu",
+ "glam",
+ "harfrust",
+ "image",
+ "muda",
+ "objc2-app-kit 0.3.2",
+ "rayon",
+ "resvg",
+ "rfd",
+ "serde",
+ "serde_json",
+ "skrifa",
+ "toml 0.9.12+spec-1.1.0",
+ "usvg",
+ "vellum-camera",
+ "vellum-cli",
+ "vellum-core",
+ "vellum-gcode",
+ "vellum-inventory",
+ "vellum-library",
+ "vellum-postprocess",
+ "vellum-printers",
+ "vellum-printhost",
+ "vellum-profiles",
+ "vellum-testkit",
+ "vellum-update",
+ "winit",
+]
+
+[[package]]
+name = "vellum-inventory"
+version = "0.0.6"
+dependencies = [
+ "serde",
+ "serde_json",
+ "toml 0.9.12+spec-1.1.0",
+ "ureq",
+]
+
+[[package]]
+name = "vellum-library"
+version = "0.0.6"
+dependencies = [
+ "image",
+ "notify",
+ "rayon",
+ "redb",
+ "serde",
+ "serde_json",
+ "vellum-core",
+ "vellum-gcode",
+ "xxhash-rust",
+ "zip",
+]
+
+[[package]]
+name = "vellum-postprocess"
+version = "0.0.6"
+dependencies = [
+ "sha2 0.10.9",
+ "vellum-core",
+]
+
+[[package]]
+name = "vellum-printers"
+version = "0.0.6"
+dependencies = [
+ "rustix 1.1.6",
+ "security-framework",
+ "serde",
+ "toml 0.9.12+spec-1.1.0",
+ "vellum-camera",
+ "vellum-core",
+ "vellum-printhost",
+]
+
+[[package]]
+name = "vellum-printhost"
+version = "0.0.6"
+dependencies = [
+ "serde",
+ "serde_json",
+ "ureq",
+ "vellum-camera",
+ "vellum-core",
+]
+
+[[package]]
+name = "vellum-profiles"
+version = "0.0.6"
+dependencies = [
+ "flate2",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "toml 0.9.12+spec-1.1.0",
+ "ureq",
+ "vellum-core",
+ "vellum-gcode",
+ "vellum-template",
+ "vellum-testkit",
+]
+
+[[package]]
+name = "vellum-template"
+version = "0.0.6"
+dependencies = [
+ "regex",
+]
+
+[[package]]
+name = "vellum-testkit"
+version = "0.0.6"
+
+[[package]]
+name = "vellum-update"
+version = "0.0.6"
+dependencies = [
+ "base64 0.22.1",
+ "minisign",
+ "minisign-verify",
+ "semver",
+ "serde",
+ "serde_json",
+ "ureq",
+]
+
+[[package]]
+name = "vellum-videodec"
+version = "0.0.6"
+dependencies = [
+ "block2 0.6.2",
+ "gstreamer",
+ "gstreamer-app",
+ "gstreamer-video",
+ "objc2-core-foundation",
+ "objc2-core-media",
+ "objc2-core-video",
+ "objc2-video-toolbox",
+ "openh264",
+ "windows",
+]
+
+[[package]]
+name = "vellum-web"
+version = "0.0.6"
+dependencies = [
+ "httparse",
+ "image",
+ "serde_json",
+ "vellum-camera",
+ "vellum-core",
+ "vellum-library",
+ "vellum-printers",
+ "vellum-printhost",
+ "vellum-testkit",
+]
+
+[[package]]
 name = "version-compare"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7554,11 +7554,11 @@ name = "xtask"
 version = "0.0.6"
 dependencies = [
  "image",
- "mica-profiles",
  "ravif",
  "serde",
  "serde_json",
  "toml 0.9.12+spec-1.1.0",
+ "vellum-profiles",
 ]
 
 [[package]]

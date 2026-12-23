@@ -10,7 +10,7 @@
 //! `gen-prusa-options` regenerates the PrusaSlicer option table (see gen_options.rs).
 //! `gen-option-text` regenerates the GUI's setting labels and page layout (see gen_option_text.rs),
 //! then docs/setting-names.md.
-//! `gen-setting-names` regenerates docs/setting-names.md from the GUI's tables (the mica-gui test
+//! `gen-setting-names` regenerates docs/setting-names.md from the GUI's tables (the vellum-gui test
 //! `setting_names_doc_is_current` checks it).
 //! `monkey` runs the GUI monkey test (see monkey.rs and docs/quality-safety.md).
 //! `parity` checks that the GUI exports the CLI's G-code byte for byte (see parity.rs).
@@ -446,10 +446,10 @@ mod tests {
     #[test]
     fn register_paths_reads_first_column_only() {
         let md = "# P\n## Register\n| File | Source |\n|---|---|\n\
-                  | `crates/mica-core/src/a.rs` | `crates/not/this.rs` |\n## Next\n| `crates/x.rs` |";
+                  | `crates/vellum-core/src/a.rs` | `crates/not/this.rs` |\n## Next\n| `crates/x.rs` |";
         assert_eq!(
             register_paths(md),
-            vec!["crates/mica-core/src/a.rs".to_string()]
+            vec!["crates/vellum-core/src/a.rs".to_string()]
         );
     }
 }

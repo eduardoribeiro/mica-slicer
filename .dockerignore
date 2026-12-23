@@ -1,4 +1,4 @@
-# The Docker build context (crates/mica-gui/packaging/docker): sources only.
+# The Docker build context (crates/vellum-gui/packaging/docker): sources only.
 target/
 out/
 .claude/

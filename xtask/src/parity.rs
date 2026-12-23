@@ -3,7 +3,7 @@
 
 //! `cargo xtask parity [test filter]`: the CLI/GUI invariant in release. For the same models,
 //! presets and placement the GUI's exported G-code is byte-identical to `mica slice`'s
-//! (crates/mica-gui/src/cli_parity_tests.rs): STLs on the CORE One, XL and U1 (3DBenchy
+//! (crates/vellum-gui/src/cli_parity_tests.rs): STLs on the CORE One, XL and U1 (3DBenchy
 //! included, which the default debug test run skips) and on the MINI and MK3.5, an edited
 //! (moved, turned, scaled) STL and projects saved by the GUI and sliced by the CLI, 3MF
 //! projects, multi-object and arranged plates. The full `cargo xtask corpus` runs it too.
@@ -22,9 +22,9 @@ pub fn run(root: &Path, filter: Option<&str>) -> ExitCode {
             "--profile",
             &profile,
             "-p",
-            "mica-gui",
+            "vellum-gui",
             "--bin",
-            "mica-gui",
+            "vellum-gui",
             &format!("cli_parity_tests::{}", filter.unwrap_or("")),
             "--",
             "--include-ignored",
