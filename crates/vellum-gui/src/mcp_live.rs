@@ -6,7 +6,7 @@
 //! project, so the user watches every edit appear and can undo it with Edit › Undo.
 //!
 //! - **Socket**: opened at start when the Vellum MCP feature is on (`[features] mcp` in
-//!   `mica.toml`), mode 0600, removed when the window closes; a stale file left by a crashed
+//!   `vellum.toml`), mode 0600, removed when the window closes; a stale file left by a crashed
 //!   window is replaced, one another window answers on is left alone.
 //! - **Threads**: one thread accepts, one per connection reads requests and waits for the
 //!   answer; requests reach the UI thread through a channel and run between frames

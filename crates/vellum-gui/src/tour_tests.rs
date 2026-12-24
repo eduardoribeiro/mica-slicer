@@ -296,7 +296,7 @@ fn tour_seen_is_remembered_and_nothing_starts_it_by_itself() {
     assert!(w.app.prefs.tour_seen);
     assert!(w.app.prefs_dirty);
     // Saved and read back.
-    let path = temp("prefs").join("mica.toml");
+    let path = temp("prefs").join("vellum.toml");
     w.app.prefs.save(&path).unwrap();
     let (prefs, warning) = Prefs::load(&path);
     assert!(warning.is_none(), "{warning:?}");

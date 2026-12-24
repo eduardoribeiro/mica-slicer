@@ -10,7 +10,7 @@ pub mod undo;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-pub const FILE_NAME: &str = "mica.toml";
+pub const FILE_NAME: &str = vellum_core::user_data::SETTINGS_FILE;
 /// How many recent files File › Open recent keeps unless the user chose otherwise.
 pub const DEFAULT_RECENT: usize = 10;
 /// The longest recent-files list Preferences offers.
@@ -99,7 +99,7 @@ pub struct Prefs {
     pub approved_scripts: Vec<String>,
 }
 
-/// The size of the 3D view's floating toolbars (`toolbar_size` in mica.toml: `compact`,
+/// The size of the 3D view's floating toolbars (`toolbar_size` in vellum.toml: `compact`,
 /// `normal` or `large`; anything else reads as `normal`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(from = "String", into = "String")]
@@ -145,7 +145,7 @@ impl From<ToolbarSize> for String {
     }
 }
 
-/// `[import]` in mica.toml: Vellum asks before importing other slicers' presets, once per new
+/// `[import]` in vellum.toml: Vellum asks before importing other slicers' presets, once per new
 /// preset, and never for a slicer the user said not to ask about.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -195,7 +195,7 @@ impl ImportPrefs {
     }
 }
 
-/// Vellum's own features with a switch in Settings › Features (`[features]` in mica.toml),
+/// Vellum's own features with a switch in Settings › Features (`[features]` in vellum.toml),
 /// shared with the CLI so both slice alike.
 pub use vellum_profiles::features::{Feature, Features};
 
@@ -338,7 +338,7 @@ fn apply_changes(disk: &mut toml::Table, base: Option<&toml::Table>, mine: &toml
 }
 
 impl Prefs {
-    /// `~/Library/Application Support/Mica Slicer/mica.toml` (or `VELLUM_CONFIG_DIR`).
+    /// `~/Library/Application Support/Vellum/vellum.toml` (or `VELLUM_CONFIG_DIR`).
     pub fn default_path() -> PathBuf {
         vellum_profiles::user::Store::default_root()
             .parent()
@@ -606,7 +606,7 @@ mod tests {
         assert!(
             names
                 .iter()
-                .all(|n| n == FILE_NAME || n == "mica.toml.lock"),
+                .all(|n| n == FILE_NAME || n == "vellum.toml.lock"),
             "{names:?}"
         );
         let _ = std::fs::remove_dir_all(dir);
@@ -697,7 +697,7 @@ mod tests {
         // Saving merges the key into the file on disk.
         let dir = std::env::temp_dir().join(format!("mica-detail-width-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("mica.toml");
+        let path = dir.join(FILE_NAME);
         p.save_merged(&path, &mut Saved::default()).unwrap();
         let back = Prefs::from_toml(&std::fs::read_to_string(&path).unwrap()).unwrap();
         assert_eq!(back.window.library_detail_width, 612.);

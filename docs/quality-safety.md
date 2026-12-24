@@ -194,7 +194,7 @@ This is not a proof that every low-level geometry function is panic-free on arbi
 constructed public structs.
 
 `vellum_core::job::Boundary` wraps CLI slicing and the GUI worker with `catch_unwind`, reports the
-active stage and a repair/reporting hint, and writes a crash log to `~/Library/Logs/Mica Slicer/`
+active stage and a repair/reporting hint, and writes a crash log to `~/Library/Logs/Vellum/`
 on macOS (platform state folders elsewhere). If logging fails, the error says so explicitly.
 Logs include the payload and a **post-unwind boundary backtrace**, not the original panic stack.
 The GUI keeps its scene and can start another job. Rust aborts, allocation failure and stack

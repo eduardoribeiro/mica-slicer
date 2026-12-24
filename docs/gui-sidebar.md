@@ -85,7 +85,7 @@ Multimaterial on multi-tool printers, Advanced: an icon above a short label; ico
 scrolls) and one topic at a time on the right. The topic header has its name, "N changed" and a
 search field over every topic plus a *Changed* chip. Inside a topic each section (Orca's option
 group: Layer height, Seam, Infill, …) has a line icon, a bold title, a rule and a chevron; a click
-folds it, and folded sections are remembered in `mica.toml` (`collapsed_sections`, like the picked
+folds it, and folded sections are remembered in `vellum.toml` (`collapsed_sections`, like the picked
 `settings_topic`). A folded section with changed settings shows "N changed" on its header. The
 header of the section being scrolled sticks to the top. A topic lists Orca's Simple settings and
 ends with "Show N more settings" / "Show fewer"; *Show all settings* in the fixed footer (also in
@@ -173,7 +173,7 @@ one plate where the project summary is not offered); legend and sliders live in 
   object on another plate switches to that plate. Plate tabs above the view, the plate bar below
   it and the per-plate hover icons all act on the same model (lock and per-plate settings are
   still placeholders).
-- **Theme**: `theme::apply` runs at start-up with the remembered mode (`mica.toml`:
+- **Theme**: `theme::apply` runs at start-up with the remembered mode (`vellum.toml`:
   `theme = system|dark|light`); the toolbar's theme button cycles and persists it. Floating
   panels use `theme::overlay_frame`; the sidebar's controls use the theme's fills and the accent
   for hover/focus.
@@ -203,7 +203,7 @@ one plate where the project summary is not offered); legend and sliders live in 
 machines (`OrcaSlicer/user/default/machine`, `Snapmaker_Orca/user/default/machine`). Nothing
 in those installations is modified; no credentials are read.
 
-`state/mod.rs` keeps `~/Library/Application Support/Mica Slicer/mica.toml` (`VELLUM_CONFIG_DIR`
+`state/mod.rs` keeps `~/Library/Application Support/Vellum/vellum.toml` (`VELLUM_CONFIG_DIR`
 overrides the folder): window and sidebar size, selected printer/process/filaments/plate type,
 *My printers*, recent files, auto-slice, *Show all settings*, theme, open and expanded
 sections. Reads tolerate missing or broken files (defaults, with a notice); writes are atomic

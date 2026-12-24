@@ -124,9 +124,11 @@ pub struct Library {
     data_dir: PathBuf,
 }
 
-/// `~/Library/Application Support/Mica Slicer/library` on macOS,
-/// `%LOCALAPPDATA%\Mica Slicer\library` on Windows, `$XDG_DATA_HOME/mica-slicer/library`
-/// (`~/.local/share/…`) elsewhere; `$VELLUM_CONFIG_DIR/library` when that is set.
+/// `~/Library/Application Support/Vellum/library` on macOS,
+/// `%LOCALAPPDATA%\Vellum\library` on Windows, `$XDG_DATA_HOME/vellum/library`
+/// (`~/.local/share/…`) elsewhere; `$VELLUM_CONFIG_DIR/library` when that is set. On Windows
+/// and elsewhere a library folder of Mica Slicer is copied here once (on macOS the settings
+/// folder import brings it along).
 pub fn default_data_dir() -> PathBuf {
     use vellum_core::user_data;
     if vellum_env::var_os("VELLUM_CONFIG_DIR").is_some()
@@ -136,15 +138,29 @@ pub fn default_data_dir() -> PathBuf {
         return user_data::config_dir().join("library");
     }
     // Windows: thumbnails are local data, not roaming settings (%LOCALAPPDATA%).
-    if cfg!(windows) {
-        return user_data::var_dir("LOCALAPPDATA")
-            .map(|d| d.join("Mica Slicer").join("library"))
-            .unwrap_or_else(|| user_data::config_dir().join("library"));
-    }
-    let home = user_data::home().unwrap_or_else(|| PathBuf::from("."));
-    user_data::var_dir("XDG_DATA_HOME")
-        .unwrap_or_else(|| home.join(".local/share"))
-        .join("mica-slicer/library")
+    let (dir, legacy) = if cfg!(windows) {
+        let Some(base) = user_data::var_dir("LOCALAPPDATA") else {
+            return user_data::config_dir().join("library");
+        };
+        (
+            base.join("Vellum").join("library"),
+            base.join("Mica Slicer").join("library"),
+        )
+    } else {
+        let home = user_data::home().unwrap_or_else(|| PathBuf::from("."));
+        let base = user_data::var_dir("XDG_DATA_HOME").unwrap_or_else(|| home.join(".local/share"));
+        (
+            base.join("vellum/library"),
+            base.join("mica-slicer/library"),
+        )
+    };
+    static IMPORTED: std::sync::Once = std::sync::Once::new();
+    IMPORTED.call_once(|| {
+        if let Err(e) = user_data::import_legacy(&legacy, &dir) {
+            eprintln!("Vellum could not import Mica Slicer's library: {e}");
+        }
+    });
+    dir
 }
 
 /// Expands a leading `~/` to the home folder.

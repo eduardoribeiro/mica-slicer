@@ -19,7 +19,7 @@ backend protocol logic stays in `vellum-printhost` and is registered there.
   the API key in My printers against the printer's Settings → Network → PrusaLink → API key").
 - **Secrets go to the macOS Keychain, on Linux to a private file** (`vellum-printers/src/secrets.rs`,
   `vellum-printers/src/secrets_file.rs`). On macOS: one generic-password item per printer under the
-  service "Vellum" (`security-framework` 3.7.0), the account being an opaque reference like
+  service "Vellum", with a fallback to the older "Mica Slicer" items (`security-framework` 3.7.0), the account being an opaque reference like
   `mica-printer-19c6…-3`. On Linux (the AppImage, the Docker image) and other Unix systems:
   `secrets.toml` in Vellum's settings folder (next to `printers.toml`, `VELLUM_CONFIG_DIR` when set),
   a `[secrets]` table of reference = secret lines. It is created with mode 0600 (a temporary file
@@ -31,7 +31,7 @@ backend protocol logic stays in `vellum-printhost` and is registered there.
   Docker image the settings folder is the mounted `/config`, so the file lives on the host's
   volume and is exactly as protected as that folder (keep it out of shared or world-readable
   places, and out of backups you would not trust with the keys). Either way `printers.toml`
-  (next to `mica.toml`) stores only the reference (`keychain = "…"`, the field keeps its first
+  (next to `vellum.toml`) stores only the reference (`keychain = "…"`, the field keeps its first
   name), never the key, so a `printers.toml` copied to another machine just lacks its secrets:
   enter them again in My printers. On Windows the store reports itself as "not supported yet"
   and the form says so instead of pretending to save. Tests and headless screenshots use an
@@ -60,7 +60,7 @@ backend protocol logic stays in `vellum-printhost` and is registered there.
   "type differs" and "color differs" are warnings, an empty slot an error that blocks the start.
   One line above the start button sums up shared slots and far colors. The U1 also gets *Bed leveling*, *Flow calibration* (with a per-tool choice
   when the job uses several tools) and *Timelapse*, defaulting to the printer's
-  `print_task_config` and then to the last choice sent to that printer (`mica.toml`,
+  `print_task_config` and then to the last choice sent to that printer (`vellum.toml`,
   `[u1_start."<name>"]`). Options: *Start printing after upload* (on by default) and the file name.
   When the preflight finds the printer printing, paused, in error or offline, the option is
   turned off and greyed out with the reason ("not possible while the printer is printing"),
@@ -224,9 +224,9 @@ GUI's extra fields.
 1. **My printers**: add the CORE One and XL with their real PrusaLink API keys (and, if used,
    user name + password) and the U1 with its Moonraker address (`host:7125`). Test each; confirm
    the reported model, firmware, tool count (XL: 5, U1: 4) and that "Can" lists upload / start /
-   pause / resume / cancel. Check Keychain Access shows "Mica Slicer" items (on Linux: that
+   pause / resume / cancel. Check Keychain Access shows "Vellum" items (or "Mica Slicer" ones not read yet) (on Linux: that
    `secrets.toml` exists with mode 0600) and that
-   `~/Library/Application Support/Mica Slicer/printers.toml` holds only `keychain = "…"`
+   `~/Library/Application Support/Vellum/printers.toml` holds only `keychain = "…"`
    references. Enter a wrong key once and confirm the 401 text.
 2. **Print dialog**: with the printer idle, slice a small cube, open Print…, confirm the
    preflight reads idle, the right tool count, the loaded spools (XL slot data and U1
@@ -284,7 +284,7 @@ one name everywhere) opens one window with three screens (`panels/add_printer.rs
    report theirs, which the test finds and previews; Prusa printers say "Camera via Prusa Connect
    (not supported yet)" and offer a camera address of the user's own (MJPEG / RTSP / snapshot)
    with *Test* and a preview. *Add <name>* writes what the old flow wrote: `my_printers` in
-   mica.toml (and selects the profile), and with an address a `printers.toml` entry linked to the
+   vellum.toml (and selects the profile), and with an address a `printers.toml` entry linked to the
    profile, its key in the secret store (Keychain or secrets file).
 
 **My printers** (`panels/printers.rs`) is now a grid of cards: picture (or, for a printer with a
@@ -395,7 +395,7 @@ pinned settings repo has no other vendors). It stays fast:
 - **The gallery index** (`printhost::catalog::GalleryIndex`) reads each vendor's index and
   machine files only (`orca::Bundle::load_vendor_machines`, no process or filament files) on a
   thread when the Add printer window first opens, and caches the models in
-  `cache/printer-gallery.json` next to `mica.toml`, keyed by the folder and each vendor
+  `cache/printer-gallery.json` next to `vellum.toml`, keyed by the folder and each vendor
   index's size and time. Until it arrives the gallery shows the loaded brands and says
   "Reading every brand's printers…".
 - **Picking a model** starts loading that vendor's full bundle on a thread

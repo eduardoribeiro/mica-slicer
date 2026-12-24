@@ -4,7 +4,7 @@
 //! Brick layers end to end: G-code sliced with brick layers obeys the product rules of
 //! `vellum_core::brick_layers` (checked by `vellum_gcode::brick_check` against the same print
 //! without brick layers), and the feature is a hidden opt-in (`brick_layers = true` under
-//! `[features]` in mica.toml).
+//! `[features]` in vellum.toml).
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -20,7 +20,7 @@ fn settings(dir: &Path, unlocked: bool) -> PathBuf {
     std::fs::create_dir_all(&settings).unwrap();
     if unlocked {
         std::fs::write(
-            settings.join("mica.toml"),
+            settings.join("vellum.toml"),
             "[features]\nbrick_layers = true\n",
         )
         .unwrap();

@@ -7,7 +7,7 @@
 // like the macOS Settings windows; written from scratch for egui.
 
 //! Settings (⌘,; File › Settings… off the Mac): the app-level settings that were spread over
-//! the File and View menus or only lived in `mica.toml`, on five tabs. Every change applies
+//! the File and View menus or only lived in `vellum.toml`, on five tabs. Every change applies
 //! at once and is saved with the other preferences, and so is the open tab.
 
 use super::{settings_icons, widgets};
@@ -48,7 +48,7 @@ impl PrefsTab {
         Self::Features,
     ];
 
-    /// The name kept in `mica.toml` (`preferences_tab`).
+    /// The name kept in `vellum.toml` (`preferences_tab`).
     pub fn key(self) -> &'static str {
         match self {
             Self::General => "general",
@@ -243,12 +243,12 @@ impl App {
         }
     }
 
-    /// Vellum's own features, each with a switch (`[features]` in mica.toml).
+    /// Vellum's own features, each with a switch (`[features]` in vellum.toml).
     fn features_section(&mut self, ui: &mut egui::Ui) {
         widgets::group_title(ui, "Features");
         for f in crate::state::Feature::ALL {
             // Brick layers is a hidden opt-in: its switch shows only once it was turned on by
-            // hand (`brick_layers = true` under [features] in mica.toml).
+            // hand (`brick_layers = true` under [features] in vellum.toml).
             if f.hidden() && !self.prefs.features.on(f) {
                 continue;
             }
@@ -923,7 +923,7 @@ mod tests {
             "one tab at a time"
         );
         assert!(first.prefs_dirty);
-        // What the next launch reads back from mica.toml.
+        // What the next launch reads back from vellum.toml.
         let saved = crate::state::Prefs::from_toml(&first.prefs.to_toml()).unwrap();
         drop(first);
         let ctx = egui::Context::default();

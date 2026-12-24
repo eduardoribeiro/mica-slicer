@@ -178,7 +178,7 @@ struct SliceArgs {
     run_scripts: bool,
     /// `--allow-project-scripts`: also run the scripts only a 3MF project carries.
     allow_project_scripts: bool,
-    /// Settings › Features of Vellum's settings folder (`[features]` in mica.toml), as the
+    /// Settings › Features of Vellum's settings folder (`[features]` in vellum.toml), as the
     /// GUI slices with them.
     features: vellum_profiles::features::Features,
 }

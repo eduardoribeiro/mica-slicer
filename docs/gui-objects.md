@@ -33,7 +33,7 @@ added by what they are for (`gui-objects-*.png`).
 
 - **One tree** (`panels/tree.rs`, model in `tree.rs`): `PLATE 1 · 2 OBJECTS` with **+ Add**
   and a fold button; the list scrolls inside a height dragged with the handle under it (kept
-  in `mica.toml` as `window.tree_height`), so the settings below keep their room. An object
+  in `vellum.toml` as `window.tree_height`), so the settings below keep their room. An object
   row has its filament swatch, name, chips with what its own overrides change (`infill 25 %`,
   `+2`) or a muted "profile settings", the repair / skirt / painting badges, the tool chip and
   "+" / "−" instances. Under an expanded object (the selected one by default, the chevron
@@ -80,7 +80,7 @@ added by what they are for (`gui-objects-*.png`).
   the object's footprint across at its centre, named after the intent, selected so the gizmo
   moves it; each is one undo step. The part header in the sidebar has *Fit to selection* (the
   object's bounds), *Change shape…* (box, cylinder, sphere, slab of the same size) and *Save
-  recipe* ({kind, shape, overrides} under a name in `recipes.toml` next to `mica.toml`;
+  recipe* ({kind, shape, overrides} under a name in `recipes.toml` next to `vellum.toml`;
   deleted from the Recipes submenu; failures go to the notifications). With a selection "+ Add"
   also offers *Text* and *SVG…* (a raised part on that object); without one it offers Add
   model and Text or SVG.

@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! Slicing without a feature that Settings › Features turned off (`[features]` in
-//! mica.toml): the CLI applies these to what it loaded, the GUI to its scene the same way, so
+//! vellum.toml): the CLI applies these to what it loaded, the GUI to its scene the same way, so
 //! both write the same G-code. The project's own data is never changed by them; they work on
 //! the copies a slice takes.
 //!

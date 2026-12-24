@@ -4,7 +4,7 @@
 // Source: orca@8500fcdcca src/libslic3r/AppConfig.cpp :: AppConfig::load, AppConfig::save
 // Source: prusaslicer@b028299c77 src/libslic3r/Preset.cpp :: Preset::set_visible_from_appconfig
 // Changes: Read-only: the other slicers' visible-filament lists only seed Vellum's own list per
-// Changes: printer (mica.toml); a list naming no filament counts as nothing to seed.
+// Changes: printer (vellum.toml); a list naming no filament counts as nothing to seed.
 
 //! Which filaments the user chose to see in OrcaSlicer, Snapmaker Orca and PrusaSlicer, so
 //! Vellum's filament picker can start from the same list. Both slicers keep one list for all

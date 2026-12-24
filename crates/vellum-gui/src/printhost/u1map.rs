@@ -4,7 +4,7 @@
 //! The Print dialog's Snapmaker U1 part: which printer slot feeds each tool the job uses
 //! (proposed by type and nearest color, editable), and the start options (bed leveling,
 //! flow calibration for chosen tools, timelapse). Defaults are the printer's current
-//! `print_task_config`, or the choices last sent to this printer (remembered in `mica.toml`).
+//! `print_task_config`, or the choices last sent to this printer (remembered in `vellum.toml`).
 
 use super::explain::JobTool;
 use serde::{Deserialize, Serialize};

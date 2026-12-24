@@ -6,7 +6,7 @@ strength tests by CNC Kitchen.
 
 Brick layers is a **hidden** feature: Settings › Features does not list it and the print
 settings do not show its group until it is turned on by hand in Vellum's settings folder
-(`mica.toml`, see `vellum_core::user_data::config_dir`):
+(`vellum.toml`, see `vellum_core::user_data::config_dir`):
 
 ```toml
 [features]

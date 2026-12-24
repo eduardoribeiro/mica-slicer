@@ -702,7 +702,7 @@ mod tests {
         let mut a = app();
         a.recipes = Recipes {
             list: vec![],
-            path: Some(Recipes::path_for(&d.join("mica.toml"))),
+            path: Some(Recipes::path_for(&d.join(crate::state::FILE_NAME))),
         };
         a.add_intent(Intent::Stronger);
         a.save_recipe("Strong core");

@@ -169,7 +169,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .collect();
         return render::screenshot::run(&args).map_err(Into::into);
     }
-    // The Welcome window / this version's What's new at launch, whatever mica.toml remembers.
+    // The Welcome window / this version's What's new at launch, whatever vellum.toml remembers.
     let launch = panels::welcome::Launch {
         welcome: args.iter().any(|a| a == "--welcome"),
         whats_new: args.iter().any(|a| a == "--whats-new"),

@@ -990,7 +990,7 @@ impl App {
             .into_iter()
             .map(|f| {
                 if f == crate::state::Feature::BrickLayers {
-                    // Hidden unless turned on by hand in mica.toml: no switch to offer.
+                    // Hidden unless turned on by hand in vellum.toml: no switch to offer.
                     return Notification::new(
                         Level::Warning,
                         "This project uses Brick layers, which are off in this Vellum".to_string(),

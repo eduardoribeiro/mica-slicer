@@ -41,7 +41,7 @@ fn packaged_app(dir: &Path) -> (egui::Context, App) {
     let mut app = App::create(
         &ctx,
         Options {
-            prefs_path: Some(dir.join("mica.toml")),
+            prefs_path: Some(dir.join("vellum.toml")),
             store: Some(Store::open(dir.join("store"))),
             files: vec![],
             headless: true,
@@ -192,7 +192,7 @@ fn a_remembered_prusa_printer_waits_for_its_profiles() {
     }
     let dir = temp("waiting");
     std::fs::write(
-        dir.join("mica.toml"),
+        dir.join("vellum.toml"),
         "detected = true\nwelcome_seen = true\nmy_printers = [\"Prusa/Prusa CORE One HF0.4 nozzle\"]\n\n\
          [selection]\nvendor = \"Prusa\"\nprinter = \"Prusa CORE One HF0.4 nozzle\"\n\
          print = \"0.20mm SPEED @COREONE HF0.4\"\nfilaments = [\"Prusament PLA @COREONE HF0.4\"]\n",
@@ -291,7 +291,7 @@ fn a_real_settings_file_without_a_choice_gets_no_printer_even_with_the_prusa_pro
     let app = App::create(
         &ctx,
         Options {
-            prefs_path: Some(dir.join("mica.toml")),
+            prefs_path: Some(dir.join("vellum.toml")),
             store: Some(Store::open(dir.join("store"))),
             files: vec![],
             headless: true,

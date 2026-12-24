@@ -3,7 +3,7 @@
 // Source: prusaslicer@b028299c77 src/slic3r/Utils/PrusaConnect.cpp :: PrusaConnectNew::upload
 // Changes: Original Mica connection config and credential references; only the browser printer-page URL pattern is adapted, with a user-entered, validated ID and no OAuth.
 
-//! The physical printers Mica can talk to: `printers.toml` next to `mica.toml`, shared with
+//! The physical printers Mica can talk to: `printers.toml` next to `vellum.toml`, shared with
 //! the CLI (`mica print --printer-host NAME`). Secrets are never in this file: an entry names
 //! a reference into Mica's secret store (`keychain = "…"`: the macOS Keychain, `secrets.toml`
 //! on Linux; see `secrets.rs`) or, for CLI setups, an environment variable.
@@ -351,7 +351,7 @@ pub fn to_toml(printers: &[Printer]) -> String {
     };
     format!(
         "# Mica Slicer printers. Secrets are NOT in this file: `keychain` names an item in Mica's\n\
-         # secret store (macOS Keychain service \"Mica Slicer\", or secrets.toml next to this file\n\
+         # secret store (macOS Keychain service \"Vellum\", or secrets.toml next to this file\n\
          # on Linux), `api_key_env` / `password_env` an environment variable.\n\
          {}",
         toml::to_string(&file).expect("printers always serialize")
@@ -359,7 +359,7 @@ pub fn to_toml(printers: &[Printer]) -> String {
 }
 
 /// `~/Library/Application Support/Mica Slicer/printers.toml` (or `VELLUM_CONFIG_DIR`): next to
-/// `mica.toml` in Mica's settings folder.
+/// `vellum.toml` in Mica's settings folder.
 pub fn default_path() -> PathBuf {
     vellum_core::user_data::config_dir().join(FILE_NAME)
 }

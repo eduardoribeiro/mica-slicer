@@ -260,9 +260,23 @@ Where packaged builds keep their data:
 
 | | Settings (incl. the downloaded Prusa profiles in `vendor-profiles/`) | Library index and thumbnails | Crash logs |
 |---|---|---|---|
-| macOS | `~/Library/Application Support/Mica Slicer` | same folder, `library/` | `~/Library/Logs/Mica Slicer` |
-| Windows | `%APPDATA%\Mica Slicer` | `%LOCALAPPDATA%\Mica Slicer\library` | `%LOCALAPPDATA%\Mica Slicer\Logs` |
-| Linux | `$XDG_CONFIG_HOME/mica-slicer` (`~/.config/mica-slicer`) | `$XDG_DATA_HOME/mica-slicer/library` | `~/.local/state/mica-slicer/logs` |
+| macOS | `~/Library/Application Support/Vellum` | same folder, `library/` | `~/Library/Logs/Vellum` |
+| Windows | `%APPDATA%\Vellum` | `%LOCALAPPDATA%\Vellum\library` | `%LOCALAPPDATA%\Vellum\Logs` |
+| Linux | `$XDG_CONFIG_HOME/vellum` (`~/.config/vellum`) | `$XDG_DATA_HOME/vellum/library` | `~/.local/state/vellum/logs` |
+
+The settings file is `vellum.toml` (`mica.toml` before the rebrand).
+
+**Coming from Mica Slicer:** on first start, when the Vellum folder does not exist yet and Mica Slicer's
+does, Vellum copies the old settings folder (settings, printers, profiles, library, `secrets.toml` with
+its owner-only permissions) into the new one and renames `mica.toml` to `vellum.toml`; on Windows and
+Linux the separate library folder is copied the same way. The copy is staged in a sibling folder and renamed
+into place, so an interrupted import is retried, and the old folder is never changed: Mica Slicer keeps
+working beside Vellum, and changes made in one do not appear in the other after the import. Lock files,
+the MCP socket and symlinks are skipped. A `VELLUM_CONFIG_DIR` (or the old `MICA_CONFIG_DIR`) that holds
+only `mica.toml`, such as a Docker volume from Mica Slicer, gets `vellum.toml` copied beside it. On macOS the
+Keychain items of the service "Mica Slicer" are still read when Vellum's own "Vellum" service has none and
+are copied there on first use; deleting a printer's key removes it from both. Printer references saved
+as `mica-printer-…` keep working; new ones are `vellum-printer-…`.
 
 `VELLUM_CONFIG_DIR` replaces the settings folder and holds the library too. The Prusa download
 stays in the settings folder rather than a cache folder on purpose: a cleaned cache would

@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! Vellum's own features that Settings › Features can turn off: the `[features]` table of
-//! `mica.toml` in Vellum's settings folder. The GUI and the CLI read the same table, so the same
+//! `vellum.toml` in Vellum's settings folder. The GUI and the CLI read the same table, so the same
 //! settings folder gives the same G-code from both.
 //!
 //! Off hides the feature's controls. A project that uses a feature that is off keeps its data
@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
 /// The settings file that holds the `[features]` table (the GUI's preferences file).
-pub const FILE_NAME: &str = "mica.toml";
+pub const FILE_NAME: &str = vellum_core::user_data::SETTINGS_FILE;
 
 /// One of Vellum's own features with a switch in Settings › Features.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -78,7 +78,7 @@ impl Feature {
     }
 
     /// Whether Settings › Features shows the switch only once the feature was turned on
-    /// by hand in mica.toml (Brick layers).
+    /// by hand in vellum.toml (Brick layers).
     pub fn hidden(self) -> bool {
         matches!(self, Self::BrickLayers)
     }
@@ -135,7 +135,7 @@ impl Features {
         self.brick_layers
     }
 
-    /// `mica.toml` in Vellum's settings folder (`VELLUM_CONFIG_DIR`, else the platform's).
+    /// `vellum.toml` in Vellum's settings folder (`VELLUM_CONFIG_DIR`, else the platform's).
     pub fn default_path() -> PathBuf {
         vellum_core::user_data::config_dir().join(FILE_NAME)
     }

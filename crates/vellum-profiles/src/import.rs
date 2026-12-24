@@ -33,7 +33,7 @@ impl Source {
         Source::PrusaSlicer,
     ];
 
-    /// The name kept in profile files and `mica.toml`.
+    /// The name kept in profile files and `vellum.toml`.
     pub fn key(self) -> &'static str {
         match self {
             Source::OrcaSlicer => "orcaslicer",
