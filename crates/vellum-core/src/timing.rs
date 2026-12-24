@@ -3,7 +3,7 @@
 
 //! Opt-in pipeline measurements. Durations are inclusive elapsed time per call;
 //! parallel calls are summed (worker-seconds), not mistaken for wall time.
-//! No clock reads or atomic updates occur unless `MICA_TIMINGS=1`.
+//! No clock reads or atomic updates occur unless `VELLUM_TIMINGS=1`.
 use std::sync::{
     OnceLock,
     atomic::{AtomicU64, Ordering},
@@ -114,7 +114,7 @@ static NANOS: [AtomicU64; NAMES.len()] = [const { AtomicU64::new(0) }; NAMES.len
 static CALLS: [AtomicU64; NAMES.len()] = [const { AtomicU64::new(0) }; NAMES.len()];
 fn enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
-    *ENABLED.get_or_init(|| std::env::var_os("MICA_TIMINGS").is_some_and(|v| v == "1"))
+    *ENABLED.get_or_init(|| vellum_env::var_os("VELLUM_TIMINGS").is_some_and(|v| v == "1"))
 }
 /// Reference instant for the "ended at" offsets of the printed spans (first report or span).
 fn origin() -> Instant {
@@ -167,7 +167,7 @@ impl Drop for Span {
                     | Stage::ToolUsage
             ) {
                 eprintln!(
-                    "MICA_TIMINGS finished {}: {:.3} s (ended at {:.3} s)",
+                    "VELLUM_TIMINGS finished {}: {:.3} s (ended at {:.3} s)",
                     NAMES[index],
                     elapsed.as_secs_f64(),
                     origin().elapsed().as_secs_f64()
@@ -185,7 +185,7 @@ impl Default for Report {
     fn default() -> Self {
         if enabled() {
             origin();
-            eprintln!("MICA_TIMINGS pid {}", std::process::id());
+            eprintln!("VELLUM_TIMINGS pid {}", std::process::id());
         }
         Self(enabled().then(Instant::now))
     }
@@ -193,7 +193,7 @@ impl Default for Report {
 impl Drop for Report {
     fn drop(&mut self) {
         if let Some(start) = self.0 {
-            eprintln!("MICA_TIMINGS inclusive elapsed seconds (parallel calls summed):");
+            eprintln!("VELLUM_TIMINGS inclusive elapsed seconds (parallel calls summed):");
             for (i, name) in NAMES.iter().enumerate() {
                 eprintln!(
                     "  {name:24} {:10.3} s {:8} calls",

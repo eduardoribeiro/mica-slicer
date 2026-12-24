@@ -3,7 +3,7 @@
 
 //! `mica mcp` end to end through rmcp's own client over an in-process duplex pipe: open the
 //! Benchy for the U1, render, paint hull, cabin and chimney by pointing at pixels, check the
-//! area per tool, slice, save a 3MF and reopen it. Set `MICA_MCP_RENDER_DIR` to keep the
+//! area per tool, slice, save a 3MF and reopen it. Set `VELLUM_MCP_RENDER_DIR` to keep the
 //! before/after renders.
 
 use rmcp::model::{CallToolRequestParams, CallToolResult};
@@ -115,7 +115,7 @@ fn decode64(s: &str) -> Vec<u8> {
 }
 
 fn keep(name: &str, png: &[u8]) {
-    if let Some(dir) = std::env::var_os("MICA_MCP_RENDER_DIR") {
+    if let Some(dir) = vellum_env::var_os("VELLUM_MCP_RENDER_DIR") {
         let dir = PathBuf::from(dir);
         let _ = std::fs::create_dir_all(&dir);
         std::fs::write(dir.join(name), png).unwrap();

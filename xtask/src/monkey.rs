@@ -45,8 +45,8 @@ pub fn run(root: &Path) -> ExitCode {
     match Command::new(&exe)
         .arg("--monkey")
         .args(std::env::args().skip(2))
-        .env("MICA_CRASH_LOG_DIR", &logs)
-        .env("MICA_ISOLATED", "1")
+        .env("VELLUM_CRASH_LOG_DIR", &logs)
+        .env("VELLUM_ISOLATED", "1")
         .current_dir(root)
         .status()
     {

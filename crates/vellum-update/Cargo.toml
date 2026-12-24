@@ -9,6 +9,7 @@ authors.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+vellum-env = { path = "../vellum-env" }
 # Minisign (Ed25519) signature verification, no dependencies of its own.
 minisign-verify = "=0.3.0"
 base64 = "0.22.1"

@@ -115,7 +115,7 @@ def main():
     os.environ["SOURCE_DATE_EPOCH"] = "0"
     # The CLI runs as a copy outside the checkout, so name the checkout's pinned profiles
     # explicitly (used only when no PrusaSlicer/OrcaSlicer is installed, as on CI runners).
-    os.environ.setdefault("MICA_UPSTREAM_DIR", str(ROOT / 'upstream'))
+    os.environ.setdefault("VELLUM_UPSTREAM_DIR", str(ROOT / 'upstream'))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--quick', action='store_true')
     parser.add_argument('--case', action='append', help='case id (repeatable)')
@@ -273,7 +273,7 @@ def main():
     (ROOT/'out/corpus-report.md').write_text('\n'.join(report)+'\n')
     (temp/'results.json').write_text(json.dumps(details,indent=2))
     # The quick budget (60 s on a developer Mac) can be widened for slower machines (CI runners).
-    budget = float(os.environ.get('MICA_CORPUS_QUICK_BUDGET', '60'))
+    budget = float(os.environ.get('VELLUM_CORPUS_QUICK_BUDGET', '60'))
     if args.quick and elapsed>=budget:
         print(f'Quick corpus exceeded {budget:g} seconds: {elapsed:.2f}s',file=sys.stderr)
         failed+=1

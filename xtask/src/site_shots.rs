@@ -4,13 +4,13 @@
 //! `cargo xtask site-shots [--only NAME,…] [--dry-run] [--check]`: regenerates the screenshots
 //! of micaslicer.com from `site/screenshots.toml` in the website repository.
 //!
-//! The website lives in its own repository: `$MICA_WEBSITE_DIR`, by default `../mica-website`
+//! The website lives in its own repository: `$VELLUM_WEBSITE_DIR`, by default `../mica-website`
 //! next to this workspace. The manifest is read from there and the images are written there;
 //! the screenshots themselves are rendered by this repository's `vellum-gui`, and the manifest's
 //! `model` paths are files in this repository.
 //!
 //! Every `[[shot]]` is one run of the GUI's offscreen screenshot tool (`vellum-gui --screenshot`)
-//! with a fresh temporary `MICA_CONFIG_DIR`, so Mica's own settings folder is never touched.
+//! with a fresh temporary `VELLUM_CONFIG_DIR`, so Mica's own settings folder is never touched.
 //! A shot can first start the loopback mock printers (`mock_printer`, for the Machine view)
 //! and run Mica MCP tool calls in the window (`mcp`). The raw PNG (window size × scale) goes to
 //! `target/site-shots/`; the web files go to the website's `site/img/`: an AVIF per `widths` entry and a PNG
@@ -41,16 +41,16 @@ const MANIFEST: &str = "site/screenshots.toml";
 const IMG_DIR: &str = "site/img";
 const OG_IMAGE: &str = "site/og-image.jpg";
 
-/// The website repository: `$MICA_WEBSITE_DIR`, else `../mica-website` next to the workspace.
+/// The website repository: `$VELLUM_WEBSITE_DIR`, else `../mica-website` next to the workspace.
 fn website_dir(root: &Path) -> Result<PathBuf, String> {
-    let dir = match std::env::var_os("MICA_WEBSITE_DIR") {
+    let dir = match vellum_env::var_os("VELLUM_WEBSITE_DIR") {
         Some(d) if !d.is_empty() => PathBuf::from(d),
         _ => root.join("../mica-website"),
     };
     if !dir.join(MANIFEST).is_file() {
         return Err(format!(
             "the website repository is not at {} (no {MANIFEST} there); \
-             set MICA_WEBSITE_DIR to your mica-website checkout",
+             set VELLUM_WEBSITE_DIR to your mica-website checkout",
             dir.display()
         ));
     }
@@ -233,7 +233,7 @@ fn try_run(root: &Path, args: &[String]) -> Result<(), String> {
                 println!("{} {} &", mock.display(), shell_join(&s.mock_printer));
             }
             println!(
-                "MICA_CONFIG_DIR=$(mktemp -d) {} --screenshot {} {}",
+                "VELLUM_CONFIG_DIR=$(mktemp -d) {} --screenshot {} {}",
                 gui.display(),
                 raw_dir.join(format!("{}.png", s.name)).display(),
                 shell_join(&s.args(&manifest.defaults, mcp.as_deref()))
@@ -360,7 +360,7 @@ fn shoot(
         .arg("--screenshot")
         .arg(raw)
         .args(&args)
-        .env("MICA_CONFIG_DIR", &config)
+        .env("VELLUM_CONFIG_DIR", &config)
         .current_dir(root)
         .status();
     if let Some(p) = printers.as_mut() {
@@ -595,7 +595,7 @@ mod tests {
         // The manifest lives in the website repository; without a checkout there is nothing to
         // check here (`cargo xtask site-shots --check` reports the missing folder instead).
         let Ok(web) = website_dir(root) else {
-            eprintln!("skipped: no website repository (set MICA_WEBSITE_DIR)");
+            eprintln!("skipped: no website repository (set VELLUM_WEBSITE_DIR)");
             return;
         };
         let m = load(root, &web).unwrap();

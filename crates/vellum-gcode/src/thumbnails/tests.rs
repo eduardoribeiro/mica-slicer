@@ -442,7 +442,7 @@ fn render_oracle() {
             }
         }
     }
-    if let Ok(path) = std::env::var("MICA_THUMBNAIL_ORACLE_STL") {
+    if let Ok(path) = vellum_env::var("VELLUM_THUMBNAIL_ORACLE_STL") {
         let mut mesh = TriangleMesh::load_stl(path).unwrap();
         mesh.place_on_bed(125.0, 110.0);
         for (w, h) in [(480, 240), (512, 512)] {

@@ -46,13 +46,13 @@ pub const ORCA_LIBRARY: &str = "OrcaFilamentLibrary";
 
 /// Names a folder holding the shipped profiles (`orca/…`) instead of the app's own resources
 /// (tests, and running an unpacked build against the xtask's output).
-pub const BUNDLED_VAR: &str = "MICA_BUNDLED_PROFILES";
+pub const BUNDLED_VAR: &str = "VELLUM_BUNDLED_PROFILES";
 
 /// The `profiles` folder shipped with a packaged app: [`BUNDLED_VAR`] when set, else next to
 /// the executable as the packages lay it out (macOS `Contents/Resources/profiles`, Windows
 /// `<install dir>/profiles`, the AppImage's `usr/share/mica-slicer/profiles`).
 pub fn bundled_root() -> Option<PathBuf> {
-    if let Some(dir) = std::env::var_os(BUNDLED_VAR).filter(|d| !d.is_empty()) {
+    if let Some(dir) = vellum_env::var_os(BUNDLED_VAR).filter(|d| !d.is_empty()) {
         return Some(PathBuf::from(dir));
     }
     bundled_root_beside(&std::env::current_exe().ok()?)
@@ -256,7 +256,7 @@ pub mod prusa {
     }
 
     /// Where the download is kept: `vendor-profiles/PrusaResearch` in Mica's settings folder
-    /// (`MICA_CONFIG_DIR` when set).
+    /// (`VELLUM_CONFIG_DIR` when set).
     pub fn cache_dir() -> PathBuf {
         vellum_core::user_data::config_dir()
             .join("vendor-profiles")
@@ -307,14 +307,14 @@ pub mod prusa {
         out
     }
 
-    /// The Prusa bundle to read: `explicit` (`--bundle`), else `MICA_PRUSA_BUNDLE`, else a
+    /// The Prusa bundle to read: `explicit` (`--bundle`), else `VELLUM_PRUSA_BUNDLE`, else a
     /// development checkout's pinned copy, else the downloaded one, else an installed
     /// PrusaSlicer's. `None`: it needs downloading ([`fetch`]).
     pub fn find_bundle(explicit: Option<&Path>) -> Option<PathBuf> {
         if let Some(p) = explicit {
             return Some(p.to_path_buf());
         }
-        if let Some(p) = std::env::var_os("MICA_PRUSA_BUNDLE").filter(|p| !p.is_empty()) {
+        if let Some(p) = vellum_env::var_os("VELLUM_PRUSA_BUNDLE").filter(|p| !p.is_empty()) {
             return Some(PathBuf::from(p));
         }
         if let Some(upstream) = vellum_core::user_data::upstream_dir() {

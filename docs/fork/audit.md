@@ -44,7 +44,7 @@ one function both front ends call. The Preview and statistics keep reading the u
 
 - CI (`.github/workflows/ci.yml`): `cargo xtask provenance`, `cargo fmt --all --check`,
   `cargo clippy --workspace --all-targets`, then
-  `cargo test --workspace --locked --profile fast --no-fail-fast` with `MICA_REQUIRE_FIXTURES=1` after
+  `cargo test --workspace --locked --profile fast --no-fail-fast` with `VELLUM_REQUIRE_FIXTURES=1` after
   `scripts/fetch-upstream.sh --profiles prusa-profiles orca snapmaker-orca`, then `cargo xtask corpus --quick`.
 - Locally, tests whose upstream fixtures are missing print `SKIP` (the rule lives in `vellum-testkit`).
   Tests that need private data are `#[ignore]`.

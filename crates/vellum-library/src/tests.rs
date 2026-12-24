@@ -602,13 +602,13 @@ fn thumbnails_wait_while_slicing_and_resume_after_a_restart() {
 }
 
 /// Run as a separate process by the test below: a first Mica that owns the index of
-/// `MICA_TEST_LIBRARY_DATA`, has scanned `MICA_TEST_LIBRARY_DIR` and tagged a model, and
+/// `VELLUM_TEST_LIBRARY_DATA`, has scanned `VELLUM_TEST_LIBRARY_DIR` and tagged a model, and
 /// keeps the index until its input closes.
 #[test]
 fn first_process_holding_the_index() {
     let (Some(data), Some(dir)) = (
-        std::env::var_os("MICA_TEST_LIBRARY_DATA"),
-        std::env::var_os("MICA_TEST_LIBRARY_DIR"),
+        vellum_env::var_os("VELLUM_TEST_LIBRARY_DATA"),
+        vellum_env::var_os("VELLUM_TEST_LIBRARY_DIR"),
     ) else {
         return;
     };
@@ -637,8 +637,8 @@ fn a_second_process_browses_read_only_and_takes_the_index_over() {
             "tests::first_process_holding_the_index",
             "--nocapture",
         ])
-        .env("MICA_TEST_LIBRARY_DATA", data.path())
-        .env("MICA_TEST_LIBRARY_DIR", lib.path())
+        .env("VELLUM_TEST_LIBRARY_DATA", data.path())
+        .env("VELLUM_TEST_LIBRARY_DIR", lib.path())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()

@@ -133,7 +133,7 @@ fn u1_labels_and_pressure_advance_respect_profile_switches() {
 /// Needs the installed OrcaSlicer 2.4.1 app (or a saved reference). Everything Orca writes stays
 /// in the system temp dir.
 #[test]
-#[ignore = "needs OrcaSlicer 2.4.1 in /Applications (or MICA_U1_ORCA_REFERENCE): cargo test -- --ignored"]
+#[ignore = "needs OrcaSlicer 2.4.1 in /Applications (or VELLUM_U1_ORCA_REFERENCE): cargo test -- --ignored"]
 fn u1_live_orcaslicer_start_end_and_layer_structure() {
     assert!(
         Path::new(APP).is_file(),
@@ -148,7 +148,7 @@ fn u1_live_orcaslicer_start_end_and_layer_structure() {
     let b = bundle(root);
     // Reuse a saved successful oracle when another application launch is forbidden or unavailable.
     // The same startup, end, layer and timing assertions still run below.
-    let reference = if let Ok(path) = std::env::var("MICA_U1_ORCA_REFERENCE") {
+    let reference = if let Ok(path) = vellum_env::var("VELLUM_U1_ORCA_REFERENCE") {
         let reference = std::fs::read_to_string(path).unwrap();
         assert!(reference.contains("OrcaSlicer 2.4.1"));
         reference
@@ -159,7 +159,7 @@ fn u1_live_orcaslicer_start_end_and_layer_structure() {
             .unwrap();
         assert!(
             String::from_utf8_lossy(&version.stdout).starts_with("OrcaSlicer-2.4.1:"),
-            "the live U1 oracle needs OrcaSlicer 2.4.1 (or MICA_U1_ORCA_REFERENCE)"
+            "the live U1 oracle needs OrcaSlicer 2.4.1 (or VELLUM_U1_ORCA_REFERENCE)"
         );
         let temp = std::env::temp_dir().join(format!("mica-u1-live-oracle-{}", std::process::id()));
         std::fs::create_dir_all(&temp).unwrap();
@@ -367,10 +367,10 @@ fn u1_all_six_template_calls_have_runtime_values_and_current_tool_index() {
 }
 
 #[test]
-#[ignore = "needs a saved OrcaSlicer U1 Benchy: set MICA_U1_BENCHY_REFERENCE, cargo test -- --ignored"]
+#[ignore = "needs a saved OrcaSlicer U1 Benchy: set VELLUM_U1_BENCHY_REFERENCE, cargo test -- --ignored"]
 fn saved_benchy_motion_estimator() {
-    let path = std::env::var("MICA_U1_BENCHY_REFERENCE")
-        .expect("set MICA_U1_BENCHY_REFERENCE to the saved OrcaSlicer U1 Benchy G-code");
+    let path = vellum_env::var("VELLUM_U1_BENCHY_REFERENCE")
+        .expect("set VELLUM_U1_BENCHY_REFERENCE to the saved OrcaSlicer U1 Benchy G-code");
     let Some(b) = pinned() else {
         return;
     };

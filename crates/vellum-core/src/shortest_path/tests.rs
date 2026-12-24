@@ -61,15 +61,15 @@ fn run_case(line: &str) -> String {
 
 /// Compares against reference output produced by the C++ harness built from PrusaSlicer's own
 /// ShortestPath.cpp, KDTreeIndirect.hpp and MutablePriorityQueue.hpp:
-/// `MICA_SHORTEST_PATH_CASES=cases.txt MICA_SHORTEST_PATH_EXPECTED=expected.txt cargo test`.
+/// `VELLUM_SHORTEST_PATH_CASES=cases.txt VELLUM_SHORTEST_PATH_EXPECTED=expected.txt cargo test`.
 #[test]
-#[ignore = "needs the C++ harness output: set MICA_SHORTEST_PATH_CASES and MICA_SHORTEST_PATH_EXPECTED, cargo test -- --ignored"]
+#[ignore = "needs the C++ harness output: set VELLUM_SHORTEST_PATH_CASES and VELLUM_SHORTEST_PATH_EXPECTED, cargo test -- --ignored"]
 fn reference_cases_from_env() {
     let (Ok(cases), Ok(expected)) = (
-        std::env::var("MICA_SHORTEST_PATH_CASES"),
-        std::env::var("MICA_SHORTEST_PATH_EXPECTED"),
+        vellum_env::var("VELLUM_SHORTEST_PATH_CASES"),
+        vellum_env::var("VELLUM_SHORTEST_PATH_EXPECTED"),
     ) else {
-        panic!("set MICA_SHORTEST_PATH_CASES and MICA_SHORTEST_PATH_EXPECTED");
+        panic!("set VELLUM_SHORTEST_PATH_CASES and VELLUM_SHORTEST_PATH_EXPECTED");
     };
     let cases = std::fs::read_to_string(cases).unwrap();
     let expected = std::fs::read_to_string(expected).unwrap();

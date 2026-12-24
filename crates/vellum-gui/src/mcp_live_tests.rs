@@ -577,7 +577,7 @@ fn live_create_mix_is_one_undo_step_and_matches_gui_project_and_slice() {
     use vellum_core::full_spectrum::Pattern;
     let mut live = Live::with_transport(
         &["cube20.stl"],
-        std::env::var_os("MICA_MCP_TEST_IN_PROCESS").is_some(),
+        vellum_env::var_os("VELLUM_MCP_TEST_IN_PROCESS").is_some(),
     );
     let out = Temp::new("mix");
     live.json("set_filament_colors", json!({"colors": ["red", "yellow"]}));

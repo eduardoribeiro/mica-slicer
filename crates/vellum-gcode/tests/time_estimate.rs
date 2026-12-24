@@ -99,18 +99,18 @@ impl Drop for Temp {
 }
 
 #[test]
-#[ignore = "needs the PrusaSlicer 2.9.6 reference app (out/ref or MICA_PRUSASLICER + MICA_PRUSA_DATADIR): cargo test -- --ignored"]
+#[ignore = "needs the PrusaSlicer 2.9.6 reference app (out/ref or VELLUM_PRUSASLICER + VELLUM_PRUSA_DATADIR): cargo test -- --ignored"]
 fn live_prusaslicer_cube_and_benchy() {
     let root = vellum_testkit::root().join("out/ref");
-    let app = std::env::var_os("MICA_PRUSASLICER")
+    let app = vellum_env::var_os("VELLUM_PRUSASLICER")
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("PrusaSlicer-2.9.6.app/Contents/MacOS/PrusaSlicer"));
-    let data = std::env::var_os("MICA_PRUSA_DATADIR")
+    let data = vellum_env::var_os("VELLUM_PRUSA_DATADIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("datadir"));
     assert!(
         app.is_file() && data.is_dir(),
-        "the live timing oracle needs PrusaSlicer 2.9.6: set MICA_PRUSASLICER and MICA_PRUSA_DATADIR"
+        "the live timing oracle needs PrusaSlicer 2.9.6: set VELLUM_PRUSASLICER and VELLUM_PRUSA_DATADIR"
     );
     let temp =
         Temp(std::env::temp_dir().join(format!("mica-time-ps-oracle-{}", std::process::id())));

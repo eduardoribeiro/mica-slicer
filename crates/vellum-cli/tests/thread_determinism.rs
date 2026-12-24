@@ -88,8 +88,8 @@ fn slice(dir: &Path, threads: usize, args: &[&str], name: &str) -> Option<Vec<u8
     }
     let output = dir.join(format!("{name}-{threads}.gcode"));
     let result = Command::new(env!("CARGO_BIN_EXE_vellum"))
-        .env("MICA_CONFIG_DIR", dir.join("config"))
-        .env("MICA_ISOLATED", "1")
+        .env("VELLUM_CONFIG_DIR", dir.join("config"))
+        .env("VELLUM_ISOLATED", "1")
         .env("SOURCE_DATE_EPOCH", "0")
         .env("RAYON_NUM_THREADS", threads.to_string())
         .arg("slice")

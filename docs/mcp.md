@@ -160,7 +160,7 @@ duplex pipe:
   messages, `slice_summary` (four tools, 240 layers, about 340 tool changes, no G-code errors; one
   color 0h 40m against 1h 54m painted, 12 g purge and tower), `save_project` (and that the input is
   untouched, and that a path in the source checkout is refused), then reopens the 3MF and checks printer, slot
-  colors and the area per tool. `MICA_MCP_RENDER_DIR=<dir>` keeps the before/after renders.
+  colors and the area per tool. `VELLUM_MCP_RENDER_DIR=<dir>` keeps the before/after renders.
 - `fill_spread_limit_on_the_benchy_hull`: a hull-side click: refused without a limit (with a
   suggested `max_distance`), about 430 mm² with `max_distance: 12`, the whole hull (4,512 mm²)
   with `allow_large` (renders `benchy-hull-fill-limited-12mm.png`, `benchy-hull-fill-unlimited.png`).
@@ -210,7 +210,7 @@ the socket, and in live mode the window's project, unsaved state, printer and la
 server instructions name the mode at start.
 
 **Transport and protocol** (`crates/vellum-cli/src/mcp/live.rs`): a Unix domain socket in Mica's
-settings folder (`$MICA_CONFIG_DIR/mcp.sock` when set), mode 0600, created by the window at start
+settings folder (`$VELLUM_CONFIG_DIR/mcp.sock` when set), mode 0600, created by the window at start
 and removed when it closes. A socket file nobody answers on (a crashed window) is replaced; one
 another window answers on is left alone (that window says so). No TCP, nothing reachable from the
 network. One JSON object per line each way, versioned (`"v": 1`):
@@ -301,5 +301,5 @@ against the GUI Draft/Add path for all three patterns (byte equality with a fixe
 
 For environments that deny Unix sockets, the new live create-mix test can use the same window
 request queue, worker and undo/apply path in process:
-`MICA_MCP_TEST_IN_PROCESS=1 SOURCE_DATE_EPOCH=0 cargo test --offline -p vellum-gui live_create_mix`.
+`VELLUM_MCP_TEST_IN_PROCESS=1 SOURCE_DATE_EPOCH=0 cargo test --offline -p vellum-gui live_create_mix`.
 Without that environment variable it uses the real socket transport.

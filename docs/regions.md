@@ -107,7 +107,7 @@ restores bridge support across the holder's speed-only modifier, but still repor
 width and does not claim holder parity. It also identifies and normalizes the saved reference's
 filament settings, which differ from Snapmaker PLA.
 
-The private `holder.3mf` (`MICA_PRIVATE_MODELS`) contains a thin `Generic-Cube` modifier setting six
+The private `holder.3mf` (`VELLUM_PRIVATE_MODELS`) contains a thin `Generic-Cube` modifier setting six
 wall/fill speeds to 50 mm/s. Mica sliced the original project successfully (525 layers, about 101 MiB peak resident memory
 measured with `getrusage`, 25.78 seconds for the final release run). OrcaSlicer 2.4.1
 sliced a temporary copy using the explicit four-slot machine/process/filament vectors documented in

@@ -129,8 +129,8 @@ Phase C, proof and upkeep:
 
 ### Rebrand to Vellum ◐ (epic VE-4; rules in [rename-inventory.md](rename-inventory.md))
 - ☑ VE-81 Inventory of every Mica reference and the compatibility rules for saved names
-- ◐ VE-82 Crates, folders and binaries renamed to `vellum-*` (PR #9)
-- ☐ VE-83 `VELLUM_*` environment variables with `MICA_*` aliases
+- ☑ VE-82 Crates, folders and binaries renamed to `vellum-*` (PR #9)
+- ◐ VE-83 `VELLUM_*` environment variables with `MICA_*` aliases (crate `vellum-env`, [docs](../environment-variables.md))
 - ☐ VE-84 Saved names (setting keys, 3MF entries, G-code header, settings folder, keychain) with read-old, write-new
 - ☐ VE-85 / VE-24 UI text and docs wording, attribution kept
 - ☐ VE-23 Packaging, Docker and bundle id (`io.github.eduardoribeiro.vellum`)

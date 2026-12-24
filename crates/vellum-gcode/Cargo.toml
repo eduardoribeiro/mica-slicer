@@ -15,6 +15,7 @@ vellum-core.workspace = true
 vellum-template = { path = "../vellum-template" }
 
 [dev-dependencies]
+vellum-env = { path = "../vellum-env" }
 vellum-testkit.workspace = true
 
 [lints]

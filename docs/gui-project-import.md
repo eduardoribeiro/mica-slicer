@@ -160,7 +160,7 @@ G-code as before this change, filament within 0.2% of PrusaSlicer per role.
 ## Screenshots (`out/work/gui8-*.png`)
 
 ```sh
-B=./target/release/vellum-gui; F="$MICA_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
+B=./target/release/vellum-gui; F="$VELLUM_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
 $B --screenshot out/work/gui8-cat-plate1.png "$F" --printer "Snapmaker U1 (0.4 nozzle)"
 $B --screenshot out/work/gui8-cat-plate1-focus.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --select 0 --focus
 $B --screenshot out/work/gui8-cat-plate2.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --plate 2
@@ -197,7 +197,7 @@ U1 tower as compact as Orca's is engine work outside this change.
 - The fixture `tests/models/plates-orca.3mf` is written by `scripts/make-plates-fixture.py`
   (two plates, four filaments with colours, per-object tools, colour painting with an
   extended state, project settings with one listed change, a loose object). The private
-  multi-tool project (`MICA_PRIVATE_MODELS`) is read in place and never copied.
+  multi-tool project (`VELLUM_PRIVATE_MODELS`) is read in place and never copied.
 
 ## Left for later
 

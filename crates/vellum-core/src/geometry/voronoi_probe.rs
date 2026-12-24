@@ -15,7 +15,7 @@ use std::{
 pub(super) fn record(lines: &[Line]) {
     static OUTPUT: OnceLock<Option<Mutex<File>>> = OnceLock::new();
     let output = OUTPUT.get_or_init(|| {
-        std::env::var_os("MICA_VORONOI_DUMP").and_then(|path| match File::create(path) {
+        vellum_env::var_os("VELLUM_VORONOI_DUMP").and_then(|path| match File::create(path) {
             Ok(file) => Some(Mutex::new(file)),
             Err(e) => {
                 eprintln!("warning: cannot create Voronoi benchmark capture: {e}");

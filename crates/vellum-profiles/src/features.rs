@@ -135,7 +135,7 @@ impl Features {
         self.brick_layers
     }
 
-    /// `mica.toml` in Mica's settings folder (`MICA_CONFIG_DIR`, else the platform's).
+    /// `mica.toml` in Mica's settings folder (`VELLUM_CONFIG_DIR`, else the platform's).
     pub fn default_path() -> PathBuf {
         vellum_core::user_data::config_dir().join(FILE_NAME)
     }

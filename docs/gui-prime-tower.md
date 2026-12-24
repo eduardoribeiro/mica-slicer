@@ -100,7 +100,7 @@ and footprint X extents, and replaces the estimate on the plate.
 ## Screenshots (`out/work/gui11-*.png`)
 
 ```sh
-B=./target/release/vellum-gui; F="$MICA_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
+B=./target/release/vellum-gui; F="$VELLUM_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
 U1="Snapmaker U1 (0.4 nozzle)"
 $B --screenshot out/work/gui11-cat-tower.png "$F" --printer "$U1"
 $B --screenshot out/work/gui11-cat-tower-selected.png "$F" --printer "$U1" --select-tower --gizmo move

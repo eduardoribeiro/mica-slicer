@@ -166,10 +166,10 @@ operations and lazy volume jobs complete before the next cancellation check.
 The final focused run passed **31 tests** (16 pathing tests plus the 15 foundation
 fixtures), with zero failures. `cargo fmt --all`, `cargo fmt --all --check`,
 `cargo clippy --offline --workspace --all-targets -- -D warnings` and
-`MICA_PROFILE=fast cargo xtask provenance` passed (530 source files checked,
+`VELLUM_PROFILE=fast cargo xtask provenance` passed (530 source files checked,
 320 ported/adapted).
 
-`MICA_PROFILE=fast cargo xtask corpus --quick` passed all 14 applicable cases,
+`VELLUM_PROFILE=fast cargo xtask corpus --quick` passed all 14 applicable cases,
 with zero validation errors. The final CLI was built with
 `cargo build --offline --profile fast -p vellum-cli` through the corpus task.
 The four final slices were compared byte-for-byte with pre-change slices and

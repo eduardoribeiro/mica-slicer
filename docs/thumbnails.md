@@ -62,7 +62,7 @@ base64-decoded and their lengths, PNG CRCs/zlib/pixels and dimensions checked. T
 bytes matched. Prusa's bundled C QOI decoder also successfully decoded every emitted QOI image.
 All twelve model/size previews were opened with the image viewer and showed the model clearly.
 
-For a same-geometry visual comparison, the private `dense-painted.3mf` (`MICA_PRIVATE_MODELS`) was
+For a same-geometry visual comparison, the private `dense-painted.3mf` (`VELLUM_PRIVATE_MODELS`) was
 opened read-only and its mesh and build transform extracted to a temporary STL. At
 512×512, opaque silhouette bounds were `(66,108)..(500,449)` for Mica versus `(67,109)..(500,449)`
 for the supplied Snapmaker `Metadata/plate_1.png`. Orientation and framing agree closely. Mica's
@@ -84,6 +84,6 @@ cargo test --release --offline -p vellum-gcode --lib render_oracle -- --ignored 
 ```
 
 Images go in `std::env::temp_dir()/mica-thumbnail-oracle`. Optionally set
-`MICA_THUMBNAIL_ORACLE_STL` to a bed-oriented STL to render and time it at 480×240 and 512×512 too.
+`VELLUM_THUMBNAIL_ORACLE_STL` to a bed-oriented STL to render and time it at 480×240 and 512×512 too.
 No project-derived fixture is committed. Review the camera basis/lighting, strict parser differences,
 Orca mapping additions and container placement when changing this feature.

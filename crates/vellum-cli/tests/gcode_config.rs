@@ -19,7 +19,7 @@ fn u1_identity_and_effective_native_settings() {
     let run = |extra: &[&str], name: &str| {
         let output = dir.join(name);
         let result = Command::new(env!("CARGO_BIN_EXE_vellum"))
-            .env("MICA_CONFIG_DIR", dir.join("settings"))
+            .env("VELLUM_CONFIG_DIR", dir.join("settings"))
             .env("SOURCE_DATE_EPOCH", "0")
             .args(["slice"])
             .arg(root.join("tests/models/cube20.stl"))
@@ -80,7 +80,7 @@ fn u1_identity_and_effective_native_settings() {
     assert!(config.contains("; outer_wall_speed = 123\n"));
     assert!(config.contains("; initial_layer_travel_speed = 100%\n"));
     let bad = Command::new(env!("CARGO_BIN_EXE_vellum"))
-        .env("MICA_CONFIG_DIR", dir.join("settings"))
+        .env("VELLUM_CONFIG_DIR", dir.join("settings"))
         .args(["slice"])
         .arg(root.join("tests/models/cube20.stl"))
         .args(["--gcode-identity", "fake"])

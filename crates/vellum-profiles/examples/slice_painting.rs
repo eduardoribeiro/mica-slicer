@@ -41,7 +41,7 @@ fn main() -> Result<(), String> {
         let mut totals = BTreeMap::<usize, f64>::new();
         let mut objects = vec![];
         for mut input in loaded.objects {
-            if std::env::var("MICA_PAINTING_OBJECT")
+            if vellum_env::var("VELLUM_PAINTING_OBJECT")
                 .ok()
                 .and_then(|v| v.parse::<usize>().ok())
                 .is_some_and(|id| id != input.object_id)

@@ -544,17 +544,17 @@ fn the_key_never_shows_in_debug_output_or_errors() {
     assert!(!c.test().unwrap_err().to_string().contains("secret"));
 }
 
-/// Read-only check against a real FilaMan. Needs `MICA_FILAMAN_URL` and `MICA_FILAMAN_KEY` in
+/// Read-only check against a real FilaMan. Needs `VELLUM_FILAMAN_URL` and `VELLUM_FILAMAN_KEY` in
 /// the environment (never in a file); run with
 /// `cargo test -p vellum-inventory live -- --ignored --nocapture`. Writes nothing.
 #[test]
 #[ignore = "talks to a real FilaMan"]
 fn live_read_only() {
     let (Ok(url), Ok(key)) = (
-        std::env::var("MICA_FILAMAN_URL"),
-        std::env::var("MICA_FILAMAN_KEY"),
+        vellum_env::var("VELLUM_FILAMAN_URL"),
+        vellum_env::var("VELLUM_FILAMAN_KEY"),
     ) else {
-        panic!("set MICA_FILAMAN_URL and MICA_FILAMAN_KEY");
+        panic!("set VELLUM_FILAMAN_URL and VELLUM_FILAMAN_KEY");
     };
     let c = FilaMan::new(&url, &key, Timeouts::default()).unwrap();
     let info = c.test().unwrap();

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds and signs a Mica Slicer tester release and prepares its publication: the packages go
 # to a GitHub release, the update manifest to the website repository (a separate repository,
-# $MICA_WEBSITE_DIR, default ../mica-website): its site/updates/<channel>/latest.json.
+# $VELLUM_WEBSITE_DIR, default ../mica-website): its site/updates/<channel>/latest.json.
 # One-time setup and every variable are described in docs/release.md.
 #
 #   scripts/release.sh [--dry-run] [--prebuilt [PLATFORMS]] [--build-only] [--publish]
@@ -45,20 +45,20 @@
 #
 # Secrets are read at run time from environment variables or the macOS Keychain, never
 # from this repository:
-#   MICA_SIGN_IDENTITY       "Developer ID Application: Name (TEAMID)" (macOS signing)
-#   MICA_NOTARY_PROFILE      notarytool keychain profile name (default: mica-notary)
+#   VELLUM_SIGN_IDENTITY       "Developer ID Application: Name (TEAMID)" (macOS signing)
+#   VELLUM_NOTARY_PROFILE      notarytool keychain profile name (default: mica-notary)
 #   CARGO_PACKAGER_SIGN_PRIVATE_KEY           path of the minisign private key file
 #   CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD  its password (else Keychain item
 #                                             "vellum-update-key", account $USER)
-#   MICA_WINDOWS_SIGN_COMMAND  optional: a command run with the installer's path to sign it
-#   MICA_UPDATE_PUBKEY         build-time trusted public keys (newlines or commas), else
+#   VELLUM_WINDOWS_SIGN_COMMAND  optional: a command run with the installer's path to sign it
+#   VELLUM_UPDATE_PUBKEY         build-time trusted public keys (newlines or commas), else
 #                              crates/vellum-update/update-key.pub (one key per line)
 #   gh (GitHub CLI) uses its own login (`gh auth login`); only --publish calls it.
-# Overrides (tests): MICA_RELEASE_REPO (GitHub owner/name; default: the workspace
-# `repository`), MICA_RELEASE_DIST (default dist/), MICA_WEBSITE_DIR (the website repository,
-# default ../mica-website next to this one), MICA_RELEASE_SITE (default $MICA_WEBSITE_DIR/site),
-# MICA_RELEASE_ASSET_BASE (package URL prefix instead of the GitHub release, for a local
-# updater test; refused with --publish), MICA_RELEASE_CHANGELOG (default CHANGELOG.md).
+# Overrides (tests): VELLUM_RELEASE_REPO (GitHub owner/name; default: the workspace
+# `repository`), VELLUM_RELEASE_DIST (default dist/), VELLUM_WEBSITE_DIR (the website repository,
+# default ../mica-website next to this one), VELLUM_RELEASE_SITE (default $VELLUM_WEBSITE_DIR/site),
+# VELLUM_RELEASE_ASSET_BASE (package URL prefix instead of the GitHub release, for a local
+# updater test; refused with --publish), VELLUM_RELEASE_CHANGELOG (default CHANGELOG.md).
 #
 # Packaged builds never enable the `openh264` feature; the script checks every binary.
 set -euo pipefail
@@ -103,7 +103,7 @@ export PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH"
 # Packaged binaries never read this checkout's upstream/ (vellum_core::user_data::upstream_dir):
 # they read the OrcaSlicer profiles shipped inside the package (cargo xtask bundle-profiles,
 # below), the Prusa profiles they download from Prusa, and installed slicers.
-export MICA_PACKAGED=1
+export VELLUM_PACKAGED=1
 [ $dry_run = 1 ] && [ $publish = 1 ] && die "--dry-run packages are never published; drop one of --dry-run and --publish"
 [ $prebuilt = 1 ] && [ -n "$new_version" ] && die "--prebuilt publishes the current version; set the version when building"
 if [ $build_only = 1 ]; then
@@ -128,13 +128,13 @@ case "$base_url" in
   *) die "UPDATE_BASE_URL ($base_url) is not on $site_url, which serves the website's site/" ;;
 esac
 # Where the packages are published: GitHub releases of the public repository.
-repo="${MICA_RELEASE_REPO:-$(sed -n 's|^repository = "https://github.com/\([^"]*\)"$|\1|p' Cargo.toml | head -1)}"
-[ -n "$repo" ] || die "cannot read the GitHub repository from Cargo.toml (or set MICA_RELEASE_REPO)"
-dist_root="${MICA_RELEASE_DIST:-$root/dist}"
+repo="${VELLUM_RELEASE_REPO:-$(sed -n 's|^repository = "https://github.com/\([^"]*\)"$|\1|p' Cargo.toml | head -1)}"
+[ -n "$repo" ] || die "cannot read the GitHub repository from Cargo.toml (or set VELLUM_RELEASE_REPO)"
+dist_root="${VELLUM_RELEASE_DIST:-$root/dist}"
 # The website (micaslicer.com) is its own repository; the manifest goes into its site/ folder
 # and is deployed from there.
-website_dir="${MICA_WEBSITE_DIR:-$root/../mica-website}"
-site_dir="${MICA_RELEASE_SITE:-$website_dir/site}"
+website_dir="${VELLUM_WEBSITE_DIR:-$root/../mica-website}"
+site_dir="${VELLUM_RELEASE_SITE:-$website_dir/site}"
 website_root="$(dirname "$site_dir")"
 
 if [ $dry_run = 0 ] && [ $prebuilt = 0 ]; then
@@ -142,7 +142,7 @@ if [ $dry_run = 0 ] && [ $prebuilt = 0 ]; then
 fi
 
 # The release notes: CHANGELOG.md's section for a version (scripts/update-manifest.py reads it).
-changelog="${MICA_RELEASE_CHANGELOG:-$root/CHANGELOG.md}"
+changelog="${VELLUM_RELEASE_CHANGELOG:-$root/CHANGELOG.md}"
 changelog_notes() {
   python3 -I "$root/scripts/update-manifest.py" --notes-only --changelog "$changelog" --version "$1"
 }
@@ -188,7 +188,7 @@ update_keys() {
 import base64, hashlib, os, sys
 from pathlib import Path
 
-override = os.environ.get("MICA_UPDATE_PUBKEY", "")
+override = os.environ.get("VELLUM_UPDATE_PUBKEY", "")
 text = override if override.strip() else Path("crates/vellum-update/update-key.pub").read_text()
 keys = []
 for line in text.splitlines():
@@ -235,7 +235,7 @@ PY
 key_count="$(update_keys)"
 say "Trusted update keys: $key_count"
 if [ $dry_run = 0 ] && [ $prebuilt = 0 ]; then
-  [ "$key_count" -gt 0 ] || die "no trusted update public keys in MICA_UPDATE_PUBKEY or crates/vellum-update/update-key.pub (docs/release.md, step 3)"
+  [ "$key_count" -gt 0 ] || die "no trusted update public keys in VELLUM_UPDATE_PUBKEY or crates/vellum-update/update-key.pub (docs/release.md, step 3)"
 fi
 
 dist="$dist_root/$version"
@@ -325,7 +325,7 @@ check_build_info() {  # $1 package
 # cached outside the repository and rebuilt when the pins change. Prints the tool's path.
 dmgbuild_tool() {
   local req="$1"
-  local cache="${MICA_RELEASE_CACHE:-${XDG_CACHE_HOME:-$HOME/Library/Caches}/mica-release}"
+  local cache="${VELLUM_RELEASE_CACHE:-${XDG_CACHE_HOME:-$HOME/Library/Caches}/mica-release}"
   local stamp
   stamp="$(shasum -a 256 "$req" | cut -c1-16)"
   local venv="$cache/dmgbuild-$stamp"
@@ -363,16 +363,16 @@ build_macos() {
     codesign --force --deep --sign - "$app"
     skip "macOS: Developer ID signing, notarization and stapling (dry run; ad-hoc signed)"
   else
-    [ -n "${MICA_SIGN_IDENTITY:-}" ] || die "MICA_SIGN_IDENTITY is not set (docs/release.md, step 1)"
-    say "macOS: signing with $MICA_SIGN_IDENTITY (hardened runtime)"
+    [ -n "${VELLUM_SIGN_IDENTITY:-}" ] || die "VELLUM_SIGN_IDENTITY is not set (docs/release.md, step 1)"
+    say "macOS: signing with $VELLUM_SIGN_IDENTITY (hardened runtime)"
     codesign --force --timestamp --options runtime \
       --entitlements crates/vellum-gui/packaging/macos/entitlements.plist \
-      --sign "$MICA_SIGN_IDENTITY" "$app"
+      --sign "$VELLUM_SIGN_IDENTITY" "$app"
     codesign --verify --strict --verbose=2 "$app"
     say "macOS: notarizing the app"
     local zip="$out/notarize.zip"
     ditto -c -k --keepParent "$app" "$zip"
-    xcrun notarytool submit "$zip" --keychain-profile "${MICA_NOTARY_PROFILE:-mica-notary}" --wait
+    xcrun notarytool submit "$zip" --keychain-profile "${VELLUM_NOTARY_PROFILE:-mica-notary}" --wait
     rm -f "$zip"
     xcrun stapler staple "$app"
     spctl --assess --type execute --verbose "$app"
@@ -396,8 +396,8 @@ build_macos() {
   "$dmgbuild" -s "$dmgdir/settings.py" -D app="$app" -D dir="$dmgdir" "Mica Slicer" "$dmg"
   [ -f "$dmg" ] || die "dmgbuild made no disk image"
   if [ $dry_run = 0 ]; then
-    codesign --force --timestamp --sign "$MICA_SIGN_IDENTITY" "$dmg"
-    xcrun notarytool submit "$dmg" --keychain-profile "${MICA_NOTARY_PROFILE:-mica-notary}" --wait
+    codesign --force --timestamp --sign "$VELLUM_SIGN_IDENTITY" "$dmg"
+    xcrun notarytool submit "$dmg" --keychain-profile "${VELLUM_NOTARY_PROFILE:-mica-notary}" --wait
     xcrun stapler staple "$dmg"
   fi
   sign_update "$tgz"
@@ -449,11 +449,11 @@ build_windows() {
   [ -n "$made" ] || die "cargo-packager made no installer"
   local exe="$dist/MicaSlicer_${version}_x64-setup.exe"
   cp "$made" "$exe"
-  if [ $dry_run = 0 ] && [ -n "${MICA_WINDOWS_SIGN_COMMAND:-}" ]; then
-    say "Windows: signing ($MICA_WINDOWS_SIGN_COMMAND)"
-    $MICA_WINDOWS_SIGN_COMMAND "$exe"
+  if [ $dry_run = 0 ] && [ -n "${VELLUM_WINDOWS_SIGN_COMMAND:-}" ]; then
+    say "Windows: signing ($VELLUM_WINDOWS_SIGN_COMMAND)"
+    $VELLUM_WINDOWS_SIGN_COMMAND "$exe"
   else
-    skip "Windows: Authenticode signing (no MICA_WINDOWS_SIGN_COMMAND, or dry run)"
+    skip "Windows: Authenticode signing (no VELLUM_WINDOWS_SIGN_COMMAND, or dry run)"
   fi
   sign_update "$exe"
   add_package windows-x86_64 "$exe" nsis
@@ -473,14 +473,14 @@ build_linux() {
   local rust
   rust="$(rustc --version | cut -d' ' -f2)"
   # Toolchain, registry and appimagetool are cached in Docker volumes between runs. The output
-  # folder is mounted on its own: MICA_RELEASE_DIST may be outside the repository. The
+  # folder is mounted on its own: VELLUM_RELEASE_DIST may be outside the repository. The
   # container runs as root; HOST_UID/HOST_GID give its output back to this user afterwards
   # (on Linux, Docker keeps root's ownership in bind mounts).
   docker run --rm --platform linux/amd64 \
     -v "$root:/src" -v "$out:/out" -v mica-release-cargo:/opt/cargo \
     -v mica-release-rustup:/opt/rustup -v mica-release-tools:/opt/cache \
-    -e CARGO_HOME=/opt/cargo -e RUSTUP_HOME=/opt/rustup -e MICA_PACKAGED=1 \
-    -e MICA_UPDATE_PUBKEY -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+    -e CARGO_HOME=/opt/cargo -e RUSTUP_HOME=/opt/rustup -e VELLUM_PACKAGED=1 \
+    -e VELLUM_UPDATE_PUBKEY -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
     ubuntu:22.04 sh /src/scripts/linux-appimage.sh "$profile" "$version" /out "$rust"
   local image="MicaSlicer_${version}_x86_64.AppImage"
   [ -f "$out/$image" ] || die "no AppImage was made"
@@ -561,9 +561,9 @@ else
   extra+=(--notes-file "$notes_out")
 fi
 [ $dry_run = 1 ] && extra+=(--allow-unsigned)
-if [ -n "${MICA_RELEASE_ASSET_BASE:-}" ]; then
-  [ $publish = 0 ] || die "MICA_RELEASE_ASSET_BASE is for local tests; a published manifest points at GitHub"
-  extra+=(--asset-base "$MICA_RELEASE_ASSET_BASE")
+if [ -n "${VELLUM_RELEASE_ASSET_BASE:-}" ]; then
+  [ $publish = 0 ] || die "VELLUM_RELEASE_ASSET_BASE is for local tests; a published manifest points at GitHub"
+  extra+=(--asset-base "$VELLUM_RELEASE_ASSET_BASE")
 fi
 python3 -I "$root/scripts/update-manifest.py" --version "$version" --repo "$repo" --dir "$dist" \
   --out "$dist/latest.json" ${extra[@]+"${extra[@]}"} \
@@ -598,7 +598,7 @@ fi
 
 need gh "brew install gh, then gh auth login"
 # Checked before anything is published, so a missing checkout cannot strand a release.
-[ -d "$site_dir" ] || die "the website repository's site/ folder is not at $site_dir; set MICA_WEBSITE_DIR to your mica-website checkout (or MICA_RELEASE_SITE to its site/ folder)"
+[ -d "$site_dir" ] || die "the website repository's site/ folder is not at $site_dir; set VELLUM_WEBSITE_DIR to your mica-website checkout (or VELLUM_RELEASE_SITE to its site/ folder)"
 say "Creating GitHub pre-release v$version on $repo"
 "${gh_cmd[@]}" || die "gh release create failed; the site manifest was not changed"
 mkdir -p "$(dirname "$site_manifest")"

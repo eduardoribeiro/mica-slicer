@@ -211,7 +211,7 @@ fn prusa_printer_templates_run_with_one_two_and_all_tools() {
     let run = |i: usize, c: &Case| -> Option<String> {
         let output = dir.join(format!("{i}.gcode"));
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_vellum"));
-        cmd.env("MICA_CONFIG_DIR", dir.join(format!("settings-{i}")))
+        cmd.env("VELLUM_CONFIG_DIR", dir.join(format!("settings-{i}")))
             .env("SOURCE_DATE_EPOCH", "0")
             .arg("slice");
         for _ in 0..c.tools {
@@ -283,7 +283,7 @@ fn xl_2t_two_tool_start_gcode_matches_prusaslicer() {
     write_box(&model);
     let output = dir.join("out.gcode");
     let result = Command::new(env!("CARGO_BIN_EXE_vellum"))
-        .env("MICA_CONFIG_DIR", dir.join("settings"))
+        .env("VELLUM_CONFIG_DIR", dir.join("settings"))
         .env("SOURCE_DATE_EPOCH", "0")
         .arg("slice")
         .arg(&model)

@@ -9,6 +9,7 @@ authors.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+vellum-env = { path = "../vellum-env" }
 vellum-core.workspace = true
 vellum-gcode.workspace = true
 notify = { version = "=8.2.0", default-features = false, features = ["macos_fsevent"] }

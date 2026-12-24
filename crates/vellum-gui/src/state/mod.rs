@@ -338,7 +338,7 @@ fn apply_changes(disk: &mut toml::Table, base: Option<&toml::Table>, mine: &toml
 }
 
 impl Prefs {
-    /// `~/Library/Application Support/Mica Slicer/mica.toml` (or `MICA_CONFIG_DIR`).
+    /// `~/Library/Application Support/Mica Slicer/mica.toml` (or `VELLUM_CONFIG_DIR`).
     pub fn default_path() -> PathBuf {
         vellum_profiles::user::Store::default_root()
             .parent()

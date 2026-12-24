@@ -2,7 +2,7 @@
 // Provenance: original
 //! Opt-in capture of clipper inputs for offline benchmarking (feature `capture`).
 //!
-//! With the feature enabled and `MICA_CLIPPER_DUMP=<file>` set, every boolean execution and every
+//! With the feature enabled and `VELLUM_CLIPPER_DUMP=<file>` set, every boolean execution and every
 //! offset execution appends one record to the file. Writes are serialised by a mutex; never enable
 //! this during timing runs. Little-endian format, repeated records:
 //!
@@ -26,10 +26,16 @@ thread_local! {
     static NESTED: Cell<u32> = const { Cell::new(0) };
 }
 
+/// The capture variables are `VELLUM_CLIPPER_*`; the pre-rename `MICA_CLIPPER_*` names still work. (This vendored
+/// crate cannot depend on `vellum-env`, so the fallback is written out here.)
+fn env_os(name: &str, legacy: &str) -> Option<std::ffi::OsString> {
+    std::env::var_os(name).or_else(|| std::env::var_os(legacy))
+}
+
 fn sink() -> Option<&'static Mutex<std::fs::File>> {
     static SINK: OnceLock<Option<Mutex<std::fs::File>>> = OnceLock::new();
     SINK.get_or_init(|| {
-        let path = std::env::var_os("MICA_CLIPPER_DUMP")?;
+        let path = env_os("VELLUM_CLIPPER_DUMP", "MICA_CLIPPER_DUMP")?;
         std::fs::File::create(path).ok().map(Mutex::new)
     })
     .as_ref()
@@ -70,7 +76,7 @@ fn emit(buf: Vec<u8>) {
     }
 }
 
-/// With `MICA_CLIPPER_REPEATS=<file>`, every 64th exact repeat of an earlier record (ignoring the
+/// With `VELLUM_CLIPPER_REPEATS=<file>`, every 64th exact repeat of an earlier record (ignoring the
 /// nested flag) appends the caller's backtrace to that file, to find redundant clipping.
 fn report_repeat(buf: &[u8]) {
     struct Repeats {
@@ -81,7 +87,7 @@ fn report_repeat(buf: &[u8]) {
     static REPEATS: OnceLock<Option<Mutex<Repeats>>> = OnceLock::new();
     let Some(repeats) = REPEATS
         .get_or_init(|| {
-            let path = std::env::var_os("MICA_CLIPPER_REPEATS")?;
+            let path = env_os("VELLUM_CLIPPER_REPEATS", "MICA_CLIPPER_REPEATS")?;
             let file = std::fs::File::create(path).ok()?;
             Some(Mutex::new(Repeats {
                 seen: Default::default(),

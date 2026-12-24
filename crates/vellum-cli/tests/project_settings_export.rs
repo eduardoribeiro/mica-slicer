@@ -40,7 +40,7 @@ fn u1_available() -> bool {
 
 fn run(source: &Path, output: &Path, flavour: &str, extra: &[&str]) {
     let result = Command::new(env!("CARGO_BIN_EXE_vellum"))
-        .env("MICA_ISOLATED", "1")
+        .env("VELLUM_ISOLATED", "1")
         .arg("slice")
         .arg(source)
         .args([
@@ -126,7 +126,7 @@ fn native_fixture_settings_are_verbatim_with_or_without_slicing() {
                     &[]
                 };
                 let result = Command::new(env!("CARGO_BIN_EXE_vellum"))
-                    .env("MICA_ISOLATED", "1")
+                    .env("VELLUM_ISOLATED", "1")
                     .arg("validate")
                     .arg(&gcode)
                     .args(["--vendor", "Snapmaker", "--json"])
@@ -187,9 +187,9 @@ fn ignoring_project_settings_exports_native_selected_profiles() {
 }
 
 #[test]
-#[ignore = "needs a private model: set MICA_CAT_PROJECT (or MICA_PRIVATE_MODELS), cargo test -- --ignored"]
+#[ignore = "needs a private model: set VELLUM_CAT_PROJECT (or VELLUM_PRIVATE_MODELS), cargo test -- --ignored"]
 fn private_cat_no_change_export_is_verbatim() {
-    let source = std::env::var_os("MICA_CAT_PROJECT")
+    let source = vellum_env::var_os("VELLUM_CAT_PROJECT")
         .map(PathBuf::from)
         .unwrap_or_else(|| vellum_testkit::private_file("cat.3mf"));
     assert!(source.is_file(), "{} is missing", source.display());

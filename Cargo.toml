@@ -38,7 +38,7 @@ debug = true
 
 # Development builds of the release binaries: no LTO, parallel codegen. Same G-code as
 # `release` (Rust does no fast-math), a fraction of the build time. Used by the quick merge
-# checks via `MICA_PROFILE=fast cargo xtask …`; `release` stays the shipping profile.
+# checks via `VELLUM_PROFILE=fast cargo xtask …`; `release` stays the shipping profile.
 [profile.fast]
 inherits = "release"
 lto = false

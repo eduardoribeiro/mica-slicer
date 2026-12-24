@@ -271,7 +271,7 @@ cd "$ref/oracle"
   --load-filaments 'filament1.json;filament2.json;filament3.json;filament4.json' \
   --slice 1 --arrange 0 --outputdir . \
   --export-settings resolved.json \
-  "$MICA_PRIVATE_MODELS/cat.3mf" \
+  "$VELLUM_PRIVATE_MODELS/cat.3mf" \
   > orca.log 2>&1
 ```
 
@@ -283,7 +283,7 @@ hardware print was performed.
 Validation passed: offline release CLI build, `cargo fmt --all`, workspace
 Clippy with `-D warnings`, `cargo test --offline --workspace`, and `cargo xtask provenance`
 with `CARGO_NET_OFFLINE=true`. The live U1 test reused its saved Orca reference
-(`MICA_U1_ORCA_REFERENCE`), so it did not relaunch Orca.
+(`VELLUM_U1_ORCA_REFERENCE`), so it did not relaunch Orca.
 
 ## Support layers (2026-10-16)
 

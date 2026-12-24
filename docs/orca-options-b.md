@@ -154,7 +154,7 @@ Safety and default-regression checks:
 - `cmp` passes for cube20 **and** 3DBenchy on both CORE One and XL before/after; all four outputs
   validate with zero errors.
 - `cargo test --offline --workspace` passes with the pinned Prusa profiles and a default two-wall
-  Orca cube reference supplied through `MICA_U1_ORCA_REFERENCE`, which avoids an Orca launch.
+  Orca cube reference supplied through `VELLUM_U1_ORCA_REFERENCE`, which avoids an Orca launch.
 
 
 The clean baseline was commit `ec7954f93c406c454dfc28b50f23c829ba73d697`. The matching

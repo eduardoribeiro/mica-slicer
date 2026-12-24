@@ -13,6 +13,7 @@ name = "vellum-web"
 path = "src/main.rs"
 
 [dependencies]
+vellum-env = { path = "../vellum-env" }
 vellum-core.workspace = true
 vellum-printers = { path = "../vellum-printers" }
 vellum-printhost = { path = "../vellum-printhost" }

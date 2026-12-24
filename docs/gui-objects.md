@@ -281,7 +281,7 @@ Tab, the tree's rows and folding, scope bar clicks and edits at each scope, hove
 
 ```sh
 B=./target/release/vellum-gui; M=tests/models/3DBenchy.stl; C=tests/models/cube20.stl; H=tests/models/hole_block.stl
-F="$MICA_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
+F="$VELLUM_PRIVATE_MODELS/cat.3mf"   # the optional private multi-tool test project
 $B --screenshot out/work/gui9-plates-fixed.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --plate 2
 $B --screenshot out/work/gui9-plates-fixed-top.png "$F" --printer "Snapmaker U1 (0.4 nozzle)" --view top --plates 5
 $B --screenshot out/work/gui9-context-menu.png $M --select 0 --right-click 505,520

@@ -1092,7 +1092,7 @@ mod tests {
     #[test]
     fn third_party_licenses_are_current() {
         let file = third_party_licenses_md();
-        if std::env::var_os("MICA_WRITE_CREDITS").is_some() {
+        if vellum_env::var_os("VELLUM_WRITE_CREDITS").is_some() {
             std::fs::write(THIRD_PARTY_LICENSES, &file).unwrap();
             return;
         }

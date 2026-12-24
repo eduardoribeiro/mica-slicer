@@ -36,7 +36,7 @@ cd /src
 # Keep the host's target/ untouched (a different OS and glibc).
 export CARGO_TARGET_DIR=/src/target/linux-container
 # Packaged: never fall back to the checkout's upstream/ at runtime.
-export MICA_PACKAGED=1
+export VELLUM_PACKAGED=1
 cargo build --locked --profile "$profile" -p vellum-gui --bin vellum-gui
 dir="$profile"
 [ "$profile" = dev ] && dir=debug

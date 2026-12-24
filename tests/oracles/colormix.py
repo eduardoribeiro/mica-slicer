@@ -16,8 +16,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-# The reference apps (default: out/ref in the checkout; MICA_REF_DIR overrides).
-REF_ROOT = Path(os.environ.get('MICA_REF_DIR', ROOT / 'out/ref'))
+# The reference apps (default: out/ref in the checkout; VELLUM_REF_DIR overrides).
+REF_ROOT = Path(os.environ.get('VELLUM_REF_DIR', ROOT / 'out/ref'))
 sys.path.insert(0, str(ROOT / 'tests/models'))
 import colormix
 spec = importlib.util.spec_from_file_location('multitool', ROOT / 'scripts/compare-multitool.py')
@@ -53,7 +53,7 @@ def main():
     env = os.environ.copy()
     # The CLI only reads/writes this fresh config directory, including validate launches.
     with tempfile.TemporaryDirectory(prefix='mica-colormix-config-') as config_dir:
-        env['MICA_CONFIG_DIR'] = config_dir
+        env['VELLUM_CONFIG_DIR'] = config_dir
         reference = [args.reference, '--datadir', args.datadir]
         run(reference + PROFILE + ['--save', out / 'xl.ini', '--export-3mf', '-o', out / 'base.3mf',
                                     ROOT / 'tests/models/cube20.stl'], out / 'profile.log', env)

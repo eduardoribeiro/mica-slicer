@@ -22,15 +22,15 @@ OPTIONS:
                         mica.tailnet.ts.net (or .tailnet.ts.net for all names under it).
                         IP addresses, localhost, short names (mica-box) and .local names
                         are always answered; other names are refused (DNS rebinding).
-                        Repeatable; also MICA_WEB_ALLOW_HOSTS (comma-separated).
+                        Repeatable; also VELLUM_WEB_ALLOW_HOSTS (comma-separated).
   --open-url URL        Where \"Open in Mica\" goes (the streamed Mica window); {host}
                         stands for the name the page was opened with, e.g.
-                        https://{host}:3001/. Also MICA_WEB_OPEN_URL.
+                        https://{host}:3001/. Also VELLUM_WEB_OPEN_URL.
   --allow-printing      Take G-code uploads and send / start prints from the page. Off by
                         default: the dashboard is read-only (status, cameras, library).
-                        Also MICA_WEB_ALLOW_PRINTING=1.
+                        Also VELLUM_WEB_ALLOW_PRINTING=1.
   --printers FILE       The printer list (default: printers.toml in Mica's settings
-                        folder, MICA_CONFIG_DIR when set).
+                        folder, VELLUM_CONFIG_DIR when set).
   --library DIR         The library's data folder (default: Mica's).
   -h, --help            This help.
   -V, --version         The version.
@@ -47,17 +47,17 @@ fn main() -> ExitCode {
 }
 
 fn env(name: &str) -> Option<String> {
-    std::env::var(name).ok().filter(|v| !v.trim().is_empty())
+    vellum_env::var(name).ok().filter(|v| !v.trim().is_empty())
 }
 
 fn run() -> Result<(), String> {
     let mut listen: SocketAddr = DEFAULT_LISTEN.parse().expect("valid default");
-    let mut open_url = env("MICA_WEB_OPEN_URL");
+    let mut open_url = env("VELLUM_WEB_OPEN_URL");
     let mut printers = None;
     let mut library = None;
-    let mut allow_printing = env("MICA_WEB_ALLOW_PRINTING")
+    let mut allow_printing = env("VELLUM_WEB_ALLOW_PRINTING")
         .is_some_and(|v| matches!(v.trim(), "1" | "true" | "yes" | "on"));
-    let mut allowed_hosts: Vec<String> = env("MICA_WEB_ALLOW_HOSTS")
+    let mut allowed_hosts: Vec<String> = env("VELLUM_WEB_ALLOW_HOSTS")
         .map(|v| {
             v.split([',', ' '])
                 .filter(|h| !h.is_empty())

@@ -95,7 +95,7 @@ pub fn run(root: &Path) -> ExitCode {
             "--exact",
             "credits::tests::third_party_licenses_are_current",
         ])
-        .env("MICA_WRITE_CREDITS", "1")
+        .env("VELLUM_WRITE_CREDITS", "1")
         .current_dir(root)
         .status();
     if status.is_ok_and(|s| s.success()) {

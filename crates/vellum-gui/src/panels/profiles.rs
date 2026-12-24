@@ -166,7 +166,7 @@ pub struct Profiles {
     /// Which listed print / filament presets are not made for the selected printer.
     pub incompatible: BTreeSet<(Kind, String)>,
     pub store: Store,
-    /// The OrcaSlicer `profiles` folder the Orca vendors come from (`MICA_ORCA_PROFILES`, an
+    /// The OrcaSlicer `profiles` folder the Orca vendors come from (`VELLUM_ORCA_PROFILES`, an
     /// installed OrcaSlicer, or the pinned checkout); `None` when there is none.
     pub orca_root: Option<PathBuf>,
     /// No Prusa bundle was found: it needs downloading from Prusa (`prusa_download.rs`).
@@ -209,7 +209,7 @@ impl Profiles {
         } else {
             prusa_missing = true;
         }
-        let root = std::env::var_os("MICA_ORCA_PROFILES").map(PathBuf::from);
+        let root = vellum_env::var_os("VELLUM_ORCA_PROFILES").map(PathBuf::from);
         let mut orca_root = root.clone();
         match orca::discovery::load_installed(root.as_deref(), "Snapmaker") {
             Ok((mut b, found)) => {

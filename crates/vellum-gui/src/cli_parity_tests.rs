@@ -140,7 +140,7 @@ impl Printer {
 }
 
 /// A headless editor on `printer` with its presets; `None` (a reported skip, a failure with
-/// MICA_REQUIRE_FIXTURES=1) when the pinned profiles of its vendor are not fetched.
+/// VELLUM_REQUIRE_FIXTURES=1) when the pinned profiles of its vendor are not fetched.
 fn gui(ctx: &egui::Context, printer: &Printer) -> Option<App> {
     gui_with(ctx, printer, None)
 }

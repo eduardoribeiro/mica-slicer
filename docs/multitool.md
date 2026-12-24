@@ -118,7 +118,7 @@ The Orca CLI required consistent four-slot filament defaults/colour/mapping vect
 settings; otherwise its flush-ordering code crashed. The four-tool native Orca metadata fixture was
 also sliced with arrangement disabled. Prusa's boolean CLI form is `--no-wipe-tower`; `--wipe-tower 0`
 was interpreted by this binary as an input named `0`. The private multi-tool project
-(`MICA_PRIVATE_MODELS`) was not part of this oracle; see [regions.md](regions.md) for
+(`VELLUM_PRIVATE_MODELS`) was not part of this oracle; see [regions.md](regions.md) for
 the per-object subset test and the failed Orca reference load.
 
 ## Scope and review

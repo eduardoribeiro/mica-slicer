@@ -364,16 +364,16 @@ fn a_failing_manager_comes_back_as_a_typed_error() {
 }
 
 /// Read-only: syncs a real FilaMan into an in-memory library and prints what came out. Needs
-/// `MICA_FILAMAN_URL` and `MICA_FILAMAN_KEY` in the environment; run with
+/// `VELLUM_FILAMAN_URL` and `VELLUM_FILAMAN_KEY` in the environment; run with
 /// `cargo test -p vellum-gui live_sync -- --ignored --nocapture`.
 #[test]
 #[ignore = "talks to a real FilaMan"]
 fn live_sync_into_a_library() {
     let (Ok(url), Ok(key)) = (
-        std::env::var("MICA_FILAMAN_URL"),
-        std::env::var("MICA_FILAMAN_KEY"),
+        vellum_env::var("VELLUM_FILAMAN_URL"),
+        vellum_env::var("VELLUM_FILAMAN_KEY"),
     ) else {
-        panic!("set MICA_FILAMAN_URL and MICA_FILAMAN_KEY");
+        panic!("set VELLUM_FILAMAN_URL and VELLUM_FILAMAN_KEY");
     };
     let secrets = memory();
     secrets.set("live", &key).unwrap();

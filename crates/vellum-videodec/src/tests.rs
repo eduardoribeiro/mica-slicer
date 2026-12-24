@@ -144,14 +144,14 @@ fn errors_read_as_sentences() {
     );
 }
 
-/// Run with `MICA_VIDEODEC_EXPECT_UNAVAILABLE=1` on a system without an H.264 decoder
+/// Run with `VELLUM_VIDEODEC_EXPECT_UNAVAILABLE=1` on a system without an H.264 decoder
 /// (e.g. GStreamer without gst-libav / gst-plugins-bad): the decoder must say so.
 #[test]
-#[ignore = "needs a system without an H.264 decoder: MICA_VIDEODEC_EXPECT_UNAVAILABLE=1 cargo test -- --ignored"]
+#[ignore = "needs a system without an H.264 decoder: VELLUM_VIDEODEC_EXPECT_UNAVAILABLE=1 cargo test -- --ignored"]
 fn a_missing_system_decoder_is_reported() {
     assert!(
-        std::env::var_os("MICA_VIDEODEC_EXPECT_UNAVAILABLE").is_some(),
-        "set MICA_VIDEODEC_EXPECT_UNAVAILABLE=1 on a system without an H.264 decoder"
+        vellum_env::var_os("VELLUM_VIDEODEC_EXPECT_UNAVAILABLE").is_some(),
+        "set VELLUM_VIDEODEC_EXPECT_UNAVAILABLE=1 on a system without an H.264 decoder"
     );
     let e = Decoder::new(Codec::H264, None)
         .err()

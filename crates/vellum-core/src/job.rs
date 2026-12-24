@@ -68,7 +68,7 @@ impl Boundary {
         }
     }
 }
-/// Where crash logs go. `MICA_CRASH_LOG_DIR` overrides the platform folder (test harnesses
+/// Where crash logs go. `VELLUM_CRASH_LOG_DIR` overrides the platform folder (test harnesses
 /// such as the GUI monkey test keep their logs out of the user's).
 pub fn log_directory() -> PathBuf {
     crate::user_data::crash_log_dir()

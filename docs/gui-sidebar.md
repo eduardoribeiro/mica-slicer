@@ -203,7 +203,7 @@ one plate where the project summary is not offered); legend and sliders live in 
 machines (`OrcaSlicer/user/default/machine`, `Snapmaker_Orca/user/default/machine`). Nothing
 in those installations is modified; no credentials are read.
 
-`state/mod.rs` keeps `~/Library/Application Support/Mica Slicer/mica.toml` (`MICA_CONFIG_DIR`
+`state/mod.rs` keeps `~/Library/Application Support/Mica Slicer/mica.toml` (`VELLUM_CONFIG_DIR`
 overrides the folder): window and sidebar size, selected printer/process/filaments/plate type,
 *My printers*, recent files, auto-slice, *Show all settings*, theme, open and expanded
 sections. Reads tolerate missing or broken files (defaults, with a notice); writes are atomic

@@ -265,15 +265,15 @@ fn release_sh_env(
     path.push(std::env::var_os("PATH").unwrap_or_default());
     let out = Command::new(repo_root().join("scripts/release.sh"))
         .args(args)
-        .env_remove("MICA_RELEASE_CHANGELOG")
+        .env_remove("VELLUM_RELEASE_CHANGELOG")
         .envs(env.iter().map(|(k, v)| (*k, *v)))
         .env("PATH", path)
-        .env("MICA_RELEASE_DIST", tmp.join("dist"))
-        .env("MICA_RELEASE_SITE", tmp.join("site"))
-        .env_remove("MICA_WEBSITE_DIR")
-        .env("MICA_UPDATE_PUBKEY", pk)
-        .env_remove("MICA_RELEASE_REPO")
-        .env_remove("MICA_RELEASE_ASSET_BASE")
+        .env("VELLUM_RELEASE_DIST", tmp.join("dist"))
+        .env("VELLUM_RELEASE_SITE", tmp.join("site"))
+        .env_remove("VELLUM_WEBSITE_DIR")
+        .env("VELLUM_UPDATE_PUBKEY", pk)
+        .env_remove("VELLUM_RELEASE_REPO")
+        .env_remove("VELLUM_RELEASE_ASSET_BASE")
         .env_remove("CARGO_PACKAGER_SIGN_PRIVATE_KEY")
         .env_remove("CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD")
         .output()
@@ -347,7 +347,7 @@ fn release_script_prepares_then_publishes_github_first() {
     let (out, log) = release_sh(&tmp.0, &pk, 0, &["--prebuilt", "--publish"]);
     assert!(!out.status.success());
     assert!(
-        String::from_utf8_lossy(&out.stderr).contains("MICA_WEBSITE_DIR"),
+        String::from_utf8_lossy(&out.stderr).contains("VELLUM_WEBSITE_DIR"),
         "{out:?}"
     );
     assert_eq!(log, "", "nothing may run without the website checkout");
@@ -448,7 +448,7 @@ fn release_notes_come_from_the_changelog() {
     // Without a section for the version: a release stops, a dry run uses a placeholder.
     let other = tmp.0.join("CHANGELOG.md");
     std::fs::write(&other, "# Changelog\n\n## 0.0.0-other\n\n- Something.\n").unwrap();
-    let env = [("MICA_RELEASE_CHANGELOG", other.as_path())];
+    let env = [("VELLUM_RELEASE_CHANGELOG", other.as_path())];
     let (out, log) = release_sh_env(&tmp.0, &pk, 0, &["--prebuilt"], &env);
     assert!(!out.status.success());
     assert!(

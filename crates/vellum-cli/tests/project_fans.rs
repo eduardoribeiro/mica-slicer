@@ -64,7 +64,7 @@ fn project(dir: &Path, name: &str, extra: &[(&str, &str)]) -> PathBuf {
 
 fn slice(source: &Path, output: &Path) -> String {
     let result = Command::new(env!("CARGO_BIN_EXE_vellum"))
-        .env("MICA_ISOLATED", "1")
+        .env("VELLUM_ISOLATED", "1")
         .arg("slice")
         .arg(source)
         .args([

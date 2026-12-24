@@ -103,11 +103,11 @@ mod tests {
     use std::io::{BufRead, BufReader};
     use std::process::{Command, Stdio};
 
-    /// Run as a child process by the test below: holds `MICA_TEST_HOLD` like a running Mica
+    /// Run as a child process by the test below: holds `VELLUM_TEST_HOLD` like a running Mica
     /// until its input closes.
     #[test]
     fn holder_process() {
-        let Some(path) = std::env::var_os("MICA_TEST_HOLD") else {
+        let Some(path) = vellum_env::var_os("VELLUM_TEST_HOLD") else {
             return;
         };
         hold(Path::new(&path));
@@ -136,7 +136,7 @@ mod tests {
         // Another process running from the same executable blocks installing.
         let mut child = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "instance::tests::holder_process", "--nocapture"])
-            .env("MICA_TEST_HOLD", &exe)
+            .env("VELLUM_TEST_HOLD", &exe)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()

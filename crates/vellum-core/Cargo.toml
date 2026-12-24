@@ -15,6 +15,7 @@ vellum-testkit.workspace = true
 workspace = true
 
 [dependencies]
+vellum-env = { path = "../vellum-env" }
 boostvoronoi = { path = "../boostvoronoi" }
 clipper2-rust = { path = "../clipper2", features = ["using_z"] }
 flate2 = "1.1.10"
@@ -25,5 +26,5 @@ sha2 = "0.10.9"
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 
 [features]
-# Benchmark-only: record every Clipper2 input to `MICA_CLIPPER_DUMP` (see examples/clipper_bench.rs).
+# Benchmark-only: record every Clipper2 input to `VELLUM_CLIPPER_DUMP` (see examples/clipper_bench.rs).
 clipper-capture = ["clipper2-rust/capture"]

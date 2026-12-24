@@ -78,11 +78,11 @@ impl Default for Cache {
 
 /// Run one slice job with a 64 MiB cache. A scoped pool installs the same cache on every
 /// worker, including nested parallel work, and isolates concurrently running jobs.
-/// `MICA_CLIPPER_CACHE=0` disables reuse for output/performance comparisons.
+/// `VELLUM_CLIPPER_CACHE=0` disables reuse for output/performance comparisons.
 /// Nested scopes reuse the outer job. Thread count follows Rayon's normal configuration.
 pub fn with_job<T: Send>(work: impl FnOnce() -> T + Send) -> Result<T, String> {
     if CURRENT.with(|c| c.borrow().is_some())
-        || std::env::var_os("MICA_CLIPPER_CACHE").is_some_and(|v| v == "0")
+        || vellum_env::var_os("VELLUM_CLIPPER_CACHE").is_some_and(|v| v == "0")
     {
         return Ok(work());
     }

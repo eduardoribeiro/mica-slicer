@@ -98,7 +98,7 @@ fn xl_multi_tool_temperature_lines_match_prusaslicer() {
     for (name, printer, models, extra) in cases {
         let output = dir.join(format!("{name}.gcode"));
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_vellum"));
-        cmd.env("MICA_CONFIG_DIR", dir.join(format!("settings-{name}")))
+        cmd.env("VELLUM_CONFIG_DIR", dir.join(format!("settings-{name}")))
             .env("SOURCE_DATE_EPOCH", "0")
             .arg("slice")
             .args(&models)

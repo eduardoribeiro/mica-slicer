@@ -101,7 +101,7 @@ pub struct PrintJob { name, printer: Option<PrinterRef>, slicer: "Mica Slicer <v
   on startup without a configured provider. Nothing is sent to FilaMan except: a spool list request, a slot request, and
   the job record. The job name comes from the output name; Mica sends no path, no model data, no settings.
 - **Secrets:** the API key goes through `SecretStore` (never in a TOML file or the project). CLI: from an environment
-  variable (`MICA_FILAMAN_KEY`) as `printers.toml` already allows for printers.
+  variable (`VELLUM_FILAMAN_KEY`) as `printers.toml` already allows for printers.
 - **Config:** a new `inventory.toml` next to `printers.toml`: provider kind, base URL, secret reference, default
   printer link. Parsed and validated like `printers.toml` (HTTPS recommended; plain HTTP allowed on a local network with a
   visible note).

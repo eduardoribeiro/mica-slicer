@@ -20,7 +20,7 @@ env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
   # Every test that needs fetched data fails instead of skipping (vellum-testkit).
-  MICA_REQUIRE_FIXTURES: "1"
+  VELLUM_REQUIRE_FIXTURES: "1"
 
 jobs:
   provenance:
@@ -42,9 +42,9 @@ jobs:
     timeout-minutes: 90
     env:
       # The xtasks (corpus) build and run the same profile as the tests.
-      MICA_PROFILE: fast
+      VELLUM_PROFILE: fast
       # Shared runners are slower than the developer Mac the 60 s quick budget is set for.
-      MICA_CORPUS_QUICK_BUDGET: "300"
+      VELLUM_CORPUS_QUICK_BUDGET: "300"
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -100,7 +100,7 @@ jobs:
         continue-on-error: true
         shell: bash
         env:
-          MICA_GPU_TESTS: "1"
+          VELLUM_GPU_TESTS: "1"
           RUST_BACKTRACE: "1"
         run: |
           status=0
