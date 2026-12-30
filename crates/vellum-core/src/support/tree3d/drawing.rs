@@ -3,7 +3,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/Support/OrganicSupport.cpp :: organic_draw_branches
 // Source: prusaslicer@b028299c77 src/libslic3r/Support/TreeSupport.cpp :: finalize_interface_and_support_areas, generate_support_areas
 // Source: orca@8500fcdcca src/libslic3r/Support/TreeSupport3D.cpp :: organic_draw_branches, recover_pending_branch_roofs
-// Changes: Owned layer-indexed area storage replaces SupportGeneratorLayer pointers; branches drawn in parallel and combined per tree in order; existing Mica mesh slicer and Clipper2 geometry; branch meshes in object coordinates, as upstream, then moved back to the bed.
+// Changes: Owned layer-indexed area storage replaces SupportGeneratorLayer pointers; branches drawn in parallel and combined per tree in order; existing Vellum mesh slicer and Clipper2 geometry; branch meshes in object coordinates, as upstream, then moved back to the bed.
 // Changes: Safety-offset clip areas are grown once per layer on first use; the per-tree unions run in parallel and are appended in tree order.
 // Copyright (c) Prusa Research 2023 Vojtěch Bubník
 // Tree supports by Thomas Rahm, loosely based on CuraEngine tree supports.

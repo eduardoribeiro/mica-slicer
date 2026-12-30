@@ -3,7 +3,7 @@
 
 //! How preset names read on screen. Orca and PrusaSlicer tag their presets with the printers
 //! they are made for (`Generic PLA @System`, `Snapmaker PLA @U1`, `0.20mm SPEED @COREONE
-//! HF0.4`); Mica shows the name without that tag (`Generic PLA`) and keeps the full name in
+//! HF0.4`); Vellum shows the name without that tag (`Generic PLA`) and keeps the full name in
 //! the tooltip. The full name stays the preset's identity everywhere else: keys, settings,
 //! projects, G-code and the command line never see these labels.
 //!

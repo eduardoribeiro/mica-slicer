@@ -15,17 +15,17 @@ identity, `ToolAssignments` and a resolved profile `Config`. Tools in the Rust A
 
 ```sh
 # All printable 3MF objects/instances, with object/volume tool metadata.
-mica slice project.3mf --vendor Snapmaker --filament 'Snapmaker PLA @U1' \
+vellum slice project.3mf --vendor Snapmaker --filament 'Snapmaker PLA @U1' \
   --bed 'High Temp Plate' --set wipe_tower=0 -o /tmp/job.gcode
 
 # Independent STL objects. Multiple STLs are placed in a row with 10 mm spacing,
 # then the whole row is centred on the bed (or --center).
-mica slice tests/models/cube20.stl tests/models/cube20.stl \
+vellum slice tests/models/cube20.stl tests/models/cube20.stl \
   --vendor Snapmaker --filament 'Snapmaker PLA @U1' --bed 'High Temp Plate' \
   --object-extruder 1=2 --object-extruder 2=4 --set wipe_tower=0 -o /tmp/two.gcode
 
 # Tool 5 as the default for an XL object. Use matching XL printer/print/filament presets.
-mica slice tests/models/cube20.stl --extruder 5 \
+vellum slice tests/models/cube20.stl --extruder 5 \
   --printer 'Original Prusa XL - 5T Input Shaper 0.4 nozzle' \
   --print '0.20mm SPEED @XLIS 0.4' --filament 'Prusament PLA @XLIS' \
   --set wipe_tower=0 -o /tmp/xl.gcode
@@ -99,17 +99,17 @@ sequences, T commands, temperatures and model filament by role. It accepts relat
 | --- | --- | --- |
 | Three 20 mm cubes, tools 1/2/5 | PrusaSlicer 2.9.6, XL 5T Input Shaper 0.4, 0.20mm SPEED @XLIS 0.4, Prusament PLA @XLIS; tower off | All 100 layer tool sequences identical; 207 T commands in both, including the same seven startup selections; only tools 1/2/5 primed |
 | Four 20 mm cubes, tools 1–4 | OrcaSlicer 2.4.1, U1 0.4, 0.20 Standard, Snapmaker PLA @U1, High Temp Plate; tower off | All 100 layer tool sequences identical; 303 T commands in both; 220°C tool waits and 70°C standby |
-| Reprocess the XL oracle through Mica's timing/preheat pass | Same G-code geometry, full oracle config footer | All 465 M104.1 commands have identical tool, motion insertion boundary, P and Q. Fourteen first-layer preheats use 230°C instead of the oracle's stale 225°C; later temperatures match |
+| Reprocess the XL oracle through Vellum's timing/preheat pass | Same G-code geometry, full oracle config footer | All 465 M104.1 commands have identical tool, motion insertion boundary, P and Q. Fourteen first-layer preheats use 230°C instead of the oracle's stale 225°C; later temperatures match |
 | CORE One cube20 and 3DBenchy | The build before this change | Both complete text outputs byte-identical |
 
-For each XL tool, Mica versus oracle model filament (mm): perimeter 253.701 / 253.701,
+For each XL tool, Vellum versus oracle model filament (mm): perimeter 253.701 / 253.701,
 external perimeter 264.749 / 264.750, sparse infill 491.173 / 490.646, top 28.178 / 28.178.
 Solid + bridge infill is 196.196 / 210.713; the difference belongs to the existing bridge pipeline.
 Each U1 tool likewise receives equal geometry; its model filament is about 1150.69 / 1226.55 mm,
-reflecting the existing Mica/Orca wall, solid, bridge and infill differences.
+reflecting the existing Vellum/Orca wall, solid, bridge and infill differences.
 
 Generated-job timing is approximately XL 45m14s / oracle 44m27s and U1 52m42s / oracle 53m56s.
-Preheat positions on Mica-generated geometry therefore differ from the oracle. Reprocessing the
+Preheat positions on Vellum-generated geometry therefore differ from the oracle. Reprocessing the
 U1 oracle estimates 3228.73 s; its own footer says 3236 s. U1 preheat placement is not byte-identical
 (182 versus 186 commands on that reference stream); short lookback intervals are sensitive to the
 remaining Orca/Prusa motion-planner differences. This is not a claim of exact Orca timing parity.

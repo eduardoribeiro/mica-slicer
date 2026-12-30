@@ -138,7 +138,7 @@ fn move_object(a: &mut App, dx: f32) {
 
 /// A plate's own settings (U1: bed type, spiral vase, any other setting) apply to that plate
 /// only, are edited like overrides, and survive an Orca save (in Orca's own plate keys, which
-/// OrcaSlicer reads natively) and a Prusa save (Mica's marker).
+/// OrcaSlicer reads natively) and a Prusa save (Vellum's marker).
 #[test]
 fn plate_settings_apply_to_their_plate_and_round_trip() {
     let ctx = egui::Context::default();
@@ -410,7 +410,7 @@ fn undo_restores_cached_slices() {
     assert!(a.slice_cache.spare_bytes() <= crate::slice_cache::MAX_SPARE_BYTES);
 }
 
-/// Settings the editor hides because Mica does not implement them (`settings::unimplemented`)
+/// Settings the editor hides because Vellum does not implement them (`settings::unimplemented`)
 /// are still project state: a value set in a project is said (a guard rail), saved and read
 /// back unchanged in both flavours.
 #[test]
@@ -438,7 +438,7 @@ fn hidden_unimplemented_settings_round_trip() {
     let guard = a
         .guards
         .iter()
-        .find(|g| g.message.starts_with("Not supported by Mica"))
+        .find(|g| g.message.starts_with("Not supported by Vellum"))
         .expect("the unsupported values are reported");
     assert!(guard.message.contains("Even-odd"), "{}", guard.message);
     for flavour in [Flavour::Prusa, Flavour::Orca] {

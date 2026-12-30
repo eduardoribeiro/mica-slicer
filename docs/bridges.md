@@ -26,7 +26,7 @@ All sources are pinned to `prusaslicer@b028299c77`; per-file attribution is in `
   shortest-span tie breaking, trapezoid coverage, unsupported edges, and the active floating-edge
   direction rule. The active surface path in 2.9.6 uses floating edges, not the legacy search.
   Fully surrounded bridges use polygon area moments to find their short axis.
-- `LayerRegion.cpp`: reuse Mica's existing wave expansion and bridge anchor grouping; retain each
+- `LayerRegion.cpp`: reuse Vellum's existing wave expansion and bridge anchor grouping; retain each
   merged surface's direction. An explicit angle override is respected.
 - `PrintObject::bridge_over_infill`: candidate filtering, depth checks, sparse path anchors, weighted
   direction selection, scanline extension/reconstruction, neighbouring-angle reuse, trimming and
@@ -38,7 +38,7 @@ All sources are pinned to `prusaslicer@b028299c77`; per-file attribution is in `
   A circular cross-section is represented by `Flow` with equal width/height; bridge pattern spacing
   is stored separately. No global change to ordinary `Flow` semantics.
 - `FillEnsuring.cpp`: narrow internal solids are filled with the existing Arachne engine. Broad
-  regions retain Mica's rectilinear filler. The upstream vibrating-line graph filter and gap-path
+  regions retain Vellum's rectilinear filler. The upstream vibrating-line graph filter and gap-path
   reconnection are omitted. This restores the narrow solids around internal bridges that a fixed-width
   rectilinear fill otherwise loses. `separate_infill_above_bridges` remains unported.
 - Support exclusion uses sampled spans whose **both endpoints** are anchored, respecting the angle
@@ -72,7 +72,7 @@ out/ref/PrusaSlicer-2.9.6.app/Contents/MacOS/PrusaSlicer \
   --material-profile 'Prusament PLA @COREONE HF0.4' \
   --center 125,110 --perimeter-generator arachne --no-binary-gcode \
   --export-gcode -o /tmp/mica-bridge-oracle/reference.gcode tests/models/3DBenchy.stl
-./target/release/mica slice tests/models/3DBenchy.stl \
+./target/release/vellum slice tests/models/3DBenchy.stl \
   --bundle upstream/prusa-profiles/PrusaResearch/2.5.12.ini \
   --perimeter-generator arachne -o /tmp/mica-bridge-oracle/mica.gcode \
   --preview /tmp/mica-bridge-oracle/preview --layers 2,39,184,196
@@ -82,10 +82,10 @@ python3 scripts/compare-gcode.py /tmp/mica-bridge-oracle/reference.gcode \
 
 Prusa 2.9.6 labels **both** bridge kinds `Bridge infill`. The comparison script's optional
 `--split-bridges` classifies its thicker paths as internal bridges; it requires thin external bridges
-and unit flow ratio, as in this oracle. Mica's explicit internal role is preserved. Without the flag,
+and unit flow ratio, as in this oracle. Vellum's explicit internal role is preserved. Without the flag,
 the script still reports literal role names.
 
-Measured 2026-10-16, filament mm, Prusa → Mica (percent difference):
+Measured 2026-10-16, filament mm, Prusa → Vellum (percent difference):
 
 | Model / walls | External bridge | Internal bridge | Solid infill |
 |---|---:|---:|---:|

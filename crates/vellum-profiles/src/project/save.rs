@@ -23,7 +23,7 @@ pub struct SaveSettings<'a> {
 impl SaveSettings<'_> {
     /// `selected_orca` composes selected native presets only when source text cannot be used.
     /// It returns any user-profile edits separately, so they are listed as project changes.
-    /// The slicing rules are recorded too: in Mica's sidecar for an Orca project, and in a
+    /// The slicing rules are recorded too: in Vellum's sidecar for an Orca project, and in a
     /// Prusa project when they are not PrusaSlicer's (a Prusa project's default).
     pub fn write(
         &self,
@@ -71,7 +71,7 @@ impl SaveSettings<'_> {
                     )?;
                 } else {
                     // An edited merged setting writes both spellings: PrusaSlicer reads the
-                    // counterpart, Mica the Orca key.
+                    // counterpart, Vellum the Orca key.
                     let patch: Settings = self
                         .edits
                         .process
@@ -309,7 +309,7 @@ fn apply_orca_edits(
     Ok(())
 }
 
-/// Compose selected native Orca presets without round-tripping them through Mica's schema.
+/// Compose selected native Orca presets without round-tripping them through Vellum's schema.
 pub fn selected_orca(
     bundle: &crate::orca::Bundle,
     printer: &str,

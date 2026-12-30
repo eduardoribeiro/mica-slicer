@@ -993,8 +993,8 @@ impl App {
                     // Hidden unless turned on by hand in mica.toml: no switch to offer.
                     return Notification::new(
                         Level::Warning,
-                        "This project uses Brick layers, which are off in this Mica".to_string(),
-                        "This project uses Brick layers, which are off in this Mica. Mica slices \
+                        "This project uses Brick layers, which are off in this Vellum".to_string(),
+                        "This project uses Brick layers, which are off in this Vellum. Vellum slices \
                          it without them and keeps them in the project when you save."
                             .to_string(),
                     )
@@ -1008,7 +1008,7 @@ impl App {
                     ),
                     format!(
                         "This project uses {}, which is turned off in Settings › Features. \
-                         Mica slices it without {} and keeps it in the project when you save.",
+                         Vellum slices it without {} and keeps it in the project when you save.",
                         f.title(),
                         f.title()
                     ),

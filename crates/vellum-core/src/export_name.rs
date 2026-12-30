@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! File names for exported G-code, shared by the GUI (Export, Export all plates, Send to
-//! printer) and `mica slice --each-plate`, so both name a plate's file the same way: the first
+//! printer) and `vellum slice --each-plate`, so both name a plate's file the same way: the first
 //! object's name, and with several plates `_` and the plate's name (`cube20_plate_2`,
 //! `benchy_gift___tom`).
 

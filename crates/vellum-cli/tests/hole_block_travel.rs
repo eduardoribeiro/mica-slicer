@@ -6,7 +6,7 @@
 //! measured the same way on the unmodified reference app's output: CORE One 2398.6 mm, XL
 //! 2571.9 mm. Before PrusaSlicer's Clipper 6.4 gap closing was ported for slicing, a unit of
 //! geometry noise around the hole flipped the grid infill's corner connections on 24 of 50 layers
-//! and Mica travelled 10.4 % / 10.8 % more (now about 2.6 %).
+//! and Vellum travelled 10.4 % / 10.8 % more (now about 2.6 %).
 
 use std::path::PathBuf;
 

@@ -1,6 +1,6 @@
 [package]
 name = "vellum-gui"
-description = "Mica Slicer native desktop GUI"
+description = "Vellum native desktop GUI"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -38,7 +38,7 @@ rfd = "0.17.2"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0.154"
 toml = "0.9"
-# Mica MCP live mode (`mcp_live.rs`): the window runs the same tools as `mica mcp` on its own
+# Vellum MCP live mode (`mcp_live.rs`): the window runs the same tools as `vellum mcp` on its own
 # project, over the CLI's protocol and scene code. (The CLI/GUI byte-identity invariant,
 # `cli_parity_tests`, runs the CLI's code path too.)
 vellum-cli = { path = "../vellum-cli" }
@@ -72,7 +72,7 @@ workspace = true
 # runs it from this folder: the paths below are relative to it. The version is the
 # workspace's.
 [package.metadata.packager]
-product-name = "Mica Slicer"
+product-name = "Vellum"
 # Changing the identifier after the first tester build breaks updates (macOS sees another
 # app), Keychain items and file associations: decide before shipping.
 identifier = "com.micaslicer.app"
@@ -80,7 +80,7 @@ publisher = "Rene Steenfeldt"
 homepage = "https://micaslicer.com"
 copyright = "Copyright © 2026 Rene Steenfeldt"
 category = "GraphicsAndDesign"
-description = "Mica Slicer, a slicer for 3D printers"
+description = "Vellum, a slicer for 3D printers"
 license-file = "../../LICENSE"
 icons = ["assets/icon/mica.icns", "assets/icon/mica.ico", "assets/icon/mica-512.png"]
 binaries = [{ path = "vellum-gui", main = true }]
@@ -111,7 +111,7 @@ entitlements = "packaging/macos/entitlements.plist"
 [package.metadata.packager.nsis]
 # Per-user install (no administrator prompt), so updates install without one too.
 installer-mode = "currentUser"
-# Mica's icon on the installer and the uninstaller (the shortcuts take the exe's own icon,
+# Vellum's icon on the installer and the uninstaller (the shortcuts take the exe's own icon,
 # embedded by build.rs) and a dark sidebar on the welcome and finish pages.
 installer-icon = "assets/icon/mica.ico"
 sidebar-image = "packaging/windows/installer-sidebar.bmp"

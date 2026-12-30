@@ -9,7 +9,7 @@
 // Changes: can_merge_support_regions from the object's extruders (upstream's zero-based/one-based comparison kept);
 // Changes: PrusaSlicer's bottom base interface layers follow the soluble (zero top gap) interface; base interfaces are
 // Changes: their own region kind, filled with the interface pattern in the base material.
-// Changes: Shared settings switch and SupportLayer adapter; compact intermediate slabs retain precomputed organic roofs; reuse Mica raft/toolpath backend; per-layer overhangs and bed clipping in parallel.
+// Changes: Shared settings switch and SupportLayer adapter; compact intermediate slabs retain precomputed organic roofs; reuse Vellum raft/toolpath backend; per-layer overhangs and bed clipping in parallel.
 // Changes: Supports are clipped to the bed under PrusaSlicer's rules as well (upstream PrusaSlicer leaves branches past the bed edge).
 // Copyright (c) Prusa Research 2016 - 2023 Pavel Mikuš, Vojtěch Bubník, Lukáš Matěna, Tomáš Mészáros
 // Tree supports by Thomas Rahm, loosely based on CuraEngine tree supports.
@@ -540,12 +540,12 @@ pub(crate) fn generate(
     let timer = crate::timing::Span::new(crate::timing::Stage::SupportFinalize);
     let mut layers = finalize_interface_and_support_areas(draw, &c, &slicing, &infill, resolved);
     drop(timer);
-    // Raft geometry and flange expansion remain in Mica's existing common backend.
+    // Raft geometry and flange expansion remain in Vellum's existing common backend.
     if p.config.raft_layers > 0 {
         layers.retain(|l| l.print_z > p.raft_top_z + 1e-6);
     }
     common::generate_raft_base(input, &mut layers, p);
-    // Orca clips every generated layer after raft/interface assembly (#4769). Mica clips
+    // Orca clips every generated layer after raft/interface assembly (#4769). Vellum clips
     // under PrusaSlicer's rules too: PrusaSlicer's tree supports ignore the bed border, so a
     // branch drifting past the edge would make the whole slice fail the printable-volume check.
     if !resolved.bed_area.is_empty() {

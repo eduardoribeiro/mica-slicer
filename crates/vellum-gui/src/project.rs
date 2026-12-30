@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
-// Source (original): Mica GUI project-settings card model.
+// Source (original): Vellum GUI project-settings card model.
 // Changes: The project's own values are a layer under the edits; differences to today's presets are listed.
 
 //! A 3MF project's own printer/process/filament settings: matching its preset names to
-//! Mica's bundles, deciding whether to apply them without asking, and the state of the
+//! Vellum's bundles, deciding whether to apply them without asking, and the state of the
 //! "This project has its own settings" card. The project's filament colours apply either
 //! way (`colour_overlay`); the rest is applied by `App::use_project_settings`: the project
 //! slices with its own saved values (`Overlays::project`), which are not edits.
@@ -41,7 +41,7 @@ pub struct Selection {
     pub overlays: Overlays,
 }
 
-/// The card's model: the project's settings and how they map onto Mica's presets.
+/// The card's model: the project's settings and how they map onto Vellum's presets.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Prompt {
     pub settings: ProjectSettings,

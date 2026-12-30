@@ -64,7 +64,7 @@ fn is_approx(a: f64, b: f64) -> bool {
 }
 
 impl SlicingParams {
-    /// Parameters for an object `height` mm tall printed with `config` (Mica's PrusaSlicer
+    /// Parameters for an object `height` mm tall printed with `config` (Vellum's PrusaSlicer
     /// option names; `mica_slicing_rules` picks PrusaSlicer or Orca semantics).
     /// `extruders` are the zero-based tools printing the object's model parts.
     pub fn from_config(c: &Config, extruders: &[usize], height: f64) -> Self {

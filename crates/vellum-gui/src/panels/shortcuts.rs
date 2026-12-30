@@ -4,7 +4,7 @@
 // Source: orca@8500fcdcca src/slic3r/GUI/KBShortcutsDialog.cpp :: KBShortcutsDialog::create_page
 // Changes: Same idea (the shortcuts in titled groups, key on the left, what it does on the
 // right, opened with ?) as one searchable window in two columns instead of tabbed pages; the
-// rows come from Mica's own key table (`keymap.rs`), so the list is always what Mica does;
+// rows come from Vellum's own key table (`keymap.rs`), so the list is always what Vellum does;
 // written from scratch for egui.
 
 //! The "Keyboard shortcuts" window (`?`, or Help › Keyboard shortcuts): every shortcut of

@@ -51,7 +51,7 @@ pub fn is_filament_key(key: &str, dialect: Option<orca::Dialect>) -> bool {
     ) || key == "filament_settings_id"
 }
 
-/// Orca filament options Mica keeps as text (`nozzle_temperature_range_low`, …): numeric
+/// Orca filament options Vellum keeps as text (`nozzle_temperature_range_low`, …): numeric
 /// lists, one entry per filament.
 fn is_filament_list(key: &str, dialect: Option<orca::Dialect>) -> bool {
     dialect.is_some_and(|d| {

@@ -34,7 +34,7 @@ Example (CORE One defaults):
 ```sh
 python3 tests/models/support_organic.py /tmp
 cargo build --offline --profile fast -p vellum-cli
-target/fast/mica slice /tmp/support_figurine.stl -o /tmp/tree3d.gcode \
+target/fast/vellum slice /tmp/support_figurine.stl -o /tmp/tree3d.gcode \
   --set support_material=1 --set support_material_auto=1 \
   --set support_material_style=organic --set mica_tree_support_engine=tree3d
 ```
@@ -98,9 +98,9 @@ by the existing hollow-path generator; its code is unchanged.
   order can differ from upstream AABB traversal.
   Lazy volume jobs replace eager precalculation; all cache variants remain available.
 - Booleans/offsets and `polygons_simplify` use the established tree3d Clipper2
-  substitutions. Branch slice Positive union uses Mica's existing Clipper 6.4
+  substitutions. Branch slice Positive union uses Vellum's existing Clipper 6.4
   wrapper. Exact vertex parity is not asserted across these geometry boundaries.
-- Mica's existing facet/edge-connectivity slicer handles branch meshes. It retains
+- Vellum's existing facet/edge-connectivity slicer handles branch meshes. It retains
   its existing open-chain recovery in place of upstream's multi-stage repair.
   Branch meshes have float vertices; normals and vector arithmetic use Rust doubles
   between float storage points. Zero-length shifts are stationary, and tiny caps
@@ -136,7 +136,7 @@ matched the expected SHA-256 prefixes, and validated with 0 errors.
 The CORE One Benchy baseline is `98eba153`; the older `728711a7` recorded in
 the pathing document is stale for this checkout.
 
-All smoke slices completed and `mica validate --json` reported **0 errors**.
+All smoke slices completed and `vellum validate --json` reported **0 errors**.
 The U1 figurine is the corpus `organic_figure/u1` case. Both engines used the
 manifest profiles, plus `support_material=1`, `support_material_auto=1`,
 `support_material_style=organic` and their respective `mica_tree_support_engine`.

@@ -3,11 +3,11 @@
 // Source: orca@8500fcdcca src/libslic3r/Preset.cpp :: Preset::set_visible_from_appconfig
 // Source: orca@8500fcdcca src/libslic3r/AppConfig.cpp :: AppConfig::load, AppConfig::save
 // Source: prusaslicer@b028299c77 src/libslic3r/Preset.cpp :: Preset::set_visible_from_appconfig
-// Changes: Read-only: the other slicers' visible-filament lists only seed Mica's own list per
+// Changes: Read-only: the other slicers' visible-filament lists only seed Vellum's own list per
 // Changes: printer (mica.toml); a list naming no filament counts as nothing to seed.
 
 //! Which filaments the user chose to see in OrcaSlicer, Snapmaker Orca and PrusaSlicer, so
-//! Mica's filament picker can start from the same list. Both slicers keep one list for all
+//! Vellum's filament picker can start from the same list. Both slicers keep one list for all
 //! printers in their app settings: OrcaSlicer's `<app>.conf` (JSON, `"filaments": [names]`),
 //! PrusaSlicer's `PrusaSlicer.ini` (`[filaments]`, `name = 1`). Only system filaments are
 //! subject to it; a filament renamed since counts under its old names too. Nothing here

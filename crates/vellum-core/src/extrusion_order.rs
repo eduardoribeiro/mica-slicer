@@ -2,10 +2,10 @@
 // Provenance: ported
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/ExtrusionOrder.cpp :: extract_infill_extrusions, sort_fill_extrusions
 // Source: prusaslicer@b028299c77 src/libslic3r/Fill/Fill.cpp :: SurfaceFillParams::operator<, Layer::make_fills
-// Changes: Works on one island's fill collections (Mica keeps one region per island here), described by
+// Changes: Works on one island's fill collections (Vellum keeps one region per island here), described by
 // Changes: [`FillCollection`] instead of ExtrusionEntityCollection pointers; the collections arrive in
 // Changes: the order of their `group_fills` sort keys, approximated by [`FillRank`] (bridge angle,
-// Changes: pattern, spacing, density) because Mica does not merge equal surface parameters.
+// Changes: pattern, spacing, density) because Vellum does not merge equal surface parameters.
 // Source: orca@8500fcdcca src/libslic3r/GCode.cpp :: GCode::extrude_infill, GCode::ObjectByExtruder::Island::Region::append
 // Changes: Orca chains one collection per filled ExPolygon (bridges included) of the island in one set.
 

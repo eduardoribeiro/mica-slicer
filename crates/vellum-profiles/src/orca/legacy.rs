@@ -6,7 +6,7 @@
 // Changes: extras. No forward-compatibility default substitution of invalid values.
 // Changes: "zig-zag" patterns become rectilinear, a negative ironing_angle 0, wall_direction
 // Changes: "auto" ccw, and old percentage speeds / XY distances are dropped, as handle_legacy does.
-// Changes: BambuStudio's top_one_wall_type turns only_one_wall_top on; PrusaSlicer values older Mica
+// Changes: BambuStudio's top_one_wall_type turns only_one_wall_top on; PrusaSlicer values older Vellum
 // Changes: wrote for enable_arc_fitting, ensure_vertical_shell_thickness and only_one_wall_top read as meant.
 
 use super::{Dialect, RawConfig, schema};
@@ -101,8 +101,8 @@ pub(super) fn parsed(raw: &RawConfig, dialect: Dialect) -> RawConfig {
         ("ensure_vertical_shell_thickness", "1", "ensure_all"),
         ("ensure_vertical_shell_thickness", "0", "ensure_moderate"),
         ("curr_bed_type", "SuperTack Plate", "Supertack Plate"),
-        // Mica before 2026-10 wrote PrusaSlicer's vocabulary for these (OrcaSlicer would
-        // substitute its default or "off"); they read as what Mica meant.
+        // Vellum before 2026-10 wrote PrusaSlicer's vocabulary for these (OrcaSlicer would
+        // substitute its default or "off"); they read as what Vellum meant.
         ("enable_arc_fitting", "emit_center", "1"),
         ("enable_arc_fitting", "disabled", "0"),
         ("ensure_vertical_shell_thickness", "enabled", "ensure_all"),

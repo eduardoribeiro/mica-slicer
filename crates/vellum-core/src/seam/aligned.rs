@@ -3,7 +3,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/SeamAligned.cpp :: VisibilityCalculator, get_seam_candidate, get_shell_seam, get_object_seams
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/SeamShells.cpp :: create_shells
 // Changes: Parallel candidate chains with ordered score/start reduction; retain only worker-local winners and preserve polygon-order tie-breaking.
-// Changes: No KD tree; mesh sample visibility is interpolated at projected choices. Orca profiles keep Mica's earlier same-hole shell matching.
+// Changes: No KD tree; mesh sample visibility is interpolated at projected choices. Orca profiles keep Vellum's earlier same-hole shell matching.
 
 use super::choice;
 use super::geometry::{self, Choice};

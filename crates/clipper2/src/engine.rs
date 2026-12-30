@@ -399,10 +399,10 @@ pub struct ClipperBase {
     // Active edge list head
     pub actives: Option<usize>, // index into active_arena
     pub sel: Option<usize>,     // index into active_arena
-    /// Mica: the scanline for which every active edge's `curr_x` is `top_x(edge, y)` (set by
+    /// Vellum: the scanline for which every active edge's `curr_x` is `top_x(edge, y)` (set by
     /// an intersection pass that found nothing to swap, taken by `do_top_of_scanbeam`).
     curr_x_at: Option<i64>,
-    /// Mica: the next local minimum whose y-value `pop_scanline` has not returned yet.
+    /// Vellum: the next local minimum whose y-value `pop_scanline` has not returned yet.
     minima_scan: usize,
 
     // Scanline priority queue (min-heap using Reverse)
@@ -515,7 +515,7 @@ impl ClipperBase {
     /// Direct port from clipper.engine.cpp PopScanline
     #[inline]
     pub fn pop_scanline(&mut self) -> Option<i64> {
-        // Mica: the largest of the next local minimum (see `reset`) and the heap's top.
+        // Vellum: the largest of the next local minimum (see `reset`) and the heap's top.
         let minima_y = |c: &Self| {
             c.minima_list
                 .get(c.minima_scan)
@@ -597,7 +597,7 @@ impl ClipperBase {
 
         // Build vertices, removing consecutive duplicates as `strip_duplicates_path` does (the
         // first point of each run of equal points is kept; a closed path also drops trailing
-        // points equal to its first). Mica: written straight into the arena, without cloning the
+        // points equal to its first). Vellum: written straight into the arena, without cloning the
         // path first.
         let first_vert_idx = self.vertex_arena.len();
         self.vertex_arena.reserve(cnt);
@@ -1112,11 +1112,11 @@ impl ClipperBase {
     /// Direct port from clipper.engine.cpp Reset (line 786)
     pub fn reset(&mut self) {
         self.sort_minima_list();
-        // Mica: every local minimum creates at most two actives, and the output has roughly as
+        // Vellum: every local minimum creates at most two actives, and the output has roughly as
         // many points as the input; reserving avoids repeated growth (capacity only).
         self.active_arena.reserve(2 * self.minima_list.len());
         self.outpt_arena.reserve(self.vertex_arena.len());
-        // Mica: the local minima y-values are scanlines too. Instead of pushing them all into
+        // Vellum: the local minima y-values are scanlines too. Instead of pushing them all into
         // the heap, `pop_scanline` merges the sorted minima list (descending y) with the heap,
         // which then only holds the edge tops pushed during the sweep: the same values in the
         // same order, without a heap operation per minimum.
@@ -1726,7 +1726,7 @@ impl ClipperBase {
 
     /// Copy AEL to SEL and update curr_x for top_y
     /// Direct port from clipper.engine.cpp AdjustCurrXAndCopyToSEL (line 2113)
-    /// Mica: returns whether the new positions are in AEL order (never decreasing), in which
+    /// Vellum: returns whether the new positions are in AEL order (never decreasing), in which
     /// case the merge sort of `build_intersect_list` would find no intersection.
     fn adjust_curr_x_and_copy_to_sel(&mut self, top_y: i64) -> bool {
         let mut e_opt = self.actives;
@@ -2650,7 +2650,7 @@ impl ClipperBase {
         }
 
         if self.adjust_curr_x_and_copy_to_sel(top_y) {
-            // Mica: the merge sort below swaps only strictly smaller right edges, so an
+            // Vellum: the merge sort below swaps only strictly smaller right edges, so an
             // ordered AEL yields no intersections (the SEL links are not read again before
             // `do_top_of_scanbeam` resets them).
             self.curr_x_at = Some(top_y);
@@ -2776,7 +2776,7 @@ impl ClipperBase {
     /// Direct port from clipper.engine.cpp DoTopOfScanbeam (line 2708)
     fn do_top_of_scanbeam(&mut self, y: i64) {
         self.sel = None;
-        // Mica: without intersections in this scanbeam every edge still has the position
+        // Vellum: without intersections in this scanbeam every edge still has the position
         // `build_intersect_list` computed for `y`, the value recomputed below.
         let current = self.curr_x_at.take() == Some(y);
         let mut e_opt = self.actives;
@@ -3499,7 +3499,7 @@ impl ClipperBase {
             self.outrec_list[outrec_idx].owner = self.outrec_list[owner].owner;
         }
 
-        // Mica: moved, not cloned; an outrec's path is not read again once it has a polypath.
+        // Vellum: moved, not cloned; an outrec's path is not read again once it has a polypath.
         let path = std::mem::take(&mut self.outrec_list[outrec_idx].path);
         if let Some(owner) = self.outrec_list[outrec_idx].owner {
             if self.outrec_list[owner].polypath.is_none() {

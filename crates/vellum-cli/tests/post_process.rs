@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Post-processing scripts through `mica slice`: a profile's scripts edit the written G-code
+//! Post-processing scripts through `vellum slice`: a profile's scripts edit the written G-code
 //! (and may rename it), a failing script leaves no G-code behind, and scripts a 3MF project
 //! carries wait for `--allow-project-scripts`. The script is this test binary itself: `fixture`
 //! does nothing in a normal run and acts as a script when a `mode=<kind>,<arg>` argument is
@@ -62,7 +62,7 @@ fn dir(tag: &str) -> PathBuf {
     dir
 }
 
-/// `mica slice` with the default printer; `None` when the profiles are not on this machine.
+/// `vellum slice` with the default printer; `None` when the profiles are not on this machine.
 fn slice(args: &[&str]) -> Option<Result<(), String>> {
     let all: Vec<String> = std::iter::once("slice")
         .chain(args.iter().copied())

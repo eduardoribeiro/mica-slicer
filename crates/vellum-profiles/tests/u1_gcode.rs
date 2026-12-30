@@ -236,7 +236,7 @@ fn u1_live_orcaslicer_start_end_and_layer_structure() {
     );
     assert_eq!(estimated.silent, None);
     eprintln!(
-        "U1 Orca 2.4.1: 908s; Mica estimator on Orca text: {:.3}s",
+        "U1 Orca 2.4.1: 908s; Vellum estimator on Orca text: {:.3}s",
         estimated.normal
     );
     let g = export(&config);
@@ -245,7 +245,7 @@ fn u1_live_orcaslicer_start_end_and_layer_structure() {
         lines(&g[..g.find(";LAYER_CHANGE").unwrap()])
             .into_iter()
             // Orca's STL CLI has no thumbnail callback. Compare commands and other metadata;
-            // Mica's thumbnail payloads and profile placement have separate regressions.
+            // Vellum's thumbnail payloads and profile placement have separate regressions.
             .filter(|l| {
                 if *l == "; THUMBNAIL_BLOCK_START" {
                     thumbnail = true;
@@ -383,7 +383,7 @@ fn saved_benchy_motion_estimator() {
             .unwrap();
     assert!(reference.contains("; estimated printing time (normal mode) = 40m 11s"));
     eprintln!(
-        "Saved Orca Benchy 2411s, Mica estimator {:.3}s",
+        "Saved Orca Benchy 2411s, Vellum estimator {:.3}s",
         estimated.normal
     );
     assert!(

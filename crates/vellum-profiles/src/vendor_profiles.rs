@@ -4,15 +4,15 @@
 //! Where vendor profiles come from in a build that is not a development checkout.
 //!
 //! - **OrcaSlicer profiles are shipped.** OrcaSlicer's `resources/profiles` are AGPL-3.0 like
-//!   Mica. A packaged build carries a curated subset of the pinned `upstream/orca` copy:
+//!   Vellum. A packaged build carries a curated subset of the pinned `upstream/orca` copy:
 //!   the vendors in [`SHIPPED_ORCA_VENDORS`] with every file their indexes list, the shared
 //!   `OrcaFilamentLibrary` they inherit from, and the bed models, textures and gallery covers
 //!   of their printers. `cargo xtask bundle-profiles` writes it ([`write_orca_subset`]) and
 //!   `scripts/release.sh` puts it into each package, where [`bundled_orca`] finds it.
 //! - **Prusa profiles are downloaded.** The PrusaSlicer-settings repository states no license
-//!   (PROVENANCE.md), so Mica never redistributes it. On first need Mica downloads exactly the
+//!   (PROVENANCE.md), so Vellum never redistributes it. On first need Vellum downloads exactly the
 //!   pinned `PrusaResearch` bundle ([`prusa::VERSION`]) from Prusa's public profile
-//!   repository, the one PrusaSlicer updates from, checks its SHA-256 and keeps it in Mica's
+//!   repository, the one PrusaSlicer updates from, checks its SHA-256 and keeps it in Vellum's
 //!   settings folder ([`prusa::fetch`], [`prusa::cached_bundle`]).
 //!
 //! Lookup order everywhere: a development checkout's pinned `upstream/` (never in a packaged
@@ -21,17 +21,17 @@
 
 use std::path::{Path, PathBuf};
 
-/// The OrcaSlicer vendors a packaged Mica ships (Orca's vendor index names, `<name>.json` in
+/// The OrcaSlicer vendors a packaged Vellum ships (Orca's vendor index names, `<name>.json` in
 /// `resources/profiles`). The one place to change the list: the xtask, the release script and
 /// the tests all read it. Everything they inherit from is added by [`write_orca_subset`].
 pub const SHIPPED_ORCA_VENDORS: [&str; 10] = [
-    // Tested with Mica.
+    // Tested with Vellum.
     "Snapmaker",
     "Ratrig",
     // Orca's own Prusa profiles: a Prusa printer switched to Orca rules fills its Orca-only
     // settings from them (`rules_fill`), as in a development build.
     "Prusa",
-    // Popular printers (untested with Mica; the gallery lists tested printers first).
+    // Popular printers (untested with Vellum; the gallery lists tested printers first).
     "BBL",
     "Creality",
     "Voron",
@@ -225,7 +225,7 @@ pub mod prusa {
     ];
     /// The served bundle's size, for progress when the server sends no length.
     const BUNDLE_BYTES: u64 = 2_128_423;
-    /// Nothing Mica downloads here is anywhere near this big.
+    /// Nothing Vellum downloads here is anywhere near this big.
     const MAX_FILE: u64 = 32 * 1024 * 1024;
     /// The bed models, textures and thumbnails the bundle names, with their SHA-256.
     const ASSETS_TSV: &str = include_str!("vendor_profiles/prusa_assets.tsv");
@@ -255,7 +255,7 @@ pub mod prusa {
         }
     }
 
-    /// Where the download is kept: `vendor-profiles/PrusaResearch` in Mica's settings folder
+    /// Where the download is kept: `vendor-profiles/PrusaResearch` in Vellum's settings folder
     /// (`VELLUM_CONFIG_DIR` when set).
     pub fn cache_dir() -> PathBuf {
         vellum_core::user_data::config_dir()
@@ -284,7 +284,7 @@ pub mod prusa {
         pins.bundle_sha256.contains(&hash).then_some(path)
     }
 
-    /// The downloaded bundle in Mica's settings folder, when it is there and intact.
+    /// The downloaded bundle in Vellum's settings folder, when it is there and intact.
     pub fn cached_bundle() -> Option<PathBuf> {
         cached_bundle_in(&cache_dir(), &Pins::pinned())
     }
@@ -338,7 +338,7 @@ pub mod prusa {
         pub bundle: PathBuf,
         /// Bed models, textures and thumbnails in place (downloaded now or before).
         pub assets: usize,
-        /// Assets that could not be downloaded or did not match; those printers get Mica's
+        /// Assets that could not be downloaded or did not match; those printers get Vellum's
         /// plain bed drawing.
         pub missing_assets: Vec<String>,
     }
@@ -420,7 +420,7 @@ pub mod prusa {
     }
 
     /// Writes `bytes` to `path` through a temporary file next to it (unique to this process
-    /// and call, so two Mica processes or two downloads in one never share one), so `path` is
+    /// and call, so two Vellum processes or two downloads in one never share one), so `path` is
     /// either complete or absent. The bytes are checked before this: two processes downloading
     /// at once both put the same verified file in place.
     fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -460,7 +460,7 @@ pub mod prusa {
             let hash = sha256_hex(&bytes);
             if !pins.bundle_sha256.contains(&hash) {
                 return Err(format!(
-                    "the downloaded Prusa profiles are not version {VERSION} as Mica expects \
+                    "the downloaded Prusa profiles are not version {VERSION} as Vellum expects \
                      (SHA-256 {hash}); nothing was saved"
                 ));
             }

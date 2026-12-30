@@ -358,7 +358,7 @@ impl TowerPlan {
         let s = TowerSettings::from_config(c)?;
         // A tower or brim wider than the whole bed can never be placed on it. Refused before
         // any geometry: a 1 km brim was built in full first (GUI monkey test, seed 605: 5 GB
-        // on the UI thread for the tower estimate; `mica slice`: 55 s and 6 GB, then refused).
+        // on the UI thread for the tower estimate; `vellum slice`: 55 s and 6 GB, then refused).
         let span = c.points("bed_shape").unwrap_or_default().iter().fold(
             [
                 f64::INFINITY,

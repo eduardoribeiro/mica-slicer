@@ -2,7 +2,7 @@
 // Provenance: ported
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/PostProcessor.cpp :: run_post_process_scripts (SLIC3R_PP_HOST, SLIC3R_PP_OUTPUT_NAME)
 // Source: prusaslicer@b028299c77 src/libslic3r/Config.cpp :: ConfigBase::setenv_
-// Changes: The variables are set on the child process only (never on Mica's own environment); values Windows and POSIX cannot hold (a NUL) are skipped.
+// Changes: The variables are set on the child process only (never on Vellum's own environment); values Windows and POSIX cannot hold (a NUL) are skipped.
 
 //! The environment a script sees: every config option as `SLIC3R_<KEY>`, plus where the
 //! G-code is going.

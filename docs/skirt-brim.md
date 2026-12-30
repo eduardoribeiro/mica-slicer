@@ -26,11 +26,11 @@ No dependencies or new command are needed. Options use the existing `--set key=v
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 cargo build --offline --release -p vellum-cli
-./target/release/mica slice tests/models/hole_block.stl -o /tmp/brim.gcode \
+./target/release/vellum slice tests/models/hole_block.stl -o /tmp/brim.gcode \
   --set skirts=1 --set skirt_distance=3 \
   --set brim_type=outer_and_inner --set brim_width=3 --set brim_separation=0.1
 
-./target/release/mica slice tests/models/cube20.stl -o /tmp/ears.gcode \
+./target/release/vellum slice tests/models/cube20.stl -o /tmp/ears.gcode \
   --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)' \
   --print '0.20 Standard @Snapmaker U1 (0.4 nozzle)' \
   --filament 'Snapmaker PLA @U1' --bed 'High Temp Plate' \
@@ -94,7 +94,7 @@ OrcaSlicer 2.4.1, U1 / 0.20 Standard / Snapmaker PLA / High Temp Plate, four exp
 as in `u1-klipper.md`; same placement at 135.5,136. The tower is cube20 scaled to 2×8×100 mm in a
 temporary STL. No Orca run crashed.
 
-| Case | Reference / Mica brim filament | Loops | Maximum loop-bound error | Identical startup mesh bounds |
+| Case | Reference / Vellum brim filament | Loops | Maximum loop-bound error | Identical startup mesh bounds |
 |---|---:|---:|---:|---|
 | Default cube | 0 / 0 mm | 0 | 0 | 123.5,124 → 147.5,148 |
 | Cube, brim_ears | 13.64198 / 13.64245 mm | 16 | 0.013 mm | 119.498,119.998 → 151.502,152.002 |

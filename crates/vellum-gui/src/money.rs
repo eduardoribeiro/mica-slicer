@@ -3,7 +3,7 @@
 
 //! Filament cost with its currency: `0.32 €`, `$0.32`, `2.40 kr.`. The symbol is the one set in
 //! Settings › General › Currency, else the region's (from the locale), else none. The amount
-//! itself is whatever the filament presets' price per kg says; Mica converts nothing.
+//! itself is whatever the filament presets' price per kg says; Vellum converts nothing.
 
 use std::sync::OnceLock;
 

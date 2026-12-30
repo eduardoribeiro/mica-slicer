@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Profile bundles (Prusa INI, Orca/Snapmaker JSON), the user's own Mica profiles, the
+//! Profile bundles (Prusa INI, Orca/Snapmaker JSON), the user's own Vellum profiles, the
 //! current printer/print/filament selection and the composed configuration.
 
 use crate::state::{Prefs, printers};
@@ -14,7 +14,7 @@ use vellum_profiles::{
     user::{Store, UserProfile},
 };
 
-/// The printer `mica slice` uses without `--printer`, and headless runs (tests, screenshots,
+/// The printer `vellum slice` uses without `--printer`, and headless runs (tests, screenshots,
 /// the monkey test) start on when its profiles are here. The real window never starts on it
 /// unless the user chose it (`App::create`).
 pub const DEFAULT_PRINTER: &str = "Prusa CORE One HF0.4 nozzle";
@@ -37,7 +37,7 @@ pub enum Vendor {
 }
 
 impl Vendor {
-    /// The `inherits_source` written into Mica user profiles derived from this vendor.
+    /// The `inherits_source` written into Vellum user profiles derived from this vendor.
     pub fn source_name(&self) -> String {
         match self {
             Vendor::Prusa(b) => b
@@ -117,7 +117,7 @@ impl PresetKind {
     }
 }
 
-/// The settings of the selected Mica user profiles (canonical names → text), per scope.
+/// The settings of the selected Vellum user profiles (canonical names → text), per scope.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct UserSettings {
     pub print: BTreeMap<String, String>,
@@ -128,7 +128,7 @@ pub struct UserSettings {
 
 #[cfg(test)]
 thread_local! {
-    /// Tests: discover profiles as a packaged Mica does before the Prusa printer profiles are
+    /// Tests: discover profiles as a packaged Vellum does before the Prusa printer profiles are
     /// downloaded (no Prusa bundle anywhere), on this test's thread only.
     pub(crate) static WITHOUT_PRUSA: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
@@ -149,10 +149,10 @@ pub struct Profiles {
     pub processes: Vec<String>,
     pub materials: Vec<String>,
     pub warnings: Vec<String>,
-    /// Mica user profiles derived from the loaded Orca bundles: imported Orca presets
-    /// (registered in the bundle as user presets) and Mica's own (overlays on their parent).
+    /// Vellum user profiles derived from the loaded Orca bundles: imported Orca presets
+    /// (registered in the bundle as user presets) and Vellum's own (overlays on their parent).
     pub(crate) orca_user: Vec<UserProfile>,
-    /// Every profile in the store, read once (and updated by Mica's own changes), so pickers
+    /// Every profile in the store, read once (and updated by Vellum's own changes), so pickers
     /// can tell system, own and imported profiles apart without reading files every frame.
     pub(crate) user: Vec<UserProfile>,
     /// The other slicers' user preset folders (`import::source_dirs` of the home folder; none
@@ -215,7 +215,7 @@ impl Profiles {
             Ok((mut b, found)) => {
                 orca_root = Some(found);
                 // OrcaSlicer's and Snapmaker Orca's own user presets are not read here: they
-                // are imported on request (Settings › Profiles), and only Mica's copies load.
+                // are imported on request (Settings › Profiles), and only Vellum's copies load.
                 let mine: Vec<&UserProfile> = user_profiles
                     .iter()
                     .filter(|p| vellum_profiles::user::on_orca_vendor(p, "Snapmaker", &b))
@@ -229,7 +229,7 @@ impl Profiles {
             }
             Err(e) => warnings.push(e.to_string()),
         }
-        // The CLI's default printer (`mica slice`) when its profiles are here; else none: never
+        // The CLI's default printer (`vellum slice`) when its profiles are here; else none: never
         // another vendor's first printer in its place.
         let prusa = vendors.iter().position(|(k, _)| k == "Prusa");
         let mut p = Self {
@@ -289,7 +289,7 @@ impl Profiles {
         self.import_home = Some((home.to_path_buf(), appdata.map(Path::to_path_buf)));
     }
 
-    /// Parses the Prusa bundle with Mica's own Prusa-based user profiles registered on it.
+    /// Parses the Prusa bundle with Vellum's own Prusa-based user profiles registered on it.
     fn prusa_bundle(text: &str, user_profiles: &[UserProfile]) -> Bundle {
         let mut b = Bundle::parse(text);
         let vendor_name = b.vendor.get("name").cloned().unwrap_or_default();
@@ -324,7 +324,7 @@ impl Profiles {
             .map_err(|e| format!("{key} profiles could not be loaded: {e}"))
     }
 
-    /// Adds a loaded Orca vendor bundle (and the Mica user profiles derived from it); returns
+    /// Adds a loaded Orca vendor bundle (and the Vellum user profiles derived from it); returns
     /// its index. A vendor that is already loaded stays as it is.
     pub fn install_vendor(&mut self, key: &str, mut bundle: orca::Bundle) -> usize {
         if let Some(vi) = self.vendor_index(key) {
@@ -440,7 +440,7 @@ impl Profiles {
 
     /// First run: scan PrusaSlicer and Snapmaker Orca for the user's printers (their system
     /// presets) and last selections, and remember them in `prefs`. The other slicers' own
-    /// presets are not imported here: Mica asks first (`App::offer_imports`).
+    /// presets are not imported here: Vellum asks first (`App::offer_imports`).
     pub fn detect(&mut self, prefs: &mut Prefs) {
         prefs.detected = true;
         if let Some(dir) = printers::prusaslicer_dir()
@@ -602,7 +602,7 @@ impl Profiles {
         }
     }
 
-    /// The print profile Mica picks for the current printer: a 0.20 mm SPEED / Standard one.
+    /// The print profile Vellum picks for the current printer: a 0.20 mm SPEED / Standard one.
     fn default_process(&self) -> Option<String> {
         let ok = |p: &&String| !self.is_incompatible(PresetKind::Print, p);
         self.processes
@@ -618,7 +618,7 @@ impl Profiles {
             .cloned()
     }
 
-    /// The filament Mica picks for the current printer and print profile: a PLA.
+    /// The filament Vellum picks for the current printer and print profile: a PLA.
     fn default_material(&self) -> Option<String> {
         self.materials
             .iter()
@@ -655,7 +655,7 @@ impl Profiles {
 
     /// The selected printer's own bed plate (Orca `default_bed_type`, e.g. the U1's Textured
     /// PEI Plate). A machine without one gets Orca's default, the Cool Plate, as the CLI does
-    /// (`orca::Bundle::single_tool_config`); a plate Mica does not offer, the first known.
+    /// (`orca::Bundle::single_tool_config`); a plate Vellum does not offer, the first known.
     pub fn default_bed(&self) -> String {
         if let Some((_, Vendor::Orca(b))) = self.vendors.get(self.vendor)
             && let Ok(m) = b.flatten(orca::Kind::Machine, &self.printer)
@@ -715,7 +715,7 @@ impl Profiles {
     }
 
     /// Compatible presets of a kind for the current printer (and print, for filaments),
-    /// including Mica user profiles derived from Orca presets.
+    /// including Vellum user profiles derived from Orca presets.
     fn compatible(&self, kind: PresetKind) -> Vec<String> {
         let Some((_, v)) = self.vendors.get(self.vendor) else {
             return vec![];
@@ -749,7 +749,7 @@ impl Profiles {
                     .map(str::to_owned)
                     .collect();
                 n.sort_unstable();
-                // Mica's own profiles follow their parent; imported Orca presets are in the
+                // Vellum's own profiles follow their parent; imported Orca presets are in the
                 // bundle's list already.
                 let user: Vec<String> = self
                     .orca_user
@@ -820,14 +820,14 @@ impl Profiles {
             .contains(&(kind.prusa(), name.to_string()))
     }
 
-    /// The Mica user profile of this kind and name, if it is one.
+    /// The Vellum user profile of this kind and name, if it is one.
     pub fn user_profile(&self, kind: PresetKind, name: &str) -> Option<&UserProfile> {
         self.user
             .iter()
             .find(|p| p.kind == kind.prusa() && p.name == name)
     }
 
-    /// Whether a preset is one of the user's own (editable) profiles: made in Mica or imported.
+    /// Whether a preset is one of the user's own (editable) profiles: made in Vellum or imported.
     pub fn is_user_preset(&self, kind: PresetKind, name: &str) -> bool {
         self.user_profile(kind, name).is_some()
     }
@@ -843,7 +843,7 @@ impl Profiles {
         }
     }
 
-    /// The parent of a Mica user profile, or the preset itself.
+    /// The parent of a Vellum user profile, or the preset itself.
     pub fn system_parent(&self, kind: PresetKind, name: &str) -> String {
         self.user_profile(kind, name)
             .map_or(name.to_string(), |p| p.inherits.clone())
@@ -970,7 +970,7 @@ impl Profiles {
     /// The selected Snapmaker presets composed the way OrcaSlicer writes a project's
     /// `project_settings.config`: every option of the machine, the process and the per-tool
     /// filaments (one entry per slot), the project state (bed type, filament colours) and the
-    /// preset names. `None` for a Prusa vendor. Mica user profiles derived from Orca presets
+    /// preset names. `None` for a Prusa vendor. Vellum user profiles derived from Orca presets
     /// are named as selected with their system parent in `inherits_group`; their own settings
     /// come back as canonical overlays per scope, to be applied on top and listed as changes.
     pub fn orca_project_config(
@@ -1074,7 +1074,7 @@ impl Profiles {
         out
     }
 
-    /// A printer preset's configuration with Mica's default print and filament profiles for
+    /// A printer preset's configuration with Vellum's default print and filament profiles for
     /// it (what an opened G-code file for another printer is checked against).
     pub fn printer_defaults_config(&self, vendor: usize, printer: &str) -> Result<Config, String> {
         let (_, v) = self.vendors.get(vendor).ok_or("No such profile vendor")?;
@@ -1193,7 +1193,7 @@ impl Profiles {
                     c.set(key, ConfigValue::Vector(values));
                 }
             }
-            // Orca filament options Mica keeps as text (`nozzle_temperature_range_low/high`,
+            // Orca filament options Vellum keeps as text (`nozzle_temperature_range_low/high`,
             // …) are per tool too: without this every tool carried the first filament's, and
             // the validator judged a PLA tool against a PETG range.
             // The bundle's own schema (`discovery::load_installed` detects Snapmaker Orca's
@@ -1235,7 +1235,7 @@ impl Profiles {
     }
 }
 
-/// Where a preset comes from: the vendor bundle, Mica (made by the user), or another slicer.
+/// Where a preset comes from: the vendor bundle, Vellum (made by the user), or another slicer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Origin {
     System,

@@ -1,6 +1,6 @@
 [package]
 name = "vellum-library"
-description = "Mica Slicer model library: a read-only index of the user's model folders"
+description = "Vellum model library: a read-only index of the user's model folders"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

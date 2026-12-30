@@ -106,7 +106,7 @@ pub enum Notice {
 }
 impl Notice {
     /// What changed between two states (`None`: nothing worth a notification). The first
-    /// reading of a printer is never a transition: it was already finished when Mica looked.
+    /// reading of a printer is never a transition: it was already finished when Vellum looked.
     pub fn between(
         before: Option<vellum_printhost::PrinterState>,
         after: &PrinterStatus,

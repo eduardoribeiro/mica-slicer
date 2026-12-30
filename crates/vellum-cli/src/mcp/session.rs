@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! The scene an `mica mcp` session works on: one project (an STL or a 3MF, loaded as
-//! `mica slice --export-3mf` loads it), the printer profiles it was opened with, one colour
+//! The scene an `vellum mcp` session works on: one project (an STL or a 3MF, loaded as
+//! `vellum slice --export-3mf` loads it), the printer profiles it was opened with, one colour
 //! painting selector per model part (the GUI's `TriangleSelector`), the rendered views the
 //! AI can point into, and an undo stack with one entry per tool call. The input file is
 //! never written; projects are saved to a new path and sliced from a temporary copy.
@@ -73,7 +73,7 @@ impl Profiles {
         Scene::open(self.slice_args(model)?)
     }
 
-    /// The `mica slice` arguments for `model` with these profiles.
+    /// The `vellum slice` arguments for `model` with these profiles.
     pub(crate) fn slice_args(&self, model: &Path) -> Result<SliceArgs, String> {
         let mut args = vec![model.to_string_lossy().into_owned()];
         let mut set = |flag: &str, value: &str| {
@@ -247,7 +247,7 @@ fn round3(p: V3) -> [f64; 3] {
 }
 
 impl Scene {
-    /// Opens `args.model` with the profiles in `args`, as `mica slice --export-3mf` would load it.
+    /// Opens `args.model` with the profiles in `args`, as `vellum slice --export-3mf` would load it.
     pub(crate) fn open(mut args: SliceArgs) -> Result<Self, String> {
         let source = args.model.clone();
         if !source.is_file() {
@@ -319,7 +319,7 @@ impl Scene {
     }
 
     /// The project's filaments, numbered like tools in every call: as many as the printer
-    /// has tools, or more (the Mica window's project with more colors than tools: each plate
+    /// has tools, or more (the Vellum window's project with more colors than tools: each plate
     /// prints the filaments it uses on the printer's tools).
     pub fn tools(&self) -> usize {
         self.printer_tools()
@@ -1807,7 +1807,7 @@ impl Scene {
         )
     }
 
-    /// Slices a temporary copy of the project as `mica slice` would and summarises it.
+    /// Slices a temporary copy of the project as `vellum slice` would and summarises it.
     pub fn slice_summary(&self) -> Result<Value, String> {
         static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
@@ -1821,7 +1821,7 @@ impl Scene {
         result
     }
 
-    /// Saves `project` into `dir` as `name`.3mf, slices it as `mica slice` would and reads the
+    /// Saves `project` into `dir` as `name`.3mf, slices it as `vellum slice` would and reads the
     /// G-code back with the validator.
     fn slice_project(
         &self,
@@ -2068,7 +2068,7 @@ fn home() -> Option<PathBuf> {
 }
 
 /// The checks before `save_project` writes `path`: a `.3mf` path in an existing folder, not
-/// the opened `input`, not inside Mica's source checkout, and an existing file only with
+/// the opened `input`, not inside Vellum's source checkout, and an existing file only with
 /// `overwrite`.
 pub fn check_save_target(path: &Path, input: Option<&Path>, overwrite: bool) -> Result<(), String> {
     if !path
@@ -2082,7 +2082,7 @@ pub fn check_save_target(path: &Path, input: Option<&Path>, overwrite: bool) -> 
     }
     if let Some(root) = source_checkout(path) {
         return Err(format!(
-            "{} is inside the Mica source checkout ({}); projects are not saved there. \
+            "{} is inside the Vellum source checkout ({}); projects are not saved there. \
              Save to the user's own folder (e.g. ~/Desktop/name.3mf), or call save_project \
              without a path to save to the Desktop",
             path.display(),
@@ -2154,7 +2154,7 @@ pub fn unique_path(dir: &Path, stem: &str) -> PathBuf {
         .unwrap_or(first)
 }
 
-/// The Mica source checkout `path` would be written into, if any: a folder up the path with
+/// The Vellum source checkout `path` would be written into, if any: a folder up the path with
 /// this workspace's Cargo.toml and a `.git`, or the checkout this binary was built from.
 pub fn source_checkout(path: &Path) -> Option<PathBuf> {
     let abs = if path.is_absolute() {
@@ -2346,7 +2346,7 @@ mod tests {
                 "{p:?}"
             );
         }
-        // Any other Mica checkout, found by walking up: its Cargo.toml and .git.
+        // Any other Vellum checkout, found by walking up: its Cargo.toml and .git.
         let other = Temp::new("checkout");
         std::fs::write(
             other.0.join("Cargo.toml"),

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! `mica profile …`: Mica's own user profiles.
+//! `mica profile …`: Vellum's own user profiles.
 
 use std::path::{Path, PathBuf};
 
@@ -10,7 +10,7 @@ use vellum_profiles::prusa::{Bundle, Kind};
 use vellum_profiles::user::{Store, UserProfile, export_prusa_user_preset, kind_name};
 
 pub const USAGE: &str = "\
-  mica profile list                         list your Mica profiles
+  mica profile list                         list your Vellum profiles
   mica profile show <name>                  show a profile's overrides
   mica profile import prusaslicer [<dir>]   import PrusaSlicer user presets (default: its settings folder)
   mica profile export prusaslicer <kind> <name> <file.ini>
@@ -114,8 +114,8 @@ pub fn run(
     }
 }
 
-/// Imports every PrusaSlicer user preset in `dir`. Importing again updates Mica's copies
-/// (same file, same profile); a name Mica already uses gets " (PrusaSlicer)".
+/// Imports every PrusaSlicer user preset in `dir`. Importing again updates Vellum's copies
+/// (same file, same profile); a name Vellum already uses gets " (PrusaSlicer)".
 fn import_prusaslicer(dir: &Path, bundle: &Bundle, store: &Store) -> Result<(), String> {
     let mut imported = 0;
     let (found, errors) = import::scan(&[SourceDir {

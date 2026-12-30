@@ -45,7 +45,7 @@ impl App {
         ui.label(
             egui::RichText::new(
                 "Connect FilaMan to use your real spools: color, material and the weight left. \
-                 Mica only reads; it changes nothing in FilaMan.",
+                 Vellum only reads; it changes nothing in FilaMan.",
             )
             .font(theme::sans(13.))
             .color(p.muted),

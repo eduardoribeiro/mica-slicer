@@ -20,7 +20,7 @@ def ring(i):
             for j in range(COLUMNS)]
 
 with open(sys.argv[1], "wb") as out:
-    out.write(b"Mica original dense sphere".ljust(80, b"\0"))
+    out.write(b"Vellum original dense sphere".ljust(80, b"\0"))
     out.write(struct.pack("<I", 2 * COLUMNS * RINGS))
     def triangle(a, b, c):
         out.write(struct.pack("<12fH", 0, 0, 0, *a, *b, *c, 0))

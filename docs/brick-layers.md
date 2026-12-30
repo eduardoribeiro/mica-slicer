@@ -5,7 +5,7 @@ bricks and no layer line runs straight through a wall. Inspired by GeekDetour's 
 strength tests by CNC Kitchen.
 
 Brick layers is a **hidden** feature: Settings › Features does not list it and the print
-settings do not show its group until it is turned on by hand in Mica's settings folder
+settings do not show its group until it is turned on by hand in Vellum's settings folder
 (`mica.toml`, see `vellum_core::user_data::config_dir`):
 
 ```toml
@@ -13,7 +13,7 @@ settings do not show its group until it is turned on by hand in Mica's settings 
 brick_layers = true
 ```
 
-The GUI and `mica slice` read the same table (`vellum_profiles::features`), so the same settings
+The GUI and `vellum slice` read the same table (`vellum_profiles::features`), so the same settings
 folder gives the same G-code from both. Without it, a project that sets `mica_brick_layers`
 slices without brick layers, keeps the settings when saved, and says so.
 

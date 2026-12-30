@@ -75,11 +75,11 @@ fn compare_prusa(path: &Path, project: &Project) {
     assert_eq!(expected.len(), actual.len(), "{}", path.display());
     for ((ef, ev), (af, av)) in expected.iter().zip(&actual) {
         assert_eq!(ef, af, "{}", path.display());
-        // Prusa accumulates volume in float, Mica in double; the open dense painted mesh
+        // Prusa accumulates volume in float, Vellum in double; the open dense painted mesh
         // also has 81 open edges according to Prusa. Allow 0.003%, never geometry repair.
         assert!(
             (ev - av).abs() <= ev.abs().max(1.0) * 3e-5,
-            "{}: Prusa={ev} Mica={av}",
+            "{}: Prusa={ev} Vellum={av}",
             path.display()
         );
     }

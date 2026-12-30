@@ -359,7 +359,7 @@ fn retained_config_and_reported_skipped_features() {
         p.objects[0].parts[0].painting.material.painted_triangles(),
         3
     );
-    // Pictures are not a loss (Mica draws its own on save); cut groups are only noted.
+    // Pictures are not a loss (Vellum draws its own on save); cut groups are only noted.
     assert!(!p.ignored_features.iter().any(|f| f.contains("thumbnail")));
     assert!(
         p.ignored_features

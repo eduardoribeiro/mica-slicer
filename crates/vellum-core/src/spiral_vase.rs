@@ -2,18 +2,18 @@
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/libslic3r/PrintConfig.cpp :: DynamicPrintConfig::normalize_fdm, validate
 // Source: orca@8500fcdcca src/libslic3r/PrintConfig.cpp :: DynamicPrintConfig::normalize_fdm, validate
-// Changes: The spiral vase parts only, on Mica's canonical (PrusaSlicer) option names; Orca's wall_loops, top_shell_layers, sparse_infill_density and retract_when_changing_layer are perimeters, top_solid_layers, fill_density and retract_layer_change here.
+// Changes: The spiral vase parts only, on Vellum's canonical (PrusaSlicer) option names; Orca's wall_loops, top_shell_layers, sparse_infill_density and retract_when_changing_layer are perimeters, top_solid_layers, fill_density and retract_layer_change here.
 // Source: prusaslicer@b028299c77 src/libslic3r/Print.cpp :: Print::validate
 // Source: orca@8500fcdcca src/libslic3r/Print.cpp :: Print::validate
 // Source: orca@8500fcdcca src/libslic3r/Layer.cpp :: Layer::is_perimeter_compatible
-// Changes: Mica's own wording; the region test compares the resolved wall settings Mica has (tools, wall count, widths, speeds, thin walls) instead of Orca's full option list.
+// Changes: Vellum's own wording; the region test compares the resolved wall settings Vellum has (tools, wall count, widths, speeds, thin walls) instead of Orca's full option list.
 // Source: prusaslicer@b028299c77 src/libslic3r/PrintObjectSlice.cpp :: slice_volumes
 // Source: prusaslicer@b028299c77 src/libslic3r/TriangleMeshSlicer.cpp :: slice_mesh_ex
 // Source: prusaslicer@b028299c77 src/libslic3r/ExPolygon.cpp :: keep_largest_contour_only
-// Changes: PositiveLargestContour applied to the islands Mica already sliced: every ring counts as a contour (holes close), the union keeps the largest island.
+// Changes: PositiveLargestContour applied to the islands Vellum already sliced: every ring counts as a contour (holes close), the union keeps the largest island.
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/ConfigManipulation.cpp :: ConfigManipulation::update_print_fff_config
 // Source: orca@8500fcdcca src/slic3r/GUI/ConfigManipulation.cpp :: ConfigManipulation::update_print_fff_config
-// Changes: The settings both dialogs set when spiral vase is turned on, as edits the app applies in the same step (no dialog); Orca's timelapse and clumping detection have no Mica setting.
+// Changes: The settings both dialogs set when spiral vase is turned on, as edits the app applies in the same step (no dialog); Orca's timelapse and clumping detection have no Vellum setting.
 // Source: prusaslicer@b028299c77 src/libslic3r/LayerRegion.cpp :: LayerRegion::make_perimeters
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode.cpp :: GCodeGenerator::process_layer
 // Source: orca@8500fcdcca src/libslic3r/GCode.cpp :: GCode::process_layer

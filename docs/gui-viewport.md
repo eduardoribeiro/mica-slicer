@@ -5,7 +5,7 @@
 > Where this file and the app disagree, the app is current.
 
 The 3D view of `vellum-gui`: theme, bed and plates, model rendering, gizmos, camera and the
-G-code preview. Everything here is original Mica code (no upstream GUI ports, no bundled
+G-code preview. Everything here is original Vellum code (no upstream GUI ports, no bundled
 vendor textures or models); it builds on the foundation in [gui-foundation.md](gui-foundation.md).
 
 ## Modules
@@ -178,7 +178,7 @@ does not offer the rotate tool for the wipe tower at all).
 - **Undo.** `do_rotate("Gizmo-Rotate")` on release: one snapshot per drag; the object is put
   back on the bed then (not during the drag).
 
-### Mica before this change
+### Vellum before this change
 
 Only Z worked like that. The Z ring sat flat on the bed outside the footprint, with ticks,
 snap zones, spokes and one handle. X and Y were small half arcs (0.75 × 80 px, constant on
@@ -189,7 +189,7 @@ intersection without any edge-on handling (an edge-on arc returned nothing and t
 stopped). That is what felt "weird": nothing to grab, no scale, and tilts that jumped or
 stalled depending on the view.
 
-### Mica now (`viewport/gizmo.rs`)
+### Vellum now (`viewport/gizmo.rs`)
 
 - One `Ring` type for all three axes, frames as upstream's `local_transform` (X handle starts
   at the front, Y on top, Z at the object's yaw), world axes (upstream's default; `Layout::frame`
@@ -200,19 +200,19 @@ stalled depending on the view.
   centre stands in (upstream: the near / far end of the mouse ray). That point lies on the line
   the edge-on ring appears as, under the pointer, so the handle still follows the pointer and
   never mirrors.
-- The sweep is measured from where the ring was pressed (Mica lets you grab the ring anywhere,
+- The sweep is measured from where the ring was pressed (Vellum lets you grab the ring anywhere,
   not just the handle, and pressing must not turn anything), and snapping applies to the
   handle's absolute angle in the ring frame: for X / Y the handle rests at 0 each drag, which is
   exactly upstream's relative snapping; for Z it rests at the yaw, so Z keeps snapping to the
   absolute bed angles as before.
 - Snap zones as upstream (R/3..2R/3 → 45° with spokes, tick band → 5°, elsewhere free) with
-  Mica's wider tick band 0.88R..1.13R so dragging the handle, which sits on the ring, snaps to
+  Vellum's wider tick band 0.88R..1.13R so dragging the handle, which sits on the ring, snaps to
   5° (upstream's grabber sits outside the band at 1.15R and drags freely); Shift = 1° anywhere.
   Ticks every 5° in three lengths (5° / 15° / 45°).
 - Size: the bed ring is the footprint radius + 22 px; the X / Y rings are the radius of the
   sphere around the pivot (`Object::pivot_radius`, invariant under any rotation about the pivot;
   upstream: minimal bounding sphere) + 22 px; never smaller than 80 px. Frozen while dragging,
-  as upstream. Because Mica drops the object to the bed on every step, a tilt can move the
+  as upstream. Because Vellum drops the object to the bed on every step, a tilt can move the
   object's centre during a drag while the ring stays where it started.
 - Hit testing: the handles (weighted ×0.5) and the closest approach of the ray to each ring's
   line (sampled, so an edge-on ring is as easy to grab as the line it appears as). The prime

@@ -812,7 +812,7 @@ fn get_prior(current: usize, high: usize, flags: &[bool]) -> usize {
 /// of an imaginary line between their neighbors.
 /// Port of clipper.h SimplifyPath, removing exactly the same vertices in the same order.
 ///
-/// Mica change: the surviving vertices form a doubly linked ring, so the next and prior
+/// Vellum change: the surviving vertices form a doubly linked ring, so the next and prior
 /// vertex are found in O(1). Upstream's `GetNext` / `GetPrior` scan the removal flags, which
 /// is quadratic in the length of a run of removed vertices: a top surface of a model scaled
 /// 7× with ~10⁶ collinear vertices in a row kept one slice job in this function for minutes,

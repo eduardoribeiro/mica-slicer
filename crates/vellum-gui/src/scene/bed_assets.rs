@@ -15,12 +15,12 @@
 // (OrcaSlicer's U1 model) is lowered so the top sits just under it; dark line art is
 // inverted for the dark theme.
 // Changes: The home folder comes from vellum_core::user_data (none in tests and test tools).
-// Changes: Also the Orca subset a packaged Mica ships and the Prusa assets it downloaded.
-// Changes: The sheet's overhang past the printable area (Mica's), so plate rows leave room
+// Changes: Also the Orca subset a packaged Vellum ships and the Prusa assets it downloaded.
+// Changes: The sheet's overhang past the printable area (Vellum's), so plate rows leave room
 // for the sheets and the plate strips between them.
 
 //! The printer's real bed sheet: PrusaSlicer and OrcaSlicer ship a bed model (`*_bed.stl`)
-//! and a texture (`*.svg`) per printer model. Mica reads them from those installations (or
+//! and a texture (`*.svg`) per printer model. Vellum reads them from those installations (or
 //! the pinned upstream checkouts) and places them like PrusaSlicer does: the model's origin
 //! goes to the centre of the `bed_shape` bounding box, 0.03 mm below the bed plane, and the
 //! texture is stretched over the bed outline's bounding box at `GROUND_Z`.
@@ -53,7 +53,7 @@ impl AssetFiles {
 
 /// Directories searched for a vendor's bed assets, in order: an explicit override
 /// (`VELLUM_BED_ASSETS`), the pinned upstream data of a development checkout (never in a
-/// packaged build), the Orca profiles a packaged Mica ships and the Prusa assets it downloaded
+/// packaged build), the Orca profiles a packaged Vellum ships and the Prusa assets it downloaded
 /// (`vellum_profiles::vendor_profiles`), then the installed slicers.
 pub fn asset_roots(vendor: &str) -> Vec<PathBuf> {
     let mut roots = Vec::new();
@@ -67,7 +67,7 @@ pub fn asset_roots(vendor: &str) -> Vec<PathBuf> {
         // The pinned Prusa vendor profiles repository holds the same assets.
         roots.push(upstream.join("prusa-profiles").join(vendor));
     }
-    // What a packaged Mica ships (the Orca subset) or downloaded (the Prusa bundle's assets).
+    // What a packaged Vellum ships (the Orca subset) or downloaded (the Prusa bundle's assets).
     if let Some(orca) = vellum_profiles::vendor_profiles::bundled_orca() {
         roots.push(orca.join(vendor));
     }

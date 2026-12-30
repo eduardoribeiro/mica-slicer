@@ -33,7 +33,7 @@ pub(super) fn schema(dialect: Dialect) -> &'static BTreeMap<String, Value> {
     cell.get_or_init(|| serde_json::from_str(text).expect("checked-in Orca schema"))
 }
 
-/// Native scope for Orca options which Mica retains outside its canonical schema.
+/// Native scope for Orca options which Vellum retains outside its canonical schema.
 pub fn option_scope(key: &str, dialect: Dialect) -> Option<vellum_core::config::Scope> {
     use vellum_core::config::Scope;
     let scopes = schema(dialect).get(key)?.get("scope")?.as_array()?;
@@ -289,7 +289,7 @@ pub(super) fn serialize_normalized(value: &Value, ty: &str) -> Result<String, St
     option_text(value, ty)
 }
 
-/// Sets an option from its text form the way Mica's own settings do (`Config::set_raw`) and,
+/// Sets an option from its text form the way Vellum's own settings do (`Config::set_raw`) and,
 /// for an Orca-only option of this dialect (`pressure_advance`, `enable_pressure_advance`, …),
 /// also as the typed value the templates and the exporter read, which `set_raw` alone would
 /// keep as untyped text.

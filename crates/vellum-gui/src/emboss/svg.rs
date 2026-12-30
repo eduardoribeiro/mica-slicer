@@ -6,7 +6,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/NSVGUtils.cpp :: need_flattening
 // Source: prusaslicer@b028299c77 src/libslic3r/NSVGUtils.cpp :: fill_to_expolygons
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/Gizmos/GLGizmoSVG.cpp :: get_tesselation_tolerance
-// Changes: usvg (resolved transforms, units, CSS, `use`) replaces nanosvg; each visible filled path is flattened with nanosvg's flatness test at a tolerance in mm (0.1 mm by default, as GLGizmoSVG), Y flipped, healed with its own fill rule (non-zero / even-odd) and unioned; strokes, images and text nodes are reported and skipped; the shape is centred and can be mirrored. Coordinates are Mica's scaled millimetres.
+// Changes: usvg (resolved transforms, units, CSS, `use`) replaces nanosvg; each visible filled path is flattened with nanosvg's flatness test at a tolerance in mm (0.1 mm by default, as GLGizmoSVG), Y flipped, healed with its own fill rule (non-zero / even-odd) and unioned; strokes, images and text nodes are reported and skipped; the shape is centred and can be mirrored. Coordinates are Vellum's scaled millimetres.
 // Upstream attribution (NSVGUtils.cpp, GLGizmoSVG.cpp):
 // Copyright (c) Prusa Research 2021 - 2023 Filip Sykala @Jony01, Lukáš Matěna @lukasmatena, Vojtěch Bubník @bubnikv
 //

@@ -24,7 +24,7 @@ converts them with `thick_polyline_to_multi_path`, and returns ordered runs in
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 cargo build --release --offline -p vellum-cli
-./target/release/mica slice tests/models/thin_features.stl \
+./target/release/vellum slice tests/models/thin_features.stl \
   --perimeter-generator arachne -o /tmp/thin-arachne.gcode \
   --preview /tmp/thin-arachne-preview --layers 1,10
 ```
@@ -71,7 +71,7 @@ its flow are also outside this wall port.
 ## Reproducing the oracle
 
 Reference: PrusaSlicer 2.9.6, CORE One HF0.4, 0.20mm SPEED, Prusament PLA. Use the
-same `datadir/vendor/PrusaResearch.ini` for Mica; the installed reference's bundle
+same `datadir/vendor/PrusaResearch.ini` for Vellum; the installed reference's bundle
 is 2.5.11, whereas the source-profile checkout is 2.5.12. Do not force classic in
 the reference. Generate the additional model with `python3 tests/models/taper.py`.
 
@@ -84,7 +84,7 @@ for model in cube20 hole_block thin_features taper 3DBenchy; do
     --print-profile '0.20mm SPEED @COREONE HF0.4' \
     --material-profile 'Prusament PLA @COREONE HF0.4' --center 125,110 \
     --no-binary-gcode --export-gcode -o "$out/ref-$model.gcode" "tests/models/$model.stl"
-  ./target/release/mica slice "tests/models/$model.stl" --perimeter-generator arachne \
+  ./target/release/vellum slice "tests/models/$model.stl" --perimeter-generator arachne \
     --bundle "$ref/datadir/vendor/PrusaResearch.ini" -o "$out/mica-$model.gcode"
   python3 scripts/compare-gcode.py "$out/ref-$model.gcode" "$out/mica-$model.gcode"
   python3 scripts/compare-gcode-layers.py "$out/ref-$model.gcode" "$out/mica-$model.gcode" \
@@ -114,7 +114,7 @@ Gap fill is zero in both outputs on all 440 layers. All simple models meet the
 3% target per wall role and per layer. Benchy meets 5% for combined walls on every
 layer, but **does not yet meet 5% for the inner-wall role on two layers**:
 
-| Layer / Z | Reference inner filament | Mica | Error | Inner runs, reference / Mica |
+| Layer / Z | Reference inner filament | Vellum | Error | Inner runs, reference / Vellum |
 |---|---:|---:|---:|---:|
 | 121 / 24.2 mm | 5.68425 mm | 5.25696 mm | −7.52% | 5 / 5 |
 | 174 / 34.8 mm | 5.89824 mm | 5.51223 mm | −6.54% | 2 / 2 |
@@ -139,12 +139,12 @@ Whole-file wall totals agree closely: cube and hole block within 0.01%, thin
 features inner walls +0.1%, taper external walls −2.0%, and Benchy inner walls
 +0.3%, external walls <0.1%, overhang walls −0.1%. Whole-file **all-role** totals
 are 1248.0 / 1234.0 mm (cube), 755.1 / 747.5 (hole), 529.0 / 518.1 (thin),
-105.9 / 104.4 (taper), and 3848.8 / 3593.6 (Benchy), reference / Mica.
-Those totals include existing infill differences: Mica emits no bridge-infill
+105.9 / 104.4 (taper), and 3848.8 / 3593.6 (Benchy), reference / Vellum.
+Those totals include existing infill differences: Vellum emits no bridge-infill
 role, and Benchy differs in solid/top/sparse infill classification. They must not
 be interpreted as wall-generator parity measurements.
 
-Mica previews were rendered and visually inspected for thin features, the taper,
+Vellum previews were rendered and visually inspected for thin features, the taper,
 and Benchy layers 121/174. The narrow free-standing wall is a single bead; the
 taper gradually widens and adds inner paths, with no abrupt width jumps. The
 unit tests additionally check taper widths, graph links after transitions,

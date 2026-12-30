@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Provenance: original
-"""Rebuild Mica's offline SpoolmanDB snapshot (the filament catalogue "My filaments" searches).
+"""Rebuild Vellum's offline SpoolmanDB snapshot (the filament catalogue "My filaments" searches).
 
 SpoolmanDB (https://github.com/Donkie/SpoolmanDB, MIT, (c) 2024 Donkie) publishes every
 filament as https://donkie.github.io/SpoolmanDB/filaments.json, one entry per
-manufacturer × name × material × weight × diameter. Mica keeps the 1.75 mm entries, drops
+manufacturer × name × material × weight × diameter. Vellum keeps the 1.75 mm entries, drops
 the spool fields (weight, spool weight and type) and the duplicates that leaves, and writes the
 fields it uses, gzipped, to crates/vellum-profiles/assets/spoolmandb/filaments.json.gz.
 

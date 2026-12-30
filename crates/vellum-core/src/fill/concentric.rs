@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: ported
 // Source: prusaslicer@b028299c77 src/libslic3r/Fill/FillConcentric.cpp :: FillConcentric::_fill_surface_single
-// Changes: Clipper2 offsets; existing Mica Arachne and thick-path conversion; explicit loop clipping.
+// Changes: Clipper2 offsets; existing Vellum Arachne and thick-path conversion; explicit loop clipping.
 // Copyright (c) Prusa Research 2016 - 2023 Vojtěch Bubník, Lukáš Hejl;
 // Copyright (c) Slic3r 2011 - 2015 Alessandro Ranellucci; Copyright (c) 2012 Mark Hindess.
 

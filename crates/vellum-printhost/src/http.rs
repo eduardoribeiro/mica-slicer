@@ -442,7 +442,7 @@ impl Http {
 }
 /// `upload stalled at 31.4 MB of 48.0 MB: the printer accepted no data for 30 s`.
 fn stall_message(sent: u64, total: u64, stall: Duration) -> String {
-    let mb = |b: u64| b as f64 / 1_048_576.; // MiB, as Mica's progress line counts
+    let mb = |b: u64| b as f64 / 1_048_576.; // MiB, as Vellum's progress line counts
     format!(
         "{STALLED} at {:.1} MB of {:.1} MB: the printer accepted no data for {} s",
         mb(sent),

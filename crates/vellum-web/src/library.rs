@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! The model library, read-only: what Mica last saved in its index
+//! The model library, read-only: what Vellum last saved in its index
 //! (`vellum_library::read_view`), re-read when the index file changes. The dashboard never
-//! opens the index itself, so a Mica window using the same settings folder keeps scanning
+//! opens the index itself, so a Vellum window using the same settings folder keeps scanning
 //! and owning it. Searching uses the library's own filter (`vellum_library::query`).
 
 use crate::fleet::{colour_json, lock};
@@ -73,7 +73,7 @@ impl Library {
                         error: None,
                     },
                     Err(e) => View {
-                        error: Some(format!("Mica could not read the library: {e}")),
+                        error: Some(format!("Vellum could not read the library: {e}")),
                         ..View::default()
                     },
                 });

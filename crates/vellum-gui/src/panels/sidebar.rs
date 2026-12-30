@@ -382,7 +382,7 @@ impl App {
                     ui.add(
                         egui::Label::new(
                             egui::RichText::new(
-                                "Mica slices for the printer you choose. Add yours to see its \
+                                "Vellum slices for the printer you choose. Add yours to see its \
                                  bed and its print and filament profiles.",
                             )
                             .font(theme::sans(12.))

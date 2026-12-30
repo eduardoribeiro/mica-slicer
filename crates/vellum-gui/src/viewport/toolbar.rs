@@ -4,7 +4,7 @@
 // Source: orca@8500fcdcca src/slic3r/GUI/Gizmos/GLGizmosManager.cpp :: GLGizmosManager::render_overlay
 // Changes: Only the arrangement is taken (a top-centre bar of icon buttons in groups split by
 // separators, the less-used tools collapsed when the window is narrow); the groups, the
-// fly-out menus, the fitting between Mica's floating cards and all egui code are original.
+// fly-out menus, the fitting between Vellum's floating cards and all egui code are original.
 
 //! The Prepare toolbar (top centre of the 3D view): add and arrange, the transform tools, the
 //! object tools, painting, and the view tools, in groups with separators. Less-used tools sit

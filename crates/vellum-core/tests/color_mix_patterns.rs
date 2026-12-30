@@ -198,7 +198,7 @@ fn project_json_round_trips_and_stays_readable_by_prusaslicer() {
     assert!(!text.contains("\"gradient\",\"minz\""));
     assert_eq!(text.matches("\"kind\":\"fullspectrum\"").count(), 3);
     assert!(text.contains("\"physical_extruders\":[{\"color\":\"#000000\",\"id\":1}"));
-    // Without the Mica fields every mix is a plain layer mix with the same start ratios.
+    // Without the Vellum fields every mix is a plain layer mix with the same start ratios.
     let mut prusa = String::new();
     let mut depth = 0;
     let mut skip = false;

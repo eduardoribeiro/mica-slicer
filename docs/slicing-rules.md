@@ -1,6 +1,6 @@
 # Slicing rules: PrusaSlicer or OrcaSlicer
 
-Mica has two engines in one codebase: PrusaSlicer 2.9.6's rules (the CORE One and the XL) and
+Vellum has two engines in one codebase: PrusaSlicer 2.9.6's rules (the CORE One and the XL) and
 OrcaSlicer's (the Snapmaker U1). One printer option, `mica_slicing_rules`, picks the engine. The GUI
 calls it **Slicing rules**. Its values are `prusaslicer` and `orcaslicer`.
 
@@ -8,7 +8,7 @@ The G-code flavor (`gcode_flavor`) is a separate setting. It only decides the **
 Klipper's EXCLUDE_OBJECT, SET_VELOCITY_LIMIT, SET_PRESSURE_ADVANCE and its file layout, versus Prusa
 firmware's M486, M572, M201-M205 and its metadata.
 
-Before this change Mica chose the engine for each feature in one of two ways:
+Before this change Vellum chose the engine for each feature in one of two ways:
 
 - about 22 `gcode_flavor == "klipper"` checks;
 - about 11 "is this Orca-only key in the config" checks.
@@ -171,7 +171,7 @@ printers' profiles come from Orca, and Orca rules mean Orca's variable set.
 
 - **Printer settings → Basic information.** A new first group, "Slicer", holds **Slicing rules**
   (PrusaSlicer / OrcaSlicer). The page opens with one line: "Slicing rules: which slicer's behaviour
-  Mica follows for walls, seams, travel, cooling and tool changes. Firmware commands are set by
+  Vellum follows for walls, seams, travel, cooling and tool changes. Firmware commands are set by
   G-code flavor."
   - The row lives in `crates/vellum-gui/src/settings/mica_text.tsv`, its help text in `help_text.tsv`, the placement in `mica_pages.tsv`.
     Both are hand-written next to the generated tables.
@@ -184,7 +184,7 @@ printers' profiles come from Orca, and Orca rules mean Orca's variable set.
 - **Merged settings show once, on every printer** (`vellum_core::merged`, the full list in
   [setting-names.md](setting-names.md)). Wall order (Orca's `wall_sequence`), the scarf seam
   (`seam_slope_*`) and Label objects (`gcode_label_objects`) are one row each under both rules.
-  - The Orca key is Mica's. A PrusaSlicer profile has only the counterpart
+  - The Orca key is Vellum's. A PrusaSlicer profile has only the counterpart
     (`external_perimeters_first`, `scarf_seam_*`), so the row shows its value translated; an edit
     writes both keys in one undo step. The counterparts never show.
   - Engines: PrusaSlicer rules run PrusaSlicer's scarf code with the Orca values it has
@@ -198,7 +198,7 @@ printers' profiles come from Orca, and Orca rules mean Orca's variable set.
   - Files: PrusaSlicer INI/3MF get the counterparts written back (the Orca keys stay next to them;
     PrusaSlicer ignores them). On import a counterpart that disagrees with its Orca key was edited
     in PrusaSlicer, so it wins. Orca 3MFs get Orca's keys. `mica profile export prusaslicer`
-    writes a Mica profile as a PrusaSlicer user preset.
+    writes a Vellum profile as a PrusaSlicer user preset.
   - Orca rules on a PrusaSlicer profile no longer fill the merged keys from OrcaSlicer's profile:
     the profile's own value applies.
 - **Same group name, rule-specific contents.** *Travel lift* (printer Extruder page and filament
@@ -247,14 +247,14 @@ Setup:
 
 - **Model and profiles:** Benchy on Orca's own "Prusa CORE One HF 0.4 nozzle", "0.20mm SPEED @CORE One
   HF 0.4" and "Prusament PLA @CORE One HF 0.4", on the Textured PEI Plate.
-- **Mica:** `mica slice 3DBenchy.stl --vendor Orca:Prusa --bed "Textured PEI Plate"
+- **Vellum:** `vellum slice 3DBenchy.stl --vendor Orca:Prusa --bed "Textured PEI Plate"
   --export-3mf benchy.3mf --flavour orca`.
 - **Native Orca:** OrcaSlicer 2.4.1 slicing the same 3MF with
   `OrcaSlicer --datadir <tmp>/data --slice 1 --outputdir <tmp> benchy.3mf`.
 
 Per-role filament is E mm; time is path length / F, without acceleration (the same method for both):
 
-| Role | Mica mm | Orca mm | Δ % | Mica s | Orca s | Δ % |
+| Role | Vellum mm | Orca mm | Δ % | Vellum s | Orca s | Δ % |
 |---|---:|---:|---:|---:|---:|---:|
 | Outer wall | 1097.7 | 1097.7 | 0.0 | 582 | 571 | +2.0 |
 | Inner wall | 1146.3 | 1145.1 | +0.1 | 507 | 488 | +3.8 |
@@ -266,9 +266,9 @@ Per-role filament is E mm; time is path length / F, without acceleration (the sa
 | Total extrusion | 3821.4 | 3825.6 | −0.1 | 1577 | 1532 | +2.9 |
 | Travel | 25295 mm, 6010 moves, 161 s | 23146 mm, 5257 moves, 155 s | +9.3 (length) | | | +4.3 |
 
-- **Retractions:** 1783 for Mica, 1773 for Orca.
-- **Own time estimates:** Mica 42 min 11 s, Orca 43 min 18 s.
-- **Validation:** Mica's file validates with 0 errors.
+- **Retractions:** 1783 for Vellum, 1773 for Orca.
+- **Own time estimates:** Vellum 42 min 11 s, Orca 43 min 18 s.
+- **Validation:** Vellum's file validates with 0 errors.
 - **Fixed while measuring.** Two Orca-path differences were found and fixed. Orca writes slope and
   XYZ travels at the travel speed: `GCodeWriter::travel_to_xyz` does not limit them by
   `travel_speed_z`. Orca's writer also counts a retraction's F as the current speed. (PrusaSlicer

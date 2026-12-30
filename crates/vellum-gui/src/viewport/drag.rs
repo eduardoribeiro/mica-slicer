@@ -3,7 +3,7 @@
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/GLCanvas3D.cpp :: GLCanvas3D::on_mouse, GLCanvas3D::Mouse::Drag::MoveThresholdPx
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/GLCanvas3D.hpp :: GLCanvas3D::Mouse::is_move_threshold_met
 // Source: orca@8500fcdcca src/slic3r/GUI/GLCanvas3D.cpp :: GLCanvas3D::on_mouse, GLCanvas3D::Mouse::Drag::MoveThresholdPx
-// Changes: The selection rules and the 5 px start threshold of a press on a model, as pure functions the viewport's egui drag handling calls; the threshold applies to every press (upstream skips it for a model that was selected already), so a click never nudges; Shift-press keeps Mica's own meaning (toggle on click, no move); the selection change and the move are editor actions (one undo step per drag).
+// Changes: The selection rules and the 5 px start threshold of a press on a model, as pure functions the viewport's egui drag handling calls; the threshold applies to every press (upstream skips it for a model that was selected already), so a click never nudges; Shift-press keeps Vellum's own meaning (toggle on click, no move); the selection change and the move are editor actions (one undo step per drag).
 
 //! Pressing on a model and dragging moves it, as in PrusaSlicer and Orca: the press selects
 //! the model (alone, unless it is part of the selection already, which then moves as a

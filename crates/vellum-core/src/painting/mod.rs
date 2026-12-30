@@ -32,7 +32,7 @@ pub struct FacetPainting {
     pub material: FacetStates,
     pub fuzzy: FacetStates,
     /// Mica's texture paint: 0 none, 1..15 texture slots (`mica_texture_paint_slots`). Stored
-    /// in Mica's sidecar only; PrusaSlicer and OrcaSlicer have no such stream.
+    /// in Vellum's sidecar only; PrusaSlicer and OrcaSlicer have no such stream.
     pub texture: FacetStates,
 }
 

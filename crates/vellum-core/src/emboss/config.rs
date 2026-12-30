@@ -75,7 +75,7 @@ pub struct TextSource {
 impl Default for TextSource {
     fn default() -> Self {
         Self {
-            text: "Mica".into(),
+            text: "Vellum".into(),
             family: String::new(),
             face: String::new(),
             file_name: String::new(),
@@ -384,7 +384,7 @@ mod tests {
     fn text_round_trips_through_metadata() {
         let cfg = EmbossConfig {
             source: EmbossSource::Text(TextSource {
-                text: "Hello \"Mica\"\nline two".into(),
+                text: "Hello \"Vellum\"\nline two".into(),
                 family: "IBM Plex Sans".into(),
                 face: "Medium".into(),
                 file_name: "/Library/Fonts/IBMPlexSans-Medium.ttf".into(),

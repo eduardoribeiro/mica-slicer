@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! The textures that ship with Mica and who made them. Images are 8-bit grey PNGs, at most
+//! The textures that ship with Vellum and who made them. Images are 8-bit grey PNGs, at most
 //! 512 px, resized from BumpMesh's maps (see THIRD_PARTY.md, "Surface textures").
 
 /// Where a bundled texture comes from.
@@ -340,14 +340,14 @@ pub fn credits() -> Vec<CreditEntry> {
     let mut out = vec![
         CreditEntry {
             title: "Surface textures".into(),
-            detail: "Inspired by CNC Kitchen's BumpMesh (Stefan Hermann and contributors); Mica's texture projections follow BumpMesh's.".into(),
+            detail: "Inspired by CNC Kitchen's BumpMesh (Stefan Hermann and contributors); Vellum's texture projections follow BumpMesh's.".into(),
             license: "AGPL-3.0",
             link: "https://github.com/CNCKitchen/stlTexturizer",
         },
         CreditEntry {
             title: "Hero Patterns".into(),
             detail: format!(
-                "Steve Schoger. Used for: {}. Made into height maps by CNC Kitchen for BumpMesh and resized for Mica.",
+                "Steve Schoger. Used for: {}. Made into height maps by CNC Kitchen for BumpMesh and resized for Vellum.",
                 BUILTINS
                     .iter()
                     .filter(|b| b.credit == Credit::HeroPatterns)
@@ -363,7 +363,7 @@ pub fn credits() -> Vec<CreditEntry> {
         if let Credit::Cc0(source) = b.credit {
             out.push(CreditEntry {
                 title: format!("Texture “{}”", b.name),
-                detail: format!("From {source}, via BumpMesh; resized for Mica."),
+                detail: format!("From {source}, via BumpMesh; resized for Vellum."),
                 license: "CC0 1.0",
                 link: source,
             });

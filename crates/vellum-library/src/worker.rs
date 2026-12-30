@@ -38,7 +38,7 @@ struct Worker {
     paused: Arc<AtomicBool>,
     tx: mpsc::Sender<Cmd>,
     rx: mpsc::Receiver<Cmd>,
-    /// `None` while another Mica process has the index: the library is then read-only (a
+    /// `None` while another Vellum process has the index: the library is then read-only (a
     /// view of the last committed index), nothing is scanned or written, and the index is
     /// taken over once that process lets go of it.
     store: Option<Store>,
@@ -93,7 +93,7 @@ pub(crate) fn run(
     let index_path = data_dir.join("index.redb");
     let (store, index, warning) = match Store::open(&index_path) {
         Ok((store, index, warning)) => (Some(store), index, warning),
-        // Another Mica has the index: show what it last committed, change nothing.
+        // Another Vellum has the index: show what it last committed, change nothing.
         Err(OpenError::InUse) => match Store::read_snapshot(&index_path) {
             Ok(index) => (None, index, None),
             Err(e) => (
@@ -286,7 +286,7 @@ impl Worker {
         self.dirty = true;
     }
 
-    /// Read-only: every few seconds, tries to take the index over (the other Mica has quit),
+    /// Read-only: every few seconds, tries to take the index over (the other Vellum has quit),
     /// and otherwise re-reads the view when the other process has committed changes.
     fn retry_takeover(&mut self) {
         if !self.read_only() || self.last_takeover.elapsed() < self.options.takeover_check {
@@ -373,7 +373,7 @@ impl Worker {
                 && !self.paused.load(Ordering::Relaxed)
             {
                 // Scanning comes first; thumbnails follow, a few at a time, and wait while
-                // Mica slices.
+                // Vellum slices.
                 self.render_batch();
             }
             if self.last_offline_check.elapsed() >= self.options.offline_check {
@@ -555,7 +555,7 @@ impl Worker {
     fn handle(&mut self, cmd: Cmd) {
         // File events come from the watcher, not the `Library` handle: they are not counted.
         let counted = !matches!(cmd, Cmd::Fs(_) | Cmd::FsRescan(_));
-        // Read-only, only shutting down is handled: the other Mica makes every change.
+        // Read-only, only shutting down is handled: the other Vellum makes every change.
         let cmd = if self.read_only() && !matches!(cmd, Cmd::Shutdown) {
             None
         } else {
@@ -661,7 +661,7 @@ impl Worker {
         g.busy = true;
     }
 
-    /// Between batches: commands, the pause while Mica slices. `true` to stop the scan of
+    /// Between batches: commands, the pause while Vellum slices. `true` to stop the scan of
     /// `root`.
     fn checkpoint(&mut self, root: &Path) -> bool {
         loop {
@@ -1254,7 +1254,7 @@ impl Worker {
 
     /// Removes cached thumbnails no model refers to (only in the app's own folder).
     fn collect_garbage(&mut self) {
-        // The other Mica owns the thumbnails while this one only shows its index.
+        // The other Vellum owns the thumbnails while this one only shows its index.
         if self.read_only() {
             return;
         }

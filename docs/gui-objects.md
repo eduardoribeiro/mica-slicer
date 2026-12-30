@@ -47,9 +47,9 @@ added by what they are for (`gui-objects-*.png`).
   volume order the engine uses), onto a group joins it, onto the kind header leaves the group.
   Moving a part onto another object is not offered: the scene keeps a volume in its object's
   frame and has no operation to re-home it yet. Groups are a name on the part
-  (`Volume::group`, `HeightRange::group`) and are saved in Mica's own sidecar
+  (`Volume::group`, `HeightRange::group`) and are saved in Vellum's own sidecar
   (`Metadata/mica.json`: part metadata `mica_group`, object metadata `mica_range_groups`), never
-  in the native model settings: PrusaSlicer, OrcaSlicer and older Mica versions ignore them,
+  in the native model settings: PrusaSlicer, OrcaSlicer and older Vellum versions ignore them,
   and the G-code does not change (`save::tests::tree_groups_round_trip_in_mica_metadata_only`).
 - **Breadcrumb**: with a selection, a chip at the top left of the 3D view reads `3DBenchy ›
   Hull infill`; a click on the object's name goes up to it.
@@ -94,7 +94,7 @@ added by what they are for (`gui-objects-*.png`).
   when the card opened (one undo step), or takes a just-added text away. A text opens again
   from the object list (a click on its row), T with the part selected, a double-click on it,
   the right-click *Edit text*, or *Edit text* in the part header; a click on another text
-  while the card is open moves the card to it. Texts read from Mica, PrusaSlicer and Orca
+  while the card is open moves the card to it. Texts read from Vellum, PrusaSlicer and Orca
   3MFs (`slic3rpe:text` / `slic3rpe:shape`) edit the same way.
 - **Add shape** (`builtin.rs`, gallery `panels/shapes.rs`, models
   `vellum_core::builtin_models`): the last entry of "+ Add" (with or without a selection) and
@@ -109,8 +109,8 @@ added by what they are for (`gui-objects-*.png`).
   (centred in the object); the part keeps its true size whatever the object's scale ("Add
   cube modifier"). Size afterwards with the normal scale tools; there is no parameter card
   (radius, segments) yet. Saved projects store them as plain mesh objects named "3DBenchy",
-  "Cube", …, so other slicers open them. Mica MCP's `add_shape` does the same (docs/mcp.md).
-  New built-in models (a Mica mascot) go into `BuiltinModel`.
+  "Cube", …, so other slicers open them. Vellum MCP's `add_shape` does the same (docs/mcp.md).
+  New built-in models (a Vellum mascot) go into `BuiltinModel`.
 - **Viewport selection**: a click selects the object; with it selected, a click on one of its
   parts selects the part (x-ray: a modifier hidden inside the body counts), the body again
   goes back to the object; ⌥-click picks the part under the pointer directly; Esc goes up a

@@ -526,7 +526,7 @@ impl PrintObject {
     /// The purge-absorbing options of a region: PrusaSlicer reads `wipe_into_infill` per region
     /// (a modifier may set it) and `wipe_into_objects` per object. OrcaSlicer's
     /// `flush_into_infill` / `flush_into_objects` (read into the same keys) are object settings,
-    /// which every region of the object inherits; Mica also lets a modifier set the first one
+    /// which every region of the object inherits; Vellum also lets a modifier set the first one
     /// on Orca printers.
     pub(crate) fn wipe_into(&self, region: Option<usize>) -> WipeInto {
         let flag = |c: &Config, key: &str| c.bool(key).unwrap_or(false);
@@ -1585,8 +1585,8 @@ impl PreparedPrint {
             .as_ref()
             .is_some_and(|t| t.job_layers.get(layer).copied().flatten().is_some());
         if tower {
-            // The island order Mica prints (PrusaSlicer's `infill_first`; Orca's regions read
-            // `is_infill_first`, which Mica does not implement: walls first).
+            // The island order Vellum prints (PrusaSlicer's `infill_first`; Orca's regions read
+            // `is_infill_first`, which Vellum does not implement: walls first).
             let infill_first = object.path_config(region, own).1.infill_first;
             if let Some(t) = w.ensure_order(extruders, role, tools, into, infill_first) {
                 return Some((t, true));

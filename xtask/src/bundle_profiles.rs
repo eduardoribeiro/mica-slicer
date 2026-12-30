@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! `cargo xtask bundle-profiles <out-dir>`: the OrcaSlicer vendor profiles a packaged Mica
+//! `cargo xtask bundle-profiles <out-dir>`: the OrcaSlicer vendor profiles a packaged Vellum
 //! ships, copied from the pinned `upstream/orca` checkout into `<out-dir>/orca/` (the vendors
 //! in `vellum_profiles::vendor_profiles::SHIPPED_ORCA_VENDORS`, everything they inherit from,
 //! and their printers' bed models, textures and gallery covers), with OrcaSlicer's license
 //! and a NOTICE naming the source. `scripts/release.sh` runs it and puts the folder into each
-//! package. Prusa's profiles are never bundled (PROVENANCE.md): Mica downloads them.
+//! package. Prusa's profiles are never bundled (PROVENANCE.md): Vellum downloads them.
 
 use std::path::Path;
 use std::process::{Command, ExitCode};
@@ -76,7 +76,7 @@ fn bundle(root: &Path, out: &Path) -> Result<(), String> {
              pictures are from OrcaSlicer (https://github.com/OrcaSlicer/OrcaSlicer, commit\n\
              {commit}, resources/profiles), licensed under the GNU Affero General Public\n\
              License v3.0 (LICENSE.txt). Copyright their respective authors and printer\n\
-             vendors. Mica Slicer ships them unchanged; vendors: {}.\n",
+             vendors. Vellum ships them unchanged; vendors: {}.\n",
             copied.vendors.join(", ")
         ),
     )

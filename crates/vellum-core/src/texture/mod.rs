@@ -98,7 +98,7 @@ pub enum Surfaces {
 pub enum Source {
     /// A bundled image (`builtin:<id>`, [`catalog::BUILTINS`]).
     Builtin(String),
-    /// One of Mica's generated patterns (`procedural:<id>`, [`procedural::ALL`]).
+    /// One of Vellum's generated patterns (`procedural:<id>`, [`procedural::ALL`]).
     Procedural(String),
     /// An image stored in the project, by the SHA-256 of its normalised PNG (`sha256:<hex>`).
     Custom(String),
@@ -162,7 +162,7 @@ pub const KEYS: &[&str] = &[
     "mica_texture_skin_surfaces",
     "mica_texture_paint_slots",
 ];
-/// The deepest texture Mica accepts, mm.
+/// The deepest texture Vellum accepts, mm.
 pub const MAX_DEPTH: f64 = 2.;
 
 /// Resolved texture settings of one region (or one painted slot).
@@ -587,7 +587,7 @@ pub fn custom_hashes() -> Vec<String> {
 
 /// The archive path of a custom texture inside a project 3MF.
 pub fn archive_path(hash: &str) -> String {
-    format!("Metadata/Mica/textures/{hash}.png")
+    format!("Metadata/Vellum/textures/{hash}.png")
 }
 
 /// Custom image hashes named by texture options in `settings` (option name → value maps).

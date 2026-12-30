@@ -21,7 +21,7 @@ pub fn agent(stream: bool) -> Agent {
         .max_redirects(0)
         .http_status_as_error(false)
         .proxy(None)
-        .user_agent("Mica Slicer")
+        .user_agent("Vellum")
         .build();
     Agent::new_with_config(config)
 }

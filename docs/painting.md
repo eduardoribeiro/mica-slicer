@@ -3,7 +3,7 @@
 > The GUI's painting tools (brushes, overlay, undo, the slicer hand-off) are described in
 > [gui-painting.md](gui-painting.md); they produce the same `FacetPainting` this page reads.
 
-Mica reads and applies Prusa and Orca/Bambu facet painting through the existing 3MF CLI and GUI
+Vellum reads and applies Prusa and Orca/Bambu facet painting through the existing 3MF CLI and GUI
 import path. No new CLI flags or dependencies are required. Select the actual printer and its
 profiles as usual; embedded project presets are still retained as metadata, not activated.
 
@@ -35,7 +35,7 @@ applies all four streams. `painting::query::PaintedQuery` implements `seam::pain
 It builds one state-tagged BVH over painted leaf facets, with blocker precedence for intersecting
 query spheres. Fuzzy painting uses the same geometry query through `FuzzySkinPainting`; wall edges
 are sampled at 0.1 mm before displacement so a stripe between original vertices is detected.
-Fuzzy displacement retains Mica's deterministic random sequence and skips the first layer.
+Fuzzy displacement retains Vellum's deterministic random sequence and skips the first layer.
 
 Downward painted support facets are clipped to object-layer slabs. Their projected polygons join
 volume enforcer/blocker masks before normal or tree contact generation. Manual support mode honors
@@ -90,21 +90,21 @@ reference used a temporary copy with explicit four-slot machine/process/filament
 tower; the original project was not changed. The holder comparison reuses the successful normalized
 Orca reference described in [regions.md](regions.md).
 
-| Dragon physical tool | Orca deposited filament | Mica deposited filament | Difference |
+| Dragon physical tool | Orca deposited filament | Vellum deposited filament | Difference |
 |---|---:|---:|---:|
 | 1, primary material | 32,136.46 mm | 38,403.31 mm | +19.50% |
 | 2, dark accent | 388.73 mm | 627.29 mm | +61.37% |
 | 3, light accent | 19.12 mm | 20.33 mm | +6.32% |
 
-The final Mica dragon export contains 152 layers and completed in 235.6 seconds; Orca emits 151
+The final Vellum dragon export contains 152 layers and completed in 235.6 seconds; Orca emits 151
 layers. Both use the same dominant and accent tools, but these totals do **not** establish material
 parity. Primary walls differ by less than 1.9%, while primary solid infill is +122.6% and sparse infill
 is −49.5%. The shell/bridge pipeline and accent segmentation remain review targets. Brim and startup
 configuration also differ; the table is deposited G-code after retraction repayment, not footer estimates.
 
 The holder exports 525 layers using tools 1 and 2. Deposited model filament is 52,070.49/7,150.72 mm
-in Mica versus 53,323.42/7,112.24 mm in Orca (−2.35%/+0.54%, excluding brim). Orca additionally
-deposits 919.09 mm of tool-2 brim absent from this Mica run. Per-role parity is still incomplete:
+in Vellum versus 53,323.42/7,112.24 mm in Orca (−2.35%/+0.54%, excluding brim). Orca additionally
+deposits 919.09 mm of tool-2 brim absent from this Vellum run. Per-role parity is still incomplete:
 tool-2 walls are approximately 18% higher, and tool-1 bridge/top-skin differences persist.
 
 All five instances of five-plates finish individually at 116 layers each. All 20 cat instances also finish,
@@ -140,7 +140,7 @@ out/ref/PrusaSlicer-2.9.6.app/Contents/MacOS/PrusaSlicer \
   --print-profile '0.20mm SPEED @XLIS 0.4' --material-profile 'Prusament PLA @XLIS' \
   --center 180,180 --no-wipe-tower --no-binary-gcode --export-gcode \
   -o /tmp/mica-painting-oracle/colour-ref.gcode /tmp/mica-painting-oracle/colour.3mf
-./target/release/mica slice /tmp/mica-painting-oracle/colour.3mf \
+./target/release/vellum slice /tmp/mica-painting-oracle/colour.3mf \
   --printer 'Original Prusa XL - 5T Input Shaper 0.4 nozzle' \
   --print '0.20mm SPEED @XLIS 0.4' --filament 'Prusament PLA @XLIS' \
   --center 180,180 --set wipe_tower=0 -o /tmp/mica-painting-oracle/colour-mica.gcode
@@ -148,7 +148,7 @@ python3 scripts/compare-painting.py /tmp/mica-painting-oracle/colour-ref.gcode \
   /tmp/mica-painting-oracle/colour-mica.gcode
 ```
 
-Use the CORE One HF0.4 reference/default Mica profiles for `support`, `enforcer`, `blocker`, `seam`
+Use the CORE One HF0.4 reference/default Vellum profiles for `support`, `enforcer`, `blocker`, `seam`
 and `fuzzy`. Pass `--seams` to the comparison script for the cylinder. Comparisons measure deposited
 filament after retraction repayment, by role and zero-based tool, and report every failed ±3% check.
 
@@ -185,11 +185,11 @@ ordered region booleans. It does not merge all volumes into one segmentation sur
 Beam generation likewise operates on painted colours within a volume, not arbitrary adjacent volumes.
 Cap propagation uses the object's and volume's resolved settings; modifiers and height ranges do
 not independently recalculate its material shell depth. The fuzzy hook uses facet proximity rather
-than Prusa's separate fuzzy polygon segmentation. Colour projection and simplification use Mica's
+than Prusa's separate fuzzy polygon segmentation. Colour projection and simplification use Vellum's
 indexed geometry and Clipper2; upstream corner snapping and every numerical tie rule are not identical.
 These choices require close review on overlapping volumes, narrow colour islands and sloping skins.
 
 Painting editing, 3MF re-export, virtual extruders, interface shells between materials, adaptive layer
 profiles and multi-plate scheduling are outside this change. Existing tree-routing limitations and
-Orca/Mica shell, bridge and adhesion differences also apply. Review split-tree winding, modifier/tool
+Orca/Vellum shell, bridge and adhesion differences also apply. Review split-tree winding, modifier/tool
 precedence, colour-boundary cleanup, material cap propagation and beam air filtering closely.

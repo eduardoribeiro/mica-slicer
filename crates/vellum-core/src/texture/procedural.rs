@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica's own textures, generated from a few parameters. Every pattern is a periodic function on
+//! Vellum's own textures, generated from a few parameters. Every pattern is a periodic function on
 //! the unit tile (period 1 in U and V), so the generated maps tile without a seam.
 use super::heightmap::HeightMap;
 use std::f64::consts::{PI, TAU};

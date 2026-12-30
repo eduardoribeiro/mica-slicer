@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! "+ Add" by intent: the user picks what they want ("Stronger here", "Finer layers here",
-//! "Cut a hole") and Mica creates the right part (modifier, height range, support enforcer
+//! "Cut a hole") and Vellum creates the right part (modifier, height range, support enforcer
 //! or blocker, negative volume) with a descriptive name and sensible values filled in, fitted
 //! around the middle of the object and selected so the gizmo can move it. One intent is one
 //! undo step. Saved recipes (`{kind, shape, overrides}` with a name) live in `recipes.toml`
@@ -170,7 +170,7 @@ impl Recipes {
             recipes: self.list.clone(),
         })
         .map_err(|e| e.to_string())?;
-        let text = format!("# Mica Slicer part recipes.\n{text}");
+        let text = format!("# Vellum part recipes.\n{text}");
         vellum_core::shared_file::locked(path, || vellum_core::shared_file::write_text(path, &text))
     }
 }

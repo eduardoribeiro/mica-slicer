@@ -124,9 +124,9 @@ def main():
     parser.add_argument('--case', action='append')
     parser.add_argument('--reuse-references', action='store_true', help='Reuse successful reference G-code already present in --output')
     parser.add_argument('--allow-rotations', action='store_true',
-                        help="Let Orca's CLI arrange rotate the model (its default). Mica keeps the STL "
+                        help="Let Orca's CLI arrange rotate the model (its default). Vellum keeps the STL "
                              'orientation, so by default the oracle passes --allow-rotations=0 and slices '
-                             'Mica at the centre Orca chose')
+                             'Vellum at the centre Orca chose')
     args = parser.parse_args()
     output = (args.output or Path(tempfile.mkdtemp(prefix='mica-orcaopts-b-'))).resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -177,7 +177,7 @@ def main():
         if 'OrcaSlicer 2.4.1' not in ref.read_text()[:1024]:
             summary[name] = {'blocked': 'Reference is not OrcaSlicer 2.4.1; no more launches'}
             break
-        # Place Mica's model where Orca placed it (EXCLUDE_OBJECT_DEFINE CENTER).
+        # Place Vellum's model where Orca placed it (EXCLUDE_OBJECT_DEFINE CENTER).
         center = re.search(r'EXCLUDE_OBJECT_DEFINE NAME=\S+ CENTER=([-\d.]+),([-\d.]+)', ref.read_text())
         if center:
             mica[mica.index('-o'):mica.index('-o')] = ['--center', f'{center[1]},{center[2]}']

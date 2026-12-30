@@ -132,7 +132,7 @@ fn mock_logs_a_job_and_matches_slots() {
             id: "4".into(),
             name: None,
         }),
-        slicer: "Mica Slicer".into(),
+        slicer: "Vellum".into(),
         slicer_version: None,
         time_s: Some(3600),
         filaments: (0..3)

@@ -28,7 +28,7 @@ fn xy(p: V) -> V {
     V([p.0[0], p.0[1], 0.])
 }
 /// One layer's collision outline as segments, bucketed in a uniform grid. Upstream asks an
-/// AABB tree for the nearest segment; Mica's scan visits the segments in their original order
+/// AABB tree for the nearest segment; Vellum's scan visits the segments in their original order
 /// and keeps the first strictly closer one, so the grid only narrows that scan to the segments
 /// whose bounding box is within reach, still in the original order (same hit, same ties).
 struct LayerLines {

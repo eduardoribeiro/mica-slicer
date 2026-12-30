@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Provenance: original
-"""Compare supports printed with other tools in two text G-code files (reference, Mica).
+"""Compare supports printed with other tools in two text G-code files (reference, Vellum).
 
 Usage: python3 scripts/compare-support-tools.py reference.gcode mica.gcode [--json]
 Reports per file: extruding-tool sequences per layer, T commands, filament (mm) per tool and

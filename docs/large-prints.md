@@ -1,6 +1,6 @@
 # Large prints ("Make it big…")
 
-Scale a model past the printer and print it in pieces: Mica cuts it into pieces that each fit,
+Scale a model past the printer and print it in pieces: Vellum cuts it into pieces that each fit,
 puts dowel holes in both sides of each cut with printed pins to glue into them, and packs the
 pieces over as many plates as they need.
 
@@ -72,7 +72,7 @@ planned in about 0.3 s; the first plate alone slices to about 27 h and 1.5 kg.
 ## Not yet
 
 Tilted cuts, a search over whole plans, laying pieces on their cut faces, avoid / prefer zones
-(painted or set through the Mica MCP), large-print settings (nozzle, walls in mm, infill), the
+(painted or set through the Vellum MCP), large-print settings (nozzle, walls in mm, infill), the
 dovetail as a joint between pieces, and labels on the pieces. See the feature note for the plan.
 
 ## Headless screenshots

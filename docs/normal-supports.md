@@ -46,7 +46,7 @@ The CLI adds repeatable `--set key=value` overrides using the existing typed con
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 cargo build --release --offline -p vellum-cli
 python3 tests/models/support_overhangs.py /tmp/mica-support-models
-./target/release/mica slice /tmp/mica-support-models/support_t.stl \
+./target/release/vellum slice /tmp/mica-support-models/support_t.stl \
   -o /tmp/mica-t-snug.gcode \
   --set support_material=1 --set support_material_auto=1 \
   --set support_material_style=snug \
@@ -85,12 +85,12 @@ python3 scripts/compare-supports.py /tmp/prusa-t-snug.gcode /tmp/mica-t-snug.gco
 
 The comparison script totals positive extrusion by support role and physical print Z. It handles
 absolute/relative E, resets and **G2/G3 arcs**, and excludes stationary retraction/deretraction. It
-matches Z rounded to 0.001 mm (Mica writes three decimal places). CSVs retain separate base/interface
+matches Z rounded to 0.001 mm (Vellum writes three decimal places). CSVs retain separate base/interface
 filament totals per Z. Missing layers are reported separately, never treated as passing comparisons.
 Numbers below are filament millimetres from the 2026-10-15 run; Prusa's path optimization can vary
 slightly across runs.
 
-| Model / style | Support layers Prusa / Mica | Base mm Prusa / Mica | Interface mm Prusa / Mica | Total difference | Same-Z layers within ±10% / all Prusa support layers |
+| Model / style | Support layers Prusa / Vellum | Base mm Prusa / Vellum | Interface mm Prusa / Vellum | Total difference | Same-Z layers within ±10% / all Prusa support layers |
 |---|---:|---:|---:|---:|---:|
 | T / snug | 33 / 33 | 167.005 / 166.156 | 36.476 / 36.637 | -0.34% | 33 / 33 |
 | T / grid | 33 / 33 | 203.166 / 205.053 | 53.215 / 53.151 | +0.71% | 33 / 33 |
@@ -111,7 +111,7 @@ need closer review. Totals alone would hide these differences.
 ## Adaptations and remaining work
 
 - Support contacts share one non-overlapping slab schedule. Prusa keeps independent top/bottom
-  contact thicknesses and modulates extrusion where contacts overlap intermediate layers. Mica
+  contact thicknesses and modulates extrusion where contacts overlap intermediate layers. Vellum
   preserves exact simple top/bottom gaps and maximum thickness, but this simpler schedule changes
   complex-model Z levels and interface thickness/count assignments.
 - Snug performs square-join morphological closing after each object slice is subtracted. Clipper2
@@ -120,7 +120,7 @@ need closer review. Totals alone would hide these differences.
 - Grid uses scanline strips and exact polygon clipping of occupied cells, with connected-piece
   filtering at object masks. This replaces AGG subpixel rasterization and macro-cell flood fill.
   The propagation footprint excludes the half-line printing margin so it does not grow every layer.
-- `FillSupportBase` scanline placement is ported and uses Mica's existing boundary graph. The
+- `FillSupportBase` scanline placement is ported and uses Vellum's existing boundary graph. The
   dedicated upstream ranked arches, caps and T-joint heuristics are not ported. This affects thin,
   curved support columns. Dense fills reuse the existing rectilinear implementation. Concentric
   interfaces use repeated polygon offsets.

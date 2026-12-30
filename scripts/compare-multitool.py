@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 Provenance: original
 Usage: python3 scripts/compare-multitool.py reference.gcode mica.gcode
 No third-party modules; startup priming, pure-E retractions and firmware macros are excluded
-from model filament. Feed both files with relative E (the supported Mica multi-tool mode).
+from model filament. Feed both files with relative E (the supported Vellum multi-tool mode).
 """
 import collections
 import json

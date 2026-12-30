@@ -50,7 +50,7 @@ def parse(p):
     return E, L, counts
 a, b = parse(sys.argv[1]), parse(sys.argv[2])
 print(f"{'role':22}{'filament mm':>24}{'path length mm':>28}")
-print(f"{'':22}{'Prusa':>10}{'Mica':>8}{'diff':>7}{'Prusa':>11}{'Mica':>9}{'diff':>7}")
+print(f"{'':22}{'Prusa':>10}{'Vellum':>8}{'diff':>7}{'Prusa':>11}{'Vellum':>9}{'diff':>7}")
 for k in sorted(set(a[0])|set(b[0]), key=lambda k:-a[0].get(k,0)):
     pe, me, pl, ml = a[0].get(k,0), b[0].get(k,0), a[1].get(k,0), b[1].get(k,0)
     f = lambda m, p: f"{(m-p)/p*100:+6.1f}%" if p else "     -"

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
-// Source (original): Mica's post-processing scripts at the CLI's and the app's delivery step; the trust gate for scripts a 3MF project carries.
+// Source (original): Vellum's post-processing scripts at the CLI's and the app's delivery step; the trust gate for scripts a 3MF project carries.
 
-//! Post-processing scripts for `mica slice` (and, through `pub`, the app): which scripts may
-//! run, and running them on the file Mica just wrote. The runner itself is `vellum-postprocess`.
+//! Post-processing scripts for `vellum slice` (and, through `pub`, the app): which scripts may
+//! run, and running them on the file Vellum just wrote. The runner itself is `vellum-postprocess`.
 //!
 //! Scripts from the user's own profiles or `--set` run. Scripts that only a 3MF project
 //! carries (a project downloaded from the web can hold any command) are skipped unless the
@@ -26,7 +26,7 @@ pub fn from_project(original: Option<&RawConfig>, config: &Config) -> bool {
         .is_some_and(|s| vellum_postprocess::scripts(&s.source(None).0) == scripts)
 }
 
-/// What `mica slice` says when it skips a project's scripts.
+/// What `vellum slice` says when it skips a project's scripts.
 pub fn skipped_warning(scripts: &[String]) -> String {
     format!(
         "warning: this project's post-processing scripts were not run: {}; \

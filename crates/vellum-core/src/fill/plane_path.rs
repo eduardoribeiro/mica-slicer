@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: ported
 // Source: prusaslicer@b028299c77 src/libslic3r/Fill/FillPlanePath.cpp :: FillPlanePath::_fill_surface_single, generate_archimedean_chords, hilbert_n_to_xy, generate_octagram_spiral
-// Changes: Use Clipper2 and Mica connection helpers; discard outside points while generating the curve.
+// Changes: Use Clipper2 and Vellum connection helpers; discard outside points while generating the curve.
 // Copyright (c) Prusa Research 2016 - 2022 Vojtěch Bubník; Slic3r 2011 - 2016 Alessandro Ranellucci.
 // Hilbert state table adapted upstream from Kevin Ryde's Math::PlanePath::HilbertCurve.
 

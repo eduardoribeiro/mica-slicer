@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica never picks a printer the user didn't choose. A packaged Mica before the Prusa printer
+//! Vellum never picks a printer the user didn't choose. A packaged Vellum before the Prusa printer
 //! profiles are downloaded (`WITHOUT_PRUSA`: no Prusa bundle, only the Orca vendors) once
 //! started on the first printer of the Snapmaker bundle (a Snapmaker A250) and sliced with it.
 //! Now a fresh settings folder starts with no printer: the sidebar says so and offers Add your
@@ -34,7 +34,7 @@ fn temp(name: &str) -> PathBuf {
 }
 
 /// A headless app on a settings file in `dir` (as the real window reads one), discovering
-/// profiles as a packaged Mica without the Prusa bundle.
+/// profiles as a packaged Vellum without the Prusa bundle.
 fn packaged_app(dir: &Path) -> (egui::Context, App) {
     WITHOUT_PRUSA.set(true);
     let ctx = egui::Context::default();

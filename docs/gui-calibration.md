@@ -23,7 +23,7 @@ submenu: line, pattern, tower), 5. Retraction test; then Max volumetric speed. E
   tests show the step *per millimetre of height*. PA tests have the engine's suggested fast speed
   or a typed one. Flow has the pass. On multi-tool printers a *Filament to calibrate* dropdown
   chooses the tool whose filament profile is tested and saved. The test prints on that tool
-  (`mica calibrate --tool N` does the same): only it is picked up and heated, the other tools
+  (`vellum calibrate --tool N` does the same): only it is picked up and heated, the other tools
   stay parked and cold, and the card says so.
 - A live summary from the generated toolpaths: `Prints 51 bands · about 8 min · 6.2 g · 51 mm
   tall`, or the engine's reason when the range does not fit the bed or the printer's height.
@@ -56,7 +56,7 @@ mm, or the embossed temperature. The computed value appears at once with its for
 | Retraction | lowest clean height | `filament_retract_length` (the filament override) |
 | Max volumetric speed | height where it turns rough | `filament_max_volumetric_speed`, 10 % below the flow at that height |
 
-**Save to filament profile** writes a Mica user filament profile (TOML in the profile store,
+**Save to filament profile** writes a Vellum user filament profile (TOML in the profile store,
 `inherits` = the system preset, only the changed keys; an existing user profile is updated in
 place, a system preset gets `<name> tuned`), selects it for the tool, drops any unsaved sidebar
 edit of the same key, and shows the confirmation with the next test to run. The system preset
@@ -118,7 +118,7 @@ loses the sidecar (its manifest no longer matches), and its plates open as ordin
 plates.
 
 Checked on 2026-10-17: OrcaSlicer 2.4.1 (`--slice 2`, clean `--datadir`) slices the saved U1
-calibration plate on T2, as Mica does, and PrusaSlicer 3.0.0-alpha11 exports the XL Prusa-flavour
+calibration plate on T2, as Vellum does, and PrusaSlicer 3.0.0-alpha11 exports the XL Prusa-flavour
 project. OrcaSlicer's CLI refuses the XL projects with or without a calibration plate, with the
 same error codes (-5 Orca flavour, -51 Prusa flavour), so the calibration plate is not the cause.
 

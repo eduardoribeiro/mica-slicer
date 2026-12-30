@@ -45,7 +45,7 @@
 //!
 //! The U1 reports firmware `1.5.2.13` in `/machine/system_info` (`--u1-firmware` sets another,
 //! `off` none), the start flags in `--u1-start-flags` as its `print_task_config` defaults
-//! (bed leveling only, if not given), and takes the mapped start Mica sends: `server.files.start_local_print` over
+//! (bed leveling only, if not given), and takes the mapped start Vellum sends: `server.files.start_local_print` over
 //! its `/websocket` and the `SET_PRINT_*` macros through `/printer/gcode/script`. Each one is
 //! printed to stdout exactly as received, so a manual test shows what a real U1 would get.
 //!

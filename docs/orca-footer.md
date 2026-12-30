@@ -20,7 +20,7 @@ Checked the complete statistics blocks in the read-only pins:
 
 The final postprocessor matters: the generator fills missing earlier tool indices
 with bare `0`, but **the exported file** has every configured slot, including trailing
-unused slots, as `0.00`. Mica matches that final format: comma plus space separators,
+unused slots, as `0.00`. Vellum matches that final format: comma plus space separators,
 two decimal places, physical slot order. Weight is volume in cm³ × density; cost is
 weight in grams × configured cost per kg × 0.001. Totals sum unrounded values.
 
@@ -43,21 +43,21 @@ Silent-mode time lines continue through the existing timing pass when enabled.
 There are no separate wipe-tower weight/cost comment lines in either upstream
 Orca block; their internal tower statistics are not additional footer lines.
 The newer stock Orca also falls back to tool ordering for no-tower change counts;
-Mica uses its actual generated change count with or without a tower.
+Vellum uses its actual generated change count with or without a tower.
 
-`export.rs` emits the Orca block after Mica's existing per-role/per-tool comments.
+`export.rs` emits the Orca block after Vellum's existing per-role/per-tool comments.
 Those extension comments and the explicit-statistics marker are retained. The small
 new `time_estimate/filament/orca.rs` formatter fills the block from the existing
 bounded explicit-G-code measurement pass. This includes startup purge and tower
 extrusions once and excludes retraction/deretraction debt. It avoids introducing
 upstream's separate tower-volume estimate (which assumes 1.75 mm filament).
-MMU accounting remains outside Mica's independent-tool support.
+MMU accounting remains outside Vellum's independent-tool support.
 
 ## Before/after outputs
 
 A release build before editing reproduced all six supplied hashes. Afterward,
 `cmp` passed for CORE One and XL, cube20 and 3DBenchy. Both U1 unified diffs contain
-only statistics comments: the old two aggregate lines move below the retained Mica
+only statistics comments: the old two aggregate lines move below the retained Vellum
 extension block and become vectors; five new lines are added. The single-tool jobs
 have no `total filament change` line. Everything else, including all executable
 commands, thumbnails, headers, role statistics and time estimates, is identical.
@@ -90,7 +90,7 @@ No tests pin the old U1 output hashes. Corpus references retain the hashes of th
 their historical before/after hashes; this is the footer-change hash list.
 The directory contains both binaries, all twelve outputs, six validator reports,
 the two nonempty `.diff` files, `verification.json`, and
-`oracle-footer-comparison.json`. Every manual Mica launch used a fresh temporary
+`oracle-footer-comparison.json`. Every manual Vellum launch used a fresh temporary
 `VELLUM_CONFIG_DIR`.
 
 ## Saved real Orca U1 comparison
@@ -100,7 +100,7 @@ Compared every standard-block line with the existing OrcaSlicer U1 output at
 All nine tags, ordering, slot counts, separators and numeric precision match.
 No fresh Orca process was needed.
 
-| Statistic | Saved Orca 2.4.1 | Mica after change |
+| Statistic | Saved Orca 2.4.1 | Vellum after change |
 |---|---|---|
 | mm | `3780.67, 0.00, 0.00, 0.00` | `3780.53, 0.00, 0.00, 0.00` |
 | cm³ | `9.09, 0.00, 0.00, 0.00` | identical |

@@ -771,7 +771,7 @@ impl App {
             self.finish_pending_sync();
         }
         self.check_file_identity();
-        // A job Mica asked to start is watched in the background until it ends, so its
+        // A job Vellum asked to start is watched in the background until it ends, so its
         // "finished" or "error" arrives wherever the app is.
         let follow = |d: &crate::printhost::job::Dialog| {
             d.target
@@ -1119,7 +1119,7 @@ impl App {
         );
         let mut edit = false;
         if let Some(e) = &live.unavailable {
-            warn_card(ui, &format!("Mica cannot connect to {}", printer.name), e);
+            warn_card(ui, &format!("Vellum cannot connect to {}", printer.name), e);
             edit = widgets::button(ui, "Edit printer…", true).clicked();
         } else if let Some(e) = &live.error {
             let x = crate::printhost::explain::explain(

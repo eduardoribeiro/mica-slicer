@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
-// Source (original): Mica job boundary and cache lifecycle.
+// Source (original): Vellum job boundary and cache lifecycle.
 // Changes: Run CLI/GUI jobs in a scoped worker pool with a per-job Clipper cache.
 
 //! Panic containment for CLI/GUI jobs. Ordinary errors are preserved; unwind panics get a report.
@@ -51,7 +51,7 @@ impl Boundary {
                     .as_nanos();
                 let path = dir.join(format!("crash-{}-{time}.log", std::process::id()));
                 let report = format!(
-                    "Mica {}\nStage: {stage}\nPanic: {message}\n{hint}\nPost-unwind boundary backtrace (not the original panic stack):\n{}\n",
+                    "Vellum {}\nStage: {stage}\nPanic: {message}\n{hint}\nPost-unwind boundary backtrace (not the original panic stack):\n{}\n",
                     crate::VERSION,
                     std::backtrace::Backtrace::force_capture()
                 );

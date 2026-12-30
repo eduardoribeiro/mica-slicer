@@ -8,7 +8,7 @@
 // Changes: Independent internal bridge thickness, densities and source bridge policy.
 // Source: prusaslicer@b028299c77 src/libslic3r/PrintConfig.cpp :: PrintConfigDef::init_fff_params, s_keys_map_EnsureVerticalShellThickness
 // Changes: Resolved normal support parameters; exact CORE One profile defaults.
-// Changes: Orca fixed-height layers stop at the last midpoint below the mesh; retain Mica's
+// Changes: Orca fixed-height layers stop at the last midpoint below the mesh; retain Vellum's
 // Changes: existing partial final layer policy for Prusa profiles.
 // Changes: Resolve Arachne, top-surface wall count and bridge-wall options for the first extruder.
 // Changes: EnsureVerticalShellThickness keeps PrusaSlicer's names and its legacy 0/1 mapping.

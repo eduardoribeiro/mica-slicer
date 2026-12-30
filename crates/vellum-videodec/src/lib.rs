@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! H.264 decoding with the decoder the operating system provides, so Mica itself ships no
+//! H.264 decoding with the decoder the operating system provides, so Vellum itself ships no
 //! H.264 decoder code: VideoToolbox on macOS (hardware), the Media Foundation H.264 decoder
 //! on Windows, GStreamer (whatever H.264 decoder plugin the distribution installs) on Linux
 //! and the other Unix systems. The codec licence comes with the operating system or the
@@ -88,7 +88,7 @@ impl std::fmt::Display for Error {
         match self {
             Error::Unavailable(why) => write!(f, "{why}"),
             Error::Create(why) => write!(f, "cannot start the H.264 decoder: {why}"),
-            Error::Decode(why) => write!(f, "the camera sent H.264 Mica cannot decode ({why})"),
+            Error::Decode(why) => write!(f, "the camera sent H.264 Vellum cannot decode ({why})"),
             Error::UnsupportedSize { width, height } => {
                 write!(
                     f,

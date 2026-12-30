@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! A recording mock of the U1's Moonraker (HTTP and the WebSocket) for the mapped start:
-//! every request is kept with its exact body, so the tests pin what Mica sends for both
+//! every request is kept with its exact body, so the tests pin what Vellum sends for both
 //! firmware routes and for the fallbacks.
 
 use crate::*;

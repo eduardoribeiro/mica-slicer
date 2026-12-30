@@ -3,7 +3,7 @@
 
 //! "Check for updates…" and the quiet daily check at start, on top of `vellum-update`. All
 //! network and disk work runs on a worker thread; the UI is a notification in the 3D view's
-//! corner ("Mica Slicer 0.x is available — What's new / Install / Later"), a "What's new"
+//! corner ("Vellum 0.x is available — What's new / Install / Later"), a "What's new"
 //! window, and progress while the package downloads. Every failure is shown. Installing puts
 //! the new version in place without stopping anything; "Restart now" is offered only while
 //! no slice, upload or watched print is running, and goes through the normal close path
@@ -176,7 +176,7 @@ impl Updater {
             Ok(c) => c.clone(),
             Err(why) => {
                 self.phase = Phase::Failed {
-                    message: format!("Mica can't update itself: {why}."),
+                    message: format!("Vellum can't update itself: {why}."),
                     manual,
                     retry: Retry::Check,
                 };
@@ -322,7 +322,7 @@ pub fn due(last: u64, now: u64) -> bool {
 const KEY: &str = "update";
 
 /// What an announce-only copy says instead of offering Install.
-const CONTAINER_NOTE: &str = "This Mica runs in a container and is updated with its image: pull \
+const CONTAINER_NOTE: &str = "This Vellum runs in a container and is updated with its image: pull \
      the new image and recreate the container.";
 
 impl App {
@@ -368,7 +368,7 @@ impl App {
                 )
             })
         });
-        watching.then_some("the print Mica is watching is done")
+        watching.then_some("the print Vellum is watching is done")
     }
 
     /// Takes the worker's news; called every frame.
@@ -376,7 +376,7 @@ impl App {
         self.updater.poll();
         if std::mem::take(&mut self.updater.up_to_date_note) {
             self.notify_info(format!(
-                "Mica Slicer {} is up to date.",
+                "Vellum {} is up to date.",
                 vellum_update::current_version()
             ));
         }
@@ -400,7 +400,7 @@ impl App {
                 if u.later {
                     return None;
                 }
-                let title = format!("Mica Slicer {} is available", r.version);
+                let title = format!("Vellum {} is available", r.version);
                 let current = vellum_update::current_version();
                 if u.announce_only {
                     let text = format!("{title}. You have {current}. {CONTAINER_NOTE}");
@@ -429,30 +429,30 @@ impl App {
                     Some(f) => format!("{:.0} %", f * 100.),
                     None => format!("{:.1} MB", *received as f64 / 1e6),
                 };
-                let title = format!("Downloading Mica Slicer {} · {amount}", release.version);
+                let title = format!("Downloading Vellum {} · {amount}", release.version);
                 Notification::new(Level::Info, title.clone(), title)
                     .keyed(format!("{KEY}:downloading"))
                     .action("Cancel", Action::UpdateCancel)
             }
             Phase::Installing(r) => {
-                let t = format!("Installing Mica Slicer {}…", r.version);
+                let t = format!("Installing Vellum {}…", r.version);
                 Notification::new(Level::Info, t.clone(), t).keyed(format!("{KEY}:installing"))
             }
             Phase::Ready { .. } if u.later => return None,
             Phase::Ready { release, staged } => {
                 let windows = matches!(staged, Staged::Installer(_));
                 let title = if windows {
-                    format!("Mica Slicer {} is ready to install", release.version)
+                    format!("Vellum {} is ready to install", release.version)
                 } else {
-                    format!("Mica Slicer {} is installed", release.version)
+                    format!("Vellum {} is installed", release.version)
                 };
                 let mut text = if windows {
                     format!(
-                        "{title}. The installer runs when Mica restarts (or quits, after \
+                        "{title}. The installer runs when Vellum restarts (or quits, after \
                          \"Later\")."
                     )
                 } else {
-                    format!("{title}. It starts the next time you open Mica.")
+                    format!("{title}. It starts the next time you open Vellum.")
                 };
                 let mut n = Notification::new(Level::Info, title, String::new())
                     .keyed(format!("{KEY}:ready:{}", release.version));
@@ -482,7 +482,7 @@ impl App {
                 let mut text = format!("{title}: {message}");
                 if !*manual {
                     text.push_str(
-                        " Mica checks once a day at start; Settings › Files turns this off.",
+                        " Vellum checks once a day at start; Settings › Files turns this off.",
                     );
                 }
                 let mut n =
@@ -513,7 +513,7 @@ impl App {
             }
             Action::UpdateLater => match &self.updater.phase {
                 Phase::Ready { staged, .. } => {
-                    // Windows: the installer runs once Mica quits.
+                    // Windows: the installer runs once Vellum quits.
                     if matches!(staged, Staged::Installer(_))
                         && let Err(e) = vellum_update::relaunch_after_exit(staged, false)
                     {
@@ -536,7 +536,7 @@ impl App {
                 if let Phase::Ready { staged, .. } = &self.updater.phase {
                     match vellum_update::relaunch_after_exit(staged, true) {
                         Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
-                        Err(e) => self.notify_error("Mica couldn't restart", e),
+                        Err(e) => self.notify_error("Vellum couldn't restart", e),
                     }
                 }
             }
@@ -560,7 +560,7 @@ impl App {
         }
     }
 
-    /// "What's new in Mica Slicer 0.x".
+    /// "What's new in Vellum 0.x".
     pub(crate) fn update_notes_window(&mut self, ctx: &egui::Context) {
         if !self.updater.notes_open {
             return;
@@ -571,7 +571,7 @@ impl App {
         };
         let mut open = true;
         let mut action = None;
-        egui::Window::new(format!("What's new in Mica Slicer {}", release.version))
+        egui::Window::new(format!("What's new in Vellum {}", release.version))
             .id(egui::Id::unique("vellum-update-notes"))
             .open(&mut open)
             .default_width(460.)
@@ -676,7 +676,7 @@ mod tests {
         };
         app.updater.phase = Phase::Available(release.clone());
         let n = app.update_notification().unwrap();
-        assert_eq!(n.title, "Mica Slicer 9.1.0 is available");
+        assert_eq!(n.title, "Vellum 9.1.0 is available");
         let labels: Vec<&str> = n.actions.iter().map(|a| a.0.as_str()).collect();
         assert_eq!(labels, ["What's new", "Install", "Later"]);
         assert!(n.life.is_none());
@@ -703,7 +703,7 @@ mod tests {
         assert!(app.update_notification().unwrap().title.ends_with("25 %"));
         app.updater.phase = Phase::Ready {
             release: release.clone(),
-            staged: Staged::Replaced("/Applications/Mica Slicer.app".into()),
+            staged: Staged::Replaced("/Applications/Vellum.app".into()),
         };
         let n = app.update_notification().unwrap();
         assert!(n.actions.iter().any(|a| a.1 == Action::UpdateRestart));

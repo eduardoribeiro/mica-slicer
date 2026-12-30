@@ -7,7 +7,7 @@ Usage: compare-tree-supports.py reference.gcode mica.gcode report.csv [preview_d
 Footprints are components of deposited support on the first print layer (flanges can join trunks).
 The second-layer component count is also reported to distinguish trunks from flanges. Raster pitch
 is 0.08 mm with 8-connectivity. Width comes from ;WIDTH: (0.4 mm fallback). G2/G3 arcs use I/J.
-PNG output uses only the Python standard library; reference on left, Mica on right, same XY scale.
+PNG output uses only the Python standard library; reference on left, Vellum on right, same XY scale.
 """
 import math
 import re

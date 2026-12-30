@@ -131,7 +131,7 @@ translations include `back → rear`, `tri-hexagon → stars`,
 G-code flavors are checked explicitly, even where both pins use the same name.
 Unsupported patterns/modes remain extras-only.
 
-Mica's schema does not currently contain the nullable `filament_retract_*`
+Vellum's schema does not currently contain the nullable `filament_retract_*`
 options, so non-nil filament overrides are applied to their corresponding
 per-tool canonical printer vectors, after the printer mapping. Nil preserves
 the printer value. Source filament vectors remain available in the raw map.
@@ -154,14 +154,14 @@ the printer value. Source filament vectors remain available in the raw map.
   [the Snapmaker profile format](../../../../docs/snapmaker-profile-format.md)).
   `discovery::load_installed` selects `Snapmaker240` for profile sets that use flow variants.
   Multiple Bambu `filament_extruder_variant` entries are rejected. Snapmaker process vectors can map using a uniform declared nozzle flow;
-  mixed nozzle-flow selections cannot reduce to Mica scalar process values.
+  mixed nozzle-flow selections cannot reduce to Vellum scalar process values.
 - Read with OrcaSlicer's schema (`Orca242`), a Snapmaker Orca project or preset stores its
   46 flow-variant process options (`process_flow_variant_options`: speeds, accelerations,
   jerks, `enable_overhang_speed`, `slow_down_layers`, …) as lists where OrcaSlicer has single
   values. `flow_variant::resolved` reads each list as the element Snapmaker Orca's
   `get_config_idx` gives the filaments (their `filament_volume_type` in
   `process_flow_support`, else the first): a uniform list is its value; filaments of
-  different flow types would print with different values per tool, which Mica cannot hold,
+  different flow types would print with different values per tool, which Vellum cannot hold,
   so the standard (first) value is used with a note. OrcaSlicer itself reads the first value
   of such a list (`ConfigOptionBool::deserialize`, `istream` for numbers), and so does the
   value parser for any other list given to a single-value option.
@@ -185,7 +185,7 @@ stock-preset 2.4.0 project comparison and the report of 2.4.2 versus 2.4.0 diffe
 
 See [U1 output and oracle reproduction](../../../../docs/u1-klipper.md). `--vendor Snapmaker`
 selects Orca format; `--profiles-dir` overrides installed-resource discovery. No profiles are copied
-into Mica. `single_tool_config` repeats the selected filament across physical slots and selects
+into Vellum. `single_tool_config` repeats the selected filament across physical slots and selects
 `curr_bed_type` from the explicit plate or machine default before mapping.
 
 [Batch A](../../../../docs/orca-options-a.md) activates six additional source keys and separates contour compensation from Prusa XY size compensation; the composition counts above describe the earlier baseline.

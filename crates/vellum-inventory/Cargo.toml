@@ -1,6 +1,6 @@
 [package]
 name = "vellum-inventory"
-description = "Mica Slicer filament inventory: the FilamentProvider trait and its providers (FilaMan, Spoolman), spools, slots and print-job logging"
+description = "Vellum filament inventory: the FilamentProvider trait and its providers (FilaMan, Spoolman), spools, slots and print-job logging"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

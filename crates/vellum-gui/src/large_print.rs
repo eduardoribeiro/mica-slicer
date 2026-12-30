@@ -248,7 +248,7 @@ impl App {
         }
         if self.open_large_print(i, None) {
             self.status =
-                "Make it big: choose the size; Mica splits it into pieces that fit".into();
+                "Make it big: choose the size; Vellum splits it into pieces that fit".into();
         }
     }
 
@@ -264,7 +264,8 @@ impl App {
         self.large_print = None;
         self.select(Some(k), false);
         if self.open_large_print(k, Some(1.)) {
-            self.status = "Split to fit: Mica cuts it into pieces that fit; Split to apply".into();
+            self.status =
+                "Split to fit: Vellum cuts it into pieces that fit; Split to apply".into();
         }
     }
 

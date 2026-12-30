@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! The models that come with Mica ("Add shape"): the original 3DBenchy and basic shapes made
+//! The models that come with Vellum ("Add shape"): the original 3DBenchy and basic shapes made
 //! here, procedurally.
 //!
 //! - **3DBenchy** is the unmodified single-part STL of the official repository
@@ -115,7 +115,7 @@ impl BuiltinModel {
         }
     }
 
-    /// Who made it, when it is not Mica's own.
+    /// Who made it, when it is not Vellum's own.
     pub fn credit(self) -> Option<&'static str> {
         match self {
             Self::Benchy => Some(

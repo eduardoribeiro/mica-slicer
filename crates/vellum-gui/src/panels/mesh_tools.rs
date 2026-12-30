@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: orca@8500fcdcca src/slic3r/GUI/Gizmos/GLGizmoMeshBoolean.cpp :: GLGizmoMeshBoolean::on_render_input_window
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/Gizmos/GLGizmoSimplify.cpp :: GLGizmoSimplify::on_render_input_window
-// Changes: Laid out as Mica tool cards (same place and look as the cut card): the boolean card has the three operations as chips, the second shape as a dropdown instead of click-to-select source / tool volumes, a plain-language line per operation, and two toggles ("Keep the other shape", upstream's "Delete input" inverted, and "Keep the original object"); the simplify card keeps upstream's two modes (level of detail, decimate ratio with the resulting count) with chips, a slider and the before → after triangle counts, the wireframe toggle, Apply and Close.
+// Changes: Laid out as Vellum tool cards (same place and look as the cut card): the boolean card has the three operations as chips, the second shape as a dropdown instead of click-to-select source / tool volumes, a plain-language line per operation, and two toggles ("Keep the other shape", upstream's "Delete input" inverted, and "Keep the original object"); the simplify card keeps upstream's two modes (level of detail, decimate ratio with the resulting count) with chips, a slider and the before → after triangle counts, the wireframe toggle, Apply and Close.
 
 //! The boolean and simplify cards of the mesh tools (`crate::mesh_tools`).
 

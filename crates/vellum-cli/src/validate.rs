@@ -48,7 +48,7 @@ pub(crate) fn run(args: &[String]) -> Result<(), String> {
         super::overrides::apply(&mut c, key, value)?;
     }
     if estimate {
-        // Re-time the file with Mica's estimator, e.g. to compare with another slicer's own figure.
+        // Re-time the file with Vellum's estimator, e.g. to compare with another slicer's own figure.
         let file = std::fs::File::open(&a.model).map_err(|e| e.to_string())?;
         let time = vellum_gcode::time_estimate::estimate(&mut std::io::BufReader::new(file), &c)
             .map_err(|e| e.to_string())?;

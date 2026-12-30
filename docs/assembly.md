@@ -3,7 +3,7 @@
 Bambu Studio and OrcaSlicer projects keep two placements for every object: where it lies on
 its plate to print, and where it sits in the assembled model (their assembly view). A model
 split into pieces for gluing (one colour per piece, for printers without a filament changer)
-therefore knows how the pieces go together. Mica reads that placement, keeps it, saves it, and
+therefore knows how the pieces go together. Vellum reads that placement, keeps it, saves it, and
 **Assemble** puts the pieces together as one object, each piece a part with its own tool: the
 whole model in one print on a tool changer. The result comes as a card with *Undo* ("Assembled
 15 pieces into 2 objects"); when something is not carried over (painted supports) the card
@@ -26,7 +26,7 @@ Code: `crates/vellum-gui/src/assembly.rs` (placement, groups, Assemble), the rea
 
 `transform` places the object's own coordinates (the same ones the build item's transform
 places on the bed) in the assembly, as 3MF writes a matrix (column by column). `offset` is
-Orca's offset to the assembly, used for its explode slider; Mica writes the transform's
+Orca's offset to the assembly, used for its explode slider; Vellum writes the transform's
 translation there. PrusaSlicer's 3MF has no assembly.
 
 - **Reading** (`threemf::Instance::assembly`): every item that names a known object and
@@ -70,7 +70,7 @@ movable part (`assembly::volume_tool`) like an object, a model part of a 3MF obj
 
 Orca's own Assemble (right-click two objects) merges the objects where they lie on the plate;
 putting the pieces where its assembly view has them takes its Assemble tool, face by face.
-Mica's takes the file's placement directly.
+Vellum's takes the file's placement directly.
 
 ## Depth in the 3D view
 
@@ -98,7 +98,7 @@ again leaves; J or another tool leaves too. One undo step.
   normal and 0.02 mm of its plane (`snap::flat_region`, over an edge adjacency cached per
   mesh). Its centre is the area-weighted centroid, so a cut face with a socket in it centres on
   its outline. The face under the pointer is highlighted before the click.
-- **Its match**: after the first click Mica looks for the face it most likely goes against
+- **Its match**: after the first click Vellum looks for the face it most likely goes against
   (`snap::find_mate`): a flat face of another piece on the plate, of a similar area (half to
   twice), not already taken (no other piece's face lies on it, opposite), whose outline
   matches within 0.5 mm on average at the best turn; a smaller area difference breaks ties.
@@ -120,7 +120,7 @@ again leaves; J or another tool leaves too. One undo step.
   taken back into the plate's frame before the snap.
 
 The idea is Orca's Assemble tool ("Face and face assembly", `GLGizmoAssembly`); the code is
-Mica's own (`crates/vellum-gui/src/snap.rs`).
+Vellum's own (`crates/vellum-gui/src/snap.rs`).
 
 ## Headless screenshot
 

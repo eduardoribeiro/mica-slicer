@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
-// Source (original): Mica exact-input memoization, written for this workspace.
+// Source (original): Vellum exact-input memoization, written for this workspace.
 // Changes: Bounded per-job Clipper results shared by scoped Rayon workers.
 
 //! Exact, ordered Clipper input memoization. [`with_job`] owns the cache and worker pool;

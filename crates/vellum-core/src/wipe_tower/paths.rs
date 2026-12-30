@@ -2,7 +2,7 @@
 // Provenance: ported
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/WipeTower.cpp :: prime, toolchange_Unload, toolchange_Wipe, finish_layer, get_wipe_tower_cone_base, WipeTowerWriter
 // Source: orca@8500fcdcca src/libslic3r/GCode/WipeTower2.cpp :: generate_support_rib_wall, generate_rib_polygon, rounding_polygon, toolchange_Wipe
-// Changes: Physical-tool ramming and volume moves; geometry uses Mica's Clipper2 and monotonic filler. No MMU loading/cooling or tower ironing. One layer at a time.
+// Changes: Physical-tool ramming and volume moves; geometry uses Vellum's Clipper2 and monotonic filler. No MMU loading/cooling or tower ironing. One layer at a time.
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/WipeTower.cpp :: WipeTower::generate, WipeTower::save_on_last_wipe
 // Changes: finish_layer starts in the corner m_left_to_right gives after the first non-soluble toolchange (state kept across layers;
 // Changes: below the first toolchange layer, as save_on_last_wipe's last pass leaves it).

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
-// Source (original): Mica project-settings parsing and shared preset selection.
+// Source (original): Vellum project-settings parsing and shared preset selection.
 // Changes: Retain inherited printer names and nozzle fallback for GUI and CLI project matching.
 // Changes: Slice with the whole embedded configuration (a layer over the presets it names).
 // Changes: A PrusaSlicer project's stale merged Orca keys give way to their PrusaSlicer counterparts (vellum_core::merged).
 
 //! Settings embedded in 3MF projects (object, part and height-range metadata), mapped onto
-//! Mica's canonical names: PrusaSlicer projects use them already; Orca and Snapmaker projects go
+//! Vellum's canonical names: PrusaSlicer projects use them already; Orca and Snapmaker projects go
 //! through the Orca option mapping. Used by the CLI and the GUI through
 //! `vellum_core::input::SettingsMapper`.
 //!
@@ -421,10 +421,10 @@ impl ProjectSettings {
         self.filaments.len().max(self.colours.len())
     }
 
-    /// The embedded configuration in Mica's form, holding only what the project sets (Orca
+    /// The embedded configuration in Vellum's form, holding only what the project sets (Orca
     /// options mapped through the option table in `dialect`), with a note for every value the
     /// mapping rejects (those keep the presets' value) and for every Snapmaker Orca
-    /// flow-variant list Mica reads as one value for all filaments.
+    /// flow-variant list Vellum reads as one value for all filaments.
     pub fn source(&self, dialect: Option<Dialect>) -> (Config, Vec<String>) {
         if let Some(full) = &self.full {
             return (full.clone(), Vec::new());
@@ -520,7 +520,7 @@ impl ProjectSettings {
     }
 
     /// A project slices like the slicer that saved it: without its own `mica_slicing_rules`
-    /// (Mica writes it into Prusa projects and into its sidecar for Orca ones), a PrusaSlicer
+    /// (Vellum writes it into Prusa projects and into its sidecar for Orca ones), a PrusaSlicer
     /// project follows PrusaSlicer's rules and an OrcaSlicer project Orca's.
     fn default_rules(&self, base: &Config, layer: &mut Layer) {
         use vellum_core::rules::{KEY, Rules};
@@ -541,7 +541,7 @@ impl ProjectSettings {
         }
     }
 
-    /// The listed Orca keys with the Mica options each of them sets.
+    /// The listed Orca keys with the Vellum options each of them sets.
     fn listed_targets(&self, dialect: Dialect) -> Vec<BTreeSet<String>> {
         let Some(raw) = &self.orca else {
             return Vec::new();
@@ -1020,15 +1020,15 @@ mod tests {
         let mut c = base.clone();
         layer.apply(&mut c);
         assert_eq!(Rules::of(&c), Rules::OrcaSlicer);
-        // Mica's sidecar records PrusaSlicer's rules: they win.
+        // Vellum's sidecar records PrusaSlicer's rules: they win.
         s.mica.insert(KEY.into(), "prusaslicer".into());
         let (layer, _) = s.layer(&base, None, Mode::Embedded);
         let mut c = base.clone();
         Rules::OrcaSlicer.set(&mut c);
         layer.apply(&mut c);
         assert_eq!(Rules::of(&c), Rules::PrusaSlicer);
-        // A PrusaSlicer project (no Mica key) on an Orca printer: PrusaSlicer's rules; with
-        // the key Mica writes, the project's own choice.
+        // A PrusaSlicer project (no Vellum key) on an Orca printer: PrusaSlicer's rules; with
+        // the key Vellum writes, the project's own choice.
         let mut orca_base = Config::defaults();
         Rules::OrcaSlicer.set(&mut orca_base);
         for (text, expected) in [

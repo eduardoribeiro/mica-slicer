@@ -1450,7 +1450,7 @@ pub fn has_flat_surfaces(mesh: &vellum_core::mesh::TriangleMesh) -> bool {
 }
 
 /// Slice-job objects with ColorMix turned off (Settings › Features): every mix prints in
-/// its main color alone, as `mica slice` does (`vellum_core::features::without_color_mix`).
+/// its main color alone, as `vellum slice` does (`vellum_core::features::without_color_mix`).
 pub fn main_colors_only(mut objects: Vec<crate::scene::Object>) -> Vec<crate::scene::Object> {
     for o in &mut objects {
         let spectrum = match (&o.mixes, &o.region) {

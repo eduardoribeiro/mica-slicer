@@ -101,7 +101,7 @@ async fn play(ctx: &mut Ctx<'_>, url: &str, auth: Option<&Auth>) -> Result<(), S
     });
     let options = SessionOptions::default()
         .creds(creds)
-        .user_agent("Mica Slicer".into());
+        .user_agent("Vellum".into());
     let mut session =
         tokio::time::timeout(Duration::from_secs(10), Session::describe(url, options))
             .await

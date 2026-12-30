@@ -78,11 +78,11 @@ impl Tags {
             include_str!("tag.wgsl")
         );
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Mica plate tag shader"),
+            label: Some("Vellum plate tag shader"),
             source: wgpu::ShaderSource::Wgsl(source.into()),
         });
         let pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("Mica plate tag layout"),
+            label: Some("Vellum plate tag layout"),
             bind_group_layouts: &[Some(layout)],
             immediate_size: 0,
         });
@@ -93,7 +93,7 @@ impl Tags {
             attributes: &attributes,
         })];
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("Mica plate tags"),
+            label: Some("Vellum plate tags"),
             layout: Some(&pl),
             vertex: wgpu::VertexState {
                 module: &module,
@@ -149,7 +149,7 @@ impl Tags {
             corner(0., 1.),
         ];
         let quad = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("Mica plate tag quad"),
+            label: Some("Vellum plate tag quad"),
             contents: bytemuck::cast_slice(&vertices),
             usage: wgpu::BufferUsages::VERTEX,
         });
@@ -174,7 +174,7 @@ impl Tags {
         }
         let levels = mip_chain(image.width, image.height, &image.texels);
         let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("Mica plate tag"),
+            label: Some("Vellum plate tag"),
             size: wgpu::Extent3d {
                 width: image.width,
                 height: image.height,
@@ -240,7 +240,7 @@ impl Tags {
             };
             if self.slots.len() <= n {
                 let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-                    label: Some("Mica plate tag uniform"),
+                    label: Some("Vellum plate tag uniform"),
                     size: std::mem::size_of::<Uniform>() as u64,
                     usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
                     mapped_at_creation: false,
@@ -251,7 +251,7 @@ impl Tags {
             queue.write_buffer(buffer, 0, bytemuck::bytes_of(&u));
             if group.as_ref().is_none_or(|(k, _)| *k != t.image.key) {
                 let g = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                    label: Some("Mica plate tag group"),
+                    label: Some("Vellum plate tag group"),
                     layout,
                     entries: &[
                         wgpu::BindGroupEntry {

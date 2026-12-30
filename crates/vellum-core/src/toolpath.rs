@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/libslic3r/ExtrusionEntity.hpp :: OverhangAttributes, ExtrusionAttributes
-// Changes: Original Mica paths extended with compact end-indexed support/curl ranges and wall inset index.
+// Changes: Original Vellum paths extended with compact end-indexed support/curl ranges and wall inset index.
 // Source: orca@8500fcdcca src/libslic3r/GCode/ExtrusionProcessor.hpp :: ProcessedPoint
 // Changes: Overhang sections also carry the resolved speed of Orca's overhang estimator.
 

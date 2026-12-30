@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/libslic3r/PrintObjectSlice.cpp :: slices_to_regions
-// Changes: Mica's own loader (original); plain objects keep PrusaSlicer's model frame (`Frame`: the volume in
+// Changes: Vellum's own loader (original); plain objects keep PrusaSlicer's model frame (`Frame`: the volume in
 // Changes: object coordinates and the instance transform), and a one-volume 3MF object slices as a plain object,
 // Changes: as `slices_to_regions` hands a single model volume's slices to its region unchanged.
 // Changes: Loaded::mica_settings carries the project sidecar's Mica options.
@@ -745,7 +745,7 @@ pub fn load_with_plate(
         }
         if !ignored.is_empty() {
             warnings.push(format!(
-                "Parts of this project Mica doesn't use yet were skipped: {}",
+                "Parts of this project Vellum doesn't use yet were skipped: {}",
                 ignored.into_iter().collect::<Vec<_>>().join("; ")
             ));
         }
@@ -1121,7 +1121,7 @@ mod tests {
         assert_eq!(both.notes, [CUT_NOTE]);
         assert_eq!(
             both.warnings,
-            ["Parts of this project Mica doesn't use yet were skipped: custom G-code"]
+            ["Parts of this project Vellum doesn't use yet were skipped: custom G-code"]
         );
         let _ = std::fs::remove_dir_all(&dir);
     }

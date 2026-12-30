@@ -1,4 +1,4 @@
-# Orca → Mica mapping evidence
+# Orca → Vellum mapping evidence
 
 All rows refer to `PrintConfigDef::init_fff_params` / `init_common_params` in
 `orca@8500fcdcca src/libslic3r/PrintConfig.cpp` and
@@ -18,10 +18,10 @@ extras-only for a particular mode or rejected for an invalid value.
 | `min_width_top_surface` | `min_width_top_surface` | engine | Filter width relative to inner wall width; Orca 0.85-wall extension. |
 | `minimum_sparse_infill_area` | `minimum_sparse_infill_area` | engine | Promote small sparse islands after external-surface expansion, in mm². |
 | `only_one_wall_first_layer` | `only_one_perimeter_first_layer` | identical | Single first-layer wall for Arachne. |
-| `only_one_wall_top` | `top_one_perimeter_type` | converted | Boolean selects top or none; BambuStudio's `top_one_wall_type = topmost` (which Orca's `handle_legacy` reads as on) selects topmost, and Mica writes it next to the switch so Topmost surface only round-trips. Arachne consumes the top-surface filter. |
+| `only_one_wall_top` | `top_one_perimeter_type` | converted | Boolean selects top or none; BambuStudio's `top_one_wall_type = topmost` (which Orca's `handle_legacy` reads as on) selects topmost, and Vellum writes it next to the switch so Topmost surface only round-trips. Arachne consumes the top-surface filter. |
 | `thick_internal_bridges` | `thick_internal_bridges` | engine | Internal bridge thickness independent of external bridges. |
 | `support_type` | `support_material_auto` (+ `support_material_style`) | converted | `is_auto`: `*(auto)` detects overhangs, `*(manual)` supports only enforcers (Prusa "enforcers only"); the style follows `SupportParameters` below. |
-| `support_style` | `support_material_style` | converted | Orca `SupportParameters` (orca `src/libslic3r/Support/SupportParameters.hpp`): tree types use organic for `default`/`organic`/grid/snug and Mica's classic tree for `tree_slim`/`tree_strong`/`tree_hybrid`; normal types use grid for `default` and every tree style, else grid/snug. |
+| `support_style` | `support_material_style` | converted | Orca `SupportParameters` (orca `src/libslic3r/Support/SupportParameters.hpp`): tree types use organic for `default`/`organic`/grid/snug and Vellum's classic tree for `tree_slim`/`tree_strong`/`tree_hybrid`; normal types use grid for `default` and every tree style, else grid/snug. |
 | `tree_support_branch_angle_organic` | `support_tree_angle` | identical | Organic branch angle, degrees (`TreeSupportMeshGroupSettings`, orca `src/libslic3r/Support/TreeSupportCommon.hpp`). |
 | `tree_support_angle_slow` | `support_tree_angle_slow` | identical | Preferred branch angle, degrees. |
 | `tree_support_branch_diameter_organic` | `support_tree_branch_diameter` | identical | Organic branch diameter, mm. |
@@ -30,7 +30,7 @@ extras-only for a particular mode or rejected for an invalid value.
 | `tree_support_tip_diameter` | `support_tree_tip_diameter` | identical | Tip diameter, mm (also the enforcer overhang offset). |
 | `tree_support_top_rate` | `support_tree_top_rate` | identical | Branch density under the roof, percent. |
 | `tree_support_wall_count` | `support_tree_branch_diameter_double_wall` | converted | Orca `SupportParameters`: 0 doubles walls of islands larger than a 5 mm circle, 1 never, 2+ everywhere (0.001 mm threshold). Also sets `support_material_with_sheath` (wall count > 0), which Orca applies to normal supports. |
-| `tree_support_branch_angle`, `tree_support_branch_diameter`, `tree_support_branch_distance` | `support_tree_angle`, `support_tree_branch_diameter`, `support_tree_branch_distance` | mapped when the effective style is Orca's classic tree (`tree_slim`/`tree_strong`/`tree_hybrid` → Mica `tree`); the `*_organic` keys map only otherwise. Sparse keys without `support_type` keep the organic values. Orca's classic generator itself (BBS `TreeSupport`) is not ported; Mica's tree style is Prusa's. |
+| `tree_support_branch_angle`, `tree_support_branch_diameter`, `tree_support_branch_distance` | `support_tree_angle`, `support_tree_branch_diameter`, `support_tree_branch_distance` | mapped when the effective style is Orca's classic tree (`tree_slim`/`tree_strong`/`tree_hybrid` → Vellum `tree`); the `*_organic` keys map only otherwise. Sparse keys without `support_type` keep the organic values. Orca's classic generator itself (BBS `TreeSupport`) is not ported; Vellum's tree style is Prusa's. |
 | `filter_out_gap_fill` | `filter_out_gap_fill` | identical | Implemented; see [batch A behavior and oracle results](../../../../docs/orca-options-a.md). |
 | `initial_layer_min_bead_width` | `initial_layer_min_bead_width` | identical | Implemented; see [batch A behavior and oracle results](../../../../docs/orca-options-a.md). |
 | `small_area_infill_flow_compensation_model` | `small_area_infill_flow_compensation_model` | identical | Implemented; see [batch A behavior and oracle results](../../../../docs/orca-options-a.md). |
@@ -62,7 +62,7 @@ extras-only for a particular mode or rejected for an invalid value.
 | `draft_shield` | `draft_shield` | converted | Orca: Draft shield []; Prusa: Draft shield []. Explicit enum vocabulary; unsupported Orca modes stay extras-only. |
 | `elefant_foot_compensation` | `elefant_foot_compensation` | identical | Orca: Elephant foot compensation [mm]; Prusa: Elephant foot compensation [mm]. Same physical quantity and units; vector/scalar shape is checked. |
 | `enable_arc_fitting` | `arc_fitting` | converted | `0` → `disabled`, `1` → `emit_center`; U1 inherits `1`. Orca emits I/J arcs, including Klipper. |
-| `ensure_vertical_shell_thickness` | `ensure_vertical_shell_thickness` | converted | As both slicers read their old booleans (`1`: Orca `ensure_all` / Prusa `enabled`, `0`: `ensure_moderate` / `partial`), `none` → `disabled`; Orca's `ensure_critical_only` (never written by Mica) reads as `partial` (lossy). |
+| `ensure_vertical_shell_thickness` | `ensure_vertical_shell_thickness` | converted | As both slicers read their old booleans (`1`: Orca `ensure_all` / Prusa `enabled`, `0`: `ensure_moderate` / `partial`), `none` → `disabled`; Orca's `ensure_critical_only` (never written by Vellum) reads as `partial` (lossy). |
 | `enable_prime_tower` | `wipe_tower` | identical | Orca: Enable []; Prusa: Enable []. Same physical quantity and units; vector/scalar shape is checked. |
 | `flush_into_infill` | `wipe_into_infill` | identical | Orca: Flush into objects' infill (object); Prusa: Wipe into this object's infill (region). Active: see [purge into infill](../../../../docs/wipe-tower.md#purge-into-infill-and-objects). |
 | `flush_into_objects` | `wipe_into_objects` | identical | Orca: Flush into this object; Prusa: Wipe into this object (both object settings). Active: see [purge into infill](../../../../docs/wipe-tower.md#purge-into-infill-and-objects). |
@@ -260,8 +260,8 @@ extras-only for a particular mode or rejected for an invalid value.
 | `textured_plate_temp` | `bed_temperature` | converted | Orca: Other layers [\u2103]; Prusa: Other layers [°C]. Select only the temperature vector for curr_bed_type; other plates stay extras-only. |
 | `textured_plate_temp_initial_layer` | `first_layer_bed_temperature` | converted | Orca: First layer [\u2103]; Prusa: First layer [°C]. Select only the temperature vector for curr_bed_type; other plates stay extras-only. |
 | `thick_bridges` | `thick_bridges` | identical | Orca: Thick external bridges []; Prusa: Thick bridges []. Same physical quantity and units; vector/scalar shape is checked. |
-| `thumbnails` | `thumbnails` | identical | Both define a String list of WxH/FORMAT thumbnail requests. Mica renders PNG and QOI; other formats fail at export. |
-| `thumbnails_format` | `thumbnails_format` | identical | Both define the legacy format enum, default PNG. Mica honors it for sizes without extensions; unsupported formats fail at export. |
+| `thumbnails` | `thumbnails` | identical | Both define a String list of WxH/FORMAT thumbnail requests. Vellum renders PNG and QOI; other formats fail at export. |
+| `thumbnails_format` | `thumbnails_format` | identical | Both define the legacy format enum, default PNG. Vellum honors it for sizes without extensions; unsupported formats fail at export. |
 | `top_shell_layers` | `top_solid_layers` | identical | Orca: Top shell layers [layers]; Prusa: Top Layers []. Same physical quantity and units; vector/scalar shape is checked. |
 | `top_shell_thickness` | `top_solid_min_thickness` | identical | Orca: Top shell thickness [mm]; Prusa: Top Layers [mm]. Same physical quantity and units; vector/scalar shape is checked. |
 | `top_surface_acceleration` | `top_solid_infill_acceleration` | identical | Orca: Top surface [mm/s²]; Prusa: Top solid infill [mm/s²]. Same physical quantity and units; vector/scalar shape is checked. |
@@ -308,91 +308,91 @@ The report distinguishes these valid values from malformed values.
 
 | Orca key | Class | Reason |
 |---|---|---|
-| `accel_to_decel_enable` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `accel_to_decel_factor` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `activate_air_filtration` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `activate_air_filtration_during_print` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `activate_air_filtration_on_completion` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `activate_chamber_temp_control` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `adaptive_bed_mesh_margin` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `accel_to_decel_enable` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `accel_to_decel_factor` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `activate_air_filtration` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `activate_air_filtration_during_print` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `activate_air_filtration_on_completion` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `activate_chamber_temp_control` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `adaptive_bed_mesh_margin` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `adaptive_pressure_advance` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
 | `adaptive_pressure_advance_bridges` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
 | `adaptive_pressure_advance_model` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
 | `adaptive_pressure_advance_overhangs` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `additional_cooling_fan_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `additional_fan_full_speed_layer` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `align_infill_direction_to_model` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `alternate_extra_wall` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `auxiliary_fan` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `bbl_calib_mark_logo` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `bbl_use_printhost` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `bed_exclude_area` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `bed_mesh_max` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `bed_mesh_min` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `bed_mesh_probe_distance` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `bed_temperature_formula` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `best_object_pos` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `additional_cooling_fan_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `additional_fan_full_speed_layer` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `align_infill_direction_to_model` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `alternate_extra_wall` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `auxiliary_fan` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `bbl_calib_mark_logo` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `bbl_use_printhost` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `bed_exclude_area` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `bed_mesh_max` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `bed_mesh_min` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `bed_mesh_probe_distance` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `bed_temperature_formula` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `best_object_pos` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `bottom_solid_infill_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `bottom_surface_density` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `bottom_surface_filament_id` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `bottom_surface_density` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `bottom_surface_filament_id` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `bridge_line_width` | `bridge_line_width` | Active for classic overhang walls (Orca `LayerRegion::bridging_flow` width); see [batch B scope and oracles](../../../../docs/orca-options-b.md). |
-| `bridge_no_support` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `brim_ears` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `bridge_no_support` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `brim_ears` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `brim_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
 | `calib_flowrate_topinfill_special_order` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `chamber_minimal_temperature` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `chamber_temperature` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `chamber_minimal_temperature` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `chamber_temperature` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `change_extrusion_role_gcode` | extras-only | Orca printer capability/template context has no direct canonical slot. |
-| `close_additional_fan_first_x_layers` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `combine_brims` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `compatible_machine_expression_group` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `compatible_printers` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `compatible_printers_condition` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `compatible_prints` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `compatible_prints_condition` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `compatible_process_expression_group` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `complete_print_exhaust_fan_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `counterbore_hole_bridging` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `curr_bed_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `default_bed_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `default_filament_colour` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `default_filament_profile` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `default_jerk` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `default_junction_deviation` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `default_nozzle_volume_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `default_print_profile` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `detect_narrow_internal_solid_infill` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `detect_overhang_wall` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `different_settings_to_system` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `disable_m73` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `dont_filter_internal_bridges` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `dont_slow_down_outer_wall` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `during_print_exhaust_fan_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `elefant_foot_compensation_layers` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `elefant_foot_layers_density` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `close_additional_fan_first_x_layers` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `combine_brims` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `compatible_machine_expression_group` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `compatible_printers` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `compatible_printers_condition` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `compatible_prints` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `compatible_prints_condition` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `compatible_process_expression_group` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `complete_print_exhaust_fan_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `counterbore_hole_bridging` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `curr_bed_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `default_bed_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `default_filament_colour` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `default_filament_profile` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `default_jerk` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `default_junction_deviation` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `default_nozzle_volume_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `default_print_profile` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `detect_narrow_internal_solid_infill` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `detect_overhang_wall` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `different_settings_to_system` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `disable_m73` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `dont_filter_internal_bridges` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `dont_slow_down_outer_wall` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `during_print_exhaust_fan_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `elefant_foot_compensation_layers` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `elefant_foot_layers_density` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `emit_machine_limits_to_gcode` | extras-only | Orca printer capability/template context has no direct canonical slot. |
-| `enable_filament_dynamic_map` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `enable_filament_ramming` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `enable_long_retraction_when_cut` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `enable_overhang_bridge_fan` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `enable_filament_dynamic_map` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `enable_filament_ramming` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `enable_long_retraction_when_cut` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `enable_overhang_bridge_fan` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `enable_overhang_speed` | extras-only | Kept as Orca text; with Orca slicing rules the G-code export applies Orca's overhang speed estimator (`ExtrusionQualityEstimator`, `crates/vellum-gcode/src/orca_overhang.rs`). |
-| `enable_power_loss_recovery` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `enable_power_loss_recovery` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `enable_pressure_advance` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `enable_tower_interface_cooldown_during_tower` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `enable_tower_interface_features` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `enable_wrapping_detection` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `extra_solid_infills` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `extruder_ams_count` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `extruder_clearance_height_to_lid` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `extruder_clearance_height_to_rod` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `extruder_printable_area` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `extruder_printable_height` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `extruder_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `extruder_variant_list` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `extrusion_rate_smoothing_external_perimeter_only` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fan_kickstart` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fan_speedup_overhangs` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fan_speedup_time` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `enable_tower_interface_cooldown_during_tower` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `enable_tower_interface_features` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `enable_wrapping_detection` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `extra_solid_infills` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `extruder_ams_count` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `extruder_clearance_height_to_lid` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `extruder_clearance_height_to_rod` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `extruder_printable_area` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `extruder_printable_height` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `extruder_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `extruder_variant_list` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `extrusion_rate_smoothing_external_perimeter_only` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fan_kickstart` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fan_speedup_overhangs` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fan_speedup_time` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `filament_adaptive_volumetric_speed` | extras-only | Orca material metadata or behavior has no reviewed canonical translation. |
 | `filament_adhesiveness_category` | extras-only | Orca material metadata or behavior has no reviewed canonical translation. |
 | `filament_change_extrusion_role_gcode` | extras-only | Orca printer capability/template context has no direct canonical slot. |
@@ -425,187 +425,187 @@ The report distinguishes these valid values from malformed values.
 | `filament_wipe_distance` | extras-only | Orca material metadata or behavior has no reviewed canonical translation. |
 | `filament_z_hop_types` | extras-only | Orca material metadata or behavior has no reviewed canonical translation. |
 | `file_start_gcode` | extras-only | Orca printer capability/template context has no direct canonical slot. |
-| `filename_format` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fill_multiline` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `filename_format` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fill_multiline` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `first_layer_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `first_layer_print_sequence` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `first_layer_sequence_choice` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `first_x_layer_fan_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `flashforge_serial_number` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `flush_into_support` | extras-only | No Prusa equivalent. Without effect for independent tools: Orca's WipeTower2 marks support for purging only with single-extruder multi-material `purge_in_prime_tower`, which Mica refuses (`WipingExtrusions::mark_wiping_extrusions`, `Print::_make_wipe_tower`). |
-| `flush_multiplier` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `flush_volumes_matrix` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `flush_volumes_vector` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fuzzy_skin_first_layer` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fuzzy_skin_layers_between_ripple_offset` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fuzzy_skin_mode` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fuzzy_skin_noise_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fuzzy_skin_octaves` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fuzzy_skin_persistence` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fuzzy_skin_ripple_offset` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fuzzy_skin_ripples_per_layer` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `fuzzy_skin_scale` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `first_layer_print_sequence` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `first_layer_sequence_choice` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `first_x_layer_fan_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `flashforge_serial_number` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `flush_into_support` | extras-only | No Prusa equivalent. Without effect for independent tools: Orca's WipeTower2 marks support for purging only with single-extruder multi-material `purge_in_prime_tower`, which Vellum refuses (`WipingExtrusions::mark_wiping_extrusions`, `Print::_make_wipe_tower`). |
+| `flush_multiplier` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `flush_volumes_matrix` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `flush_volumes_vector` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fuzzy_skin_first_layer` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fuzzy_skin_layers_between_ripple_offset` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fuzzy_skin_mode` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fuzzy_skin_noise_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fuzzy_skin_octaves` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fuzzy_skin_persistence` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fuzzy_skin_ripple_offset` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fuzzy_skin_ripples_per_layer` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `fuzzy_skin_scale` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `gap_fill_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `gap_fill_target` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `gcode_add_line_number` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `grab_length` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `gyroid_optimized` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `has_filament_switcher` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `has_scarf_joint_seam` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `head_wrap_detect_zone` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `hole_to_polyhole` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `hole_to_polyhole_threshold` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `hole_to_polyhole_twisted` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `host_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `independent_support_layer_height` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `infill_combination` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `infill_combination_max_layer_height` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `infill_jerk` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `infill_overhang_angle` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `inherits` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `inherits_group` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `initial_layer_jerk` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `initial_layer_travel_acceleration` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `initial_layer_travel_jerk` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `initial_layer_travel_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `inner_wall_filament_id` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `gap_fill_target` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `gcode_add_line_number` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `grab_length` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `gyroid_optimized` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `has_filament_switcher` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `has_scarf_joint_seam` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `head_wrap_detect_zone` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `hole_to_polyhole` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `hole_to_polyhole_threshold` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `hole_to_polyhole_twisted` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `host_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `independent_support_layer_height` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `infill_combination` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `infill_combination_max_layer_height` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `infill_jerk` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `infill_overhang_angle` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `inherits` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `inherits_group` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `initial_layer_jerk` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `initial_layer_travel_acceleration` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `initial_layer_travel_jerk` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `initial_layer_travel_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `inner_wall_filament_id` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `inner_wall_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `inner_wall_jerk` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `input_shaping_damp_x` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `input_shaping_damp_y` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `input_shaping_emit` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `input_shaping_freq_x` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `input_shaping_freq_y` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `input_shaping_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `inner_wall_jerk` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `input_shaping_damp_x` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `input_shaping_damp_y` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `input_shaping_emit` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `input_shaping_freq_x` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `input_shaping_freq_y` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `input_shaping_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `interlocking_beam` | mapped | `interlocking_beam`; painted material segmentation and interlocking beams. |
 | `interlocking_beam_layer_count` | mapped | `interlocking_beam_layer_count`; painted material segmentation and interlocking beams. |
 | `interlocking_beam_width` | mapped | `interlocking_beam_width`; painted material segmentation and interlocking beams. |
 | `interlocking_boundary_avoidance` | mapped | `interlocking_boundary_avoidance`; painted material segmentation and interlocking beams. |
 | `interlocking_depth` | mapped | `interlocking_depth`; painted material segmentation and interlocking beams. |
 | `interlocking_orientation` | mapped | `interlocking_orientation`; painted material segmentation and interlocking beams. |
-| `internal_bridge_fan_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `internal_bridge_fan_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `internal_bridge_flow` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `internal_solid_filament_id` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `internal_solid_filament_id` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `internal_solid_infill_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `internal_solid_infill_pattern` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `ironing_angle` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `ironing_angle_fixed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `ironing_expansion` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `ironing_fan_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `ironing_inset` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `ironing_pattern` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `is_infill_first` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `lateral_lattice_angle_1` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `lateral_lattice_angle_2` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `lightning_overhang_angle` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `lightning_prune_angle` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `lightning_straightening_angle` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `long_retractions_when_cut` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `long_retractions_when_ec` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `internal_solid_infill_pattern` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `ironing_angle` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `ironing_angle_fixed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `ironing_expansion` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `ironing_fan_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `ironing_inset` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `ironing_pattern` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `is_infill_first` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `lateral_lattice_angle_1` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `lateral_lattice_angle_2` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `lightning_overhang_angle` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `lightning_prune_angle` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `lightning_straightening_angle` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `long_retractions_when_cut` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `long_retractions_when_ec` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `machine_load_filament_time` | extras-only | Orca printer capability/template context has no direct canonical slot. |
 | `machine_max_junction_deviation` | extras-only | Orca printer capability/template context has no direct canonical slot. |
 | `machine_tool_change_time` | extras-only | Orca printer capability/template context has no direct canonical slot. |
 | `machine_unload_filament_time` | extras-only | Orca printer capability/template context has no direct canonical slot. |
-| `make_overhang_printable` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `make_overhang_printable_angle` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `make_overhang_printable_hole_size` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `manual_filament_change` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `master_extruder_id` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `max_bridge_length` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `max_resonance_avoidance_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `max_volumetric_extrusion_rate_slope` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `max_volumetric_extrusion_rate_slope_segment_length` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `min_length_factor` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `min_resonance_avoidance_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `make_overhang_printable` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `make_overhang_printable_angle` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `make_overhang_printable_hole_size` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `manual_filament_change` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `master_extruder_id` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `max_bridge_length` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `max_resonance_avoidance_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `max_volumetric_extrusion_rate_slope` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `max_volumetric_extrusion_rate_slope_segment_length` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `min_length_factor` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `min_resonance_avoidance_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `mmu_segmented_region_interlocking_depth` | mapped | `mmu_segmented_region_interlocking_depth`; painted material segmentation and interlocking beams. |
 | `mmu_segmented_region_max_width` | mapped | `mmu_segmented_region_max_width`; painted material segmentation and interlocking beams. |
-| `nozzle_flush_dataset` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `nozzle_height` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `nozzle_hrc` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `nozzle_temperature_range_high` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `nozzle_temperature_range_low` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `nozzle_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `nozzle_volume` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `nozzle_volume_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `other_layers_print_sequence` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `other_layers_print_sequence_nums` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `other_layers_sequence_choice` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `outer_wall_filament_id` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `nozzle_flush_dataset` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `nozzle_height` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `nozzle_hrc` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `nozzle_temperature_range_high` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `nozzle_temperature_range_low` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `nozzle_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `nozzle_volume` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `nozzle_volume_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `other_layers_print_sequence` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `other_layers_print_sequence_nums` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `other_layers_sequence_choice` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `outer_wall_filament_id` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `outer_wall_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `outer_wall_jerk` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `outer_wall_jerk` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `overhang_1_4_speed` | extras-only | Kept as Orca text; with Orca slicing rules the G-code export applies Orca's overhang speed estimator (`ExtrusionQualityEstimator`, `crates/vellum-gcode/src/orca_overhang.rs`). |
 | `overhang_2_4_speed` | extras-only | Kept as Orca text; with Orca slicing rules the G-code export applies Orca's overhang speed estimator (`ExtrusionQualityEstimator`, `crates/vellum-gcode/src/orca_overhang.rs`). |
 | `overhang_3_4_speed` | extras-only | Kept as Orca text; with Orca slicing rules the G-code export applies Orca's overhang speed estimator (`ExtrusionQualityEstimator`, `crates/vellum-gcode/src/orca_overhang.rs`). |
 | `overhang_4_4_speed` | extras-only | Kept as Orca text; with Orca slicing rules the G-code export applies Orca's overhang speed estimator (`ExtrusionQualityEstimator`, `crates/vellum-gcode/src/orca_overhang.rs`). |
-| `overhang_fan_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `overhang_fan_threshold` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `overhang_fan_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `overhang_fan_threshold` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `overhang_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `parallel_printheads_bed_exclude_areas` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `parallel_printheads_count` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `part_cooling_fan_min_pwm` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `parallel_printheads_bed_exclude_areas` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `parallel_printheads_count` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `part_cooling_fan_min_pwm` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `pellet_flow_coefficient` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `pellet_modded_printer` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `physical_extruder_map` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `precise_outer_wall` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `precise_z_height` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `preferred_orientation` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `preheat_steps` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `preheat_time` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `preset_name` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `preset_names` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `pellet_modded_printer` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `physical_extruder_map` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `precise_outer_wall` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `precise_z_height` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `preferred_orientation` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `preheat_steps` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `preheat_time` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `preset_name` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `preset_names` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `pressure_advance` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `prime_tower_enable_framework` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `prime_tower_flat_ironing` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `prime_tower_infill_gap` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `prime_tower_skip_points` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `prime_volume` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `print_compatible_printers` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `print_extruder_id` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `print_extruder_variant` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `prime_tower_enable_framework` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `prime_tower_flat_ironing` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `prime_tower_infill_gap` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `prime_tower_skip_points` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `prime_volume` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `print_compatible_printers` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `print_extruder_id` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `print_extruder_variant` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `print_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `print_host` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `print_host_webui` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `print_order` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `print_settings_id` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printer_agent` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printer_extruder_id` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printer_extruder_variant` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printer_settings_id` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printer_structure` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printhost_apikey` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printhost_authorization_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printhost_cafile` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printhost_password` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printhost_port` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printhost_ssl_ignore_revoke` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `printhost_user` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `print_host` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `print_host_webui` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `print_order` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `print_settings_id` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printer_agent` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printer_extruder_id` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printer_extruder_variant` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printer_settings_id` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printer_structure` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printhost_apikey` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printhost_authorization_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printhost_cafile` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printhost_password` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printhost_port` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printhost_ssl_ignore_revoke` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `printhost_user` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `printing_by_object_gcode` | extras-only | Orca printer capability/template context has no direct canonical slot. |
 | `process_change_extrusion_role_gcode` | extras-only | Orca printer capability/template context has no direct canonical slot. |
-| `purge_in_prime_tower` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `reduce_infill_retraction` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `relative_bridge_angle` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `required_nozzle_HRC` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `resonance_avoidance` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `retract_lift_enforce` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `retraction_distances_when_cut` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `retraction_distances_when_ec` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `role_based_wipe_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `scan_first_layer` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `purge_in_prime_tower` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `reduce_infill_retraction` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `relative_bridge_angle` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `required_nozzle_HRC` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `resonance_avoidance` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `retract_lift_enforce` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `retraction_distances_when_cut` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `retraction_distances_when_ec` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `role_based_wipe_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `scan_first_layer` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `set_other_flow_ratios` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `silent_mode` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `single_loop_draft_shield` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `slow_down_layers` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `silent_mode` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `single_loop_draft_shield` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `slow_down_layers` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `slowdown_for_curled_perimeters` | extras-only | Kept as Orca text; with Orca slicing rules the overhang speed estimator also slows walls over the lower layer's curled external walls (`crates/vellum-gcode/src/orca_overhang.rs`). |
-| `solid_infill_direction` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `solid_infill_rotate_template` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `sparse_infill_filament_id` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `solid_infill_direction` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `solid_infill_rotate_template` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `sparse_infill_filament_id` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `sparse_infill_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `sparse_infill_rotate_template` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `sparse_infill_rotate_template` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `spiral_finishing_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `spiral_mode_max_xy_smoothing` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `spiral_mode_smooth` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `spiral_mode_max_xy_smoothing` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `spiral_mode_smooth` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `spiral_starting_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `start_end_points` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `start_end_points` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `support_air_filtration` | extras-only | Orca support geometry/modes require a separate algorithm mapping. |
 | `support_base_pattern` | extras-only | Orca support geometry/modes require a separate algorithm mapping. |
 | `support_bottom_interface_spacing` | extras-only | Orca support geometry/modes require a separate algorithm mapping. |
@@ -626,48 +626,48 @@ The report distinguishes these valid values from malformed values.
 | `support_object_skip_flush` | extras-only | Orca support geometry/modes require a separate algorithm mapping. |
 | `support_parallel_printheads` | extras-only | Orca support geometry/modes require a separate algorithm mapping. |
 | `support_threshold_overlap` | extras-only | Orca support geometry/modes require a separate algorithm mapping. |
-| `temperature_vitrification` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `time_cost` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `temperature_vitrification` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `time_cost` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `time_lapse_gcode` | extras-only | Orca printer capability/template context has no direct canonical slot. |
-| `timelapse_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `tool_change_on_wipe_tower` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `top_bottom_infill_wall_overlap` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `timelapse_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `tool_change_on_wipe_tower` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `top_bottom_infill_wall_overlap` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `top_solid_infill_flow_ratio` | extras-only | Orca flow or pressure control behavior is not implemented in the canonical engine. |
-| `top_surface_density` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `top_surface_filament_id` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `top_surface_jerk` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `travel_jerk` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `travel_slope` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `top_surface_density` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `top_surface_filament_id` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `top_surface_jerk` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `travel_jerk` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `travel_slope` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `tree_support_auto_brim` | extras-only | Orca support geometry/modes require a separate algorithm mapping. |
 | `tree_support_brim_width` | extras-only | Orca support geometry/modes require a separate algorithm mapping. |
 | `tree_support_with_infill` | extras-only | Orca support geometry/modes require a separate algorithm mapping. |
-| `upward_compatible_machine` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `use_3mf` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `volumetric_speed_coefficients` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wall_direction` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wall_maximum_deviation` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wall_maximum_resolution` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_before_external_loop` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_distance` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_on_loops` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_tower_extra_rib_length` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_tower_fillet_wall` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_tower_max_purge_speed` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_tower_rib_width` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_tower_rotation_angle` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_tower_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_tower_wall_type` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_tower_x` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wipe_tower_y` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wiping_volumes_extruders` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `upward_compatible_machine` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `use_3mf` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `volumetric_speed_coefficients` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wall_direction` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wall_maximum_deviation` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wall_maximum_resolution` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_before_external_loop` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_distance` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_on_loops` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_tower_extra_rib_length` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_tower_fillet_wall` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_tower_max_purge_speed` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_tower_rib_width` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_tower_rotation_angle` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_tower_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_tower_wall_type` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_tower_x` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wipe_tower_y` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wiping_volumes_extruders` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 | `wrapping_detection_gcode` | extras-only | Orca printer capability/template context has no direct canonical slot. |
-| `wrapping_detection_layers` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `wrapping_exclude_area` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `zaa_dont_alternate_fill_direction` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `zaa_enabled` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `zaa_min_z` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
-| `zaa_minimize_perimeter_height` | extras-only | No implemented equivalent in Mica’s Prusa option schema. |
+| `wrapping_detection_layers` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `wrapping_exclude_area` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `zaa_dont_alternate_fill_direction` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `zaa_enabled` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `zaa_min_z` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
+| `zaa_minimize_perimeter_height` | extras-only | No implemented equivalent in Vellum’s Prusa option schema. |
 
 Skirt/brim engine settings (`engine` in mapping.tsv) keep Orca's typed source schema:
 `brim_ears_max_angle`, `brim_ears_detection_length`, `brim_use_efc_outline`, `skirt_type`,
@@ -675,7 +675,7 @@ Skirt/brim engine settings (`engine` in mapping.tsv) keep Orca's typed source sc
 `brim_type` preserves all seven modes; `painted` produces an explicit preparation error until
 painting exists. `brim_object_gap` maps to `brim_separation`; `skirt_loops` maps to `skirts`.
 
-Batch A activates the six source options above and separates the contour offset from Prusa XY size compensation. Source defaults are imported; Mica neutral defaults apply only without an Orca profile.
+Batch A activates the six source options above and separates the contour offset from Prusa XY size compensation. Source defaults are imported; Vellum neutral defaults apply only without an Orca profile.
 Batch B source-named options are typed and resolved without injecting Orca defaults into Prusa profiles.
 | Orca source key | Canonical | Behaviour |
 |---|---|---|

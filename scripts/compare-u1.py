@@ -5,7 +5,7 @@
 
 Filament excludes retraction repayment; speeds are length-weighted commanded feedrates, including
 arcs. Internal/external bridges stay separate. Bottom surface is combined with Internal solid infill
-because Mica does not yet expose a separate bottom role. Macro execution time is not observable.
+because Vellum does not yet expose a separate bottom role. Macro execution time is not observable.
 """
 import collections
 import importlib.util

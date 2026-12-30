@@ -1,4 +1,4 @@
-# Mica's vendored fork of eadf's `boostvoronoi` 0.12.1 (BSL-1.0), a Rust port of Boost.Polygon's
+# Vellum's vendored fork of eadf's `boostvoronoi` 0.12.1 (BSL-1.0), a Rust port of Boost.Polygon's
 # segment Voronoi sweep line (the one PrusaSlicer and OrcaSlicer use). See THIRD_PARTY.md and the
 # `Changes:` header lines; the optional geo/glam/cgmath/mint/nalgebra/serde integrations and the
 # file/visualisation utilities were removed, and the extended-precision integer uses fixed storage.

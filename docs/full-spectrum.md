@@ -5,8 +5,8 @@ Phase 1 (engine, 3MF, CLI) comes first; phase 2 (patterns, the GUI, the color mo
 
 ## Phase 1
 
-Mica slices PrusaSlicer 2.9.6 virtual-extruder projects from the CLI without additional flags:
-`VELLUM_CONFIG_DIR=$(mktemp -d) ./target/release/mica slice project.3mf -o print.gcode`.
+Vellum slices PrusaSlicer 2.9.6 virtual-extruder projects from the CLI without additional flags:
+`VELLUM_CONFIG_DIR=$(mktemp -d) ./target/release/vellum slice project.3mf -o print.gcode`.
 A project with embedded printer/process/filament settings uses those settings normally. A geometry-only
 fixture needs the usual XL profile selection. No physical filament slots are added.
 
@@ -52,7 +52,7 @@ count quantisation (candidate 2..64, 0.03 maximum component error), GCD reductio
 object-local phase, physical expansion, painted-channel and whole-region reassignment.
 50/50 is `AB`; 75/25 is `AABA`; 66/33 is `ABA`; equal triples are `ABC`.
 
-Mica creates physical targets lazily after logical clipping instead of upstream's pre-created empty
+Vellum creates physical targets lazily after logical clipping instead of upstream's pre-created empty
 painted regions. It uses its existing polygon union and region/wall/fill grouping for coincident
 physical targets, rather than copying upstream's region allocation and `closing_ex(10*EPSILON)`
 merge machinery. The six oracles cover ordinary adjoining regions; micron-scale gaps are not an
@@ -72,15 +72,15 @@ No Snapmaker-specific mixing, XY dithering, Local-Z or per-wall pattern behavior
 ## Oracle and corpus
 
 `python3 tests/oracles/colormix.py` generates projects with `tests/models/colormix.py`, obtains
-settings from the reference PrusaSlicer CLI, slices both engines and validates Mica's outputs.
+settings from the reference PrusaSlicer CLI, slices both engines and validates Vellum's outputs.
 It uses XL 5T Input Shaper 0.4, `0.20mm SPEED @XLIS 0.4`, and `Prusament PLA @XLIS`, with the wipe
-tower enabled. Mica gets **only the 3MF and output path**. Reference artifacts and extracted
+tower enabled. Vellum gets **only the 3MF and output path**. Reference artifacts and extracted
 vendor settings remain in the system temporary directory.
 
 Prusa's CLI saves `wiping_volumes_matrix = 0` for this five-tool preset. Its `WipeTower::prime`
 indexes the square matrix even with custom volumes disabled; an initial run crashed there.
 The harness supplies the complete 5×5 matrix (diagonal 0, other entries 140), with custom volumes
-still disabled. These are generated test settings, not a Mica default change.
+still disabled. These are generated test settings, not a Vellum default change.
 
 The painted cube has one watertight mesh with a horizontal 4.2..12.2 mm band assigned to virtual 6;
 its start is intentionally not a multiple of the two-layer cycle. The adjoining case has two
@@ -132,8 +132,8 @@ precedence, phase at a band's first occupied layer, instance sharing, and the in
 malformed-definition behavior. Heterogeneous nozzles, gradients, printer migrations and GUI workflows
 are outside these homogeneous-XL oracles. Hardware print quality is untested.
 
-Reference/Mica artifacts: `$TMPDIR/mica-colormix-tv1afj__` (`results.json`, six reference outputs,
-six Mica outputs, validation JSON, and before/after default outputs). All six ColorMix outputs
+Reference/Vellum artifacts: `$TMPDIR/mica-colormix-tv1afj__` (`results.json`, six reference outputs,
+six Vellum outputs, validation JSON, and before/after default outputs). All six ColorMix outputs
 and all six defaults validate with **0 errors**. ColorMix totals including the tower differ by at
 most 0.28% per tool; model-only differences are shown above.
 
@@ -180,8 +180,8 @@ the tower and G-code only ever see physical tools, as in phase 1.
 
 The idea of Outer wall first is Snapmaker Orca's per-perimeter pattern groups
 (`MixedFilamentManager::resolve_perimeter`: outer wall = group 0, infill follows the last
-group); Mica derives both groups from the exact cycle instead of a hand-written pattern.
-Dual wall is Mica's own (an outer wall of dense repeats in front of an inner wall that carries
+group); Vellum derives both groups from the exact cycle instead of a hand-written pattern.
+Dual wall is Vellum's own (an outer wall of dense repeats in front of an inner wall that carries
 the rest, for translucent filament); for now the solver averages the two walls equally (no
 filament translucency yet). Its granularity is PrusaSlicer's role tools: all walls (outer and inner) form the "walls" slot, infill
 and solid infill (tops and bottoms included) the "inside" slot; the share is exact in layer
@@ -193,11 +193,11 @@ virtual regions until the final pass.
 
 `FullSpectrum::to_json` writes PrusaSlicer's `Metadata/Prusa_Slicer_full_spectrum.json`
 (`version` 1, `physical_extruders` with the tool colors, `kind` `fullspectrum`, the start
-ratios, the predicted `color`). Mica's own fields go in a `mica` object per entry: `name`,
+ratios, the predicted `color`). Vellum's own fields go in a `mica` object per entry: `name`,
 `pattern` (`outer_wall_first` / `gradient` / `dual_wall`; absent = Layers) and `end_ratios`. PrusaSlicer's
 reader (`deserialize_virtual_extruders_from_json`, nlohmann `value`/`contains`) ignores unknown
 keys, and no entry carries `position` or `kind: gradient`, so PrusaSlicer opens every mix as
-plain layer mixing at its start ratio. Mica → Mica is identical: the GUI keeps the opened text
+plain layer mixing at its start ratio. Vellum → Vellum is identical: the GUI keeps the opened text
 and writes it back verbatim while the list (with fresh predicted colors) is unchanged; otherwise
 `to_json` regenerates it, and `from_json(to_json(x)) == x`.
 

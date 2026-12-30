@@ -55,7 +55,7 @@ impl Kind {
         }
     }
 
-    /// Whether Mica can open this kind as a model or project.
+    /// Whether Vellum can open this kind as a model or project.
     pub fn openable(self) -> bool {
         matches!(self, Kind::Stl | Kind::ThreeMf)
     }
@@ -165,7 +165,7 @@ pub const COLOURS_VERSION: u32 = 1;
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Info {
-    /// Mica understood the content (STEP files are indexed by name only).
+    /// Vellum understood the content (STEP files are indexed by name only).
     pub readable: bool,
     /// Why reading failed, in plain words.
     pub error: Option<String>,
@@ -186,9 +186,9 @@ pub struct Info {
     pub filament_m: Option<f64>,
     /// The cached thumbnail's file extension (`png` or `jpg`), when there is one.
     pub thumbnail: Option<String>,
-    /// Where the thumbnail came from: embedded in the file or rendered by Mica.
+    /// Where the thumbnail came from: embedded in the file or rendered by Vellum.
     pub thumbnail_rendered: bool,
-    /// The version of Mica's thumbnail renderer that last rendered (or tried to render) this
+    /// The version of Vellum's thumbnail renderer that last rendered (or tried to render) this
     /// content (`crate::render::RENDER_VERSION`); 0: never.
     pub render_version: u32,
     /// Why no thumbnail could be rendered (too detailed, unreadable mesh), in plain words.
@@ -328,7 +328,7 @@ impl Model {
     pub fn thumbnail_pending(&self) -> bool {
         self.thumbnail.is_none() && crate::render::needs_render(self.kind, &self.info)
     }
-    /// The model has a 3D shape Mica can show (STL, OBJ, a readable 3MF).
+    /// The model has a 3D shape Vellum can show (STL, OBJ, a readable 3MF).
     pub fn has_mesh(&self) -> bool {
         matches!(self.kind, Kind::Stl | Kind::Obj | Kind::ThreeMf) && self.info.readable
     }

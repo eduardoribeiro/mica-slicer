@@ -3,7 +3,7 @@
 
 use crate::{Error, LoggedJob, PrintJob, PrinterRef, ProviderInfo, Slot, Spool, SpoolQuery};
 
-/// A filament manager Mica can read spools from and log prints to. Implementations block on
+/// A filament manager Vellum can read spools from and log prints to. Implementations block on
 /// the network and are called from worker threads, never from the UI thread.
 pub trait FilamentProvider: Send + Sync {
     /// The manager's name for the UI ("FilaMan", "Spoolman").

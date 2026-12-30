@@ -436,7 +436,7 @@ pub(crate) mod tests {
     }
 
     /// The review case: an orange and a blue PLA tool on a U1 holding yellow, white, brown
-    /// and black PLA. Upstream picks per tool and puts both on white; Mica gives each its
+    /// and black PLA. Upstream picks per tool and puts both on white; Vellum gives each its
     /// own slot and says the colors differ.
     #[test]
     fn tools_get_their_own_slots_while_same_type_slots_are_free() {

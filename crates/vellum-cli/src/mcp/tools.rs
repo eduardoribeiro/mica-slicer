@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! The Mica MCP tools that work on a [`Scene`], as plain functions over JSON arguments, so the
-//! headless server (`mica mcp` on its own scene) and the open Mica window (live mode, which
+//! The Vellum MCP tools that work on a [`Scene`], as plain functions over JSON arguments, so the
+//! headless server (`vellum mcp` on its own scene) and the open Vellum window (live mode, which
 //! runs them on a scene synced from the window's project) take exactly the same code path.
 //! The rmcp layer (`super::MicaMcp`) only describes the tools and forwards to [`scene_tool`].
 
@@ -17,7 +17,7 @@ use vellum_core::fdm_mixer;
 use vellum_core::full_spectrum::{Component, FullSpectrum, Pattern, VirtualExtruder};
 
 /// The tools [`scene_tool`] runs; the others (`open`, `undo`, `slice_summary`,
-/// `save_project`, `status`) differ between the headless scene and the Mica window.
+/// `save_project`, `status`) differ between the headless scene and the Vellum window.
 pub const SCENE_TOOLS: &[&str] = &[
     "scene_info",
     "render_view",
@@ -31,7 +31,7 @@ pub const SCENE_TOOLS: &[&str] = &[
     "clear_paint",
 ];
 
-/// What the Mica window's undo list calls a scene tool's edit (`None`: the tool only reads).
+/// What the Vellum window's undo list calls a scene tool's edit (`None`: the tool only reads).
 pub fn edit_label(tool: &str) -> Option<&'static str> {
     Some(match tool {
         "paint_at" | "paint_height_band" | "paint_by_direction" => "paint",
@@ -211,15 +211,15 @@ pub struct CreateMixArgs {
 #[derive(Debug, Default, Serialize, Deserialize, JsonSchema)]
 pub struct SaveArgs {
     /// New .3mf path to write, in the user's folders (`~/` is the home folder). Omit it to
-    /// save a new file on the Desktop. Never the opened input file or Mica's own source folder.
+    /// save a new file on the Desktop. Never the opened input file or Vellum's own source folder.
     pub path: Option<String>,
-    /// "orca" (OrcaSlicer/Snapmaker Orca, Mica) or "prusa" (PrusaSlicer, Mica). Default:
+    /// "orca" (OrcaSlicer/Snapmaker Orca, Vellum) or "prusa" (PrusaSlicer, Vellum). Default:
     /// prusa for Prusa printers, orca otherwise.
     pub flavour: Option<String>,
     /// Replace an existing file at `path` (default false).
     pub overwrite: Option<bool>,
     /// Live mode only: with overwrite: true, replace the project file that is open in the
-    /// Mica window. Without it, saving over the user's open project is refused.
+    /// Vellum window. Without it, saving over the user's open project is refused.
     pub replace_open_project: Option<bool>,
 }
 
@@ -321,7 +321,7 @@ pub fn shape_request(
     if kind.is_some() && a.position.is_some() {
         return Err(
             "position is for new objects; a part or volume is placed on its object (move it \
-             in Mica afterwards)"
+             in Vellum afterwards)"
                 .into(),
         );
     }

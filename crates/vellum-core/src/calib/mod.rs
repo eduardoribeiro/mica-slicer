@@ -177,7 +177,7 @@ pub struct Object {
 pub struct Generated {
     pub parameters: Parameters,
     pub objects: Vec<Object>,
-    /// Canonical Mica config keys, applied on top of resolved profiles.
+    /// Canonical Vellum config keys, applied on top of resolved profiles.
     pub overrides: Vec<(String, String)>,
     pub samples: Vec<f64>,
     center: (f64, f64),

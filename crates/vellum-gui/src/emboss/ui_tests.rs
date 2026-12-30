@@ -567,7 +567,7 @@ fn a_wrapped_text_rebuilds_in_the_background() {
     u.app.edit_emboss(|c| c.use_surface = true, false);
     u.app.finish_emboss_rebuild();
     let wrapped = u.volume(0, id).mesh.clone();
-    set_text(&mut u.app, "Mica Slicer 2026");
+    set_text(&mut u.app, "Vellum 2026");
     // The edit returned without wrapping: the old mesh is still there, the rebuild pending.
     assert!(u.app.emboss.as_ref().unwrap().rebuild.is_some());
     assert!(
@@ -586,7 +586,7 @@ fn a_wrapped_text_rebuilds_in_the_background() {
     }
     let v = u.volume(0, id);
     assert!(!std::sync::Arc::ptr_eq(&v.mesh, &wrapped), "landed");
-    assert_eq!(text_of(v), "Mica Slicer 2026");
+    assert_eq!(text_of(v), "Vellum 2026");
     assert!(
         v.local_bounds.1[0] - v.local_bounds.0[0] > 40.,
         "{:?}",
@@ -667,7 +667,7 @@ fn cancel_restores_a_text_object() {
 
 // ----- saved projects ---------------------------------------------------------------------
 
-/// Texts (raised, engraved, modifier and an SVG) saved by Mica and as PrusaSlicer writes
+/// Texts (raised, engraved, modifier and an SVG) saved by Vellum and as PrusaSlicer writes
 /// them (`slic3rpe:shape` / `slic3rpe:text` metadata) open for editing from the object list,
 /// edit the same volume, undo, and Cancel back to the loaded state.
 #[test]

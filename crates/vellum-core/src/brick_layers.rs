@@ -4,7 +4,7 @@
 // Changes: The idea only, re-implemented in the engine (no G-code parsing): walls are picked by
 // Changes: their inset index, not by bounding-box loop trees; where walls are raised is decided per
 // Changes: area from the outlines of the neighbouring layers instead of one global start and end
-// Changes: layer; raised walls keep Mica's own seams, travels and retraction; every bead is at
+// Changes: layer; raised walls keep Vellum's own seams, travels and retraction; every bead is at
 // Changes: least as tall as a layer (starts are 1.5 layers tall, endings skip one layer and print
 // Changes: the next one 1.5 layers tall), never half-height caps or reduced flow.
 

@@ -31,7 +31,7 @@ pub struct Entry {
     pub tile: f64,
 }
 
-/// Every texture: Mica's patterns, the bundled maps and the custom images known so far.
+/// Every texture: Vellum's patterns, the bundled maps and the custom images known so far.
 pub fn entries() -> Vec<Entry> {
     let mut out: Vec<Entry> = procedural::ALL
         .iter()
@@ -39,7 +39,7 @@ pub fn entries() -> Vec<Entry> {
             value: format!("procedural:{}", p.id),
             name: p.name.into(),
             category: Category::Procedural,
-            credit: Some("Made by Mica from a few parameters (Pattern settings)".into()),
+            credit: Some("Made by Vellum from a few parameters (Pattern settings)".into()),
             tile: p.tile,
         })
         .collect();
@@ -238,7 +238,7 @@ pub fn picker(
         p.muted,
     );
     if response
-        .on_hover_text("Choose a texture: Mica's patterns, bundled maps or your own image")
+        .on_hover_text("Choose a texture: Vellum's patterns, bundled maps or your own image")
         .clicked()
     {
         open_gallery(ui.ctx(), id, raw);
@@ -380,7 +380,7 @@ impl App {
                 ui.label(
                     egui::RichText::new(
                         "Patterns: Hero Patterns by Steve Schoger (CC BY 4.0). CC0 maps from ambientCG and Poly Haven. \
-                         Maps prepared by CNC Kitchen for BumpMesh, which inspired Mica's textures.",
+                         Maps prepared by CNC Kitchen for BumpMesh, which inspired Vellum's textures.",
                     )
                     .font(theme::sans(11.))
                     .color(p.muted),
@@ -808,7 +808,7 @@ pub fn without_textures(mut objects: Vec<crate::scene::Object>) -> Vec<crate::sc
         if !o.painting.texture.is_empty() {
             std::sync::Arc::make_mut(&mut o.painting).texture = Default::default();
         }
-        // An imported project's own parts (as `mica slice` strips them).
+        // An imported project's own parts (as `vellum slice` strips them).
         if let Some(r) = &mut o.region
             && vellum_core::features::region_uses_textures(r)
         {
@@ -822,7 +822,7 @@ pub fn without_textures(mut objects: Vec<crate::scene::Object>) -> Vec<crate::sc
     objects
 }
 
-/// A configuration without textures (the Textures feature is off), as `mica slice` makes it.
+/// A configuration without textures (the Textures feature is off), as `vellum slice` makes it.
 pub fn config_without_textures(c: &mut vellum_core::config::Config) {
     vellum_core::features::config_without_textures(c);
 }

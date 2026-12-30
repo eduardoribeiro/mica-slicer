@@ -101,7 +101,7 @@ fn library_error(ui: &mut egui::Ui, error: &str, acts: &mut Vec<Act>) {
     );
     muted(
         ui,
-        "Resolve the access problem, then try again. You can keep working in Mica.",
+        "Resolve the access problem, then try again. You can keep working in Vellum.",
         12.,
     );
     if widgets::button(ui, "Retry", true).clicked() {
@@ -297,7 +297,7 @@ fn folders_list(ui: &mut egui::Ui, v: &LibraryView, acts: &mut Vec<Act>, filtera
             ui.separator();
             if ui
                 .button("Remove from library")
-                .on_hover_text("Mica forgets this folder; nothing in it is changed")
+                .on_hover_text("Vellum forgets this folder; nothing in it is changed")
                 .clicked()
             {
                 acts.push(Act::RemoveFolder(f.path.clone()));
@@ -600,7 +600,7 @@ fn grouping_menu(ui: &mut egui::Ui, folder: &Path, current: Option<Grouping>, ac
     if current.is_some()
         && ui
             .button(format!("Group {} automatically", short_folder(folder)))
-            .on_hover_text("Let Mica decide again whether this folder is a project")
+            .on_hover_text("Let Vellum decide again whether this folder is a project")
             .clicked()
     {
         acts.push(Act::SetGrouping(folder.to_path_buf(), None));
@@ -658,7 +658,7 @@ fn project_menu(
     if pr.chosen
         && ui
             .button("Group automatically")
-            .on_hover_text("Let Mica decide again whether this folder is a project")
+            .on_hover_text("Let Vellum decide again whether this folder is a project")
             .clicked()
     {
         acts.push(Act::SetGrouping(pr.folder.clone(), None));
@@ -951,7 +951,7 @@ fn project_more(
         if pr.chosen
             && ui
                 .button("Group automatically")
-                .on_hover_text("Let Mica decide again whether this folder is a project")
+                .on_hover_text("Let Vellum decide again whether this folder is a project")
                 .clicked()
         {
             acts.push(Act::SetGrouping(pr.folder.clone(), None));
@@ -1178,7 +1178,7 @@ impl App {
                     muted(
                         ui,
                         "Add the folders where you keep models, projects and G-code, for \
-                         example ~/3D Models or a NAS share such as /Volumes/Models. Mica only \
+                         example ~/3D Models or a NAS share such as /Volumes/Models. Vellum only \
                          reads them: nothing in them is ever changed.",
                         12.,
                     );
@@ -1328,7 +1328,7 @@ impl App {
                 ui.add_space(6.);
                 muted(
                     ui,
-                    "Mica finds STL, 3MF, OBJ, STEP and G-code files in your library folders, \
+                    "Vellum finds STL, 3MF, OBJ, STEP and G-code files in your library folders, \
                      reads their size, profiles, colors and pictures, and keeps the list up to \
                      date as files change.",
                     12.5,
@@ -2211,7 +2211,7 @@ impl App {
                             "Open",
                             "Show this G-code file in Preview (read-only) and send it to a printer",
                         ),
-                        _ => ("Open", "Mica can't open this file type yet"),
+                        _ => ("Open", "Vellum can't open this file type yet"),
                     };
                     let can = online && (m.kind.openable() || m.kind.is_gcode());
                     let r = widgets::primary_button(ui, label, can).on_hover_text(if online {
@@ -2477,7 +2477,7 @@ impl App {
                 } else if m.kind.is_gcode() {
                     self.library_act(Act::OpenGcode(path), ctx);
                 } else if !m.kind.openable() {
-                    self.notify_warning(format!("Mica can't open {} files yet", m.kind.label()));
+                    self.notify_warning(format!("Vellum can't open {} files yet", m.kind.label()));
                 } else if m.kind == Kind::ThreeMf {
                     self.library_act(Act::OpenProject(path), ctx);
                 } else if self.plates.current().objects.is_empty() {
@@ -2600,8 +2600,8 @@ impl App {
         self.library.refresh();
         muted(
             ui,
-            "Folders Mica indexes for the Library tab. They are only read, never changed; the \
-             index and thumbnails are kept in Mica's own data folder.",
+            "Folders Vellum indexes for the Library tab. They are only read, never changed; the \
+             index and thumbnails are kept in Vellum's own data folder.",
             11.5,
         );
         if let Some(e) = &self.library.error {
@@ -2928,7 +2928,7 @@ mod tests {
         std::fs::create_dir_all(&data).unwrap();
         synthetic_library(&models, 1).unwrap();
         let index = data.join("index.redb");
-        // Another Mica holds the index; it has indexed one model (a file since removed).
+        // Another Vellum holds the index; it has indexed one model (a file since removed).
         let (first, _, _) = Store::open(&index).unwrap();
         first
             .write(&Changes {
@@ -2980,7 +2980,7 @@ mod tests {
             assert!(!text.iter().any(|(t, _)| t.contains("library is empty")));
         }
         assert!(app.library.error.is_none());
-        // Browsing works from what the other Mica committed.
+        // Browsing works from what the other Vellum committed.
         assert_eq!(app.library.snapshot().folders[0].path, models);
         assert_eq!(app.library.snapshot().models.len(), 1);
         // Changes are refused and nothing is written, moved or set aside.
@@ -2995,7 +2995,7 @@ mod tests {
         std::thread::sleep(Duration::from_millis(400));
         assert_eq!(std::fs::read(&index).unwrap(), before);
         assert_eq!(std::fs::read_dir(&data).unwrap().count(), 2); // index + thumbs
-        // Once the other Mica quits, this one takes the index over by itself and scans.
+        // Once the other Vellum quits, this one takes the index over by itself and scans.
         drop(first);
         let lib = app.library.lib.as_ref().unwrap();
         let start = std::time::Instant::now();

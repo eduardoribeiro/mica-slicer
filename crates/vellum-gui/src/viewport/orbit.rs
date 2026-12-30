@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: orca@8500fcdcca src/slic3r/GUI/GLCanvas3D.cpp :: GLCanvas3D::on_mouse, GLCanvas3D::m_rotation_center
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/GLCanvas3D.cpp :: GLCanvas3D::on_mouse
-// Changes: The orbit pivot as a small state machine the viewport's egui drag handling asks each frame. Cmd/Ctrl-drag: the scene point under the screen center (object surface by ray picking instead of the depth buffer, else the bed plane, else the camera target) dropped to z = 0, taken the first frame Cmd is held during a rotation and kept until the button goes up (Orca). The "orbit around the screen center" preference turns around the camera target like PrusaSlicer's rotate_on_sphere, ignoring the selection; off keeps Mica's Orca-style selection / plate-center pivot.
+// Changes: The orbit pivot as a small state machine the viewport's egui drag handling asks each frame. Cmd/Ctrl-drag: the scene point under the screen center (object surface by ray picking instead of the depth buffer, else the bed plane, else the camera target) dropped to z = 0, taken the first frame Cmd is held during a rotation and kept until the button goes up (Orca). The "orbit around the screen center" preference turns around the camera target like PrusaSlicer's rotate_on_sphere, ignoring the selection; off keeps Vellum's Orca-style selection / plate-center pivot.
 
 //! What a left-drag orbit turns around.
 //!

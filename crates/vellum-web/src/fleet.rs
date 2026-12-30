@@ -149,11 +149,11 @@ fn slug(name: &str) -> String {
 pub fn describe(e: &vellum_printhost::Error) -> String {
     match e.kind {
         ErrorKind::Unreachable => {
-            "Mica can't reach this printer. Check that it is on and connected to the network."
+            "Vellum can't reach this printer. Check that it is on and connected to the network."
                 .into()
         }
         ErrorKind::Unauthorised => {
-            "The printer refused the API key or password Mica has for it.".into()
+            "The printer refused the API key or password Vellum has for it.".into()
         }
         ErrorKind::Busy => "The printer is busy; try again in a moment.".into(),
         ErrorKind::Protocol => format!("The printer gave an unexpected answer ({}).", e.message),
@@ -164,13 +164,13 @@ pub fn describe(e: &vellum_printhost::Error) -> String {
 fn secret_problem(printer: &Printer, secrets: &dyn SecretStore, e: String) -> String {
     if printer.keychain.is_some() && !secrets.available() {
         return format!(
-            "Mica can't read this printer's API key or password: saving printer secrets is {}. \
+            "Vellum can't read this printer's API key or password: saving printer secrets is {}. \
              Add api_key_env (or password_env) to this printer's entry in \
              printers.toml and set that environment variable for vellum-web.",
             secrets.label()
         );
     }
-    format!("Mica can't read this printer's API key or password: {e}")
+    format!("Vellum can't read this printer's API key or password: {e}")
 }
 
 /// Whether `address` (a host name, IP or URL) is on this computer.
@@ -681,7 +681,7 @@ pub fn send(
         });
     if spawned.is_err() {
         *lock(&entry.transfer) = None;
-        return Err("Mica could not start the upload.".into());
+        return Err("Vellum could not start the upload.".into());
     }
     Ok(())
 }
@@ -744,7 +744,7 @@ mod tests {
         let store = vellum_printers::secrets::MemoryStore::default();
         let why = secret_problem(&p, &store, p.config(&store).unwrap_err());
         assert!(
-            why.starts_with("Mica can't read") && why.contains("missing"),
+            why.starts_with("Vellum can't read") && why.contains("missing"),
             "{why}"
         );
     }

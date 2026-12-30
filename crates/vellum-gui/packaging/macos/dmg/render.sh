@@ -64,10 +64,10 @@ html,body{margin:0;background:#00000000}
 .icon{position:absolute;width:128px;height:128px;transform:translate(-64px,-64px)}
 .label{position:absolute;transform:translate(-50%,-50%);font:13px -apple-system,sans-serif;color:#000;white-space:nowrap}
 </style>
-<div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="disk"></span>Mica Slicer</div>
+<div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="disk"></span>Vellum</div>
 <div class="content">
 <img class="icon" src="$tmp/mica.png" style="left:160px;top:175px">
-<div class="label" style="left:160px;top:258px">Mica Slicer</div>
+<div class="label" style="left:160px;top:258px">Vellum</div>
 <img class="icon" src="$tmp/apps.png" style="left:480px;top:175px">
 <img class="icon" src="$tmp/alias.png" style="left:480px;top:175px">
 <div class="label" style="left:480px;top:258px">Applications</div>

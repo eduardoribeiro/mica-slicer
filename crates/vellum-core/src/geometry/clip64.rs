@@ -10,7 +10,7 @@
 
 //! PrusaSlicer-compatible offsets ("Clipper 6.4 flavour"), used for PrusaSlicer profiles.
 //!
-//! The geometry of Mica's default offsets (Clipper2) differs from PrusaSlicer's (Clipper 6.4) by a unit
+//! The geometry of Vellum's default offsets (Clipper2) differs from PrusaSlicer's (Clipper 6.4) by a unit
 //! here and there: Clipper2 truncates edge intersections where Clipper 6.4 rounds them, and the two
 //! offsetters build their joins differently. Those units decide exact ties downstream, for example
 //! which of two equally long boundary arcs a grid infill connects first.
@@ -279,7 +279,7 @@ pub fn boolean_ex(op: ClipType, subject: &[ExPolygon], clip: &[ExPolygon]) -> Ve
         }
         _ => paths(clip),
     };
-    // The same engine, so the same exact pruning as Mica's own booleans.
+    // The same engine, so the same exact pruning as Vellum's own booleans.
     super::clip::prune_far_rings(op, &mut subject, &mut clip);
     if subject.is_empty() {
         return Vec::new();

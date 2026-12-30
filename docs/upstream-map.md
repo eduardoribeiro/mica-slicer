@@ -25,7 +25,7 @@ Difficulty: **S** days · **M** a week or two · **L** several weeks · **XL** a
 
 ## Architecture consequences
 
-These change Mica's design, not just effort:
+These change Vellum's design, not just effort:
 
 - **A sliding window of layers, not strictly one layer at a time.** Top/bottom shell discovery,
   surface typing (layer above and below), internal bridges, seams and curled-edge detection all look at
@@ -48,8 +48,8 @@ These change Mica's design, not just effort:
   *back* to the generator (`position`, `e_retracted`, `zhop`). Both the U1 and XL profiles depend on it.
 - **One canonical settings schema with alias tables.** The same setting has different names in Prusa
   and Orca (`perimeters` vs `wall_loops`, `retract_lift` vs `z_hop`, `complete_objects` vs
-  `print_sequence`). Mica picks one name per setting and maps both at import.
-- **Thumbnails use a CPU renderer.** Upstream renders them with the GUI's OpenGL canvas. Mica now
+  `print_sequence`). Vellum picks one name per setting and maps both at import.
+- **Thumbnails use a CPU renderer.** Upstream renders them with the GUI's OpenGL canvas. Vellum now
   renders the placed mesh in Rust with the same orthographic camera; see [`thumbnails.md`](thumbnails.md).
 
 ## Rust equivalents for upstream dependencies
@@ -89,7 +89,7 @@ OpenCV, draco, libseqarrange + Z3 (Prusa's sequential-print arranger).
 | Adaptive / variable layer height | ps | `src/libslic3r/SlicingAdaptive.cpp`, `Slicing.cpp` | ~1.1k | S |
 
 Compatibility: Orca reads Prusa 3MF fully. Prusa reads Orca geometry but drops modifiers and per-object
-settings. Mica imports both.
+settings. Vellum imports both.
 
 ## Walls, surfaces, infill, quality
 

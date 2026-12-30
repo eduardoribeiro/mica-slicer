@@ -1,6 +1,6 @@
 # Regions, object settings and support volumes
 
-Mica applies sparse settings from Prusa and Orca/Snapmaker 3MF projects automatically. The CLI flags
+Vellum applies sparse settings from Prusa and Orca/Snapmaker 3MF projects automatically. The CLI flags
 are unchanged. CLI-selected printer, process and filament profiles remain the base configuration;
 embedded project presets are retained by the importer but are not loaded as profiles.
 
@@ -75,7 +75,7 @@ retraction repayment, by role and 5 mm slicing-plane band. It freezes the first 
 later `HEIGHT` tags can describe combined infill or bridge extrusion thickness.
 
 PrusaSlicer 2.9.6 used CORE One HF0.4, `0.20mm SPEED @COREONE HF0.4`, Prusament PLA and text output.
-Mica used its corresponding default profiles. Percentages are Mica/reference minus one.
+Vellum used its corresponding default profiles. Percentages are Vellum/reference minus one.
 
 | Fixture | Sparse infill | Other role results | 5 mm bands |
 |---|---:|---|---|
@@ -91,7 +91,7 @@ Mica used its corresponding default profiles. Percentages are Mica/reference min
 
 The 0.1 mm object's sparse excess also occurs on the legacy STL path with global settings, at exactly
 +2.466%; it is an existing grid connection/anchor discrepancy. Each roof fixture's lower stem contains
-1.2801 mm reference solid filament; Mica uses 1.2064 mm (−5.758%) in the 0–5 mm band, despite total solid
+1.2801 mm reference solid filament; Vellum uses 1.2064 mm (−5.758%) in the 0–5 mm band, despite total solid
 error of only −0.083%. These results do **not** satisfy a blanket ±2% role-and-range acceptance criterion.
 No tolerance was widened to hide them. Tree/organic volume controls have geometric regression tests;
 these numerical support oracles exercise normal snug support.
@@ -108,7 +108,7 @@ width and does not claim holder parity. It also identifies and normalizes the sa
 filament settings, which differ from Snapmaker PLA.
 
 The private `holder.3mf` (`VELLUM_PRIVATE_MODELS`) contains a thin `Generic-Cube` modifier setting six
-wall/fill speeds to 50 mm/s. Mica sliced the original project successfully (525 layers, about 101 MiB peak resident memory
+wall/fill speeds to 50 mm/s. Vellum sliced the original project successfully (525 layers, about 101 MiB peak resident memory
 measured with `getrusage`, 25.78 seconds for the final release run). OrcaSlicer 2.4.1
 sliced a temporary copy using the explicit four-slot machine/process/filament vectors documented in
 [multitool.md](multitool.md), arrangement disabled and no tower. Geometry, object and part overrides were
@@ -124,11 +124,11 @@ preserved; only temporary global presets/plate mapping were normalized. No origi
 | Internal bridge | −57.033% |
 | Brim | −9.360% |
 
-The holder does not meet Orca role parity. Existing Orca/Mica shell, bridge, wall and adhesion differences
+The holder does not meet Orca role parity. Existing Orca/Vellum shell, bridge, wall and adhesion differences
 remain; applying the modifier's speed values alone does not resolve them.
 
 In the private five-plate project (`cat.3mf`), objects 10, 13, 16 and 19 on plate 3 override
-`enable_support=0`. Mica successfully sliced a temporary
+`enable_support=0`. Vellum successfully sliced a temporary
 subset containing those four instances translated to plate-local coordinates (21 layers). Orca rejected
 that subset with “Loading of a model file failed” (exit 250); reference attempts stopped after this one
 failure, so no comparison is claimed for it. Full multi-plate scheduling remains outside this change.
@@ -148,7 +148,7 @@ out/ref/PrusaSlicer-2.9.6.app/Contents/MacOS/PrusaSlicer \
   --material-profile 'Prusament PLA @COREONE HF0.4' --center 125,110 \
   --no-binary-gcode --export-gcode -o /tmp/mica-regions-oracle/modifier-ref.gcode \
   /tmp/mica-regions-oracle/modifier.3mf
-./target/release/mica slice /tmp/mica-regions-oracle/modifier.3mf \
+./target/release/vellum slice /tmp/mica-regions-oracle/modifier.3mf \
   -o /tmp/mica-regions-oracle/modifier-mica.gcode
 python3 scripts/compare-regions.py /tmp/mica-regions-oracle/modifier-ref.gcode \
   /tmp/mica-regions-oracle/modifier-mica.gcode

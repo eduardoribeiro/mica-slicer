@@ -8,7 +8,7 @@
 //! the texture settings and the texture paint. Same projections, depths, paint slots, soft
 //! borders and modifiers as the wall texture ([`crate::texture_skin`]), so a texture looks the
 //! same on walls either way. Inspired by CNC Kitchen's BumpMesh (subdivide, then displace
-//! along smooth normals with mitred creases); Mica's own implementation.
+//! along smooth normals with mitred creases); Vellum's own implementation.
 //!
 //! - Refinement: every edge longer than the target length on a textured facet is split at its
 //!   midpoint, pass after pass (one, two or three split edges per triangle). The decision is
@@ -1486,7 +1486,7 @@ fn displace(
     let needed = (textured_area / (0.2 * room)).sqrt();
     let edge = if needed > edge {
         warnings.push(format!(
-            "Texture: the textured surface is large; Mica refined it to {needed:.2} mm instead of {edge:.2} mm to stay within {} triangles, so the finest detail may be softer.",
+            "Texture: the textured surface is large; Vellum refined it to {needed:.2} mm instead of {edge:.2} mm to stay within {} triangles, so the finest detail may be softer.",
             TRIANGLE_BUDGET
         ));
         needed
@@ -1555,7 +1555,7 @@ fn displace(
             });
         if coarse * 20 > total {
             warnings.push(format!(
-                "Texture: the textured surface reached {TRIANGLE_BUDGET} triangles; Mica stopped refining it, so the finest detail may be softer."
+                "Texture: the textured surface reached {TRIANGLE_BUDGET} triangles; Vellum stopped refining it, so the finest detail may be softer."
             ));
         }
     }
@@ -1597,7 +1597,7 @@ fn displace(
     // A few points in narrow corners are normal; say so when it changes the look.
     if limited * 200 > moved {
         warnings.push(format!(
-            "Texture: Mica made the texture shallower at {limited} points where the surface would have run into itself (thin walls or narrow gaps)."
+            "Texture: Vellum made the texture shallower at {limited} points where the surface would have run into itself (thin walls or narrow gaps)."
         ));
     }
     Ok(Displaced {

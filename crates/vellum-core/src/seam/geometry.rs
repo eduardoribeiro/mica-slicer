@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/SeamGeometry.cpp :: get_vertex_angles, get_polygon_normal, bounding_box_distance, get_mapping, distance_to_segment_squared
 // Source: prusaslicer@b028299c77 src/libslic3r/Line.hpp :: line_alg::distance_to_squared
-// Changes: Scaled Mica points with millimetre vector calculations; linear edge queries and explicit empty/degenerate handling.
+// Changes: Scaled Vellum points with millimetre vector calculations; linear edge queries and explicit empty/degenerate handling.
 
 use crate::geometry::{BoundingBox, Point, Polygon, SCALE};
 use std::ops::{Add, Mul, Sub};

@@ -4,7 +4,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/Feature/FullSpectrum/VirtualExtruder.hpp :: VirtualExtruderComponent, VirtualExtruder
 // Source: snapmaker-orca@b1831e5dcb src/libslic3r/MixedFilament.cpp :: MixedFilamentManager::resolve_perimeter, MixedFilamentManager::ordered_perimeter_extruders
 // Source: snapmaker-orca@b1831e5dcb src/libslic3r/MixedFilament.hpp :: MixedFilament::gradient_start, MixedFilament::gradient_end
-// Changes: Blend engine with validated Rust definitions, cached cycles, existing JSON codec and strict diagnostics instead of silently dropping malformed recipes. Mica patterns on every printer: Layers is Prusa's exact cycle; Outer wall first takes Snapmaker's per-wall groups (walls vs. inside) but derives both sequences from the exact cycle so the overall share stays exact; Gradient interpolates start→end shares over the mix's own layer span by error diffusion (not Snapmaker's Local-Z passes or Prusa's banded sub-cycles). Dual wall (Mica's own) gives the outer wall a short-repeat sequence and the inner walls and inside the remainder of the share, the outer wall printing with its own tool. Mica-only fields live in a "mica" object PrusaSlicer ignores. Original shared snapping/prediction wrappers for GUI and MCP. No printer-change ID migration. main_colors_only (each mix as its main color alone) is Mica's, for ColorMix turned off in Preferences.
+// Changes: Blend engine with validated Rust definitions, cached cycles, existing JSON codec and strict diagnostics instead of silently dropping malformed recipes. Vellum patterns on every printer: Layers is Prusa's exact cycle; Outer wall first takes Snapmaker's per-wall groups (walls vs. inside) but derives both sequences from the exact cycle so the overall share stays exact; Gradient interpolates start→end shares over the mix's own layer span by error diffusion (not Snapmaker's Local-Z passes or Prusa's banded sub-cycles). Dual wall (Vellum's own) gives the outer wall a short-repeat sequence and the inner walls and inside the remainder of the share, the outer wall printing with its own tool. Vellum-only fields live in a "mica" object PrusaSlicer ignores. Original shared snapping/prediction wrappers for GUI and MCP. No printer-change ID migration. main_colors_only (each mix as its main color alone) is Vellum's, for ColorMix turned off in Preferences.
 
 //! Mixed colours (PrusaSlicer 2.9.6 ColorMix "virtual extruders"). IDs are one-based and follow
 //! the physical tools; the cycle phase is the object-local layer index.
@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use std::ops::Range;
 
 pub const ARCHIVE_PATH: &str = "Metadata/Prusa_Slicer_full_spectrum.json";
-/// Mica's region option for the outer wall's own tool (one-based; 0 = the walls' tool), set
+/// Vellum's region option for the outer wall's own tool (one-based; 0 = the walls' tool), set
 /// only by a Dual wall mix.
 pub const OUTER_WALL_KEY: &str = "mica_outer_wall_extruder";
 
@@ -23,7 +23,7 @@ pub struct Component {
     pub ratio: f64,
 }
 
-/// How a mixed colour spreads its tools over the layers (Mica; PrusaSlicer prints every
+/// How a mixed colour spreads its tools over the layers (Vellum; PrusaSlicer prints every
 /// pattern as Layers).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Pattern {
@@ -77,11 +77,11 @@ pub struct VirtualExtruder {
     pub id: usize,
     pub color: Option<String>,
     pub components: Vec<Component>,
-    /// Mica: the user's name for the mix.
+    /// Vellum: the user's name for the mix.
     pub name: Option<String>,
-    /// Mica: how the tools alternate.
+    /// Vellum: how the tools alternate.
     pub pattern: Pattern,
-    /// Mica, [`Pattern::Gradient`] only: the shares at the top, one per component (the
+    /// Vellum, [`Pattern::Gradient`] only: the shares at the top, one per component (the
     /// components' `ratio` are the shares at the bottom).
     pub end_ratios: Vec<f64>,
 }
@@ -544,7 +544,7 @@ impl FullSpectrum {
         Ok(Self { extruders, plans })
     }
 
-    /// Reads `Metadata/Prusa_Slicer_full_spectrum.json`, including Mica's own fields.
+    /// Reads `Metadata/Prusa_Slicer_full_spectrum.json`, including Vellum's own fields.
     pub fn from_json(text: &str, physical_count: usize) -> Result<Self, String> {
         Self::parse_json(text, physical_count).map_err(|e| format!("{ARCHIVE_PATH}: {e}"))
     }
@@ -563,7 +563,7 @@ impl FullSpectrum {
                     || components.iter().any(|c| c.get("position").is_ok())
                 {
                     return Err(invalid(
-                        "PrusaSlicer ColorMix gradients are not supported (use a Mica gradient mix)",
+                        "PrusaSlicer ColorMix gradients are not supported (use a Vellum gradient mix)",
                     ));
                 }
                 let mica = entry.get("mica").ok();
@@ -611,7 +611,7 @@ impl FullSpectrum {
     }
 
     /// The project file text: PrusaSlicer's format (`kind` fullspectrum, start ratios), with
-    /// Mica's name, pattern and gradient end in a `mica` object PrusaSlicer ignores, so
+    /// Vellum's name, pattern and gradient end in a `mica` object PrusaSlicer ignores, so
     /// PrusaSlicer opens every mix as plain layer mixing. `physical` are the tools' colours.
     pub fn to_json(&self, physical: &[String]) -> String {
         use json::Json;
@@ -772,7 +772,7 @@ impl FullSpectrum {
         )
     }
     /// Painted mixes resolved before the region booleans (exactly as upstream): Layers mixes.
-    /// Mica's other patterns stay virtual regions and resolve per role in [`Self::remap_config`].
+    /// Vellum's other patterns stay virtual regions and resolve per role in [`Self::remap_config`].
     fn remaps_paint(&self, id: usize) -> bool {
         self.get(id).is_some_and(|ve| ve.pattern == Pattern::Layers)
     }

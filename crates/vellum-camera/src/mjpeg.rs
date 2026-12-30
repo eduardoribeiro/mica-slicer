@@ -199,7 +199,7 @@ pub fn run(ctx: &mut Ctx<'_>, url: &str, auth: Option<&Auth>) -> Result<(), Stri
         let ct = ct.to_ascii_lowercase();
         if ct.starts_with("image/") {
             return Err(
-                "this URL is a single picture, not a stream; Mica treats it as snapshots \
+                "this URL is a single picture, not a stream; Vellum treats it as snapshots \
                  when its name contains \"snapshot\" or ends in .jpg"
                     .into(),
             );

@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! Profiles: importing vendor bundles and other slicers' presets, resolving inheritance,
-//! and storing Mica's own user profiles.
+//! and storing Vellum's own user profiles.
 
 pub mod features;
 pub mod filament_library;

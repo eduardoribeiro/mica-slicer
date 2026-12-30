@@ -4,7 +4,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/GCodeProcessor.cpp :: GCodeProcessor::process_tags
 // Source: prusaslicer@b028299c77 src/libslic3r/ExtrusionRole.cpp :: string_to_gcode_extrusion_role
 // Source: orca@8500fcdcca src/libslic3r/ExtrusionEntity.cpp :: ExtrusionEntity::string_to_role
-// Changes: The `;TYPE:` names of both slicers map onto Mica's preview roles (Orca's bottom surface, support transition and floating shells onto their nearest Mica role; Custom and untyped extrusions onto one free slot); the arc discretisation follows process_G2_G3's Marlin branch (segment length from the 0.02 mm chord deviation and 50 segments a second, clamped to 0.1–2 mm) with direct sin/cos per point; layer, width and height tags as GCodeProcessor reads them, with a Z-change fallback for files without layer tags. The streaming two-pass reader, the metadata scan, the bounded per-layer planning into Mica's 32-byte preview records and everything else are original.
+// Changes: The `;TYPE:` names of both slicers map onto Vellum's preview roles (Orca's bottom surface, support transition and floating shells onto their nearest Vellum role; Custom and untyped extrusions onto one free slot); the arc discretisation follows process_G2_G3's Marlin branch (segment length from the 0.02 mm chord deviation and 50 segments a second, clamped to 0.1–2 mm) with direct sin/cos per point; layer, width and height tags as GCodeProcessor reads them, with a Z-change fallback for files without layer tags. The streaming two-pass reader, the metadata scan, the bounded per-layer planning into Vellum's 32-byte preview records and everything else are original.
 
 //! Reads an existing G-code file into the preview's disk-backed records (`preview.bin` /
 //! `attrs.bin` in a temporary job folder), so an opened `.gcode` / `.bgcode` shows exactly like
@@ -144,7 +144,7 @@ fn each_line(
             .by_ref()
             .take(MAX_LINE as u64 + 1)
             .read_until(b'\n', &mut buffer)
-            .map_err(|e| Invalid(format!("Mica could not read the file: {e}")))?;
+            .map_err(|e| Invalid(format!("Vellum could not read the file: {e}")))?;
         if n == 0 {
             return Ok(());
         }
@@ -312,10 +312,10 @@ pub fn decode_binary(
 ) -> Result<BTreeMap<String, String>, Invalid> {
     use vellum_gcode::bgcode::{self, stream::Block};
     let file =
-        File::open(path).map_err(|e| Invalid(format!("Mica could not read the file: {e}")))?;
+        File::open(path).map_err(|e| Invalid(format!("Vellum could not read the file: {e}")))?;
     let total = file.metadata().map(|m| m.len()).unwrap_or(0);
     let mut writer = BufWriter::new(
-        File::create(out).map_err(|e| Invalid(format!("Mica could not unpack the file: {e}")))?,
+        File::create(out).map_err(|e| Invalid(format!("Vellum could not unpack the file: {e}")))?,
     );
     // Counts compressed bytes through the reader for the progress bar.
     struct Counting<R> {
@@ -351,7 +351,7 @@ pub fn decode_binary(
             Block::Metadata(..) | Block::Thumbnail(_) => {}
             Block::Gcode(text) => {
                 if let Err(e) = writer.write_all(text.as_bytes()) {
-                    failure = Some(Invalid(format!("Mica could not unpack the file: {e}")));
+                    failure = Some(Invalid(format!("Vellum could not unpack the file: {e}")));
                     return Err(bgcode::Error::Invalid("write failed"));
                 }
             }
@@ -364,7 +364,7 @@ pub fn decode_binary(
     result.map_err(|e| Invalid(format!("This binary G-code file is damaged: {e}")))?;
     writer
         .flush()
-        .map_err(|e| Invalid(format!("Mica could not unpack the file: {e}")))?;
+        .map_err(|e| Invalid(format!("Vellum could not unpack the file: {e}")))?;
     Ok(values)
 }
 
@@ -423,7 +423,7 @@ fn macro_param(l: &[u8], key: &str) -> Option<f64> {
 }
 
 /// Preview role (`Role as u32`) of a `;TYPE:` name, PrusaSlicer's and Orca's. `None`: Custom
-/// G-code or a name Mica does not know (they share the "unknown" slot).
+/// G-code or a name Vellum does not know (they share the "unknown" slot).
 pub fn role_of(name: &str) -> Option<u32> {
     use vellum_core::toolpath::Role::*;
     Some(match name.trim() {
@@ -466,7 +466,7 @@ pub fn unknown_slot(types: &BTreeSet<String>) -> (u32, &'static str) {
     use vellum_core::toolpath::Role::*;
     let used: BTreeSet<u32> = types.iter().filter_map(|t| role_of(t)).collect();
     // PrusaSlicer's and Orca's own `Custom` G-code (purge lines) keeps its name; a file
-    // without feature types, or with names Mica does not know, shows them as unknown.
+    // without feature types, or with names Vellum does not know, shows them as unknown.
     let label = if types.is_empty() || types.iter().any(|t| role_of(t).is_none() && t != "Custom") {
         "Unknown"
     } else {
@@ -700,7 +700,7 @@ pub fn parse(
     cancel: &AtomicBool,
     progress: impl FnMut(u64),
 ) -> Result<Parsed, Invalid> {
-    let io_error = |e: io::Error| Invalid(format!("Mica could not write the preview: {e}"));
+    let io_error = |e: io::Error| Invalid(format!("Vellum could not write the preview: {e}"));
     let builder = Builder::new(job, &options.config, &[]).map_err(io_error)?;
     let mut s = State {
         builder,

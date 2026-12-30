@@ -101,7 +101,7 @@ fn flavour_hint(f: Flavour) -> &'static str {
             "Plates, prime tower positions and settings as OrcaSlicer and Snapmaker Orca store them."
         }
         Flavour::Prusa => {
-            "The first plate prints in PrusaSlicer; Mica keeps every plate and the painting."
+            "The first plate prints in PrusaSlicer; Vellum keeps every plate and the painting."
         }
     }
 }
@@ -114,7 +114,7 @@ pub fn is_project(paths: &[PathBuf]) -> bool {
 }
 
 /// A plate's objects as the project saves them: objects sharing an id are instances of one
-/// project object (in order of first appearance), each group by instance id. Mica MCP's live
+/// project object (in order of first appearance), each group by instance id. Vellum MCP's live
 /// mode maps the saved project's objects back to the plate with it.
 pub(crate) fn object_groups(plate: &Plate) -> Vec<Vec<usize>> {
     let mut groups: Vec<(usize, Vec<usize>)> = Vec::new();
@@ -201,7 +201,7 @@ fn changes(edits: &Overlays) -> vellum_profiles::project::Changes {
 ///
 /// `scope` is the configuration these settings apply on top of (the object's, for a part or
 /// range). Orca has no percentages for several PrusaSlicer "mm/s or %" options: those are
-/// written as the absolute value they resolve to, so Orca and Mica can read the file back.
+/// written as the absolute value they resolve to, so Orca and Vellum can read the file back.
 fn to_dialect(
     s: &Settings,
     flavour: Flavour,
@@ -390,7 +390,7 @@ fn convert_object(
         })
         .collect();
     preserve_source(o, &mut parts, flavour, frame.is_some())?;
-    // The tree's user groups: Mica's metadata only (after `preserve_source`, which takes a
+    // The tree's user groups: Vellum's metadata only (after `preserve_source`, which takes a
     // retained part's metadata from the source).
     for (p, v) in parts[first_volume..].iter_mut().zip(&o.volumes) {
         p.metadata.remove(crate::tree::GROUP_KEY);
@@ -579,13 +579,13 @@ impl App {
             .unwrap_or_else(|| "Untitled".into())
     }
 
-    /// `• Name — Mica Slicer` while there are unsaved changes, `Name — Mica Slicer` otherwise.
+    /// `• Name — Vellum` while there are unsaved changes, `Name — Vellum` otherwise.
     pub(crate) fn window_title(&self) -> String {
         if let Some(doc) = &self.gcode {
-            return format!("{} (read-only) — Mica Slicer", doc.name);
+            return format!("{} (read-only) — Vellum", doc.name);
         }
         format!(
-            "{}{} — Mica Slicer",
+            "{}{} — Vellum",
             if self.is_modified() { "• " } else { "" },
             self.document_name()
         )
@@ -677,7 +677,7 @@ impl App {
                 "locked".into(),
                 if plate.locked { "true" } else { "false" }.into(),
             );
-            // Calibration plates keep their test, tool, parameters and reading in Mica's own
+            // Calibration plates keep their test, tool, parameters and reading in Vellum's own
             // metadata entry (`Metadata/mica.json`), which other slicers ignore.
             metadata.remove(crate::calibration::PLATE_METADATA_KEY);
             metadata.remove(crate::filaments::PLATE_METADATA_KEY);
@@ -1463,7 +1463,7 @@ mod tests {
     }
 
     /// The object tree's user groups survive a save and reopen in both flavours, live only in
-    /// Mica's own metadata and do not touch the G-code.
+    /// Vellum's own metadata and do not touch the G-code.
     #[test]
     fn tree_groups_round_trip_in_mica_metadata_only() {
         use crate::commands::{Command, Shape};
@@ -1501,7 +1501,7 @@ mod tests {
 
     /// Texture paint slots (`mica_texture_paint_slots`, on the print and on an object) come back
     /// from an Orca project on the U1 and from a PrusaSlicer project (a former bug:
-    /// the Orca import dropped every Mica object option as having no canonical equivalent).
+    /// the Orca import dropped every Vellum object option as having no canonical equivalent).
     #[test]
     fn texture_paint_slots_round_trip() {
         let ctx = egui::Context::default();
@@ -1600,15 +1600,15 @@ mod tests {
         let ctx = egui::Context::default();
         let mut a = app(&ctx);
         assert!(!a.is_modified());
-        assert_eq!(a.window_title(), "Untitled — Mica Slicer");
+        assert_eq!(a.window_title(), "Untitled — Vellum");
         open(&mut a, "cube20.stl");
         // Loose models are an import: unsaved.
         assert!(a.is_modified());
-        assert_eq!(a.window_title(), "• Untitled — Mica Slicer");
+        assert_eq!(a.window_title(), "• Untitled — Vellum");
         let path = temp("cube.3mf");
         a.save_project_to(&path, Flavour::Prusa).unwrap();
         assert!(!a.is_modified());
-        assert_eq!(a.window_title(), "cube — Mica Slicer");
+        assert_eq!(a.window_title(), "cube — Vellum");
         assert_eq!(a.prefs.recent_files.first(), Some(&path));
         a.selected = Some(0);
         a.run_command(crate::commands::Command::Rotate90, &ctx);
@@ -2147,7 +2147,7 @@ mod tests {
 
     /// Snapmaker U1 (needs the pinned Orca profiles; a reported skip without them): a project made
     /// for the U1 is used as is and saved with its settings text verbatim; an edit is applied
-    /// on top and listed in `different_settings_to_system`, where a reopening Mica finds it; a
+    /// on top and listed in `different_settings_to_system`, where a reopening Vellum finds it; a
     /// loose model saved as an Orca project gets the composed presets with one entry per slot.
     #[test]
     fn u1_projects_keep_native_settings_and_list_edits() {
@@ -2182,7 +2182,7 @@ mod tests {
         );
         assert_eq!(saved.plates.len(), 2);
         assert_eq!(saved.wipe_towers.get(&0).map(|t| t[0]), Some(165.));
-        // An edit on top: applied as a full per-slot vector and listed for Orca and Mica.
+        // An edit on top: applied as a full per-slot vector and listed for Orca and Vellum.
         a.overlays.print.insert("perimeters".into(), "5".into());
         a.overlays.filaments[1].insert("temperature".into(), "231".into());
         a.settings_changed();
@@ -2298,7 +2298,7 @@ mod tests {
     }
 
     /// A calibration plate survives Save and Open in both flavours: which plate it is, its
-    /// test, tool, parameters and typed reading come back from Mica's own metadata entry,
+    /// test, tool, parameters and typed reading come back from Vellum's own metadata entry,
     /// (the native plate metadata does not carry it: see
     /// `vellum_core/tests/threemf_write.rs::mica_plate_metadata_stays_in_the_sidecar`).
     #[test]

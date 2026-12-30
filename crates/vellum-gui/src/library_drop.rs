@@ -440,7 +440,7 @@ impl App {
                 self.notify_warning(format!("{} is on a folder that is offline", o.name));
             } else if let Some(o) = other.first() {
                 self.notify_warning(format!(
-                    "Mica can't add {} files to the plate yet",
+                    "Vellum can't add {} files to the plate yet",
                     o.kind.label()
                 ));
             }
@@ -454,7 +454,7 @@ impl App {
             ));
         }
         if self.loading.is_some() || self.library.drop.is_some() {
-            self.notify_warning("Mica is still opening files; drop again in a moment");
+            self.notify_warning("Vellum is still opening files; drop again in a moment");
             return;
         }
         let plate = match &target {

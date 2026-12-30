@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: prusaslicer@b028299c770b8380ee81c921a2867d522f288123 src/slic3r-arrange-wrapper/src/SceneBuilder.cpp :: get_skirt_inset, brim_offset
 // Source: prusaslicer@b028299c770b8380ee81c921a2867d522f288123 src/slic3r-arrange-wrapper/include/arrange-wrapper/Scene.hpp :: SceneBuilderBase::build_scene
-// Changes: Original Mica application; arrange2 spacing/margin adapter, fixed per-plate towers and instance identities preserved during overflow.
+// Changes: Original Vellum application; arrange2 spacing/margin adapter, fixed per-plate towers and instance identities preserved during overflow.
 // Source: orca@8500fcdcca src/slic3r/GUI/3DScene.cpp :: adjust_color_for_rendering
 // Changes: Near-black display colours lifted so the brightest channel reaches 0.2, keeping the hue (Orca greys them).
 // Changes: Filament alpha below 0.1 drawn at 0.3 (Orca's FullyTransparentMaterialThreshold), keeping the colour (Orca whitens it).
@@ -134,7 +134,7 @@ pub struct Dialogs {
     pub save_as: Option<SaveAs>,
     /// "Print…": the send-to-printer dialog (its state is `App::print_job`).
     pub print: bool,
-    /// "My printers": the physical printers Mica can send to.
+    /// "My printers": the physical printers Vellum can send to.
     pub my_printers: bool,
     /// "Add printer": found on the network, pick a model, set it up.
     pub add_printer: bool,
@@ -152,7 +152,7 @@ pub struct Dialogs {
     pub preferences: bool,
     /// The About window (with the Credits tab).
     pub about: Option<crate::panels::about::About>,
-    /// The Welcome window (first launch, Help › Welcome to Mica…).
+    /// The Welcome window (first launch, Help › Welcome to Vellum…).
     pub welcome: Option<crate::panels::welcome::Welcome>,
     /// What's new in this version (once after an update, Help › What's new…).
     pub whats_new: bool,
@@ -317,7 +317,7 @@ pub struct App {
     pub(crate) prefs: Prefs,
     pub(crate) prefs_path: Option<PathBuf>,
     /// The settings file as this process last read or wrote it: saves write only what
-    /// changed since, so another Mica process's changes are kept.
+    /// changed since, so another Vellum process's changes are kept.
     prefs_saved: crate::state::Saved,
     pub(crate) prefs_dirty: bool,
     pub(crate) overlays: Overlays,
@@ -541,7 +541,7 @@ pub struct App {
     pub(crate) gcode_loading: Option<crate::gcode_doc::Loading>,
     /// The project's mixed colors and their editor (`mixes`).
     pub(crate) mixes: crate::mixes::MixState,
-    /// Mica MCP live mode: the local socket AI assistants reach this window on (`mcp_live`);
+    /// Vellum MCP live mode: the local socket AI assistants reach this window on (`mcp_live`);
     /// off in headless runs.
     pub(crate) mcp: crate::mcp_live::Host,
     /// The quick tour, while it runs (`tour.rs`).
@@ -584,13 +584,15 @@ impl App {
             }
         });
         app.status = "Open an STL or 3MF to begin".into();
-        // Mica MCP live mode, unless Settings › Features switched Mica MCP off (read at
-        // start, like `mica mcp`'s own check).
+        // Vellum MCP live mode, unless Settings › Features switched Vellum MCP off (read at
+        // start, like `vellum mcp`'s own check).
         if vellum_profiles::features::mcp_enabled(&app.prefs.features) {
             match crate::mcp_live::Host::start(&vellum_cli::mcp::live::socket_path(), &cc.egui_ctx)
             {
                 Ok(host) => app.mcp = host,
-                Err(e) => app.notices.push(format!("Mica MCP live mode is off: {e}")),
+                Err(e) => app
+                    .notices
+                    .push(format!("Vellum MCP live mode is off: {e}")),
             }
         }
         app.init_native_menu(&cc.egui_ctx);
@@ -676,15 +678,15 @@ impl App {
             profiles.load_referenced(keys);
         }
         notices.extend(profiles.warnings[warned..].iter().cloned());
-        // Mica used to load OrcaSlicer's and Snapmaker Orca's presets directly: the ones the
-        // preferences still name become Mica copies, so the selection keeps working.
+        // Vellum used to load OrcaSlicer's and Snapmaker Orca's presets directly: the ones the
+        // preferences still name become Vellum copies, so the selection keeps working.
         let kept = if prefs.detected {
             profiles.import_in_use(&mut prefs)
         } else {
             Default::default()
         };
         notices.extend(kept.errors.iter().cloned());
-        // Mica never picks a printer the user didn't choose: the real window starts on the
+        // Vellum never picks a printer the user didn't choose: the real window starts on the
         // remembered printer, or on the ones found in PrusaSlicer / Snapmaker Orca on the first
         // launch, else on none (the sidebar asks for one, `App::no_printer`). A remembered
         // printer whose profiles are not here (Prusa's, before their download) stays remembered
@@ -884,7 +886,7 @@ impl App {
         if !kept.names.is_empty() {
             let names: Vec<&str> = kept.names.iter().map(|(_, n)| n.as_str()).collect();
             app.notify_info(format!(
-                "Kept {} profile{} you were using from other slicers as Mica copies: {}. Settings \
+                "Kept {} profile{} you were using from other slicers as Vellum copies: {}. Settings \
                  › Profiles manages them.",
                 names.len(),
                 if names.len() == 1 { "" } else { "s" },
@@ -1362,7 +1364,7 @@ impl App {
                         }
                     }
                     // A shared tool: the print pauses where its next filament begins, saying
-                    // what to load (Orca's pause does not show its message: Mica's own G-code).
+                    // what to load (Orca's pause does not show its message: Vellum's own G-code).
                     let colours = self.tool_colours_rgba();
                     let pause = self
                         .effective_config()
@@ -2562,7 +2564,7 @@ impl App {
         if let Some(first) = gcode.first() {
             if gcode.len() > 1 || !paths.is_empty() {
                 self.notify_warning(format!(
-                    "Opened {}; Mica shows one G-code file at a time, and opens models separately",
+                    "Opened {}; Vellum shows one G-code file at a time, and opens models separately",
                     first.file_name().unwrap_or_default().to_string_lossy()
                 ));
             }
@@ -2918,7 +2920,7 @@ impl App {
     }
 
     /// "Use project settings": the project's printer, process and filaments (matched to
-    /// Mica's presets by name, else by model / material type) and its plate type, with the
+    /// Vellum's presets by name, else by model / material type) and its plate type, with the
     /// project's own values on top (its embedded configuration where it differs from them:
     /// the project slices as it was saved, as in OrcaSlicer and PrusaSlicer), and its colours.
     /// The project's values are not edits; edits made afterwards go on top of them.
@@ -3140,7 +3142,7 @@ impl App {
                 vellum_core::arrange::Settings::from_config(&c)
             });
         // Prusa reserves the maximum outer brim of all PrintObjects. Resolve
-        // Mica object overrides too, without changing the slicing config.
+        // Vellum object overrides too, without changing the slicing config.
         if let Ok(c) = self.plate_config(plate) {
             for o in &self.plates.plate(plate).objects {
                 let mut object_config = c.clone();
@@ -3620,7 +3622,7 @@ impl App {
                 return;
             }
             if app.loading.is_some() {
-                app.notify_warning("Mica is busy; export again in a moment");
+                app.notify_warning("Vellum is busy; export again in a moment");
                 return;
             }
             let source = job.path.join(format!("print.{extension}"));
@@ -4702,7 +4704,7 @@ impl App {
         }
         self.sync_notifications();
         self.topbar(ui);
-        // The library scans in the background, but waits while Mica slices.
+        // The library scans in the background, but waits while Vellum slices.
         self.library.set_paused(self.worker.is_some());
         // No camera streams run outside the Machine view. The Library covers it too (it can
         // open over the Machine tab), and nothing would stop its players while it shows.
@@ -4833,7 +4835,7 @@ impl App {
         self.export_stem_of(self.plates.current)
     }
 
-    /// [`Self::export_stem`] of plate `i` (`mica slice --each-plate` names its files the same
+    /// [`Self::export_stem`] of plate `i` (`vellum slice --each-plate` names its files the same
     /// way: `vellum_core::export_name`).
     pub(crate) fn export_stem_of(&self, i: usize) -> String {
         let plate = self.plates.plate(i);
@@ -5059,7 +5061,7 @@ impl eframe::App for App {
 
 /// Display colour of a filament (Orca's `adjust_color_for_rendering`): a colour whose every
 /// channel is below 0.2 is drawn lighter so its shading stays visible. Orca replaces it with flat
-/// 0.2 grey; Mica raises all channels by the same amount until the brightest reaches 0.2, so a
+/// 0.2 grey; Vellum raises all channels by the same amount until the brightest reaches 0.2, so a
 /// dark navy stays navy.
 pub(crate) fn display_colour(c: [f32; 3]) -> [f32; 3] {
     const FLOOR: f32 = 0.2;
@@ -5073,7 +5075,7 @@ pub(crate) fn display_colour(c: [f32; 3]) -> [f32; 3] {
 
 /// Display alpha of a filament (Orca's `adjust_color_for_rendering`): a (nearly) fully
 /// transparent filament, alpha below 0.1, is drawn at 0.3 so the model stays visible. Orca
-/// also turns it white; Mica keeps the colour, like [`display_colour`] keeps the hue.
+/// also turns it white; Vellum keeps the colour, like [`display_colour`] keeps the hue.
 pub(crate) fn display_alpha(a: f32) -> f32 {
     const FULLY_TRANSPARENT: f32 = 0.1;
     const SHOWN_AS: f32 = 0.3;
@@ -5464,7 +5466,7 @@ mod tests {
             .as_mut()
             .unwrap()
             .warnings
-            .push("Parts of this project Mica doesn't use yet were skipped".into());
+            .push("Parts of this project Vellum doesn't use yet were skipped".into());
         app.finish_load(loaded);
         app.notify_warning("The printer is offline");
         let titles = |app: &App| -> Vec<String> {
@@ -5529,7 +5531,7 @@ mod tests {
         assert!(app.selected.is_none());
         assert!(app.document.path.is_none());
         assert!(!app.is_modified());
-        assert_eq!(app.window_title(), "Untitled — Mica Slicer");
+        assert_eq!(app.window_title(), "Untitled — Vellum");
         // Nothing to lose: no prompt. A print profile chosen in Preferences is used...
         app.prefs.defaults.print = other.clone();
         app.new_project();

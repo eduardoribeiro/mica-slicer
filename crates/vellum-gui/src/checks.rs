@@ -212,13 +212,13 @@ pub fn guard_rails(config: &Config, objects: &[Object]) -> Vec<Guard> {
     }
     support_filament_guards(config, objects, &mut out);
     enforcer_guards(config, objects, &mut out);
-    // Settings the editor hides because Mica does not implement them: a profile value that
+    // Settings the editor hides because Vellum does not implement them: a profile value that
     // would change the G-code upstream is kept (and saved) but has no effect here.
     let unimplemented = crate::settings::unimplemented::in_use(config);
     if !unimplemented.is_empty() {
         out.push(Guard {
             message: format!(
-                "Not supported by Mica (kept in the profile, but not applied): {}.",
+                "Not supported by Vellum (kept in the profile, but not applied): {}.",
                 unimplemented.join("; ")
             ),
             fix: None,
@@ -440,7 +440,7 @@ fn support_filament_guards(config: &Config, objects: &[Object], out: &mut Vec<Gu
 }
 
 /// A tool's nozzle temperature (first layer or later) outside the range its filament
-/// declares (`nozzle_temperature_range_low/high`), which `mica validate` reports as an
+/// declares (`nozzle_temperature_range_low/high`), which `vellum validate` reports as an
 /// error in the sliced G-code.
 pub fn temperature_out_of_range(config: &Config, tool: usize) -> Option<String> {
     // Orca's range keys are not PrusaSlicer options: they live among the extras as text.
@@ -488,7 +488,7 @@ mod tests {
     use super::*;
 
     /// PrusaSlicer's defaults on a Marlin 2 printer with extra perimeters off and relative
-    /// extrusion on, as every owner preset has: nothing Mica does not support.
+    /// extrusion on, as every owner preset has: nothing Vellum does not support.
     fn base() -> Config {
         let mut c = Config::defaults();
         c.set_raw("gcode_flavor", "marlin2").unwrap();
@@ -634,7 +634,7 @@ mod tests {
     }
 
     /// A nozzle temperature outside the filament's declared range slices into G-code that
-    /// `mica validate` rejects (hot/cold extrusion): the guard says so before slicing.
+    /// `vellum validate` rejects (hot/cold extrusion): the guard says so before slicing.
     #[test]
     fn temperature_outside_the_filament_range() {
         let mut c = base();
@@ -756,7 +756,7 @@ mod tests {
         assert!(g[0].fix.is_none());
     }
 
-    /// A profile value for a setting the editor hides (Mica does not implement it) is said,
+    /// A profile value for a setting the editor hides (Vellum does not implement it) is said,
     /// not silently kept.
     #[test]
     fn unsupported_profile_settings_are_reported() {
@@ -773,7 +773,7 @@ mod tests {
         let g = guard_rails(&c, &[]);
         assert_eq!(g.len(), 1, "{g:?}");
         assert!(
-            g[0].message.starts_with("Not supported by Mica"),
+            g[0].message.starts_with("Not supported by Vellum"),
             "{}",
             g[0].message
         );

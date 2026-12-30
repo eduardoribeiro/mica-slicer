@@ -452,7 +452,7 @@ fn legacy_moonraker_switches_the_printer_to_the_orca_compatible_header() {
     let ctx = egui::Context::default();
     let (mut app, i) = moonraker_app(&ctx, m.port);
     let u1_profile = app.profiles.printer == "Snapmaker U1 (0.4 nozzle)";
-    // The U1 profile's own default is the Orca-compatible header; say Mica explicitly in
+    // The U1 profile's own default is the Orca-compatible header; say Vellum explicitly in
     // the slice configuration, as a profile with the `mica` default would.
     app.overlays
         .printer

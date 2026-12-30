@@ -26,10 +26,10 @@ plate indices and its values are `[x, y, rotation_degrees]`.
 ## CLI
 
 ```sh
-mica slice project.3mf --project-settings use --export-3mf saved.3mf
-mica slice project.3mf --project-settings use --export-3mf saved-prusa.3mf --flavour prusa
-mica slice cube20.stl --export-3mf cube.3mf --set perimeters=4
-mica slice project.3mf --project-settings use --export-3mf saved.3mf -o sliced.gcode
+vellum slice project.3mf --project-settings use --export-3mf saved.3mf
+vellum slice project.3mf --project-settings use --export-3mf saved-prusa.3mf --flavour prusa
+vellum slice cube20.stl --export-3mf cube.3mf --set perimeters=4
+vellum slice project.3mf --project-settings use --export-3mf saved.3mf -o sliced.gcode
 ```
 
 The default flavour is `orca`. `--export-3mf` alone saves without slicing; supplying `-o` also
@@ -47,7 +47,7 @@ through the same writer as GUI Save. Export-only commands resolve profiles too a
 an installed bundle. Several inputs may be combined; conflicting embedded configurations
 require `--project-settings ignore` or separate exports. Object numbers remain one-based.
 
-`mica slice project.3mf --project-settings use|update|ignore` controls embedded printer/process/
+`vellum slice project.3mf --project-settings use|update|ignore` controls embedded printer/process/
 filament settings during slicing and export. By default, settings apply when the project's printer matches
 selected model and nozzle (including copied or renamed presets); otherwise the CLI keeps the
 selected profiles and prints a note. `use` explicitly applies them against the selected printer.
@@ -67,11 +67,11 @@ use/ignore decision as slicing.
 
 Support write-back translates `support_material_auto` and `support_material_style` together to
 Orca's `support_type` and `support_style`. Grid/snug become normal supports; organic becomes
-Orca's default tree style; Mica tree becomes `tree_slim`. Orca's slim/strong/hybrid subtypes
-collapse to Mica's single tree style on import; an untouched native configuration is preserved.
+Orca's default tree style; Vellum tree becomes `tree_slim`. Orca's slim/strong/hybrid subtypes
+collapse to Vellum's single tree style on import; an untouched native configuration is preserved.
 Editing only automatic/manual mode or only style retains the other setting from the project.
 
-## Native layouts and Mica metadata
+## Native layouts and Vellum metadata
 
 | Feature | Orca/Bambu | PrusaSlicer |
 |---|---|---|
@@ -101,7 +101,7 @@ vertex numbering; ordered triangle coordinates and painting remain unchanged.
 restoration: original settings/dialect, source IDs and transforms, structural metadata, all plates,
 original printable flags and per-plate rotations. It contains **no mesh or painting**. When facet winding needs conversion,
 `Metadata/mica_painting.bin` streams the exact original sparse codes for only the affected channels;
-this preserves the original tree representation and fingerprint on Mica reload. A single backed-up
+this preserves the original tree representation and fingerprint on Vellum reload. A single backed-up
 facet is bounded to 16 MiB; the whole painting is never buffered for writing.
 A manifest of native entry CRCs and uncompressed sizes prevents applying it after another slicer
 changes the native archive. Stale markers are ignored with an import note. Unknown marker schemas
@@ -109,7 +109,7 @@ and malformed markers are errors. The marker is bounded to 64 MiB on read.
 
 The `Application=BambuStudio-2.4.1` and `OrcaSlicer=2.4.1` compatibility tags select the native
 project importer in Orca and the older Snapmaker fork. This follows Orca's own legacy application
-tag convention; `Generator` and `mica.json` identify Mica as the actual writer. Numeric resource IDs are unique across the whole package because
+tag convention; `Generator` and `mica.json` identify Vellum as the actual writer. Numeric resource IDs are unique across the whole package because
 Orca's shared-mesh bookkeeping relies on this, beyond the Production extension's path-scoped IDs.
 
 Native same-flavour settings retain unknown options and template text. Cross-flavour conversion
@@ -118,9 +118,9 @@ enum mappings. It is **not a complete preset migration**: vendor-only enums, rel
 semantics, filament override composition, bed-dependent temperature choices and custom G-code
 languages may have no identical native equivalent. Their original values survive in the marker;
 review a cross-flavour project's settings before printing in the other application. Prusa's native
-single-bed view cannot reproduce Orca's plate grid; Mica restores that grid and every instance.
+single-bed view cannot reproduce Orca's plate grid; Vellum restores that grid and every instance.
 
-Mica draws the project's pictures with its CPU thumbnail renderer (no GPU, so the CLI and MCP
+Vellum draws the project's pictures with its CPU thumbnail renderer (no GPU, so the CLI and MCP
 saves get them too), on another thread while the geometry streams out. Both flavours carry the
 standard package thumbnail `Metadata/thumbnail.png` with the OPC
 `…/relationships/metadata/thumbnail` relationship (Finder, Quick Look, Printables) and the `png`
@@ -159,7 +159,7 @@ resource-ID uniqueness and destination preservation on validation or mid-write e
 reorientation tests check all split sides and leaf geometry. A native Prusa re-export check initially exposed reversed split seam states swapping under mesh
 repair. After reorienting the wire trees, the native re-export preserves the exact painted leaf
 positions and states. The profile integration test
-compares complete Mica G-code bytes for `painted-cube.3mf` and both plates of `plates-orca.3mf` after
+compares complete Vellum G-code bytes for `painted-cube.3mf` and both plates of `plates-orca.3mf` after
 each flavour's round trip. CLI tests cover full-project retention and explicit overrides.
 
 The nine fixtures generated by `scripts/make-regions-oracle.py` also produced byte-identical Mica
@@ -230,7 +230,7 @@ File › **Save** (⌘S), **Save as…** (⇧⌘S). Save As asks for a name and 
 picker. The format offered first is the one the project was opened from (or last saved as),
 else Orca for Snapmaker printers and Prusa for Prusa printers. Saved files join *Open recent*.
 The header shows the project name with a `•` while there are unsaved changes, and the window
-title reads `• Name — Mica Slicer`; closing the window with unsaved changes asks *Save changes
+title reads `• Name — Vellum`; closing the window with unsaved changes asks *Save changes
 to "Name"?* (Save / Don't save / Cancel), and so does opening another project over a modified
 scene (a 3MF now **replaces** the scene, like *Open project* in Orca and PrusaSlicer; STLs are
 still added to the current plate). A read-only project file is never overwritten:
@@ -300,7 +300,7 @@ modifier; `gui10-modified-window.png` is the whole window), `gui10-unsaved-promp
 modal prompt), `gui10-cat-modified.png` (the modifier and the tool-2 stroke that went into the
 verification file), `gui10-save-as-prusa.png` (the dialog on the XL, Prusa preselected), and
 `gui10-title-window.png`, a `screencapture -l` of the real window (title
-`<project> — Mica Slicer`; synthetic System Events input does not
+`<project> — Vellum`; synthetic System Events input does not
 reach the egui window, so the `•` form of the OS title is covered by `App::window_title`'s test
 and the header shot, not by a native capture).
 
@@ -317,7 +317,7 @@ project opened with the U1 selected (its settings in use), `--slice 1`:
 |---|---|---:|---|
 | original | 11944.38 / 340.30 / 3286.36 / 357.70 | 47.51 | 3h 7m 38s |
 | GUI save, no changes | 11931.15 / 341.99 / 3282.56 / 368.95 | 47.50 | 3h 7m 40s |
-| core writer alone (`mica slice … --export-3mf`) | 11940.50 / 339.23 / 3289.94 / 366.86 | | |
+| core writer alone (`vellum slice … --export-3mf`) | 11940.50 / 339.23 / 3289.94 / 366.86 | | |
 | GUI save + modifier (100 % infill) + colour paint (tool 2) | 14894.77 / 1773.64 / 3103.92 / 368.95 | 60.07 | 3h 47m 12s |
 
 The settings text is byte-identical to the original, the painted triangle counts and codes per
@@ -330,7 +330,7 @@ GUI layer. Writing source meshes with their component matrices would need `Part`
 them; left for later. The modifier (dense infill in the first cat) and the tool-2 stroke add
 2.95 m / 1.43 m as expected, and the file opens and slices in Orca without complaint.
 
-PrusaSlicer 2.9.6 (`--datadir out/ref/datadir`), `painted-cube.3mf` on the XL 5T (Mica's
+PrusaSlicer 2.9.6 (`--datadir out/ref/datadir`), `painted-cube.3mf` on the XL 5T (Vellum's
 `--xl` selection: 0.10mm FAST DETAIL, Prusament PLA/PETG/ASA, Generic PLA, PC Blend), saved in
 Prusa flavour and sliced with the embedded settings, against the fixture sliced with the same
 presets named explicitly:
@@ -384,13 +384,13 @@ native layout and the engine's f32 slicing arithmetic remain as before; nested c
 continue to flatten to their accumulated f64 transform.
 
 `threemf::load_config` reads effective settings without loading geometry and honours the same
-CRC/size-guarded Mica marker as full import. Printer/preset matching and per-tool assignment
+CRC/size-guarded Vellum marker as full import. Printer/preset matching and per-tool assignment
 are shared in `vellum_profiles::project`; `ProjectSettings::apply` applies scoped changes and
 colours, and `merge_filament` composes the resolved per-tool filament vectors. The CLI applies
 these before object import, then applies explicit setting overrides. An explicit `use` keeps
 the selected printer; matching project process/filament presets and project changes apply to it.
 Support write-back extends the already adapted Orca/Prusa option mapping; all other glue is
-original Mica code.
+original Vellum code.
 
 Regression coverage includes eight support mode/style combinations, sparse support edits,
 matching/mismatching printer decisions and explicit use/ignore, distinct per-tool filament
@@ -401,7 +401,7 @@ frame as the geometry writer, including retained component reflections.
 
 The real cat archive retained bit-identical source vertex coordinates in all 20 parts and
 byte-identical embedded settings. Slicing the original and corrected saved cat with embedded
-settings produces byte-identical Mica G-code; both validate with zero errors. CORE One and XL
+settings produces byte-identical Vellum G-code; both validate with zero errors. CORE One and XL
 cube20/3DBenchy text outputs compare equal
 to the pre-change binaries and validate with zero errors. The quick corpus covers 11
 printer/model combinations, all passing with zero validation errors. The existing edited
@@ -453,7 +453,7 @@ change-list entries, and preservation of Prusa CRLF source text on no-change sav
 Local release verification:
 
 - Cat source `Metadata/project_settings.config`: **34,890 bytes**, identical in the exported
-  archive. Original and exported cat plate 1 produce identical Mica G-code bytes (244 layers);
+  archive. Original and exported cat plate 1 produce identical Vellum G-code bytes (244 layers);
   both validate with **0 errors**. Per-tool filament: 12042.736 / 358.556 / 3151.614 / 376.552 mm.
 - Cat with `--set perimeters=5 --set temperature=221,222,223,224
   --set retract_length=0.9,1,1.1,1.2`: only `wall_loops`, `nozzle_temperature`,

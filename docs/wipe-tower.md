@@ -14,12 +14,12 @@ The XL and U1 process profiles already enable their tower. For example:
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 cargo build --offline --release -p vellum-cli
-./target/release/mica slice tests/models/cube20.stl tests/models/cube20.stl \
+./target/release/vellum slice tests/models/cube20.stl tests/models/cube20.stl \
   --object-extruder 1=1 --object-extruder 2=2 \
   --printer 'Original Prusa XL - 5T Input Shaper 0.4 nozzle' \
   --print '0.20mm SPEED @XLIS 0.4' --filament 'Prusament PLA @XLIS' \
   -o /tmp/xl-tower.gcode
-./target/release/mica slice project.3mf \
+./target/release/vellum slice project.3mf \
   --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)' \
   --print '0.20 Standard @Snapmaker U1 (0.4 nozzle)' \
   --filament 'Snapmaker PLA @U1' --bed 'High Temp Plate' \
@@ -63,7 +63,7 @@ single-tool output and does not create a tower merely because this option is set
 The port retains upstream depth reservation, backward depth propagation, five iterations of
 finish-layer purge saving, alternating layer orientation, brim, sparse grid, cone and U1 rib
 geometry. Orca keeps its NORMAL layout while rotating alternate layers internally; Prusa also
-alternates the reversed layout. Mica's existing Clipper2 offsets and monotonic filler supply
+alternates the reversed layout. Vellum's existing Clipper2 offsets and monotonic filler supply
 brim/cone geometry. No whole-print tower move list is retained.
 
 The print schedule fills raft/empty Z gaps up to the last toolchange using the tools'
@@ -105,12 +105,12 @@ Inputs come from `scripts/prepare-wipe-tower-oracles.py`. References use PrusaSl
 with XL 5T Input Shaper 0.4 / 0.20mm SPEED @XLIS 0.4 / Prusament PLA @XLIS, and OrcaSlicer
 2.4.1 with U1 0.4 / 0.20 Standard / Snapmaker PLA @U1 / High Temp Plate. Arrangement is disabled.
 The four models are synthetic per-object-tool 3MFs built from a 20 mm cube and the repository's
-CC0 Benchy. Both references and Mica print the same stored placements.
+CC0 Benchy. Both references and Vellum print the same stored placements.
 
 All four cases have identical complete T-command lists and identical per-layer extruding-tool
 sequences. Every tower layer, including final ramming at its actual Z, is within ±3% filament.
 
-| Case (one-based tools) | Worst tower layer difference | Reference time | Mica time |
+| Case (one-based tools) | Worst tower layer difference | Reference time | Vellum time |
 | --- | ---: | ---: | ---: |
 | XL, two cubes, 1/2 | 0.157% | 33m55s | 36m21s |
 | XL, three Benchys, 1/3/5 | 0.191% | 3h09m45s | 3h12m22s |
@@ -129,7 +129,7 @@ including brim/cone/ribs):
 Total explicit filament, including startup extrusion and excluding retraction debt and opaque
 macros, in mm per used tool in the order shown above:
 
-| Case | Reference | Mica |
+| Case | Reference | Vellum |
 | --- | --- | --- |
 | XL cubes | 2092.98, 2133.82 | 2092.99, 2133.73 |
 | XL Benchys | 7820.67, 5304.35, 5229.89 | 7824.22, 5305.55, 5231.66 |
@@ -171,7 +171,7 @@ mkdir -p "$oracle_dir/u1-cubes"
 ```
 
 Repeat with `xl-benchys.3mf` and `u1-benchys.3mf` in separate output directories. Slice these
-same files with Mica using the profile arguments above, then run
+same files with Vellum using the profile arguments above, then run
 `python3 scripts/compare-wipe-tower.py reference.gcode mica.gcode`.
 The JSON includes tower per-Z/per-tool extrusion, whole-stream explicit filament, bounds,
 T commands, layer tool sequences and time. Positive XY path totals are reported separately.
@@ -207,7 +207,7 @@ With the documented U1 Standard / Snapmaker PLA / High Temp Plate profiles, the 
 extrusion centreline bounds are **X159.055–205.945, Y225.887–254.337 mm**, including ribs and
 brim. The body is 35 × 13.5 mm; its complete footprint is 46.890 × 28.450 mm and fits the
 256 mm bed. The job has 244 model layers and 181 tower layers, using 2724.64266 mm of tower
-filament. This is a Mica measurement, not an Orca filament comparison for this project.
+filament. This is a Vellum measurement, not an Orca filament comparison for this project.
 
 The source comparison covered Orca `WipeTower2` construction, `plan_toolchange`, `plan_tower`,
 `save_on_last_wipe`, `generate`, rib generation and `Print::_make_wipe_tower`:
@@ -226,7 +226,7 @@ The source comparison covered Orca `WipeTower2` construction, `plan_toolchange`,
 
 Snapmaker's pinned fork changes physical-tool ramming reservation and adds local-Z scheduling,
 but the U1 default ramming switches are off. Its M220 backup/restore and pressure-advance handling
-remain in Mica's existing exporter. Those fork changes do not justify enlarging this Orca-profile
+remain in Vellum's existing exporter. Those fork changes do not justify enlarging this Orca-profile
 tower. The saved `out/ref/u1-benchy/plate_1.gcode` confirms the width, prime volume, spacing and
 rib settings, but is single-tool and has no tower; its filament minimum is also 0 rather than
 this job's 15 mm³. It cannot establish this job's tower filament parity.
@@ -235,7 +235,7 @@ The saved four-tool Orca 2.4.1 references from the oracle run above do exercise 
 Reference towers were at
 X15 Y220; subtracting the explicit translation (+150, +13.362) from the new tower gives:
 
-| Case | Orca tower filament | Mica tower filament | Total difference | Bounds difference |
+| Case | Orca tower filament | Vellum tower filament | Total difference | Bounds difference |
 | --- | ---: | ---: | ---: | ---: |
 | Four cubes, 100 layers | 3455.72810 mm | 3457.11723 mm | +0.04020% | 0.000 mm |
 | Four Benchys, 240 tower layers | 8194.92410 mm | 8195.98283 mm | +0.01292% | 0.000 mm |
@@ -312,14 +312,14 @@ High Temp Plate, project settings `enable_support=1`, `sparse_infill_density=8%`
 | Job | Tower extrusion bounds X / Y (mm) | Tower layers | Tower filament T1/T2/T3/T4 (mm) |
 | --- | --- | ---: | --- |
 | Orca, project settings (tree(manual)) | 159.055–205.945 / 225.887–254.337 | 181 | 1484.3 / 245.2 / 1063.2 / 139.8 |
-| Mica before, supports on (then normal/auto) | **157.1–207.9 / 227.0–313.2**, rejected as off-bed | — | — |
-| Mica after, project settings | 159.055–205.945 / 225.887–254.337 | 181 | 1505.4 / 256.4 / 1060.2 / 139.8 |
+| Vellum before, supports on (then normal/auto) | **157.1–207.9 / 227.0–313.2**, rejected as off-bed | — | — |
+| Vellum after, project settings | 159.055–205.945 / 225.887–254.337 | 181 | 1505.4 / 256.4 / 1060.2 / 139.8 |
 | Orca, `support_type=normal(auto)` copy | 159.055–205.945 / 225.887–254.337 | 181 | 1484.3 / 245.2 / 1063.2 / 139.8 |
-| Mica after, `normal(auto)` (295 job layers) | 159.055–205.945 / 225.887–254.337 | 181 | 1505.4 / 256.4 / 1060.2 / 139.8 |
+| Vellum after, `normal(auto)` (295 job layers) | 159.055–205.945 / 225.887–254.337 | 181 | 1505.4 / 256.4 / 1060.2 / 139.8 |
 
 Bounds match to the printed 0.001 mm and equal the supports-off tower. Tower filament per tool
 is within ±5% (T2 +4.6%); the remaining per-layer difference (sparse tower layers 11.0 versus
-14.5 mm) is the same with supports off and predates this change. `mica validate` on the project
+14.5 mm) is the same with supports off and predates this change. `vellum validate` on the project
 job reports 0 errors (18 layer-height warnings, the same as the supports-off job).
 
 ## XL toolchange retraction and tower integration (2026-10-17)
@@ -328,7 +328,7 @@ job reports 0 errors (18 layer-height warnings, the same as the supports-off job
 printer's per-extruder `<key>` for the 17 retract keys of `PrintConfigDef::init_extruder_option_keys`
 (`PrintApply.cpp::print_config_diffs`, `ConfigOptionVector::apply_override`). Both G-code
 generation (`Extruder::retract_length_toolchange`, `GCodeWriter::retract_for_toolchange`) and the
-placeholder parser see the result. Mica only did this for a few keys of the first tool and never
+placeholder parser see the result. Vellum only did this for a few keys of the first tool and never
 for templates, so the XL start G-code's `{e_retracted[1] = retract_length_toolchange[1]}` parked
 non-initial tools 1.2 mm retracted instead of Prusament PLA @XLIS's 20 mm, and the cooling estimate
 used 1.2 mm. `vellum_core::filament_overrides` ports the rule. Export, templates and per-tool
@@ -356,10 +356,10 @@ without changes, and the rule is the same in Orca's `WipeTower2`. Previously eve
 in one fixed corner, which added a tower-width travel on alternate layers. The cooling estimate
 now includes the travels to and from the tower, with their retractions.
 
-PrusaSlicer 2.9.6 against Mica (XL 5T IS / 0.20mm SPEED @XLIS / Prusament PLA @XLIS; synthetic
+PrusaSlicer 2.9.6 against Vellum (XL 5T IS / 0.20mm SPEED @XLIS / Prusament PLA @XLIS; synthetic
 cube projects from `scripts/prepare-wipe-tower-oracles.py`, explicit 140 mm³ matrix):
 
-| Job | Time ref | Mica before | Mica after | Z moves ref / before / after | Tower filament ref / after |
+| Job | Time ref | Vellum before | Vellum after | Z moves ref / before / after | Tower filament ref / after |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 2 cubes, T1/T2 | 33m55s | 36m53s | 33m58s | 614 / 814 / 614 | 1654.83 / 1654.73 mm |
 | 3 cubes, T1/T2/T3 | 56m48s | 57m40s | 56m16s | 1017 / 1417 / 1017 | 2798.69 / 2798.68 mm |
@@ -373,13 +373,13 @@ byte-identical.
 Remaining differences are outside the tower:
 
 - PrusaSlicer wipes on retraction (`wipe = 1`, `retract_before_wipe = 80%`: 0.64 mm plus a 0.16 mm
-  wipe). Mica's Prusa path has no retraction wipe, for single-tool output too. This is most of
+  wipe). Vellum's Prusa path has no retraction wipe, for single-tool output too. This is most of
   the travel-count gap and about 200 s on the Benchys.
 - Long ramped travels are one segment instead of Prusa's blended five
   (`Travels.cpp` smoothing).
 - `OozePrevention::post_toolchange` emits an extra `M109` wait (fixed below).
 - On the U1, Orca wipes and spiral-lifts during the toolchange retraction (9.316 mm plus a
-  0.684 mm wipe); Mica retracted 10 mm without a wipe. Ported below.
+  0.684 mm wipe); Vellum retracted 10 mm without a wipe. Ported below.
 
 ## U1 toolchange retraction, wipe and lift (2026-10-17)
 
@@ -391,11 +391,11 @@ configurations keep their code path. The causes of the gap, upstream file::funct
   wipe path, `Wipe::calculateWipeRetractionLengths` splits `retract_length_toolchange` (10 mm)
   into `retract_for_toolchange(before_wipe)` and the wipe's own retraction
   (`retraction_speed × wipe length / wipe speed`), then `Wipe::wipe` follows the last path back.
-  Mica retracted 10 mm in place. The path is reset afterwards ("Always reset the extrusion path").
+  Vellum retracted 10 mm in place. The path is reset afterwards ("Always reset the extrusion path").
 - `GCode.cpp::GCode::set_extruder` prepends `retract(false, false, SpiralLift, true)` to
   `change_filament_gcode`: already retracted, it only runs `GCodeWriter.cpp::eager_lift`, a
   full helix in place (centre one radius in +X, radius `z_hop / (2π·atan(travel_slope))`,
-  `G17` + `G3 … P1`, or 4–16 linear segments without arc fitting). Mica had no lift.
+  `G17` + `G3 … P1`, or 4–16 linear segments without arc fitting). Vellum had no lift.
 - `OozePrevention::pre_toolchange/post_toolchange` (U1: `ooze_prevention=1`,
   `standby_temperature_delta=-150`): `M104 S70 T<old> ; set nozzle temperature ;cooldown` and an
   `M109 S<temp> T<new>` wait after the filament start G-code, even though the U1 template
@@ -405,10 +405,10 @@ configurations keep their code path. The causes of the gap, upstream file::funct
   without ramming the independent tool changes in place (no travel to the tower first);
   `G4 S0` after the unload; after the template the post-processor writes the feedrate line as a
   travel to `tool_change_start_pos`, then the never-skipped move to the wipe start, the forced
-  layer Z, the deretraction and `G4 S0`. Mica lifted, travelled and descended instead.
+  layer Z, the deretraction and `G4 S0`. Vellum lifted, travelled and descended instead.
 - `append_tcr2` "Prepare a future wipe": `m_wipe.path = tcr.wipe_path` (toolchange_Wipe's three
   points, or finish_layer's last loop edge; `merge_tcr` keeps the second's), so leaving the tower
-  wipes. Mica left with a plain retraction. The path is the same `TowerVisit::wipe_path` the XL
+  wipes. Vellum left with a plain retraction. The path is the same `TowerVisit::wipe_path` the XL
   port uses (Prusa's and Orca's tower writers add the same wipe points); the U1 hands it to the
   Orca wipe, the XL to the Prusa one. Orca-only block data (`TowerBlock::joined`, the merge
   point, and `entry`, `tool_change_start_pos`) stays separate. A visit that needs a travel to the tower (finish only,
@@ -417,14 +417,14 @@ configurations keep their code path. The causes of the gap, upstream file::funct
 - Normal travels already had Orca's wipe, Slope/Spiral/Auto lift and overhang test
   (`orca_motion.rs`, from `GCode::travel_to`, `needs_retraction`, `GCodeWriter::travel_to_xyz`).
   Three details were fixed: the wipe-rate bound is the (filament-overridden) retraction speed
-  (Snapmaker PLA: 60 mm/s, as Orca's print config; Mica used the machine's 40), a remainder below
+  (Snapmaker PLA: 60 mm/s, as Orca's print config; Vellum used the machine's 40), a remainder below
   `EPSILON` writes no `G1 E-0` (216 such lines in a U1 Benchy), and the first travel after a lift
   carries the lifted Z as `travel_to_xyz` writes it.
 
-Against fresh native OrcaSlicer 2.4.1 (fresh datadir), Mica before → after. Retraction is the
+Against fresh native OrcaSlicer 2.4.1 (fresh datadir), Vellum before → after. Retraction is the
 toolchange retraction before the wipe (most common value):
 
-| Job | Orca | Mica before | Mica after |
+| Job | Orca | Vellum before | Vellum after |
 | --- | --- | --- | --- |
 | plates-orca plate 1 (4 tools, 271 changes): toolchange retraction | 9.468 mm + wipe | 10 mm, no wipe | 9.457 mm + wipe |
 | … spiral lifts / wipes / `M109` / `G4` | 370 / 1092 / 547 / 815 | 97 / 646 / 277 / 273 | 370 / 1190 / 550 / 819 |
@@ -440,7 +440,7 @@ toolchange retraction before the wipe (most common value):
 Per-tool filament and tower filament are unchanged by this port (wipes only move retraction),
 for example plates 1835.4/1056.3/1332.0/883.6 mm against Orca's 1806.6/1056.3/1327.7/894.0 mm
 and painted 1453.1/1124.4 mm against 1436.9/1143.1 mm. Tool-change blocks now match Orca line
-for line apart from formatting (the tower writer's inline `F` and `G1  X…` spacing, Mica's
+for line apart from formatting (the tower writer's inline `F` and `G1  X…` spacing, Vellum's
 `; CP WIPE TOWER` markers, object labels that end before the tower), Snapmaker's `M220 B/R`
 (kept from the fork) and the wipe moves themselves, which follow each slicer's last model path.
 Validation reports 0 errors for all jobs; single-tool CORE One/XL and XL multi-tool outputs are
@@ -449,34 +449,34 @@ byte-identical.
 Remaining differences, outside the toolchange code:
 
 - Orca's rib wall closes with near-duplicate vertices, so its finish wipe is usually empty
-  (CoolingBuffer drops zero-length wipe lines); Mica's rib polygon wipes back up to the last
+  (CoolingBuffer drops zero-length wipe lines); Vellum's rib polygon wipes back up to the last
   edge. Orca's rib loop also has fewer, differently placed vertices (45 against 256 segments in
-  the cat), and its tower writer inherits the previous feed rate where Mica travels at full speed.
-- Orca keeps the tower inside the previous object's `EXCLUDE_OBJECT` block; Mica does not.
-- Orca wipes along the arc-fitted polyline (chords), Mica along the dense path, so Mica's wipes
+  the cat), and its tower writer inherits the previous feed rate where Vellum travels at full speed.
+- Orca keeps the tower inside the previous object's `EXCLUDE_OBJECT` block; Vellum does not.
+- Orca wipes along the arc-fitted polyline (chords), Vellum along the dense path, so Vellum's wipes
   have more segments (cat: 75637 against 21553 wipe moves) and fewer pre-wipe retractions.
-- Auto Lift picks a spiral more often in Mica than Orca's `is_through_overhang` (cat about 755 against
+- Auto Lift picks a spiral more often in Vellum than Orca's `is_through_overhang` (cat about 755 against
   390 travel spirals, Benchy 68 against 33 beyond the layer changes), and Orca skips the retraction
-  of travels inside support islands (`needs_retraction`), which Mica does not port.
+  of travels inside support islands (`needs_retraction`), which Vellum does not port.
 - Orca emits the part fan at many more places (Benchy 727 against 12 `M106`); this is cooling.
-- Time: the helix, wipe and extra travels cost Mica's estimator about 0.1 s per toolchange; the
+- Time: the helix, wipe and extra travels cost Vellum's estimator about 0.1 s per toolchange; the
   single-tool Benchy is 44 s over Orca's estimate without any toolchange.
 
 ### Cow plate 3 (head): less filament than Orca
 
-`cow.3mf` plate 3 (a private Orca 2.3.3 project): Orca 14725.6 mm, Mica 11958.8 mm (Mica −18.8 %,
+`cow.3mf` plate 3 (a private Orca 2.3.3 project): Orca 14725.6 mm, Vellum 11958.8 mm (Vellum −18.8 %,
 Orca +23.1 %). The tower is −35.4 % (4706.8 against 7281.9 mm, 28.4 against 49.3 mm deep with
 brim); walls, sparse infill and supports are within 9 %. Orca also reports 79 mm gap infill and
-62 mm bottom surface, which Mica's job has none of (its internal solid infill is 128 mm higher). The cause is not in the tower or toolchange code. The project embeds a complete,
+62 mm bottom surface, which Vellum's job has none of (its internal solid infill is 128 mm higher). The cause is not in the tower or toolchange code. The project embeds a complete,
 older Snapmaker U1 configuration, which Orca's CLI uses as is. Its `different_settings_to_system`
-lists only `enable_support;support_type`, and Mica's project import
+lists only `enable_support;support_type`, and Vellum's project import
 (`vellum-profiles project::ProjectSettings::apply`, `vellum-cli project_settings.rs::compose`) rebuilds
 the configuration from today's installed presets plus those listed edits. The embedded values differ
 from the current presets: `prime_volume` 45 (now 30), `prime_tower_width` 30 (35),
 `wipe_tower_extra_spacing` 120 % (100 %), `wipe_tower_extra_rib_length` 8 (0),
 `wipe_tower_bridging` 10, `filament_multitool_ramming` on with 0.5 mm³ at 20 mm³/s (off),
 retraction 1.5 mm at 30 mm/s (0.8 mm at 40 mm/s), arc fitting off and an older
-`change_filament_gcode`. With only the tower keys passed as `--set`, Mica's tower is 7296.7 mm
+`change_filament_gcode`. With only the tower keys passed as `--set`, Vellum's tower is 7296.7 mm
 (+0.2 %) and the job 14548.6 mm (−1.2 %). Whether project import should prefer the embedded values
 over current presets is a project-import decision; it is documented here, not changed.
 
@@ -488,7 +488,7 @@ The retraction wipe has since been ported (`prusa_wipe.rs`). Three toolchange ga
   `ToolChangeResult::wipe_path` when the tower printed at the object Z, so the next retraction
   wipes on the tower. `toolchange_Wipe` adds three points (down one line, then towards the side the
   last line started from) and `finish_layer` two (back along the outer contour); `merge_tcr`
-  keeps the second's. Mica dropped the path. `TowerVisit::wipe_path` now carries it in bed
+  keeps the second's. Vellum dropped the path. `TowerVisit::wipe_path` now carries it in bed
   coordinates, and `emit_tower` follows append_tcr: wipe before the travel, reset for ramming,
   the tower path afterwards (reset after a sparse-layer descent).
 - **Toolchange without a tower.** `GCodeGenerator::set_extruder` calls `retract_and_wipe(true)`:
@@ -496,22 +496,22 @@ The retraction wipe has since been ported (`prusa_wipe.rs`). Three toolchange ga
   (16 of 20 mm on the XL), the rest is wiped along the last extrusion, then topped up. `Wipe::init`
   makes the path long enough for the toolchange length. The path is then reset, and
   `last_position` is forgotten: the next path is reached "after unknown position" (XY travel,
-  forced layer Z, no lift or avoid crossing). Mica retracted 20 mm in place and then ramped.
+  forced layer Z, no lift or avoid crossing). Vellum retracted 20 mm in place and then ramped.
 - **`M109` after the toolchange.** `OozePrevention::post_toolchange` waits
   (`M109 S… T… ; set temperature and wait for it to be reached`, first-layer temperature on layer 0)
   whenever `ooze_prevention` is on and `standby_temperature_delta` is not zero, after the
   start filament G-code, with or without a tower. The XL profile has `ooze_prevention = 1`
   and `standby_temperature_delta = -110`, so each XL toolchange waits twice (template and
-  ooze prevention). Mica had only the template's wait.
+  ooze prevention). Vellum had only the template's wait.
 
 Instance labels in multi-tool Prusa jobs now also follow `_extrude` / `change_layer`: with several
 extruders the label changes at the layer change, starts after the unretract when none is active,
 and stays open across layers.
 
-PrusaSlicer 2.9.6 against Mica (same profiles and inputs as above; one-based tools; ooze
+PrusaSlicer 2.9.6 against Vellum (same profiles and inputs as above; one-based tools; ooze
 prevention as in the profile unless noted). Times are the header's normal-mode estimate:
 
-| Job | PrusaSlicer | Mica before | Mica after |
+| Job | PrusaSlicer | Vellum before | Vellum after |
 | --- | ---: | ---: | ---: |
 | 2 cubes, T1/T2 | 33m55s | 34m12s | 34m15s |
 | 3 cubes, T1/T2/T3 | 56m48s | 56m37s | 56m44s |
@@ -528,15 +528,15 @@ jobs (0 before), and 198 of 200 no-tower toolchange windows are identical. The r
 are the top layers, where the last extrusion before a change is a different path, and the final
 purge travel. Per-role totals are unchanged.
 
-The Benchy differences are not in the toolchange: Mica ends a tool's block with sparse infill
+The Benchy differences are not in the toolchange: Vellum ends a tool's block with sparse infill
 more often (234 against 142 of 480 changes), so it wipes along different paths. This, Benchy
 retraction counts (7242 against 6830) and travel segmentation are model ordering and travel
-planning differences. Mica's own estimator on the PrusaSlicer files gives +10 s on the
+planning differences. Vellum's own estimator on the PrusaSlicer files gives +10 s on the
 two-cube job and +14 s on the no-tower job, so part of the time gap is the estimator itself.
 
 Not covered: the XL's no-tower first travel lifts from the start template's Z (2.6 mm in
-PrusaSlicer, 0.8 mm in Mica); the move to the final purge; priming wipe paths (the XL primes in
-its start G-code); Mica's own fallback `M109` when a toolchange template sets no temperature, which
+PrusaSlicer, 0.8 mm in Vellum); the move to the final purge; priming wipe paths (the XL primes in
+its start G-code); Vellum's own fallback `M109` when a toolchange template sets no temperature, which
 upstream has no equivalent for. The no-tower cooling estimate still counts the full toolchange
 retraction rather than the wipe. U1 output and single-tool CORE One and XL output are
 byte-identical.
@@ -551,30 +551,30 @@ extrusions are printed. Four divergences from `GCode/ExtrusionOrder.cpp` and its
   `lslice_indices_sorted_by_print_order`, each lslice's islands chained from the previous
   position (`chain_and_reorder_layer_islands`), per island the perimeters and then its fills,
   where all fills of one region (solid, sparse, top, bridges and the gap fill) are one chained set.
-  Mica's region pipeline printed every wall group of the layer first and then the fills kind by
+  Vellum's region pipeline printed every wall group of the layer first and then the fills kind by
   kind across all islands, so a tool's block nearly always ended with whatever kind came last.
   Prusa profiles now follow upstream (`PreparedRegions::layer_prusa`); islands are matched to
   their lslice by containment (`Layer::sort_perimeters_into_islands`). A single-region 3MF object
   now orders its paths like the same STL. Orca profiles keep the previous order.
 - **ExPolygon order.** `ClipperUtils.cpp::PolyTreeToExPolygons` lists an outer polygon before the
-  islands nested in its holes; Mica's tree conversion listed it after them. `chain_expolygons` has
-  no start point, so with two islands it keeps the input order, and Mica printed the Benchy cabin
+  islands nested in its holes; Vellum's tree conversion listed it after them. `chain_expolygons` has
+  no start point, so with two islands it keeps the input order, and Vellum printed the Benchy cabin
   before the hull on layers 43–52.
 - **Arachne perimeter order.** `Arachne/PerimeterOrder.cpp::ordered_perimeter_extrusions` picks the
   nearest start (a closer closed line always wins, an open one only while no closed line is
-  nearest) and sorts with libc++ `std::sort`; Mica preferred every open line over every closed
+  nearest) and sorts with libc++ `std::sort`; Vellum preferred every open line over every closed
   one and used a stable sort, so the hull's small hawse-hole loop came first. Ported exactly for
   Prusa profiles, with Clipper's border-inclusive `PointInPolygon`.
 - **`infill_first`** was ignored. Prusa profiles now print an island's fills before its
   perimeters (both region paths). The first island of a layer still chains from the object
-  origin instead of the previous layer's end (Mica orders toolpaths before export), which costs
+  origin instead of the previous layer's end (Vellum orders toolpaths before export), which costs
   more travel with this option than without (Benchy +2.3%, hole_block +30% against PrusaSlicer
   with `--infill-first`).
 
-PrusaSlicer 2.9.6 against Mica before and after, XL 3 Benchys on T1/T3/T5 (`docs` inputs above;
+PrusaSlicer 2.9.6 against Vellum before and after, XL 3 Benchys on T1/T3/T5 (`docs` inputs above;
 "last" is the extrusion role printed last before each of the 480 toolchanges):
 
-| | PrusaSlicer | Mica before | Mica after |
+| | PrusaSlicer | Vellum before | Vellum after |
 | --- | ---: | ---: | ---: |
 | Last: external perimeter / sparse / solid / top / bridge | 190 / 142 / 130 / 12 / 6 | 116 / 234 / 76 / 52 / 2 | 168 / 127 / 172 / 5 / 8 |
 | Retractions, tower | 6830 | 7242 | 6997 |
@@ -595,9 +595,9 @@ What remains is not order:
   infill's connection topology: on 24 layers `FillBase.cpp::connect_infill` connects the mirrored
   pair of lines (about 7 mm more travel each). A harness from the pinned sources (upstream
   `make_expolygons`, `process_arachne`'s offsets and `WallToolPaths`, `FillRectilinear`) gives
-  the reference topology on every middle layer, from Mica's raw slice loops and from Mica's own
-  slices alike, and Mica's grid is bit-identical to upstream for Mica's surface. The difference is
-  Mica's Arachne inner contour (the zero-width bead boundary): on layer 19 its outer ring has 88
+  the reference topology on every middle layer, from Vellum's raw slice loops and from Vellum's own
+  slices alike, and Vellum's grid is bit-identical to upstream for Vellum's surface. The difference is
+  Vellum's Arachne inner contour (the zero-width bead boundary): on layer 19 its outer ring has 88
   vertices against 76 upstream, so the simplified infill boundary keeps a different collinear
   vertex and the arc lengths that `connect_infill` sorts change.
 - **Identical objects at different bed positions** are not sliced alike: in the 3-Benchy job
@@ -614,13 +614,13 @@ which keeps two islands in input order, so the hull now comes before the cabin a
 Checked against native OrcaSlicer 2.4.1 on the same file (fresh datadir and the flattened
 profiles from `scripts/prepare-wipe-tower-oracles.py`, `--slice 0 --arrange 0`): of the 156
 layer/object pairs that have both the hull and the cabin, Orca prints the hull first on 112;
-Mica agreed with Orca's island order on 44 before and on 88 after (hull first 72 → 116). Travel
+Vellum agreed with Orca's island order on 44 before and on 88 after (hull first 72 → 116). Travel
 362,414 mm against 363,058 before (Orca 331,075) and time 4h25m40s against 4h25m43s (Orca
 4h25m16s) also move towards Orca; retraction counts are unchanged.
 
 ## XL tower exit sequence (2026-10-18)
 
-A report said Mica retracted or wiped about twice as much as PrusaSlicer 2.9.6 when leaving the
+A report said Vellum retracted or wiped about twice as much as PrusaSlicer 2.9.6 when leaving the
 XL tower. That did not reproduce on main. On the five XL cases below, every tower exit retracts
 0.64 mm (80% `retract_before_wipe` of 0.8 mm) and wipes 0.16 mm along the tower wipe path, with
 one lift, travel, Z restore and 0.8 mm deretraction, the same as PrusaSlicer. Only the
@@ -628,23 +628,23 @@ toolchange's own 20 mm retraction is inside the tower, in both. The M-codes arou
 differed, and now match `WipeTower::tool_change`, `merge_tcr` and `append_tcr`:
 
 - `tool_change` ends with `M220 R`, `G1 F<travel speed>`, `G4 S0`, `G92 E0`. `merge_tcr` then
-  appends `finish_layer`. Mica wrote that trailer after the joined finish, without the feed
+  appends `finish_layer`. Vellum wrote that trailer after the joined finish, without the feed
   rate.
 - A `finish_layer` result on its own (for example the first layer of a painted object with one
-  tool) has no `M220 B/S100/R`, `G4 S0` or `G92 E0`. Mica wrote all of them, plus `M591 R`.
+  tool) has no `M220 B/S100/R`, `G4 S0` or `G92 E0`. Vellum wrote all of them, plus `M591 R`.
 - The final unload (`tool_change(-1)`) does not call `toolchange_Change`, so it writes no
-  `G4 S0` / `M591 R`. Mica wrote one.
-- `wipe_tower_acceleration = 0` sets no acceleration. Mica wrote `default_acceleration`.
+  `G4 S0` / `M591 R`. Vellum wrote one.
+- `wipe_tower_acceleration = 0` sets no acceleration. Vellum wrote `default_acceleration`.
   `GCodeWriter::toolchange` also keeps the last acceleration, so `append_tcr`'s
-  `set_print_acceleration` after the tower writes nothing. Mica's tool selection forgot the
+  `set_print_acceleration` after the tower writes nothing. Vellum's tool selection forgot the
   acceleration, which added an `M204 P2500` before every exit retraction.
 
-PrusaSlicer 2.9.6 against Mica before and after (inputs from `scripts/prepare-wipe-tower-oracles.py`
+PrusaSlicer 2.9.6 against Vellum before and after (inputs from `scripts/prepare-wipe-tower-oracles.py`
 plus the corpus painted cube, and two projects with boxes of different heights: T1 10 mm / T2 30 mm,
 and T1 30 / T2 10 / T4 20 mm; explicit 140 mm³ matrix; exit retractions are the pure-E retractions
 between the last tower extrusion and the next model extrusion):
 
-| Job | Exit retractions (mm) + wipe, all three | M204 P ref / before / after | M591 R | G4 S0 | Time ref / Mica |
+| Job | Exit retractions (mm) + wipe, all three | M204 P ref / before / after | M591 R | G4 S0 | Time ref / Vellum |
 | --- | --- | ---: | ---: | ---: | ---: |
 | 2 cubes T1/T2 | 100 × 0.64 (64.0) + 16.0 | 1085 / 1189 / 1089 | 101 / 102 / 101 | 503 / 504 / 503 | 33m55s / 34m13s |
 | 3 Benchys T1/T3/T5 | 481 (307.2) + 76.8 | 16237 / 16553 / 16073 | 481 / 482 / 481 | 2403 / 2404 / 2403 | 3h09m45s / 3h08m45s |
@@ -653,10 +653,10 @@ between the last tower extrusion and the next model extrusion):
 | Boxes T1/T2/T4 | 152 (96.64) + 24.16 | 1627 / 1784 / 1633 | 152 / 153 / 152 | 758 / 759 / 758 | 55m12s / 55m22s |
 
 `M220 B/S/R` and `G92 E0` counts now equal the reference in all five jobs (painted cube: 100 → 99).
-Time estimates are unchanged, because Mica's estimator gives these commands no time. Whole-print
-retraction counts are unchanged too (614/612, 6903/6834, 873/783, 516/514, 923/920 Mica/reference).
+Time estimates are unchanged, because Vellum's estimator gives these commands no time. Whole-print
+retraction counts are unchanged too (614/612, 6903/6834, 873/783, 516/514, 923/920 Vellum/reference).
 The remaining surplus is in model infill (painted cube: 275 against 183 infill-to-infill
-retractions), not in the tower. The remaining `M204` gap is model role order (Benchys: Mica ends a
+retractions), not in the tower. The remaining `M204` gap is model role order (Benchys: Vellum ends a
 tool's block with solid infill more often). Single-tool CORE One/XL and U1 output is byte-identical.
 
 ## Purge into infill and objects
@@ -678,22 +678,22 @@ What upstream actually does on a toolchanger (XL, CORE One with tools, U1):
 - `mark_wiping_extrusions` (the part that would let an extrusion absorb purge volume) marks
   nothing: PrusaSlicer calls it with the purge left after `filament_minimal_purge_on_wipe_tower`,
   which is zero without single-extruder multi-material (`extract_wipe_volumes`); Orca's
-  WipeTower2 calls it only for SEMM `purge_in_prime_tower`. Mica refuses SEMM towers, so it is
+  WipeTower2 calls it only for SEMM `purge_in_prime_tower`. Vellum refuses SEMM towers, so it is
   not ported and the tower volume per tool change is unchanged.
 - On the layers the tower plans (up to the last tool change), `ensure_perimeters_infills_order`
   forces each overridable entity to the layer's last (walls: first) non-soluble tool, unless its
   walls print last and its own tool is on the layer; such forced paths print first with their
   tool. Elsewhere (no tower, layers above the last change) a path whose tool left the layer
   prints with the layer's last tool. Orca's version passes `last || !has_extruder(sparse)` as a
-  tool index to `is_extruder_order` and skips support filaments; Mica keeps both.
+  tool index to `is_extruder_order` and skips support filaments; Vellum keeps both.
 - Objects printed one after another get no wiping (upstream's per-object ordering has no print
   config). `flush_into_support` (Orca, default on) has no effect without SEMM and stays unmapped.
 
 So with walls on tool 1 and infill on tool 2, purging into infill saves the tool changes of every
 layer without solid infill by printing that sparse infill with tool 1. PrusaSlicer 2.9.6 against
-Mica, XL 5T 0.4 (`0.20mm SPEED @XL 0.4`, Prusament PLA, infill on T2, centered at 180,180):
+Vellum, XL 5T 0.4 (`0.20mm SPEED @XL 0.4`, Prusament PLA, infill on T2, centered at 180,180):
 
-| Job | PrusaSlicer T1 / T2 mm | Mica T1 / T2 mm | Tool changes (both) | Time PS / Mica |
+| Job | PrusaSlicer T1 / T2 mm | Vellum T1 / T2 mm | Tool changes (both) | Time PS / Vellum |
 | --- | ---: | ---: | ---: | ---: |
 | cube20 | 1659.95 / 1263.30 | 1659.94 / 1263.23 | 92 | 30m51s / 31m30s |
 | cube20, into infill | 2384.68 / 59.61 | 2384.68 / 59.55 | 2 | 25m03s / 26m25s |
@@ -701,7 +701,7 @@ Mica, XL 5T 0.4 (`0.20mm SPEED @XL 0.4`, Prusament PLA, infill on T2, centered a
 | 3DBenchy, into infill | unchanged (each sparse layer also has solid infill) | unchanged | 116 | unchanged |
 | 3DBenchy, into object | 4081.13 / 0 | 4081.40 / 0 | 0 | 58m24s / 59m50s |
 
-Layer tool sequences are equal in all five (`scripts/compare-multitool.py`). Mica's extra
+Layer tool sequences are equal in all five (`scripts/compare-multitool.py`). Vellum's extra
 initial toolchange template call with a single used tool on the XL ("Change Tool-1 -> Tool0")
 predates this change and also shows in a plain one-tool XL slice.
 
@@ -725,7 +725,7 @@ slice). On the CLI, keep the chosen tower clear of model geometry, including bri
 stabilizers.
 
 Review toolchange travel/retraction/template state, sparse-layer descent and final ram carefully
-before hardware use. Cone/rib offsets reuse Mica geometry and rounded corners use linear segments;
+before hardware use. Cone/rib offsets reuse Vellum geometry and rounded corners use linear segments;
 these explain the small reference differences. Existing preheat and single-profile cooling
 approximations remain. No hardware print has been run for this change.
 

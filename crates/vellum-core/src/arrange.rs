@@ -114,7 +114,7 @@ impl Settings {
         let has_skirt = number("skirt_height", 1.0) > 0.0 && skirts > 0.0
             || text("draft_shield") == Some("enabled");
         // Same first-layer -> perimeter -> global -> automatic width fallback
-        // as Mica's Print::skirt_flow adaptation, resolved without requiring
+        // as Vellum's Print::skirt_flow adaptation, resolved without requiring
         // unrelated slicing options to be supported by PrintSettings.
         let height = c
             .abs_value("first_layer_height", number("layer_height", 0.2))

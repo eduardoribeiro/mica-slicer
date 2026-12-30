@@ -73,7 +73,7 @@ radius buckets are otherwise identical at these pins.
 
 ## Deliberate representation changes and upstream quirks
 
-- Polygon operations use Mica's `clip::{union_ex,diff_ex,intersection_ex,
+- Polygon operations use Vellum's `clip::{union_ex,diff_ex,intersection_ex,
   offset_ex_with,simplify_ex}`. Offsets preserve the upstream join, 1.2 miter limit,
   and round-join arc tolerance equal to resolution. The closest simplifier is
   Clipper2 `SimplifyPath`, rather than Prusa's Douglas-Peucker / Clipper6 cleanup;
@@ -119,7 +119,7 @@ source files checked, 316 ported/adapted). `VELLUM_PROFILE=fast cargo xtask corp
 
 The final CLI was built with `cargo build --offline --profile fast -p vellum-cli`.
 Each final slice was compared byte-for-byte with its pre-change slice, checked
-against the expected SHA-256 prefix, and validated with `mica validate --json`
+against the expected SHA-256 prefix, and validated with `vellum validate --json`
 using its matching printer/process/filament options. All four were identical and
 had zero validation errors (the pre-existing layer/bridge warnings remain).
 

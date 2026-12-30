@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: orca@8500fcdcca src/libslic3r/Fill/Fill.cpp :: split_solid_surface, filter_vibrating_extrusions
 // Source: orca@8500fcdcca src/libslic3r/Fill/FillConcentricInternal.cpp :: FillConcentricInternal::fill_surface_extrusion
-// Changes: Reuse the shared Prusa vibration graph/reconstruction and Mica Arachne; clipped scanlines replace AABB queries.
+// Changes: Reuse the shared Prusa vibration graph/reconstruction and Vellum Arachne; clipped scanlines replace AABB queries.
 
 use super::{FillParams, Pattern, base::rotate_points};
 use crate::{

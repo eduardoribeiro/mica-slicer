@@ -7,7 +7,7 @@
 // Changes: Only the plate keys and their values (bed_type, print_sequence, spiral_mode as Orca writes them in model_settings.config; "same as global" = key absent), mapped onto Mica's canonical option names; any other plate override travels as a mica_override: key Orca ignores; spiral vase is offered for Orca-rules printers. Original Rust.
 
 //! A plate's own settings, as OrcaSlicer's plate settings dialog has them: each plate may
-//! override plate-level options (bed type, print sequence, spiral vase…) and, in Mica, any
+//! override plate-level options (bed type, print sequence, spiral vase…) and, in Vellum, any
 //! other print setting. An absent key means "same as the global settings", as in Orca, where
 //! `PartPlate::set_bed_type(btDefault)` erases the key.
 //!
@@ -15,7 +15,7 @@
 //! apply on top of the global configuration when that plate is sliced
 //! (`App::plate_config`). In a project they are plate metadata: Orca's own keys for what Orca
 //! has (so OrcaSlicer reads them natively) and `mica_override:KEY` for the rest, which Orca's
-//! importer ignores; the Prusa flavour keeps the plates in Mica's marker (`mica.json`) with the
+//! importer ignores; the Prusa flavour keeps the plates in Vellum's marker (`mica.json`) with the
 //! same metadata.
 
 use std::collections::BTreeMap;
@@ -50,7 +50,7 @@ pub fn label(key: &str) -> String {
     }
 }
 
-/// Takes the plate overrides out of a project plate's metadata (what stays is metadata Mica
+/// Takes the plate overrides out of a project plate's metadata (what stays is metadata Vellum
 /// keeps but does not apply: filament maps, filament sequences, thumbnails…).
 pub fn take_overrides(metadata: &mut Settings) -> Settings {
     let mut out = Settings::new();
@@ -157,7 +157,7 @@ mod tests {
         assert_eq!(o.get("complete_objects").map(String::as_str), Some("1"));
         assert_eq!(o.get("spiral_vase").map(String::as_str), Some("1"));
         assert_eq!(o.get("layer_height").map(String::as_str), Some("0.12"));
-        // What Mica does not apply stays metadata.
+        // What Vellum does not apply stays metadata.
         assert_eq!(meta.len(), 2);
         assert!(meta.contains_key("first_layer_print_sequence"));
         let back = to_metadata(&o);

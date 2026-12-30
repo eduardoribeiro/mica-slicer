@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! Filament inventory: what spools the user owns, which are loaded in a printer, and a place to
-//! record what a print used. Mica talks to a filament manager (FilaMan first, Spoolman next)
+//! record what a print used. Vellum talks to a filament manager (FilaMan first, Spoolman next)
 //! through the [`FilamentProvider`] trait, so the slicer, the GUI and the CLI never name a
 //! particular manager. A provider is plain data in, plain data out: no UI types, no secret
 //! storage (callers hand over the API key), and no network use until a caller asks for it.

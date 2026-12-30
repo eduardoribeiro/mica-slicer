@@ -5,14 +5,14 @@ Provenance: original
 
 # Web dashboard (`vellum-web`)
 
-A small companion page for running Mica on a home server: the printers Mica knows with their
+A small companion page for running Vellum on a home server: the printers Vellum knows with their
 live status, their cameras and the model library, in any browser (a phone too), and, when you
-allow it, G-code uploads and prints. The full Mica window is streamed separately (the Docker
-image, `docs/docker.md`, runs both); the dashboard's **Open in Mica** button links there.
+allow it, G-code uploads and prints. The full Vellum window is streamed separately (the Docker
+image, `docs/docker.md`, runs both); the dashboard's **Open in Vellum** button links there.
 
 It is one binary, `vellum-web`, serving one static page. The page (`crates/vellum-web/src/page/`:
 HTML, CSS and a little JavaScript, no framework, no build step) is embedded in the binary and
-only draws the JSON the server sends; the logic is in Mica's crates.
+only draws the JSON the server sends; the logic is in Vellum's crates.
 
 ## Running it
 
@@ -27,11 +27,11 @@ VELLUM_CONFIG_DIR=/srv/mica/config ./target/release/vellum-web --open-url https:
 | `--listen ADDR:PORT` | | Where to listen. Default `127.0.0.1:7380`: this computer only. |
 | `--allow-printing` | `VELLUM_WEB_ALLOW_PRINTING=1` | Take G-code uploads and send / start prints. **Off by default**: the dashboard is read-only. |
 | `--allow-host NAME` | `VELLUM_WEB_ALLOW_HOSTS` (comma-separated) | Also answer requests addressed to the DNS name `NAME` (`mica-box.tailnet.ts.net`; `.tailnet.ts.net` allows every name under it). Repeatable. See *Security*. |
-| `--open-url URL` | `VELLUM_WEB_OPEN_URL` | Where **Open in Mica** goes. `{host}` stands for the name the dashboard was opened with (`https://{host}:3001/`). Without it the button is hidden. |
-| `--printers FILE` | | The printer list. Default: `printers.toml` in Mica's settings folder. |
-| `--library DIR` | | The library's data folder. Default: Mica's (`$VELLUM_CONFIG_DIR/library` when set). |
+| `--open-url URL` | `VELLUM_WEB_OPEN_URL` | Where **Open in Vellum** goes. `{host}` stands for the name the dashboard was opened with (`https://{host}:3001/`). Without it the button is hidden. |
+| `--printers FILE` | | The printer list. Default: `printers.toml` in Vellum's settings folder. |
+| `--library DIR` | | The library's data folder. Default: Vellum's (`$VELLUM_CONFIG_DIR/library` when set). |
 
-`VELLUM_CONFIG_DIR` (or `HOME`) works as for the window: point the dashboard and Mica at the
+`VELLUM_CONFIG_DIR` (or `HOME`) works as for the window: point the dashboard and Vellum at the
 same settings folder and both see the same printers, secrets and library.
 
 ## Read-only unless you allow printing
@@ -49,7 +49,7 @@ Start it with `--allow-printing` (or `VELLUM_WEB_ALLOW_PRINTING=1`) to add:
 - **Send** of a G-code file from the library to a printer (from where it is stored),
   optionally starting it.
 
-There is no pause, cancel or other printer control. The U1's tool → slot mapping and Mica's
+There is no pause, cancel or other printer control. The U1's tool → slot mapping and Vellum's
 preflight checks are the window's; a print started here uses the printer's own defaults.
 
 ## What it reads
@@ -61,20 +61,20 @@ preflight checks are the window's; a print started here uses the printer's own d
 - **Cameras** are played on the server (MJPEG, snapshots, RTSP, camera-streamer WebRTC, as in
   the window), re-encoded as JPEG and sent to the browser as MJPEG. Camera addresses and
   logins never reach the browser. A camera runs only while someone watches it.
-- **The library** is read, never written: the dashboard reads the index Mica saved (a private
+- **The library** is read, never written: the dashboard reads the index Vellum saved (a private
   copy of `library/index.redb`) and its thumbnails. Adding folders and rescanning happen in the
-  Mica window, which keeps owning the index.
+  Vellum window, which keeps owning the index.
 
 ## Secrets
 
 `printers.toml` never holds secrets, only references, and the dashboard reads them from the
 same store as the window (`vellum-printers/src/secrets.rs`, see `docs/gui-printers.md`): the
-macOS Keychain, on Linux `secrets.toml` in Mica's settings folder. That covers printer API keys
+macOS Keychain, on Linux `secrets.toml` in Vellum's settings folder. That covers printer API keys
 and passwords and camera passwords (`camera_keychain`). `api_key_env` / `password_env` entries
 read an environment variable of the `vellum-web` process instead.
 
 On Linux the secrets file must belong to the user running `vellum-web` and be readable by it
-alone (mode 0600), as for the window: run the dashboard as the same user as Mica (the Docker
+alone (mode 0600), as for the window: run the dashboard as the same user as Vellum (the Docker
 image does). If a secret cannot be read, the printer's card says why (a missing entry, a file
 others can read, and so on) and what to do.
 
@@ -97,9 +97,9 @@ cameras and the library, and, with `--allow-printing`, send files to the printer
 
 ## In a container
 
-The Docker image (`docs/docker.md`) runs `vellum-web` next to the streamed Mica, on port 3002,
-as Mica's user with Mica's settings folder, read-only unless `VELLUM_WEB_ALLOW_PRINTING=1`, with
-**Open in Mica** pointing to port 3001 (HTTPS) of the same host.
+The Docker image (`docs/docker.md`) runs `vellum-web` next to the streamed Vellum, on port 3002,
+as Vellum's user with Vellum's settings folder, read-only unless `VELLUM_WEB_ALLOW_PRINTING=1`, with
+**Open in Vellum** pointing to port 3001 (HTTPS) of the same host.
 
 `vellum-web` needs no display or GPU. On Linux, `vellum-camera` decodes H.264 (RTSP and WebRTC
 cameras) with GStreamer: building needs `libgstreamer1.0-dev` and
@@ -112,7 +112,7 @@ The page uses these; they are not a stable public API.
 
 | Request | Answer |
 |---|---|
-| `GET /api/info` | Version, the Open in Mica URL, whether printing is allowed, where printers and secrets come from |
+| `GET /api/info` | Version, the Open in Vellum URL, whether printing is allowed, where printers and secrets come from |
 | `GET /api/printers` | Every printer: state, job, temperatures, loaded filaments (colour as CSS value + name), camera availability, the last upload |
 | `GET /api/printers/ID/camera` | The camera as `multipart/x-mixed-replace` JPEG |
 | `POST /api/printers/ID/upload?name=FILE&start=0\|1` | With `--allow-printing`: the file as the body; `202` once received, progress in `/api/printers` |
@@ -121,7 +121,7 @@ The page uses these; they are not a stable public API.
 | `GET /api/library/ID/thumbnail` | The model's cached picture |
 
 `POST` requests are refused (`403`) without `--allow-printing`, and need the header
-`X-Mica-Dashboard: 1`.
+`X-Vellum-Dashboard: 1`.
 
 ## Why a separate binary
 

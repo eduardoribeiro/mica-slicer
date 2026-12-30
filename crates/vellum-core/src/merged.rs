@@ -4,11 +4,11 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/PrintConfig.cpp :: PrintConfigDef::init_fff_params
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/LabelObjects.cpp :: LabelObjects::start_object, LabelObjects::all_objects_header
 // Source: orca@8500fcdcca src/libslic3r/GCode.cpp :: GCode::process_layer
-// Changes: Value translations between the PrusaSlicer and OrcaSlicer spellings of the settings Mica shows once (wall order, scarf seams, object labels); no upstream code.
+// Changes: Value translations between the PrusaSlicer and OrcaSlicer spellings of the settings Vellum shows once (wall order, scarf seams, object labels); no upstream code.
 
-//! Settings Mica shows **once** although PrusaSlicer and OrcaSlicer spell them differently.
+//! Settings Vellum shows **once** although PrusaSlicer and OrcaSlicer spell them differently.
 //!
-//! Each [`Pair`] has an Orca key, which is the one Mica shows and edits on every printer, and a
+//! Each [`Pair`] has an Orca key, which is the one Vellum shows and edits on every printer, and a
 //! PrusaSlicer counterpart, which a PrusaSlicer file (INI, 3MF) carries. The Orca key is
 //! optional in a configuration (`orca_options_optional.tsv`): a PrusaSlicer profile has only the
 //! counterpart, so the Orca value is translated from it ([`orca_raw`]). When both are set the
@@ -16,13 +16,13 @@
 //! setting the counterpart alone (`Config::set_raw`, a PrusaSlicer layer) drops the Orca key, so
 //! a value PrusaSlicer edited is never shadowed. See docs/setting-names.md.
 //!
-//! [`PRUSA_KEYED`] lists the merged settings whose Mica key is PrusaSlicer's instead (object
+//! [`PRUSA_KEYED`] lists the merged settings whose Vellum key is PrusaSlicer's instead (object
 //! labels, one wall on top surfaces): only the Orca files translate.
 
 use crate::config::{Config, ConfigValue, Value, option_defs, parse_value};
 use std::collections::BTreeMap;
 
-/// One merged setting: the Orca key Mica shows and its PrusaSlicer counterpart.
+/// One merged setting: the Orca key Vellum shows and its PrusaSlicer counterpart.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Pair {
     pub orca: &'static str,
@@ -79,7 +79,7 @@ pub const PAIRS: &[Pair] = &[
     },
 ];
 
-/// Merged settings whose Mica key is PrusaSlicer's: `(Mica key, Orca keys, note)`.
+/// Merged settings whose Vellum key is PrusaSlicer's: `(Vellum key, Orca keys, note)`.
 pub const PRUSA_KEYED: &[(&str, &[&str], &str)] = &[
     (
         "gcode_label_objects",
@@ -106,7 +106,7 @@ pub fn by_prusa(key: &str) -> Option<&'static Pair> {
     PAIRS.iter().find(|p| p.prusa == key)
 }
 
-/// PrusaSlicer counterparts Mica never shows: the Orca key stands for them.
+/// PrusaSlicer counterparts Vellum never shows: the Orca key stands for them.
 pub fn is_counterpart(key: &str) -> bool {
     by_prusa(key).is_some()
 }
@@ -227,7 +227,7 @@ pub fn agree(c: &Config, pair: &Pair, orca: &str, prusa: &str) -> bool {
             && to_orca(c, pair, prusa).is_some_and(|s| same(&s, orca)))
 }
 
-/// The Orca value Mica shows and Orca's engine uses: the Orca key, else its translated
+/// The Orca value Vellum shows and Orca's engine uses: the Orca key, else its translated
 /// PrusaSlicer counterpart. Any other key: its own text.
 pub fn orca_raw(c: &Config, key: &str) -> Option<String> {
     if let Some(own) = c.get(key).map(crate::config::serialize_value) {
@@ -326,7 +326,7 @@ pub fn complete_from_orca(c: &mut Config, full: bool) {
     }
 }
 
-/// A PrusaSlicer-dialect layer of raw settings (an INI preset, a PrusaSlicer project) that Mica
+/// A PrusaSlicer-dialect layer of raw settings (an INI preset, a PrusaSlicer project) that Vellum
 /// wrote carries both spellings. If they disagree, PrusaSlicer (or a person) edited the
 /// counterpart afterwards, so the Orca key goes. `base` supplies the layer height and scarf
 /// length the translation needs when the layer does not set them.
@@ -344,7 +344,7 @@ pub fn reconcile_prusa_layer(layer: &mut BTreeMap<String, String>, base: &Config
     }
 }
 
-/// How Mica labels objects (`gcode_label_objects`). The firmware decides the commands.
+/// How Vellum labels objects (`gcode_label_objects`). The firmware decides the commands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LabelObjects {
     Disabled,

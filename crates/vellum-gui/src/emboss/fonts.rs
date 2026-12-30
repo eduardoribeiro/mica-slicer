@@ -9,7 +9,7 @@
 //
 // PrusaSlicer is released under the terms of the AGPLv3 or higher
 
-//! The font picker's list: bundled IBM Plex plus the fonts installed on this computer. Mica
+//! The font picker's list: bundled IBM Plex plus the fonts installed on this computer. Vellum
 //! ships no font it is not licensed to; system fonts are only read where they are installed.
 
 use skrifa::{MetadataProvider, Tag, raw::FileRef, string::StringId};

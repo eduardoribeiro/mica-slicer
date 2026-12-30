@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/Gizmos/GLGizmoCut.cpp :: add_connector, delete_selected_connectors, reset_connectors, apply_selected_connectors, render_connectors_input_window, apply_connectors_in_model, can_perform_cut
 // Source: prusaslicer@b028299c77 src/libslic3r/CutUtils.cpp :: process_connector_cut, Cut::perform_with_plane
-// Changes: Connectors only (the plane, keep and place-on-cut logic, "Place automatically" with its replace prompt, the no-connectors prompt on Cut and the Cut button's label are original Mica code): connectors live in the plane's own X / Y, so they follow the plane when it moves (upstream locks the plane once connectors exist); one selected connector instead of a multi-selection; the cut builds the halves directly: a plug or snap becomes a model part of the lower half's regions model (its mesh merged like split-to-parts) and a negative volume, widened by the tolerances, in the upper half; a dowel's widened hole is cut by the plane into a negative volume per half (shifted 0.05 mm through the cut face, as upstream) and the dowel itself becomes its own object; the half that carries plugs or snaps is never laid on its cut face. Connector edits are not undo steps (the tool's state is not part of the scene). The dovetail joint (`dovetail_object`, `groove_preview`, the plane's turn about its normal for the groove's direction) uses the ported `vellum_core::cut_groove`; keeping both halves without connectors and turning both joint up (the upper half over) are original.
+// Changes: Connectors only (the plane, keep and place-on-cut logic, "Place automatically" with its replace prompt, the no-connectors prompt on Cut and the Cut button's label are original Vellum code): connectors live in the plane's own X / Y, so they follow the plane when it moves (upstream locks the plane once connectors exist); one selected connector instead of a multi-selection; the cut builds the halves directly: a plug or snap becomes a model part of the lower half's regions model (its mesh merged like split-to-parts) and a negative volume, widened by the tolerances, in the upper half; a dowel's widened hole is cut by the plane into a negative volume per half (shifted 0.05 mm through the cut face, as upstream) and the dowel itself becomes its own object; the half that carries plugs or snaps is never laid on its cut face. Connector edits are not undo steps (the tool's state is not part of the scene). The dovetail joint (`dovetail_object`, `groove_preview`, the plane's turn about its normal for the groove's direction) uses the ported `vellum_core::cut_groove`; keeping both halves without connectors and turning both joint up (the upper half over) are original.
 
 //! The cut tool: a plane through the selected object that the Move gizmo drags along Z (and
 //! X / Y for tilted planes), tilted with the card's angle fields, and "Cut" splits the mesh
@@ -498,7 +498,7 @@ pub fn preview_mesh(a: Attributes) -> (u64, Arc<vellum_core::mesh::TriangleMesh>
 }
 
 /// Connector colours (RGBA) by kind and state: plugs and snaps amber, dowels blue, conflicts
-/// red (upstream's PLAG / DOWEL / CONNECTOR_ERR colours in Mica's palette).
+/// red (upstream's PLAG / DOWEL / CONNECTOR_ERR colours in Vellum's palette).
 pub fn connector_color(kind: ConnectorType, conflict: bool, selected: bool) -> [f32; 4] {
     let a = if selected { 0.9 } else { 0.7 };
     if conflict {

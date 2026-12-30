@@ -1,6 +1,6 @@
 # G-code quality and stability safety net
 
-`mica validate FILE --printer PRESET` validates text or Prusa binary G-code. It exits nonzero for
+`vellum validate FILE --printer PRESET` validates text or Prusa binary G-code. It exits nonzero for
 errors and accepts the same `--vendor`, `--bundle`, `--profiles-dir`, `--print`, `--filament`, `--bed`
 and `--set` profile options as slicing. `--json` emits counts, diagnostics, tool totals and per-role
 filament. XL and U1 printer names select compatible default process/filament families; pass the
@@ -24,7 +24,7 @@ block byte offsets where available. EOF findings use the last decoded line.
 | Tools | Tool index, preheat, XL S1 selection, U1 preextrusion macro (including the initial-tool exception), per-tool totals | Checks required observable commands, not full arbitrary template equivalence. Firmware macro internals and dock motion remain opaque. |
 | Towers | Balanced Prusa/Orca tower entry/exit markers, explicit-footprint collisions, observed-footprint clearance warnings | An explicit footprint gives a definite collision error. Inferred rectangular bounds are conservative, especially for rotated or sparse towers. Entry/exit travel and firmware-controlled docking cannot be certified from extrusion bounds alone. |
 | Structure | M486 and EXCLUDE_OBJECT nesting/names, M73 P/Q monotonicity and range, P100 completion, generator/header metadata | Startup label resets are warnings. Missing progress or metadata is warned. M486 object-name text is not interpreted as numeric G-code. |
-| Totals | Aggregate/vector filament lengths and Mica per-tool length comments compared with simulated extrusion | A difference above max(2 mm, 2%) warns. Firmware-only purge/loading is unobservable. Role totals exclude retraction repayment and custom startup extrusion. |
+| Totals | Aggregate/vector filament lengths and Vellum per-tool length comments compared with simulated extrusion | A difference above max(2 mm, 2%) warns. Firmware-only purge/loading is unobservable. Role totals exclude retraction repayment and custom startup extrusion. |
 | Binary | File magic/version, block types/order/lengths, CRC32, zlib/heatshrink/MeatPack decoding and required metadata blocks | Bounded streaming visitor reuses the existing codec. Checksum-free files are identified by a warning. No entire G-code file is retained. |
 | Thumbnails | Base64, dimensions, PNG chunk CRCs and zlib scanline/filter validity, QOI op lengths/pixel counts/end marker | PNG and QOI supported. JPEG and interlaced PNG are explicitly rejected, not claimed as decoded. |
 | U1 format | Orca header/executable markers, Klipper object labels, tool preextrusion | Unknown firmware macros are preserved/ignored; their execution requires hardware/firmware validation. |
@@ -77,7 +77,7 @@ socket for the `vellum-printhost` mocks) still return early when it is missing.
 `d86e39a8 1a3357ae`, `5093345f 1c06b7ab`, `c923aa75 01f46892`). The cube cases run in every build;
 the Benchy cases need `--profile fast` or `--release` (about 40 s each in debug). The hashes are
 recorded on macOS arm64; elsewhere the tests are ignored (other math libraries may round
-differently). The hash is taken with the header's Mica version written as 0.0.1
+differently). The hash is taken with the header's Vellum version written as 0.0.1
 (`vellum_testkit::reference_gcode`), so a version bump leaves the prefixes alone. An intended
 G-code change updates the prefixes in the same commit, with the reason.
 
@@ -147,7 +147,7 @@ cargo xtask corpus --record-reference cube20/core=/path/to/reference.gcode
 
 The full run (no options) then checks the **CLI/GUI invariant** (`cargo xtask parity`, also
 runnable alone, optionally with a test name): for the same files, presets and placement the
-GUI's G-code is byte-identical to `mica slice`'s. `crates/vellum-gui/src/cli_parity_tests.rs`
+GUI's G-code is byte-identical to `vellum slice`'s. `crates/vellum-gui/src/cli_parity_tests.rs`
 drives the editor headless (open, gizmo edits, arrange, the slice worker, Save) and the CLI
 through `vellum_cli::run`, the code the binary runs: STLs on the CORE One, XL and U1 (3DBenchy
 only in this release run), cube20 on the MINI and MK3.5, two-STL plates, `painted-cube.3mf` and both plates of
@@ -171,7 +171,7 @@ existing `try_prepare_object*` APIs remain. Preparation checks mesh indices, fin
 coordinates, zero thickness, all-degenerate triangles, layer/nozzle/flow compatibility, bounded
 wall/raft/skin counts and a 100,000-layer allocation limit before geometry work. Region meshes
 receive the same validation. Configuration numeric parsing rejects NaN/infinity. CLI unknown
-setting names error while known Mica tower coordinates remain supported.
+setting names error while known Vellum tower coordinates remain supported.
 
 3MF archives come from anywhere, so reading one has budgets no real project reaches
 (`threemf::MAX_*`): at most 2 GiB compressed (refused before reading), 65,536 entries, 256 MiB
@@ -228,7 +228,7 @@ cores as `RAYON_NUM_THREADS`), `--seed S` (one seed in this process), `--cancel-
 (every slice wait cancels after MS, to probe cancel latency), `--rss-every N`,
 `--rss-growth-mb N` (one seed: another memory-growth limit, to follow a growth further),
 `--save-at STEP` (one seed: save the scene as an Orca project before that
-step, to reproduce a slice with `mica slice`), `--no-new-features` (the action sequence of runs
+step, to reproduce a slice with `vellum slice`), `--no-new-features` (the action sequence of runs
 before the October 2026 feature actions, to reproduce an older seed) and `--verbose`.
 Every seed runs in its own child process, so aborts, stack overflows and hangs that
 `catch_unwind` cannot contain are still reported per seed. Crash logs of contained panics go to
@@ -266,7 +266,7 @@ with slices and "Bake texture into mesh", ColorMix mixes (valid and broken specs
 objects on mixes), Brick layers unlocked by hand with odd start layers, margins and layer
 heights, profile import from a fake home with OrcaSlicer, Snapmaker Orca and PrusaSlicer
 presets (extreme values, @-tagged and non-ASCII names, self-inheriting, orphaned and broken
-files: review, import, use, remove, merge duplicates, re-import after a change), and Mica MCP
+files: review, import, use, remove, merge duplicates, re-import after a change), and Vellum MCP
 live calls through the window's request queue (every tool with valid and broken arguments,
 `create_mix`, `add_shape`, `undo`, `slice_summary`, `save_project`), mostly not waited for, so
 the window keeps being edited while they run; and random
@@ -292,7 +292,7 @@ pointer frames through the whole window (clicks, drags, right-click menus, typin
   legitimately peak near 2.7 GB (the allocator keeps part of it after the job);
 - printer connections go to loopback addresses only (`printhost::restrict_to_loopback`): an
   address typed at random is refused before any connection or name lookup;
-- every completed slice passes `mica validate` with zero errors, using the configuration the
+- every completed slice passes `vellum validate` with zero errors, using the configuration the
   job started with. Validator errors are only waived (and counted, with a `MONKEY-NOTE` line)
   when that configuration holds an implausible value: outside the option table's range, or,
   where the table sets no bound, negative for a non-negative option, above 500 °C, or more than
@@ -302,7 +302,7 @@ pointer frames through the whole window (clicks, drags, right-click menus, typin
   slice, its label carries the error marker, and its notification is shown (or was dismissed),
   so the header reads "Slice failed: …" instead of the previous totals;
 - no slice folder outlives the app;
-- every Mica MCP live call is answered within 120 s, whatever the window did meanwhile.
+- every Vellum MCP live call is answered within 120 s, whatever the window did meanwhile.
 
 A failure prints its kind, the evidence (for validator errors the kept G-code and the job's
 temperatures and layer heights) and the last 60 actions, and the command that reproduces it.
@@ -320,14 +320,14 @@ temperatures and layer heights) and the last 60 actions, and the command that re
 | Orca-flavour projects with an object's `top_solid_infill_speed = 50%` could not be reopened | Orca has no percentages for that option; the importer rejected the whole project for one value | Save resolves such percentages to absolute values; the GUI import reports and skips a rejected object value instead of failing (CLI strict) | `orca_projects_with_percent_speeds_open_again`, `the_editor_skips_a_rejected_object_value` (vellum-profiles) |
 | The cut tool cut an object that was not the selected one | `CutState` named its object by index; Select all, deletes and reorders left it open | The cut also holds the object's id; `cut_target` and `validate_cut` close a stale tool | `the_cut_tool_never_cuts_another_object` |
 | Undo/redo restored a different selection | Painting, lay-on-face and plate switches moved the primary selection directly and left the old object's volume selected | `validate_selection` after every viewport action and change | `a_new_primary_object_drops_the_old_ones_selected_part` |
-| `mica validate` errors on U1 multi-tool G-code (cold extrusion) | Orca-only filament options (`nozzle_temperature_range_low/high`, …) were taken from the first filament for every tool | Per-tool composition of Orca filament options | `every_u1_tool_keeps_its_own_filament_options` |
+| `vellum validate` errors on U1 multi-tool G-code (cold extrusion) | Orca-only filament options (`nozzle_temperature_range_low/high`, …) were taken from the first filament for every tool | Per-tool composition of Orca filament options | `every_u1_tool_keeps_its_own_filament_options` |
 | Validator false error on XL plates whose first tool's bed is cooler than tool 1's, and on filaments whose later layers run hotter | The bed-wait rule used tool 1's hottest bed temperature | It uses the first printing tool's first-layer bed temperature | `bed_wait_follows_the_tool_that_prints_first` (vellum-gcode) |
 | The first-layer bed temperature field clamped every value to 0 °C | PrusaSlicer's `def->max = 0; def->max = 300;` typo read as the first assignment; a stray maximum of 20 on `min_bead_width` | `gen-option-text` takes the last assignment and ends a definition at the next `def =` | `last_assignment_wins_and_blocks_end_at_the_next_def` (xtask), `the_first_layer_bed_temperature_field_goes_up_to_300` |
 | G-code with an empty layer at `;Z:0` | A 0.0001 mm first layer passed preparation; G-code Z has three decimals | `safety::settings` refuses layers under 0.01 mm | `contradictory_and_nonfinite_settings_are_diagnosed` (robustness) |
 | Arrange all turned instances into separate objects | It renumbered every gathered object | Renumbers per (plate, id) | `arrange_all_keeps_instances_and_plate_identities` |
-| 9,358 `mica validate` errors ("hotend exceeds filament maximum") on a U1 temperature tower for tool 4's PETG (seed 0) | **Validator false positive from the harness.** The tower prints through T0 with the tested filament moved into slot 0 (`calibration::tool_first`, as `mica calibrate` and the card's "load it in tool 1" note); the monkey validated it against the plate's own configuration, i.e. tool 1's PLA limits. The G-code was right for the filament it heats. `tool_first` also left the Orca-only filament option text (`nozzle_temperature_range_*` in the extras) on tool 1's values | `App::job_config` is the configuration a job slices with (the start of a job and the monkey both use it); `tool_first` swaps the numeric Orca filament extras too | `a_calibration_plate_is_validated_against_the_filament_it_tests`, `tool_first_swaps_orca_filament_text` |
+| 9,358 `vellum validate` errors ("hotend exceeds filament maximum") on a U1 temperature tower for tool 4's PETG (seed 0) | **Validator false positive from the harness.** The tower prints through T0 with the tested filament moved into slot 0 (`calibration::tool_first`, as `vellum calibrate` and the card's "load it in tool 1" note); the monkey validated it against the plate's own configuration, i.e. tool 1's PLA limits. The G-code was right for the filament it heats. `tool_first` also left the Orca-only filament option text (`nozzle_temperature_range_*` in the extras) on tool 1's values | `App::job_config` is the configuration a job slices with (the start of a job and the monkey both use it); `tool_first` swaps the numeric Orca filament extras too | `a_calibration_plate_is_validated_against_the_filament_it_tests`, `tool_first_swaps_orca_filament_text` |
 | Stack overflow painting a seam with a 0.4 mm brush on a model scaled about 10,000× (seed 5) | **Unbounded recursion.** Far from the origin neighbouring f32 coordinates are further apart than the brush's 0.08 mm edge limit, so a side's midpoint was one of its ends: every split copied the triangle and `select_recursive` nested 43,306 levels deep (macOS crash report) until the main thread's 8 MB stack ran out | Splitting stops at `MAX_SPLIT_DEPTH` (64, the depth the 3MF facet format accepts, so every recursive walk of the tree is bounded), and a side whose midpoint equals an end is treated like one under the edge limit (not split) | `a_fine_brush_far_from_the_origin_stays_shallow` (vellum-core; aborts with a stack overflow without either fix) |
-| 11 `huge-extrusion` errors, single moves extruding 266 mm of filament (seed 15) | **Real G-code bug.** A first-layer width of 17.24 mm on a 0.4 mm nozzle (the editor accepts PrusaSlicer's 50 mm literal maximum) printed a 41-layer raft base with 17 mm lines. OrcaSlicer's `validate()` refuses `initial_layer_line_width` and every other line width above 5× the nozzle (`MAX_LINE_WIDTH_MULTIPLIER`) and bridge widths above the nozzle; Mica checked only the lower bound | `safety::settings` refuses widths above 5× the nozzle (first-layer and support widths included) and bridge widths above the nozzle, before any geometry | `contradictory_and_nonfinite_settings_are_diagnosed` (robustness) |
+| 11 `huge-extrusion` errors, single moves extruding 266 mm of filament (seed 15) | **Real G-code bug.** A first-layer width of 17.24 mm on a 0.4 mm nozzle (the editor accepts PrusaSlicer's 50 mm literal maximum) printed a 41-layer raft base with 17 mm lines. OrcaSlicer's `validate()` refuses `initial_layer_line_width` and every other line width above 5× the nozzle (`MAX_LINE_WIDTH_MULTIPLIER`) and bridge widths above the nozzle; Vellum checked only the lower bound | `safety::settings` refuses widths above 5× the nozzle (first-layer and support widths included) and bridge widths above the nozzle, before any geometry | `contradictory_and_nonfinite_settings_are_diagnosed` (robustness) |
 | A cancelled slice still in "supports" after 15 s (seed 16) | **Quadratic loop and an unbounded setting.** A 1 km `xy_contour_compensation` grew every layer kilometres wide; Clipper2's `SimplifyPath` finds the next and prior surviving vertex by scanning the removal flags, so removing a long run of collinear vertices costs the square of its length (400,000 vertices: 24 s; one top surface held the job for minutes) | `simplify_path` keeps the surviving vertices in a linked ring (O(1) neighbours, the same vertices removed in the same order, checked against the flag-scanning original); `safety::placement` refuses an XY compensation that grows the model past the bed, which would print walls outside it | `test_simplify_path_matches_the_flag_scanning_original`, `test_simplify_path_with_a_long_collinear_run_is_fast` (clipper2), `enormous_tiny_and_below_bed_models_are_diagnosed` (robustness) |
 | A cancelled "slice all" still preparing after 15 s (seed 14) | **Missing cancel checks.** A 100 mm bridge line width (also unprintable, see seed 15) on large scaled Benchies; the support column projection and bridge-over-infill ran 10–20 s each without polling the cancel flag | The bridge width is refused; `support::material::project_columns` polls per layer, bridge-over-infill per layer (candidates and clusters) and per region group. A cancel during the support stage of that plate now stops in 0.04 s (3.7 s before) | `support_projection_stops_at_a_cancel` (vellum-core) |
 | Stability campaign 2026-10-21 (seeds 107, 112): a finished slice looked stale at once and the slice cache never found it | **Fresh identity per job.** With Brick layers (or Textures) off, every slice job stripped an object's regions model with `Arc::make_mut`, a new copy each time; jobs compare regions by identity | `scene::derived_region` keeps one stripped copy per source region | `a_slice_fits_its_plate_with_a_feature_off_that_its_parts_use` |
@@ -335,10 +335,10 @@ temperatures and layer heights) and the last 60 actions, and the command that re
 | No frame for minutes with the variable layer height tool open on a model scaled to 1 km (seed 112, first run) | The overlay split every wall into 0.4 mm slabs: millions of slabs, gigabytes of vertices on the UI thread | The bands grow past 1,000,000 slabs per object | `the_overlay_of_a_huge_object_stays_bounded` |
 | A saved project could not be opened again: "invalid or duplicate virtual extruder ID 5" (seed 302) | A ColorMix mix made on the 4-tool U1 kept number 5 on the 5-tool XL; the file reused the opened text verbatim | Mixes are renumbered after the printer's tools on a printer change (objects and paint follow); the opened text is only reused while it fits; a mix using a missing tool is reported | `mixes_follow_a_printer_change_and_the_project_still_opens` |
 | Validator error "nonfinite command parameter" on CORE One L G-code (seed 311) | **Validator false positive.** `M106 P5 R A125 B10` (the profile's bed fans; `R` is a flag) | `R` without a number is accepted on M106 | `temperature_waits_and_fan_are_checked` (vellum-gcode) |
-| 5 GB in 50 steps (seed 605), `mica slice` 55 s and 6 GB before refusing | A 1 km `wipe_tower_brim_width` built the whole brim before the bed check; the GUI's tower estimate built it on the UI thread | `TowerPlan::plan` refuses a tower or brim wider than the bed before any geometry | `a_brim_wider_than_the_bed_is_refused_before_any_geometry` (vellum-core) |
+| 5 GB in 50 steps (seed 605), `vellum slice` 55 s and 6 GB before refusing | A 1 km `wipe_tower_brim_width` built the whole brim before the bed check; the GUI's tower estimate built it on the UI thread | `TowerPlan::plan` refuses a tower or brim wider than the bed before any geometry | `a_brim_wider_than_the_bed_is_refused_before_any_geometry` (vellum-core) |
 | CLI fuzz: "Parsing error … Not a variable name" in the start G-code | An XY compensation that removes the whole object left no first-layer box for `first_layer_print_min` | Such an object stops with upstream's empty-first-layer error | `an_object_compensated_away_is_not_printed` (vellum-cli) |
 | CLI fuzz: 64 damaged bytes in a texture cache entry sliced a wrong mesh (100,000 layers) | The disk cache checked lengths only | Entries carry a SHA-256 (`MICATEX3`); writers use unique temporary names | `the_disk_format_round_trips_and_rejects_damage` (vellum-core) |
-| Texture paint lost when an Orca/U1 project is opened | The Orca import dropped every Mica object option as "no canonical equivalent" | Mica's own options map to themselves | `texture_paint_slots_round_trip` |
+| Texture paint lost when an Orca/U1 project is opened | The Orca import dropped every Vellum object option as "no canonical equivalent" | Vellum's own options map to themselves | `texture_paint_slots_round_trip` |
 
 Found by the review of user and file data paths: typed `nan`, `inf` and `1e400` reached object
 transforms (`parse_number` ignores non-finite input; `non_finite_typed_numbers_are_ignored`); a
@@ -385,14 +385,14 @@ seeded action sequence depends on the monkey's code: a seed reproduces with the 
 1. Single-tool and tower-free multi-tool headers omitted explicit startup purge extrusion.
    All exports now use the existing timing pass's per-tool retraction-debt accounting for total
    length/volume and emit per-tool totals for every multi-tool job. Macros remain unmeasurable.
-   This intentionally changes Mica's old path-only totals; it does not change E moves.
+   This intentionally changes Vellum's old path-only totals; it does not change E moves.
 2. Flow height was written only at layer changes/tower boundaries. Combined infill and thick
    bridges can use a different height. The exporter now emits `;HEIGHT:` when path flow changes,
    restoring accurate viewer/validator metadata. Motion and extrusion amounts remain unchanged.
 
 New upstream-derived code is the streaming libbgcode visitor and bounded QOI format validation;
 register entries identify both. Other validator/harness/job-safety code is original and calls
-existing Mica flow/codec APIs. No new libraries or third-party assets were introduced.
+existing Vellum flow/codec APIs. No new libraries or third-party assets were introduced.
 
 `cargo xtask corpus` writes the complete printer table, reference results and remaining warnings
 to `out/corpus-report.md`.

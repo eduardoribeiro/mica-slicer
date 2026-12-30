@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! A packaged Mica on a computer without PrusaSlicer or OrcaSlicer: no checkout `upstream/`
+//! A packaged Vellum on a computer without PrusaSlicer or OrcaSlicer: no checkout `upstream/`
 //! (`VELLUM_UPSTREAM_DIR` names an empty folder), no home folder (`VELLUM_ISOLATED`), an empty
 //! settings folder, and only the Orca subset `cargo xtask bundle-profiles` writes
 //! (`VELLUM_BUNDLED_PROFILES`). Orca printers come from the shipped subset; Prusa printers say
-//! they need `mica profiles fetch`, and once the pinned bundle is in the download folder they
+//! they need `vellum profiles fetch`, and once the pinned bundle is in the download folder they
 //! slice to the reference hash.
 
 use sha2::{Digest, Sha256};
@@ -120,7 +120,7 @@ fn a_packaged_build_uses_the_shipped_orca_profiles_and_asks_to_fetch_prusas() {
         );
     } else {
         assert!(
-            text(&r).contains("Mica ships only some vendors"),
+            text(&r).contains("Vellum ships only some vendors"),
             "{}",
             text(&r)
         );
@@ -134,7 +134,7 @@ fn a_packaged_build_uses_the_shipped_orca_profiles_and_asks_to_fetch_prusas() {
     ] {
         let r = app.mica(&args);
         assert!(!r.status.success(), "{args:?}");
-        assert!(text(&r).contains("mica profiles fetch"), "{}", text(&r));
+        assert!(text(&r).contains("vellum profiles fetch"), "{}", text(&r));
     }
 }
 
@@ -153,8 +153,8 @@ fn the_downloaded_prusa_bundle_slices_the_reference() {
     )
     .unwrap();
     let r = app.mica(&["profiles", "printer"]);
-    assert!(text(&r).contains("mica profiles fetch"), "{}", text(&r));
-    // The pinned bundle, as `mica profiles fetch` stores it.
+    assert!(text(&r).contains("vellum profiles fetch"), "{}", text(&r));
+    // The pinned bundle, as `vellum profiles fetch` stores it.
     std::fs::copy(vellum_testkit::prusa_bundle(), cache.join("2.5.12.ini")).unwrap();
     let r = app.mica(&["profiles", "printer"]);
     assert!(r.status.success(), "{}", text(&r));

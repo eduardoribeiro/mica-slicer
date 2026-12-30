@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 /// The spool in a filament manager (FilaMan, Spoolman) an entry was synced from: where it is
-/// and what the manager said about it at the last sync. Mica keeps these numbers so the filament
+/// and what the manager said about it at the last sync. Vellum keeps these numbers so the filament
 /// lists and the pre-flight weight check work offline.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -181,7 +181,7 @@ impl Library {
             filaments: self.list.clone(),
         })
         .map_err(|e| e.to_string())?;
-        let text = format!("# Mica Slicer: My filaments.\n{text}");
+        let text = format!("# Vellum: My filaments.\n{text}");
         vellum_core::shared_file::locked(path, || vellum_core::shared_file::write_text(path, &text))
     }
 

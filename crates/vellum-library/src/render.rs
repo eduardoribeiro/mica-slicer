@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Thumbnails Mica renders itself, for models that carry none (STL, OBJ, 3MFs without an
+//! Thumbnails Vellum renders itself, for models that carry none (STL, OBJ, 3MFs without an
 //! embedded picture), and the meshes the Library's 3D preview shows.
 //!
 //! The picture comes from the CPU rasterizer that also draws G-code thumbnails
@@ -41,7 +41,7 @@ pub const DEFAULT_BUDGET: u64 = 12_000_000;
 /// Files larger than this are not read for a thumbnail or a preview.
 pub const MAX_FILE: u64 = 384 << 20;
 
-/// Whether Mica should render a thumbnail for this content: a readable mesh without an
+/// Whether Vellum should render a thumbnail for this content: a readable mesh without an
 /// embedded picture whose thumbnail (or failed attempt) is from an older renderer.
 pub fn needs_render(kind: Kind, info: &Info) -> bool {
     let rendered_kind = matches!(kind, Kind::Stl | Kind::Obj);

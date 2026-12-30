@@ -5,7 +5,7 @@
 
 --baseline accepts outputs named before-MODEL-PRINTER.gcode. It verifies that only
 identity and the appended settings changed, and saves a complete unified diff.
-All Mica processes use a new settings directory; output defaults to system temp.
+All Vellum processes use a new settings directory; output defaults to system temp.
 """
 import argparse
 import difflib

@@ -442,13 +442,13 @@ impl Pool {
     fn ensure(&mut self, device: &wgpu::Device, layout: &wgpu::BindGroupLayout, n: usize) {
         while self.slots.len() < n {
             let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("Mica uniform slot"),
+                label: Some("Vellum uniform slot"),
                 size: std::mem::size_of::<Uniform>() as u64,
                 usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
             });
             let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("Mica uniform group"),
+                label: Some("Vellum uniform group"),
                 layout,
                 entries: &[wgpu::BindGroupEntry {
                     binding: 0,
@@ -599,11 +599,11 @@ struct PipelineDesc<'a> {
 fn pipeline(device: &wgpu::Device, d: PipelineDesc<'_>) -> wgpu::RenderPipeline {
     let source = format!("{}\n{}", include_str!("common.wgsl"), d.source);
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("Mica shader"),
+        label: Some("Vellum shader"),
         source: wgpu::ShaderSource::Wgsl(source.into()),
     });
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-        label: Some("Mica pipeline"),
+        label: Some("Vellum pipeline"),
         layout: Some(d.layout),
         vertex: wgpu::VertexState {
             module: &module,
@@ -698,7 +698,7 @@ fn targets(
     size: [u32; 2],
 ) -> Targets {
     let desc = wgpu::TextureDescriptor {
-        label: Some("Mica viewport"),
+        label: Some("Vellum viewport"),
         size: wgpu::Extent3d {
             width: size[0].max(1),
             height: size[1].max(1),
@@ -744,7 +744,7 @@ fn targets(
         })
         .create_view(&Default::default());
     let id = device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("Mica pick index"),
+        label: Some("Vellum pick index"),
         format: ID_FORMAT,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
         ..desc
@@ -758,7 +758,7 @@ fn targets(
         })
         .create_view(&Default::default());
     let blit = device.create_bind_group(&wgpu::BindGroupDescriptor {
-        label: Some("Mica blit"),
+        label: Some("Vellum blit"),
         layout: blit_layout,
         entries: &[
             wgpu::BindGroupEntry {
@@ -830,11 +830,11 @@ pub fn mip_chain(width: u32, height: u32, rgba: &[u8]) -> Vec<(u32, u32, Vec<u8>
 impl Renderer {
     pub fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
         let uniform_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("Mica uniforms"),
+            label: Some("Vellum uniforms"),
             entries: &[uniform_layout_entry(0)],
         });
         let segment_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("Mica segment uniforms"),
+            label: Some("Vellum segment uniforms"),
             entries: &[
                 uniform_layout_entry(0),
                 storage_layout_entry(1),
@@ -843,7 +843,7 @@ impl Renderer {
         });
         // A resident chunk of toolpaths: records, attributes, visible list, chunk uniform.
         let chunk_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("Mica preview chunk"),
+            label: Some("Vellum preview chunk"),
             entries: &[
                 storage_layout_entry(0),
                 storage_layout_entry(1),
@@ -852,7 +852,7 @@ impl Renderer {
             ],
         });
         let texture_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("Mica bed texture"),
+            label: Some("Vellum bed texture"),
             entries: &[
                 uniform_layout_entry(0),
                 texture_layout_entry(1),
@@ -860,7 +860,7 @@ impl Renderer {
             ],
         });
         let blit_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("Mica blit"),
+            label: Some("Vellum blit"),
             entries: &[
                 uniform_layout_entry(0),
                 texture_layout_entry(1),
@@ -870,14 +870,14 @@ impl Renderer {
         });
         let layout = |l: &wgpu::BindGroupLayout| {
             device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                label: Some("Mica layout"),
+                label: Some("Vellum layout"),
                 bind_group_layouts: &[Some(l)],
                 immediate_size: 0,
             })
         };
         let uniform_pl = layout(&uniform_layout);
         let segment_pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("Mica toolpath layout"),
+            label: Some("Vellum toolpath layout"),
             bind_group_layouts: &[Some(&segment_layout), Some(&chunk_layout)],
             immediate_size: 0,
         });
@@ -1199,16 +1199,16 @@ impl Renderer {
                 mapped_at_creation: false,
             })
         };
-        let segment_uniform = uniform_buffer("Mica segment uniform");
-        let layer_starts = storage("Mica layer starts", 16);
-        let layer_values = storage("Mica layer values", 16);
+        let segment_uniform = uniform_buffer("Vellum segment uniform");
+        let layer_starts = storage("Vellum layer starts", 16);
+        let layer_values = storage("Vellum layer values", 16);
         let segment_group = Self::segment_group(
             device,
             &segment_layout,
             &segment_uniform,
             [&layer_starts, &layer_values],
         );
-        let blit_uniform = uniform_buffer("Mica blit uniform");
+        let blit_uniform = uniform_buffer("Vellum blit uniform");
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             mag_filter: wgpu::FilterMode::Linear,
             min_filter: wgpu::FilterMode::Linear,
@@ -1291,7 +1291,7 @@ impl Renderer {
         layers: [&wgpu::Buffer; 2],
     ) -> wgpu::BindGroup {
         device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("Mica segment group"),
+            label: Some("Vellum segment group"),
             layout,
             entries: &[
                 wgpu::BindGroupEntry {
@@ -1326,13 +1326,13 @@ impl Renderer {
 
     fn upload_raw(&self, device: &wgpu::Device, vertices: &[u8], indices: &[[u32; 3]]) -> GpuMesh {
         let vertices = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("Mica vertices"),
+            label: Some("Vellum vertices"),
             contents: vertices,
             usage: wgpu::BufferUsages::VERTEX,
         });
         let count = indices.len() as u32 * 3;
         let indices = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-            label: Some("Mica triangles"),
+            label: Some("Vellum triangles"),
             contents: bytemuck::cast_slice(indices),
             usage: wgpu::BufferUsages::INDEX,
         });
@@ -1359,7 +1359,7 @@ impl Renderer {
     ) {
         let levels = mip_chain(texture.width, texture.height, &texture.rgba);
         let gpu = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("Mica bed texture"),
+            label: Some("Vellum bed texture"),
             size: wgpu::Extent3d {
                 width: texture.width,
                 height: texture.height,
@@ -1404,13 +1404,13 @@ impl Renderer {
         };
         while t.slots.len() < n {
             let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("Mica texture uniform"),
+                label: Some("Vellum texture uniform"),
                 size: std::mem::size_of::<Uniform>() as u64,
                 usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
             });
             let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("Mica texture group"),
+                label: Some("Vellum texture group"),
                 layout: &self.texture_layout,
                 entries: &[
                     wgpu::BindGroupEntry {
@@ -1562,7 +1562,7 @@ impl Renderer {
         self.lines = (!v.is_empty()).then(|| {
             (
                 device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                    label: Some("Mica lines"),
+                    label: Some("Vellum lines"),
                     contents: bytemuck::cast_slice(&v),
                     usage: wgpu::BufferUsages::VERTEX,
                 }),
@@ -1600,13 +1600,13 @@ impl Renderer {
         let bytes = |n: usize| ((n * 4).max(16)) as u64;
         if self.layer_starts.size() < bytes(starts.len()) {
             self.layer_starts = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("Mica layer starts"),
+                label: Some("Vellum layer starts"),
                 size: bytes(starts.len()),
                 usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
             });
             self.layer_values = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("Mica layer values"),
+                label: Some("Vellum layer values"),
                 size: bytes(values.len()),
                 usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
@@ -1973,7 +1973,7 @@ impl Renderer {
                 }
                 self.overlays.entry(overlay.key).or_insert_with(|| {
                     let buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                        label: Some("Mica paint overlay"),
+                        label: Some("Vellum paint overlay"),
                         contents: bytemuck::cast_slice(&overlay.vertices),
                         usage: wgpu::BufferUsages::VERTEX,
                     });
@@ -2206,7 +2206,7 @@ impl Renderer {
         }
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("Mica mask pass"),
+                label: Some("Vellum mask pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &self.targets.mask,
                     depth_slice: None,
@@ -2446,7 +2446,7 @@ impl Renderer {
         let mut encoder = device.create_command_encoder(&Default::default());
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("Mica pick pass"),
+                label: Some("Vellum pick pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &self.targets.id_view,
                     depth_slice: None,
@@ -2482,7 +2482,7 @@ impl Renderer {
         clear: bool,
     ) -> wgpu::RenderPass<'a> {
         encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("Mica 3D pass"),
+            label: Some("Vellum 3D pass"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view: &self.targets.msaa,
                 depth_slice: None,

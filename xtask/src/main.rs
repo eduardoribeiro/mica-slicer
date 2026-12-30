@@ -15,7 +15,7 @@
 //! `monkey` runs the GUI monkey test (see monkey.rs and docs/quality-safety.md).
 //! `parity` checks that the GUI exports the CLI's G-code byte for byte (see parity.rs).
 //! `gen-credits` regenerates the About window's library list and THIRD_PARTY_LICENSES.md (see credits.rs).
-//! `bundle-profiles <out-dir>` writes the OrcaSlicer profiles a packaged Mica ships (see
+//! `bundle-profiles <out-dir>` writes the OrcaSlicer profiles a packaged Vellum ships (see
 //! bundle_profiles.rs).
 //! `site-shots` regenerates the website's screenshots from site/screenshots.toml in the website
 //! repository (`$VELLUM_WEBSITE_DIR`, default `../mica-website`; see site_shots.rs).
@@ -116,9 +116,9 @@ fn main() -> ExitCode {
 
 #[derive(Debug, PartialEq)]
 enum Kind {
-    /// Written from scratch for Mica.
+    /// Written from scratch for Vellum.
     Original,
-    /// Upstream code translated into Mica (a derivative of that code).
+    /// Upstream code translated into Vellum (a derivative of that code).
     Ported,
     /// Upstream algorithm or behavior re-implemented without translating its code.
     Adapted,

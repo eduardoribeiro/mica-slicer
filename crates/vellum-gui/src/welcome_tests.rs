@@ -111,9 +111,9 @@ fn welcome_once_then_whats_new_once_per_version() {
     assert!(!app.prefs.welcome_seen, "seen only once closed");
     let drawn = shown(&ctx, &mut app);
     for text in [
-        "Welcome to Mica Slicer",
+        "Welcome to Vellum",
         "Alpha (pre-release)",
-        "Mica is alpha (pre-release) software.",
+        "Vellum is alpha (pre-release) software.",
         "Add printer",
         "Try a Benchy",
         "Get started",
@@ -141,7 +141,7 @@ fn welcome_once_then_whats_new_once_per_version() {
     assert_eq!(app.prefs.last_version, VERSION);
     let drawn = shown(&ctx, &mut app);
     assert!(
-        drawn.contains(&format!("What's new in Mica {VERSION}")),
+        drawn.contains(&format!("What's new in Vellum {VERSION}")),
         "{drawn}"
     );
     assert!(drawn.contains("The first tester build") || drawn.contains("Version"));

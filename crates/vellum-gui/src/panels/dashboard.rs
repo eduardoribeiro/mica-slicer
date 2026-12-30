@@ -490,7 +490,7 @@ impl App {
                 text_line(
                     ui,
                     Pos2::new(left, y),
-                    "Mica keeps trying, less often while it gets no answer.",
+                    "Vellum keeps trying, less often while it gets no answer.",
                     theme::sans(11.),
                     p.muted,
                     inner_w,

@@ -13,7 +13,7 @@
 //! 3. The rows go to `crates/vellum-gui/assets/credits/crates.tsv` (name, version, license,
 //!    repository, copyright). Every license the list names must have its full text in
 //!    `crates/vellum-gui/assets/credits/licenses/<SPDX id>.txt`, or appear only as an
-//!    alternative Mica does not take (`OPTIONAL_IDS`).
+//!    alternative Vellum does not take (`OPTIONAL_IDS`).
 //! 4. The vellum-gui test `credits::tests::third_party_licenses_are_current` rewrites
 //!    `THIRD_PARTY_LICENSES.md` from the same data.
 
@@ -25,7 +25,7 @@ use std::process::{Command, ExitCode};
 pub const TSV: &str = "crates/vellum-gui/assets/credits/crates.tsv";
 pub const LICENSES: &str = "crates/vellum-gui/assets/credits/licenses";
 
-/// License ids that only ever appear as an `OR` alternative to a permissive license Mica takes
+/// License ids that only ever appear as an `OR` alternative to a permissive license Vellum takes
 /// instead; no text is bundled for them.
 const OPTIONAL_IDS: &[&str] = &[
     "GPL-2.0-only",

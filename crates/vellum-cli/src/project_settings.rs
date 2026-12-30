@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
-// Source (original): Mica CLI project resolution and vellum-profiles shared printer matching.
+// Source (original): Vellum CLI project resolution and vellum-profiles shared printer matching.
 // Changes: Detect the project printer and vendor before composing profiles; preserve explicit flags.
 // Changes: Slice with the project's whole embedded configuration; `update` keeps the old preset-plus-listed-changes mode.
 // Changes: A default process or filament that does not suit the printer gives way to a compatible one, with a warning.
-// Changes: Mica user profiles built on an Orca vendor (imported Orca presets and Mica's own) compose as in the GUI.
+// Changes: Vellum user profiles built on an Orca vendor (imported Orca presets and Vellum's own) compose as in the GUI.
 // Changes: Filaments built on Orca's shared filament library compose for every Orca vendor, as in the GUI.
 
 //! Resolve project presets and the project's own values before importing objects or
@@ -29,7 +29,7 @@ pub(super) struct Resolved {
 
 pub(super) fn resolve(a: &SliceArgs) -> Result<Resolved, String> {
     let mut raw: Option<threemf::RawConfig> = None;
-    // Mica's own options an Orca project keeps in Mica's sidecar.
+    // Vellum's own options an Orca project keeps in Vellum's sidecar.
     let mut mica = threemf::Settings::new();
     for path in std::iter::once(&a.model).chain(&a.extra_models) {
         if !path
@@ -92,8 +92,8 @@ pub(super) fn resolve(a: &SliceArgs) -> Result<Resolved, String> {
     } else {
         let (mut bundle, _) = orca::discovery::load_installed(a.profiles_dir.as_deref(), &a.vendor)
             .map_err(|e| e.to_string())?;
-        // Mica's user profiles on this vendor, as the GUI lists them: imported Orca presets
-        // registered as user presets, Mica's own as overlays on their parent.
+        // Vellum's user profiles on this vendor, as the GUI lists them: imported Orca presets
+        // registered as user presets, Vellum's own as overlays on their parent.
         let user = user_profiles(&a.vendor, &bundle);
         for w in vellum_profiles::user::register_orca(&mut bundle, &user) {
             eprintln!("warning: {w}");
@@ -103,7 +103,7 @@ pub(super) fn resolve(a: &SliceArgs) -> Result<Resolved, String> {
         let base = |kind: prusa::Kind, name: &str| {
             find(kind, name).map_or(name.to_string(), |p| p.orca_base().to_string())
         };
-        // Mica's own profiles (no Orca preset of their own) follow their parent's compatibility.
+        // Vellum's own profiles (no Orca preset of their own) follow their parent's compatibility.
         let with_user = |kind: prusa::Kind, mut list: Vec<String>| {
             let extra: Vec<String> = user
                 .iter()
@@ -187,7 +187,7 @@ pub(super) fn resolve(a: &SliceArgs) -> Result<Resolved, String> {
     }
 }
 
-/// The Mica user profiles built on Orca vendor `vendor` (Mica's settings folder), and the
+/// The Vellum user profiles built on Orca vendor `vendor` (Vellum's settings folder), and the
 /// filaments built on Orca's shared library, which every Orca vendor lists.
 fn user_profiles(vendor: &str, bundle: &orca::Bundle) -> Vec<vellum_profiles::user::UserProfile> {
     let store = vellum_profiles::user::Store::open(vellum_profiles::user::Store::default_root());

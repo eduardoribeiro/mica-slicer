@@ -121,7 +121,7 @@ impl SeamPainting for PaintedQuery {
 pub struct FuzzyPainting {
     pub query: PaintedQuery,
     pub zs: Vec<f64>,
-    /// The object's texture skin (Mica's wall texture), shared by every region.
+    /// The object's texture skin (Vellum's wall texture), shared by every region.
     pub texture: Option<std::sync::Arc<crate::texture_skin::TextureSkin>>,
 }
 pub struct FuzzyLayer<'a> {

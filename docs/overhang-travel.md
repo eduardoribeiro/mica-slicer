@@ -30,7 +30,7 @@ No new CLI syntax or dependencies. Existing `--set` options are now effective:
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 cargo build --offline --release -p vellum-cli
-./target/release/mica slice tests/models/3DBenchy.stl -o /tmp/benchy.gcode \
+./target/release/vellum slice tests/models/3DBenchy.stl -o /tmp/benchy.gcode \
   --set enable_dynamic_overhang_speeds=1 \
   --set enable_dynamic_fan_speeds=1 \
   --set avoid_crossing_perimeters=1 \
@@ -53,11 +53,11 @@ cast fan rounding are retained.
 ## Oracle, 2026-10-16
 
 Reference: the pinned PrusaSlicer app, its `out/ref/datadir`, CORE One HF0.4 / 0.20mm SPEED /
-Prusament PLA, centered at 125,110. Mica explicitly uses that datadir's vendor INI. Normal
+Prusament PLA, centered at 125,110. Vellum explicitly uses that datadir's vendor INI. Normal
 profile arc fitting remains enabled. Generated models, G-code, CSVs, logs and JSON reports
 stay in a system temporary directory, not in the repository.
 
-| Measurement | Prusa | Mica | Result |
+| Measurement | Prusa | Vellum | Result |
 |---|---:|---:|---|
 | Benchy shared overhang-role layers | 31 | 31 | Maximum median-speed error 0.008%; all within 5% |
 | Generated 20°–80° staircase shared overhang-role layers | 40 | 40 | Maximum median-speed error 1.22%; all within 5% |
@@ -65,27 +65,27 @@ stay in a system temporary directory, not in the repository.
 | Staircase estimated time | 21m53s | 21m40s | −0.99% |
 | Benchy travel, avoidance enabled | 23,525.51 mm | 23,547.50 mm | +0.09%; within 10% |
 | Hole-block travel, avoidance enabled | 2,172.61 mm | 1,416.82 mm | **−34.79%; fails 10% target** |
-| Benchy crossing travel runs, avoidance enabled | 883 | 671 | Compare with Mica's 948 with avoidance off |
-| Hole-block crossing travel runs, avoidance enabled | 50 | 0 | No measured exterior crossings in Mica |
+| Benchy crossing travel runs, avoidance enabled | 883 | 671 | Compare with Vellum's 948 with avoidance off |
+| Hole-block crossing travel runs, avoidance enabled | 50 | 0 | No measured exterior crossings in Vellum |
 | Benchy estimated time, avoidance enabled | 39m14s | 37m49s | **−3.61%; outside 3%** |
 
-Mica additionally classifies an overhang path on Benchy layer 2; the reference has none in that
+Vellum additionally classifies an overhang path on Benchy layer 2; the reference has none in that
 role there. Shared-role medians exclude that unmatched layer and the CSV records it explicitly.
 The comparison script also reports ordinary perimeter roles: on default Benchy, 82/240 external
 and 172/240 internal perimeter layer medians are outside 5%. These are **not** a claim of full
-per-role speed parity. CORE One selects upstream `consistent_surface` cooling; Mica retains its
+per-role speed parity. CORE One selects upstream `consistent_surface` cooling; Vellum retains its
 existing proportional, external-perimeters-last slowdown. Existing bridge-infill/ordering
 and short variable-width path differences also affect the comparisons.
 
 The minimum/maximum fan during extrusion agrees within one percentage point on 236/240 Benchy
 layers and 149/150 staircase layers. Remaining Benchy layers: 2, 3, 39, 184; staircase: 146.
-Explicit fan command counts are 586/327 (Prusa/Mica) on Benchy and 328/164 on the staircase.
+Explicit fan command counts are 586/327 (Prusa/Vellum) on Benchy and 328/164 on the staircase.
 These counts are not expected to be identical: repeated requests are suppressed, and path
 segmentation/cooling and missing bridge-infill roles differ. Fan range agreement does not imply
 identical command placement along a path.
 
 Hole-block's travel mismatch is largely present in its infill ordering: on a representative
-middle layer, reference travel is 38.78 mm versus Mica's 23.60 mm, with different infill entry
+middle layer, reference travel is 38.78 mm versus Vellum's 23.60 mm, with different infill entry
 points and an additional reference travel. The router does not add purposeless detours to make
 total length agree. Benchy travel counts still include unavoidable inter-island moves and
 straight fallbacks.
@@ -101,7 +101,7 @@ Reproduce the generated model and a comparison:
 
 ```sh
 python3 tests/models/overhang_staircase.py /tmp/overhang_staircase.stl
-# Slice with PrusaSlicer (CORE One HF0.4, 0.20mm SPEED, Prusament PLA) and Mica, using the same model and bundle.
+# Slice with PrusaSlicer (CORE One HF0.4, 0.20mm SPEED, Prusament PLA) and Vellum, using the same model and bundle.
 python3 scripts/compare-overhang-travel.py /tmp/reference.gcode /tmp/mica.gcode \
   --csv /tmp/overhang-layers.csv --json /tmp/overhang-summary.json
 ```
@@ -120,14 +120,14 @@ pre-existing conflict markers in that register were removed while retaining both
 
 Deliberate simplifications / omissions:
 
-- Curl estimation uses Mica's ordered external wall paths and a layer-local line index. The
+- Curl estimation uses Vellum's ordered external wall paths and a layer-local line index. The
   existing overhang role lacks an exterior/interior bit, so its paths also contribute to curl
   history. Support-material curl and the full stability/support-spot model are not implemented.
 - `avoid_crossing_curled_overhangs` remains unimplemented. Curl estimation here controls speed.
 - The travel router covers the current island and plate-wide external hole boundaries, with ordinary
   Clipper2 inset fallback. Upstream's variable inset/resampling heuristics, top-surface exclusion,
   endpoint-extension machinery and wipe suppression are not ported.
-- Mica's existing `consistent_surface` cooling omission, bridge-infill classification and
+- Vellum's existing `consistent_surface` cooling omission, bridge-infill classification and
   infill/perimeter ordering differences remain. Classic walls receive dynamic attributes but
   retain their existing unsupported-wall classification limitations.
 

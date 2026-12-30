@@ -9,8 +9,8 @@
 //!
 //! "Settings" opens the former window for one printer: add / edit / remove, the type
 //! (PrusaLink, Klipper via Moonraker, Snapmaker U1), address, credentials (saved in the
-//! macOS Keychain or, on Linux, Mica's secrets file; `printers.toml` only gets a reference),
-//! the linked Mica profile, an optional camera URL with its own login (password stored the
+//! macOS Keychain or, on Linux, Vellum's secrets file; `printers.toml` only gets a reference),
+//! the linked Vellum profile, an optional camera URL with its own login (password stored the
 //! same way), and "Test connection" showing what the backend reports or a readable error.
 
 use super::{
@@ -250,7 +250,7 @@ impl App {
         let p = theme::of(ui);
         ui.label(
             egui::RichText::new(format!(
-                "Printers Mica can send to and watch. Keys and passwords go to the {}; \
+                "Printers Vellum can send to and watch. Keys and passwords go to the {}; \
                  printers.toml only keeps a reference.",
                 self.printers.secrets.label()
             ))
@@ -401,7 +401,7 @@ impl App {
             ui.painter().text(
                 Pos2::new(list.center().x, list.top() + 80.),
                 Align2::CENTER_TOP,
-                "No printers yet. Add one: Mica finds the printers on your network.",
+                "No printers yet. Add one: Vellum finds the printers on your network.",
                 theme::sans(13.),
                 p.label,
             );
@@ -937,7 +937,7 @@ impl App {
             if current {
                 "The current printer. Connect it to send prints."
             } else {
-                "Mica slices for it. Connect it to send prints."
+                "Vellum slices for it. Connect it to send prints."
             },
             theme::sans(13.),
             p.muted_alt,
@@ -1809,7 +1809,7 @@ fn file_header_hint(printer: &Printer) -> &'static str {
             "This printer's firmware didn't recognize Mica Slicer files, so they get an Orca-compatible header."
         }
         (None, _) => {
-            "How files name their slicer. Mica checks after uploads that the printer shows thumbnails and times."
+            "How files name their slicer. Vellum checks after uploads that the printer shows thumbnails and times."
         }
         (Some(FileHeader::Mica), _) => {
             "Files name Mica Slicer; older Klipper firmware then shows no thumbnail or print time."

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! The pictures Mica writes into saved projects (OrcaSlicer's per-plate set, PrusaSlicer's
+//! The pictures Vellum writes into saved projects (OrcaSlicer's per-plate set, PrusaSlicer's
 //! thumbnail, the package thumbnail) and how they read back.
 
 use std::{
@@ -276,7 +276,7 @@ fn prusa_flavour_writes_its_thumbnail() {
 fn mica_saves_reopen_without_skipped_pictures() {
     for flavour in [Flavour::Orca, Flavour::Prusa] {
         let mut p = project(2, false);
-        // An older Mica save carried the source project's pictures as skipped.
+        // An older Vellum save carried the source project's pictures as skipped.
         p.ignored_features.insert("thumbnails/images".into());
         let temp = Temp::new();
         write(&temp.0, &p, flavour).unwrap();
@@ -286,7 +286,7 @@ fn mica_saves_reopen_without_skipped_pictures() {
             "{:?}",
             again.ignored_features
         );
-        // The native archive alone (no Mica sidecar) reads without a picture notice too.
+        // The native archive alone (no Vellum sidecar) reads without a picture notice too.
         let mut z = Archive::open(&temp.0);
         let mut out = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
         for name in z.names() {

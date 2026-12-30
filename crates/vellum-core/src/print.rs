@@ -23,7 +23,7 @@
 // Changes: Delegate seam planning and optional scarf/wipe handling to dedicated seam modules.
 // Changes: Merge support and object Z schedules; support paths precede object paths at equal Z.
 // Changes: Expose outlines by output-layer index, including empty slots for support-only layers.
-// Changes: Object-wide XY and elephant-foot compensation in Mica's batched pipeline; retain
+// Changes: Object-wide XY and elephant-foot compensation in Vellum's batched pipeline; retain
 // Changes: first-layer slices before elephant-foot compensation; adhesion plan supplies final start bounds.
 // Changes: Optional indexed region pipeline shares object outlines, layer scheduling and support masks.
 // Source: prusaslicer@b028299c77 src/libslic3r/Layer.cpp :: Layer::make_slices
@@ -462,7 +462,7 @@ pub(crate) fn prepare_with_source(
         (std::mem::take(&mut r.outlines), r.dropped_chains)
     } else {
         // PrusaSlicer profiles slice the mesh as loaded, in the float object frame, and
-        // Mica moves the result back to the bed by the same `origin` the walls subtract again.
+        // Vellum moves the result back to the bed by the same `origin` the walls subtract again.
         let prusa_frame = s
             .seam
             .prusa_parity
@@ -497,7 +497,7 @@ pub(crate) fn prepare_with_source(
                     mesh,
                     &mid_zs,
                     s.slice_closing_radius,
-                    // Without the loaded mesh Mica's vertices are not PrusaSlicer's, and its
+                    // Without the loaded mesh Vellum's vertices are not PrusaSlicer's, and its
                     // edge-crossing rounding (`floor(p + 1)`) would flip on near-integer noise.
                     crate::slice::SliceRounding::Nearest,
                     observer,
@@ -843,7 +843,7 @@ impl PreparedObject {
         }
     }
 
-    /// What the slice result says about this object's textures (depths Mica limited or widens).
+    /// What the slice result says about this object's textures (depths Vellum limited or widens).
     pub fn texture_warnings(&self) -> Vec<String> {
         if self.texture.is_none() {
             return self.displacement_warnings.clone();
@@ -2151,7 +2151,7 @@ mod tests {
                 0.03
             ));
         }
-        // Internal solid: PrusaSlicer uses its Arachne-based "ensuring" fill here, Mica rectilinear at 100%
+        // Internal solid: PrusaSlicer uses its Arachne-based "ensuring" fill here, Vellum rectilinear at 100%
         // with the spacing widened to fit (as PrusaSlicer's rectilinear does); the amount is the same.
         for layer in [1, 2, 97, 98] {
             assert!(close(

@@ -2,14 +2,14 @@
 // Provenance: ported
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/PostProcessor.cpp :: run_post_process_scripts
 // Source: orca@8500fcdcca src/libslic3r/GCode/PostProcessor.cpp :: run_post_process_scripts
-// Changes: Environment on the child process only; the child's stdout is captured into the log, stderr into the error; a cancel flag kills the running script; scripts that deleted the file get a precise error; Mica's trust gate (`fingerprint`) is Mica's own. Bambu's `gcode_add_line_number` step is not ported.
+// Changes: Environment on the child process only; the child's stdout is captured into the log, stderr into the error; a cancel flag kills the running script; scripts that deleted the file get a precise error; Vellum's trust gate (`fingerprint`) is Vellum's own. Bambu's `gcode_add_line_number` step is not ported.
 
 //! Post-processing scripts: programs a profile names (`post_process`) that edit the finished
 //! G-code in place, run once per delivery of the file (export or upload), exactly as
 //! PrusaSlicer and OrcaSlicer do. See `docs/post-processing.md`.
 //!
-//! The one entry point is [`run`]. Callers (`mica slice`, the app's Export and uploads) hand
-//! it the file Mica wrote; it hands back the processed copy and the file name the scripts
+//! The one entry point is [`run`]. Callers (`vellum slice`, the app's Export and uploads) hand
+//! it the file Vellum wrote; it hands back the processed copy and the file name the scripts
 //! settled on. Deciding *whether* the scripts may run (the trust gate for scripts embedded in
 //! a 3MF project) is the caller's job; [`scripts`] and [`fingerprint`] support it.
 
@@ -108,7 +108,7 @@ impl std::error::Error for Error {}
 
 /// One delivery of a G-code file to the scripts.
 pub struct Job<'a> {
-    /// The G-code Mica wrote (`.gcode` or `.bgcode`).
+    /// The G-code Vellum wrote (`.gcode` or `.bgcode`).
     pub src: &'a Path,
     /// Work on `<src>.pp` and leave `src` alone (a file other code still reads, such as the
     /// Preview's), or edit `src` itself (a copy made for this delivery).

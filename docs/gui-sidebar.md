@@ -12,7 +12,7 @@ the two data tables it reads are generated from upstream (see PROVENANCE.md, "M6
 ## What you see
 
 ```
-┌ Mica  File  Edit  Undo Redo ──────── Prepare | Preview ──────── Slice plate  More  Export G-code ┐
+┌ Vellum  File  Edit  Undo Redo ──────── Prepare | Preview ──────── Slice plate  More  Export G-code ┐
 │ ┌ Printer ─────────────────── ✎ ┐ │ Plate 1 (2)  Plate 2  +                                    │
 │ │ [Prusa CORE One HF0.4 nozzle ▾]│ │        [+ ⊞ ⤓ | ✥ ↻ ⤢ ◭ | ✂ ≡ | ◮ ⊡ ◑]  (viewport toolbar) │
 │ │ 0.40 mm nozzle · 250×220×270  │ │ ┌ Objects · Plate 1 ┐              ┌ 3DBenchy.stl ──────┐ │
@@ -199,7 +199,7 @@ one plate where the project summary is not offered); legend and sliders live in 
 
 `state/printers.rs` reads `PrusaSlicer.ini` (installed models/nozzles from
 `[vendor:PrusaResearch]`, last presets from `[presets]`), imports PrusaSlicer user presets
-(`PrusaSlicer/{print,filament,printer}/*.ini`) into Mica's profile store, and adds Orca user
+(`PrusaSlicer/{print,filament,printer}/*.ini`) into Vellum's profile store, and adds Orca user
 machines (`OrcaSlicer/user/default/machine`, `Snapmaker_Orca/user/default/machine`). Nothing
 in those installations is modified; no credentials are read.
 
@@ -222,7 +222,7 @@ show land in a "More settings" group of the page their PrusaSlicer category sugg
 Edits live in `overlays.rs` (print, printer, one per filament tool) as PrusaSlicer text on top
 of the selected presets; the effective `Config` is presets + overlays + plate overrides, and each
 object is prepared with its own overrides applied (`worker::object_config`). *Save as* writes a
-Mica user profile (TOML, only the differences, `inherits` = system preset) and selects it.
+Vellum user profile (TOML, only the differences, `inherits` = system preset) and selects it.
 
 ## Plate settings, project colours, kept slices (2026-10-17)
 
@@ -233,7 +233,7 @@ Orca's plate options first (bed type and spiral vase on Orca-rules printers, pri
 then the object-override groups; searching adds any print setting. They apply to that plate's
 slice only (`App::plate_config`; a bed type re-resolves the Orca bundle on that bed, so bed
 temperatures follow). Saved as Orca's own plate keys in `model_settings.config` (`bed_type`,
-`print_sequence`, `spiral_mode`; OrcaSlicer 2.4.1 `--slice 1` of a Mica save printed
+`print_sequence`, `spiral_mode`; OrcaSlicer 2.4.1 `--slice 1` of a Vellum save printed
 `curr_bed_type = Textured PEI Plate`, `spiral_mode = 1`), other settings as
 `mica_override:KEY` (ignored by Orca), and in the Prusa flavour through Mica's marker. A locked
 plate keeps its layout, not its settings. Code: `plate_settings.rs`, `panels/plate_scope.rs`.

@@ -169,7 +169,7 @@ pub fn cut_mesh(mesh: &TriangleMesh, plane: &CutPlane, cap: bool) -> CutResult {
 
 /// The filled cross-section of `mesh` in `plane`: the cap `cut_mesh` would put on the lower half,
 /// facing `+normal`, on its own (the GUI's section view fills cut faces with it). Vertices are
-/// not welded first, so the loops close through shared vertex indices (every Mica loader merges
+/// not welded first, so the loops close through shared vertex indices (every Vellum loader merges
 /// bit-identical vertices); a plane that misses the mesh gives an empty mesh.
 pub fn section_cap(mesh: &TriangleMesh, plane: &CutPlane) -> TriangleMesh {
     let empty = TriangleMesh {

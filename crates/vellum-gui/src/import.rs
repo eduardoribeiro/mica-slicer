@@ -20,18 +20,18 @@ use vellum_profiles::user::{self, UserProfile, orca_kind};
 pub struct Candidate {
     pub found: Found,
     pub status: Status,
-    /// The Mica vendor it builds on (`Prusa`, `Snapmaker`, …), when Mica has its parent.
+    /// The Vellum vendor it builds on (`Prusa`, `Snapmaker`, …), when Vellum has its parent.
     pub vendor: Option<String>,
     /// Why it cannot be imported.
     pub problem: Option<String>,
     /// It suits a printer in My printers (or is one): checked by default.
     pub for_my_printers: bool,
-    /// The same settings as another preset in the list or a Mica profile (named here): left
+    /// The same settings as another preset in the list or a Vellum profile (named here): left
     /// unchecked, so the same preset isn't imported twice.
     pub duplicate_of: Option<String>,
     pub selected: bool,
-    /// Changed since it was imported, in the other slicer and in Mica: the settings both
-    /// changed. Re-importing keeps Mica's values unless `take_theirs`.
+    /// Changed since it was imported, in the other slicer and in Vellum: the settings both
+    /// changed. Re-importing keeps Vellum's values unless `take_theirs`.
     pub conflicts: Vec<String>,
     /// For the settings in `conflicts`: use the other slicer's values ("Take theirs").
     pub take_theirs: bool,
@@ -59,7 +59,7 @@ pub struct Stale {
     pub source: Source,
     /// `false`: the file is gone from the other slicer.
     pub exists: bool,
-    /// Settings changed in the other slicer and in Mica since the import.
+    /// Settings changed in the other slicer and in Vellum since the import.
     pub conflicts: Vec<String>,
 }
 
@@ -90,7 +90,7 @@ impl Profiles {
             .collect()
     }
 
-    /// Every preset in the other slicers' folders that is not in Mica yet, whether or not the
+    /// Every preset in the other slicers' folders that is not in Vellum yet, whether or not the
     /// startup notice asked about it (the Welcome window's Import card).
     pub fn importable(&self) -> Vec<Found> {
         let (found, _) = self.scan_imports();
@@ -100,7 +100,7 @@ impl Profiles {
             .collect()
     }
 
-    /// The Mica vendor key of a user profile (`Prusa` for PrusaSlicer-based ones).
+    /// The Vellum vendor key of a user profile (`Prusa` for PrusaSlicer-based ones).
     pub fn profile_vendor(&self, p: &UserProfile) -> String {
         let prusa_name = self
             .vendor_index("Prusa")
@@ -170,7 +170,7 @@ impl Profiles {
                 Ok("Snapmaker".into())
             } else {
                 Err(
-                    "It doesn't build on a system profile, so Mica can't tell which printer \
+                    "It doesn't build on a system profile, so Vellum can't tell which printer \
                      it is for."
                         .into(),
                 )
@@ -223,7 +223,7 @@ impl Profiles {
         });
         let Some(key) = keys.into_iter().next() else {
             return Err(format!(
-                "Its parent profile “{}” isn't among Mica's {} profiles.",
+                "Its parent profile “{}” isn't among Vellum's {} profiles.",
                 f.inherits,
                 Source::OrcaSlicer.app_name()
             ));
@@ -331,7 +331,7 @@ impl Profiles {
                             .then(|| self.user.iter().find(|u| u.same_content(c)))
                             .flatten()
                             .map(|u| {
-                                format!("Mica's “{}”", crate::preset_names::display_name(&u.name))
+                                format!("Vellum's “{}”", crate::preset_names::display_name(&u.name))
                             })
                     })
             });
@@ -357,8 +357,8 @@ impl Profiles {
         (out, errors)
     }
 
-    /// A fresh Mica copy of a found preset named `name`, built on `vendor`, as an import makes
-    /// it before Mica's own changes go on top.
+    /// A fresh Vellum copy of a found preset named `name`, built on `vendor`, as an import makes
+    /// it before Vellum's own changes go on top.
     fn fresh_copy(
         &self,
         f: &Found,
@@ -384,7 +384,7 @@ impl Profiles {
         }
     }
 
-    /// The settings changed both in the other slicer and in Mica since `f` was imported.
+    /// The settings changed both in the other slicer and in Vellum since `f` was imported.
     fn reimport_conflicts(&self, f: &Found, vendor: &str) -> Vec<String> {
         let Some(old) = import::imported_copy(f, &self.user) else {
             return vec![];
@@ -397,11 +397,11 @@ impl Profiles {
     fn prusa_parent_check(&self, f: &Found) -> Result<(), String> {
         let Some(Vendor::Prusa(b)) = self.vendor_index("Prusa").map(|vi| &self.vendors[vi].1)
         else {
-            return Err("Mica has no PrusaSlicer profiles to build it on.".into());
+            return Err("Vellum has no PrusaSlicer profiles to build it on.".into());
         };
         if !f.inherits.is_empty() && b.flatten(f.kind, &f.inherits).is_err() {
             return Err(format!(
-                "Its parent profile “{}” isn't among Mica's PrusaSlicer profiles.",
+                "Its parent profile “{}” isn't among Vellum's PrusaSlicer profiles.",
                 f.inherits
             ));
         }
@@ -421,9 +421,9 @@ impl Profiles {
         }
     }
 
-    /// Imports (or re-imports changed) candidates into Mica's store and registers them, so
+    /// Imports (or re-imports changed) candidates into Vellum's store and registers them, so
     /// they can be selected at once. Imported printers join My printers. Importing a file again
-    /// updates Mica's copy; Mica's own changes are kept on top (for the settings the other
+    /// updates Vellum's copy; Vellum's own changes are kept on top (for the settings the other
     /// slicer changed too, its values with `Candidate::take_theirs`). Printers in My printers
     /// without a visible-filament list get the other slicer's.
     pub fn import(&mut self, candidates: &[&Candidate], prefs: &mut Prefs) -> Imported {
@@ -577,7 +577,7 @@ impl Profiles {
             .collect()
     }
 
-    /// Moves profiles to Mica's trash folder (never touching the other slicers' files) and
+    /// Moves profiles to Vellum's trash folder (never touching the other slicers' files) and
     /// forgets them: My printers and the selection let go of them.
     pub fn remove_profiles(&mut self, which: &[(Kind, String)], prefs: &mut Prefs) -> Imported {
         let mut done = Imported::default();
@@ -629,7 +629,7 @@ impl Profiles {
             .collect()
     }
 
-    /// Keeps one profile of a duplicate group (the one in use, else Mica's own, else the
+    /// Keeps one profile of a duplicate group (the one in use, else Vellum's own, else the
     /// first) and removes the others; whatever named them names the kept one.
     pub fn merge_duplicates(&mut self, group: &[(Kind, String)], prefs: &mut Prefs) -> Imported {
         let profiles: Vec<UserProfile> = group
@@ -739,7 +739,7 @@ impl Profiles {
             .unwrap_or_default()
     }
 
-    /// Re-imports the named imported profiles from their (changed) files, keeping Mica's own
+    /// Re-imports the named imported profiles from their (changed) files, keeping Vellum's own
     /// changes; with `take_theirs`, the settings changed on both sides take the other slicer's
     /// values.
     pub fn reimport(
@@ -764,7 +764,7 @@ impl Profiles {
         self.import(&chosen, prefs)
     }
 
-    /// For a Mica that loaded OrcaSlicer's and Snapmaker Orca's user presets directly (before
+    /// For a Vellum that loaded OrcaSlicer's and Snapmaker Orca's user presets directly (before
     /// imports were asked for): the ones the preferences still name are imported, so the
     /// selection and My printers keep working. Returns what was imported.
     pub fn import_in_use(&mut self, prefs: &mut Prefs) -> Imported {

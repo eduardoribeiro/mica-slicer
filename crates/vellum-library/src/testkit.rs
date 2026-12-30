@@ -144,7 +144,10 @@ pub fn sample_bgcode(printer: &str, time_s: f64) -> Vec<u8> {
     let s = time_s as u64;
     let time = format!("{}m {}s", s / 60, s % 60);
     let meta = BgcodeMetadata {
-        file: Some(Metadata::Ini(vec![("Producer".into(), "Mica test".into())])),
+        file: Some(Metadata::Ini(vec![(
+            "Producer".into(),
+            "Vellum test".into(),
+        )])),
         printer: Metadata::Ini(vec![
             ("printer_model".into(), "XL5".into()),
             ("filament used [g]".into(), "2.50".into()),
@@ -166,7 +169,7 @@ pub fn sample_bgcode(printer: &str, time_s: f64) -> Vec<u8> {
 }
 
 fn obj_text(mesh: &TriangleMesh) -> Vec<u8> {
-    let mut s = String::from("# Mica library test\n");
+    let mut s = String::from("# Vellum library test\n");
     for v in &mesh.vertices {
         s += &format!("v {} {} {}\n", v[0], v[1], v[2]);
     }

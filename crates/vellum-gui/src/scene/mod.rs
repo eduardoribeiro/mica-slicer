@@ -56,7 +56,7 @@ pub struct Volume {
     /// The editable text / SVG source of an embossed volume (`crate::emboss`).
     pub emboss: Option<Arc<crate::emboss::Emboss>>,
     /// The user group this volume sits in within its kind in the object tree ("Hull
-    /// details"); empty: none. Display only, saved in Mica's own metadata (`GROUP_KEY`).
+    /// details"); empty: none. Display only, saved in Vellum's own metadata (`GROUP_KEY`).
     pub group: String,
 }
 impl PartialEq for Volume {
@@ -544,7 +544,7 @@ impl Object {
             }
             r
         });
-        // The tree's user groups from Mica's own metadata of a saved project.
+        // The tree's user groups from Vellum's own metadata of a saved project.
         if let Some((source, _)) = &o.source {
             crate::tree::restore(source, &mut volumes, &mut height_ranges);
         }

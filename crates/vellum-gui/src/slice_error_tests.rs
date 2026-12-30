@@ -24,7 +24,7 @@ fn model(name: &str) -> PathBuf {
 }
 
 /// The CORE One with a 10 mm brim and a cube whose centre is at bed X 12, Y 110: its left
-/// side 2 mm from the edge, as `mica slice cube20.stl --center 12,110 --set brim_width=10`.
+/// side 2 mm from the edge, as `vellum slice cube20.stl --center 12,110 --set brim_width=10`.
 fn editor(ctx: &egui::Context) -> App {
     let dir = std::env::temp_dir().join(format!(
         "mica-slice-error-{}-{}",
@@ -185,7 +185,7 @@ fn a_failed_slice_shows_its_reason_until_the_next_edit() {
     assert_eq!(n.text, error.message);
     assert!(n.actions.iter().any(|(l, _)| l == "Move inside and slice"));
     assert!(!n.actions.iter().any(|(l, _)| l == "Slice again"));
-    // The same words as `mica slice` (both go through `PreparedPlate::finish`).
+    // The same words as `vellum slice` (both go through `PreparedPlate::finish`).
     let out = std::env::temp_dir().join(format!("mica-slice-error-{}.gcode", std::process::id()));
     let cli = vellum_cli::run(
         &[

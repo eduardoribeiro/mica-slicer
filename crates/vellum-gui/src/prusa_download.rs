@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! The Prusa printer profiles, downloaded from Prusa once (`vellum_profiles::vendor_profiles`):
-//! Mica does not redistribute them. When no Prusa bundle is found at launch, the real window
+//! Vellum does not redistribute them. When no Prusa bundle is found at launch, the real window
 //! starts the download on a worker thread; the Welcome window, the Add printer gallery and
 //! the printer menu say what is happening ("Prusa printer profiles are downloaded from Prusa
 //! once"), show the progress, and offer "Try again" after a failure, as does a notification.

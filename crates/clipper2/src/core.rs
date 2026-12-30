@@ -1603,7 +1603,7 @@ where
 }
 
 /// Banker's rounding (round half to even), matching C++ nearbyint() behavior.
-/// Mica: `f64::round_ties_even` (one instruction) replaces the manual trunc/frac/fmod version,
+/// Vellum: `f64::round_ties_even` (one instruction) replaces the manual trunc/frac/fmod version,
 /// which returned the same value for every input (including signed zeros and |x| >= 2^52).
 #[inline]
 pub fn nearbyint_f64(x: f64) -> f64 {

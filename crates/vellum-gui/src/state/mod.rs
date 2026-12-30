@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Persistent GUI state: the Mica config file (TOML) with the remembered printer, presets,
+//! Persistent GUI state: the Vellum config file (TOML) with the remembered printer, presets,
 //! window size, recent files and preferences. No secrets are ever written here.
 
 pub mod printers;
@@ -22,7 +22,7 @@ pub const AUTO_SLICE_DELAY_RANGE_MS: std::ops::RangeInclusive<u64> = 200..=5000;
 /// Format 1 defaulted auto-slice to on; format 2 makes it an opt-in and resets it once.
 pub const FORMAT: i64 = 2;
 
-/// Everything Mica remembers between sessions.
+/// Everything Vellum remembers between sessions.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Prefs {
@@ -68,13 +68,13 @@ pub struct Prefs {
     pub reverse_zoom: bool,
     /// Colours picked last for filaments (`#RRGGBB`, newest first), for the colour popup.
     pub recent_colours: Vec<String>,
-    /// Ask the update server for a newer Mica at start, at most once a day.
+    /// Ask the update server for a newer Vellum at start, at most once a day.
     pub check_updates: bool,
     /// When that last happened (seconds since 1970; 0: never).
     pub last_update_check: u64,
     /// The Snapmaker U1 start options last sent, by printer name (My printers).
     pub u1_start: std::collections::BTreeMap<String, crate::printhost::u1map::Remembered>,
-    /// Mica's own features, each switched on or off in Settings › Features.
+    /// Vellum's own features, each switched on or off in Settings › Features.
     pub features: Features,
     /// Starred surface textures (`builtin:…`, `procedural:…`), first shown in the gallery.
     pub texture_favorites: Vec<String>,
@@ -89,7 +89,7 @@ pub struct Prefs {
     /// The quick tour ran once (Welcome › Take a quick tour, Help › Show quick tour); it never
     /// starts by itself.
     pub tour_seen: bool,
-    /// The Mica version that ran last: a different one shows its What's new once.
+    /// The Vellum version that ran last: a different one shows its What's new once.
     pub last_version: String,
     /// The currency symbol filament costs are shown with (`€`, `$`, `kr.`); empty: the
     /// region's (`money::format`).
@@ -145,14 +145,14 @@ impl From<ToolbarSize> for String {
     }
 }
 
-/// `[import]` in mica.toml: Mica asks before importing other slicers' presets, once per new
+/// `[import]` in mica.toml: Vellum asks before importing other slicers' presets, once per new
 /// preset, and never for a slicer the user said not to ask about.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ImportPrefs {
     /// Slicers not to ask about (`vellum_profiles::import::Source::key`).
     pub dont_ask: Vec<String>,
-    /// Presets Mica has already asked about (`source|kind|file`); a notice only names new ones.
+    /// Presets Vellum has already asked about (`source|kind|file`); a notice only names new ones.
     pub seen: Vec<String>,
 }
 
@@ -195,12 +195,12 @@ impl ImportPrefs {
     }
 }
 
-/// Mica's own features with a switch in Settings › Features (`[features]` in mica.toml),
+/// Vellum's own features with a switch in Settings › Features (`[features]` in mica.toml),
 /// shared with the CLI so both slice alike.
 pub use vellum_profiles::features::{Feature, Features};
 
 /// The profiles new projects start with. Each field is empty for "automatic": the printer
-/// last used, and the print / filament profile Mica picks for the printer.
+/// last used, and the print / filament profile Vellum picks for the printer.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Defaults {
@@ -294,8 +294,8 @@ impl Default for Prefs {
 pub struct Saved(Option<toml::Table>);
 
 /// Replaces, in `base`, every value `raw` also has with the same type (recursing into
-/// tables): `base` keeps only the keys Mica knows, and a number written without a decimal
-/// point (`width = 800`) still equals what Mica writes (`800.0`).
+/// tables): `base` keeps only the keys Vellum knows, and a number written without a decimal
+/// point (`width = 800`) still equals what Vellum writes (`800.0`).
 fn overlay_known(base: &mut toml::Table, raw: &toml::Table) {
     for (k, v) in base.iter_mut() {
         match (v, raw.get(k)) {
@@ -373,8 +373,8 @@ impl Prefs {
                 Some(format!("{}: {e}; using defaults", path.display())),
             ),
         };
-        // The base is what the file said for every key Mica knows (the defaults for keys it
-        // did not have): a value Mica normalized while loading then counts as a change and
+        // The base is what the file said for every key Vellum knows (the defaults for keys it
+        // did not have): a value Vellum normalized while loading then counts as a change and
         // is written back.
         let mut base = p.to_table();
         if let Some(raw) = &raw {
@@ -408,19 +408,19 @@ impl Prefs {
     #[cfg(test)]
     pub fn to_toml(&self) -> String {
         format!(
-            "# Mica Slicer settings. Edit while Mica is closed; unknown keys are kept.\n{}",
+            "# Vellum settings. Edit while Vellum is closed; unknown keys are kept.\n{}",
             toml::to_string(self).expect("prefs always serialize")
         )
     }
 
-    /// Writes every value (keys of a newer Mica in the file are kept). See [`Self::save_merged`].
+    /// Writes every value (keys of a newer Vellum in the file are kept). See [`Self::save_merged`].
     #[cfg(test)]
     pub fn save(&self, path: &Path) -> Result<(), String> {
         self.save_merged(path, &mut Saved::default())
     }
 
     /// Writes the values that differ from `saved` (what this process loaded or saved last)
-    /// into the file as it is now, and remembers them in `saved`. Another Mica process using
+    /// into the file as it is now, and remembers them in `saved`. Another Vellum process using
     /// the same settings folder may have written other values meanwhile: they are kept, not
     /// overwritten with this process's older copy. The file is re-read and written under a
     /// lock, atomically (temporary file + rename), so a crash never leaves half a file and
@@ -434,7 +434,7 @@ impl Prefs {
                 .unwrap_or_default();
             apply_changes(&mut disk, saved.0.as_ref(), &mine);
             let text = format!(
-                "# Mica Slicer settings. Edit while Mica is closed; unknown keys are kept.\n{}",
+                "# Vellum settings. Edit while Vellum is closed; unknown keys are kept.\n{}",
                 toml::to_string(&disk).map_err(|e| e.to_string())?
             );
             vellum_core::shared_file::write_text(path, &text)
@@ -515,7 +515,7 @@ mod tests {
         assert_eq!(p.recent_files.len(), DEFAULT_RECENT);
         assert_eq!(p.recent_files[0], PathBuf::from("/tmp/model11.stl"));
         let text = p.to_toml();
-        assert!(text.starts_with("# Mica Slicer settings"));
+        assert!(text.starts_with("# Vellum settings"));
         assert_eq!(Prefs::from_toml(&text).unwrap(), p);
         let dir = std::env::temp_dir().join(format!("mica-prefs-{}", std::process::id()));
         let path = dir.join("sub").join(FILE_NAME);
@@ -556,7 +556,7 @@ mod tests {
             "future_key = 1\ntheme = \"light\"\n[window]\nwidth = 800\n",
         )
         .unwrap();
-        // Two Mica processes start from the same file.
+        // Two Vellum processes start from the same file.
         let (mut a, _, mut a_saved) = Prefs::load_tracked(&path);
         let (mut b, _, mut b_saved) = Prefs::load_tracked(&path);
         a.welcome_seen = true;
@@ -575,7 +575,7 @@ mod tests {
         assert_eq!(merged.recent_files, vec![PathBuf::from("/tmp/b.stl")]);
         assert_eq!(merged.last_version, "9.9.9");
         assert_eq!(merged.theme, "light");
-        // Keys of a newer Mica survive both saves.
+        // Keys of a newer Vellum survive both saves.
         let text = std::fs::read_to_string(&path).unwrap();
         assert!(text.contains("future_key = 1"), "{text}");
         // A value the first changes back is written, though the second has it too.
@@ -716,7 +716,7 @@ mod tests {
             assert!(text.contains(&format!("toolbar_size = \"{}\"", size.key())));
             assert_eq!(Prefs::from_toml(&text).unwrap().toolbar_size, size);
         }
-        // A hand-edited value Mica does not know falls back to Normal, not to all defaults.
+        // A hand-edited value Vellum does not know falls back to Normal, not to all defaults.
         let odd = Prefs::from_toml("toolbar_size = \"huge\"\nauto_slice_delay_ms = 900\n").unwrap();
         assert_eq!(odd.toolbar_size, ToolbarSize::Normal);
         assert_eq!(odd.auto_slice_delay_ms, 900);

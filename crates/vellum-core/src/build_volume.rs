@@ -5,7 +5,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/Geometry/Circle.cpp :: circle_ransac
 // Source: orca@8500fcdcca src/libslic3r/BuildVolume.cpp :: BuildVolume::all_paths_inside
 // Source: orca@8500fcdcca src/slic3r/GUI/PartPlate.cpp :: PartPlate::set_shape, PartPlate::check_outside
-// Changes: The bed classification (rectangle, circle, convex, custom) and the toolpath test (extrusion centerlines, no width, `BedEpsilon`, max print height) follow BuildVolume. A custom (concave) bed is tested against its real outline, not the convex hull upstream uses as a stand-in (its FIXME), so nothing prints over a notch; the circle RANSAC samples evenly spaced point triples instead of std::sample with mt19937. Exclusion areas follow Orca's plate: each group of four `bed_exclude_area` points is a rectangle (its bounding box), used only under Orca rules. Mica adds the words for where a point is (edge and distance).
+// Changes: The bed classification (rectangle, circle, convex, custom) and the toolpath test (extrusion centerlines, no width, `BedEpsilon`, max print height) follow BuildVolume. A custom (concave) bed is tested against its real outline, not the convex hull upstream uses as a stand-in (its FIXME), so nothing prints over a notch; the circle RANSAC samples evenly spaced point triples instead of std::sample with mt19937. Exclusion areas follow Orca's plate: each group of four `bed_exclude_area` points is a rectangle (its bounding box), used only under Orca rules. Vellum adds the words for where a point is (edge and distance).
 
 //! The printable area of a printer: the bed outline, its exclusion areas and the maximum print
 //! height, and whether a toolpath point or an object stays inside it. The G-code export refuses

@@ -146,7 +146,7 @@ def generate_cylinder(path, radius=10.0, height=20.0, facets=128):
         a, b, c, d = point(i, 0), point(i + 1, 0), point(i + 1, height), point(i, height)
         triangles.extend([(a, b, c), (a, c, d), ((0, 0, 0), b, a), ((0, 0, height), d, c)])
     with Path(path).open("wb") as stream:
-        stream.write(b"Mica seam oracle cylinder".ljust(80, b"\0"))
+        stream.write(b"Vellum seam oracle cylinder".ljust(80, b"\0"))
         stream.write(struct.pack("<I", len(triangles)))
         for triangle in triangles:
             stream.write(struct.pack("<12fH", 0, 0, 0, *[v for p in triangle for v in p], 0))

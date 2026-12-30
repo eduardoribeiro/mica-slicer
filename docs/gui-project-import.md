@@ -71,14 +71,14 @@ are not offered, and one undo step ("Add models") takes it all back. Tests:
 
 ## Project values (2026-10-17)
 
-A 3MF project slices with the settings it was saved with. Before, Mica matched the project
+A 3MF project slices with the settings it was saved with. Before, Vellum matched the project
 to the nearest current preset and applied only Orca's `different_settings_to_system`, so a
 vendor profile changed after the project was saved silently replaced the project's values
 (an older private Orca 2.3.3 project, plate 3: prime tower 35% smaller and 19% less filament than OrcaSlicer).
 
 - `vellum_profiles::project::ProjectSettings::layer(base, dialect, mode)` maps the embedded
   configuration (Orca `project_settings.config` through the Orca option table without
-  Mica's defaults, `orca::mapping::map_sparse`; Prusa `Slic3r_PE.config` as is) and keeps
+  Vellum's defaults, `orca::mapping::map_sparse`; Prusa `Slic3r_PE.config` as is) and keeps
   what differs from `base`, the composed presets the project names, as a `Layer`: process
   and printer values whole (vectors in the preset's shape: per-extruder lengths, the
   top-left block of a larger flush matrix), filament values per tool. Object, part and
@@ -86,7 +86,7 @@ vendor profile changed after the project was saved silently replaced the project
   the project) come from the presets. Bookkeeping (`*_settings_id`, `inherits`, the change
   lists), the colours (project state), `curr_bed_type` (the presets are composed for the
   project's plate type), per-plate tower positions and print-host keys are not part of it;
-  nor are options of another fork that neither Mica nor the bundle's schema knows.
+  nor are options of another fork that neither Vellum nor the bundle's schema knows.
 - Values the mapping rejects (`ironing_angle = -1`, `wall_direction = auto` in the cow)
   keep the preset's value with a note; readable but absurd values reach the safety checks,
   which refuse the slice with a message.
@@ -104,7 +104,7 @@ vendor profile changed after the project was saved silently replaced the project
 Verification against the unmodified OrcaSlicer 2.4 app (`--datadir <tmp> --slice N`), per-tool
 filament from the G-code (`scripts/compare-wipe-tower.py`):
 
-| Project, plate | Orca total mm | Mica before | Mica now | Tower (Orca → now) |
+| Project, plate | Orca total mm | Vellum before | Vellum now | Tower (Orca → now) |
 |---|---:|---:|---:|---|
 | Cow plate 1 | 17386.4 | 15444.3 (−11.2%) | 17266.9 (−0.7%) | 4216 → 4292 mm (+1.8%), 47.7×24.3 → 47.8×25.2 mm |
 | Cow plate 3 | 14725.6 | 11958.8 (−18.8%) | 14594.2 (−0.9%) | 7282 → 7279 mm (−0.0%), same bounds 49.4×49.3 mm |
@@ -176,9 +176,9 @@ the four filament rows with the project colours, the process with its two change
 colour of tool 1 already applies. `gui8-cat-plates.png`: all five plates from above with the
 plate names. `gui8-cat-preview.png`: plate 1 sliced, coloured by filament.
 
-The project's tower position (165, 233) does not fit Mica's tower for four filaments and
+The project's tower position (165, 233) does not fit Vellum's tower for four filaments and
 ~240 layers (86 mm deep, X 157..208, Y 227..313 on the 270 mm bed), so the preview shot sets
-`wipe_tower_x/y` explicitly; in the GUI the same edit in the settings does it. Making Mica's
+`wipe_tower_x/y` explicitly; in the GUI the same edit in the settings does it. Making Vellum's
 U1 tower as compact as Orca's is engine work outside this change.
 
 ## Tests

@@ -53,7 +53,7 @@ fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
 }
 
-/// `mica slice <model> <profile> <extra>`, or `None` when the profiles are not installed.
+/// `vellum slice <model> <profile> <extra>`, or `None` when the profiles are not installed.
 fn slice(file: &str, profile: &[&str], extra: &[&str]) -> Option<String> {
     let path = out();
     let mut all = args(&["slice", &model(file)]);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-// Optimized Windows builds are GUI programs (no console window opens with Mica); debug builds
+// Optimized Windows builds are GUI programs (no console window opens with Vellum); debug builds
 // keep the console for their output.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -118,7 +118,7 @@ mod viewport;
 mod welcome_tests;
 mod worker;
 
-const USAGE: &str = "Mica Slicer
+const USAGE: &str = "Vellum
   vellum-gui [--welcome] [--whats-new] [model.stl|project.3mf …]
   vellum-gui --list-printers   where the vendor profiles come from, and the printers loaded at start
   vellum-gui --screenshot out.png model.stl|project.3mf [--preview] [--xl] [--printer name] [--select N] [--plate N]
@@ -199,7 +199,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 prefs.window.height.clamp(600., 4000.),
             ])
             .with_min_inner_size([900., 600.])
-            .with_title("Mica Slicer")
+            .with_title("Vellum")
             // Linux (Wayland) shows the icon of the .desktop entry whose name matches the app id;
             // the window icon below is used on X11 and Windows only.
             .with_app_id("mica-slicer")
@@ -207,7 +207,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ..Default::default()
     };
     eframe::run_native(
-        "Mica Slicer",
+        "Vellum",
         options,
         Box::new(move |cc| Ok(Box::new(app::App::new(cc, files, launch)))),
     )?;

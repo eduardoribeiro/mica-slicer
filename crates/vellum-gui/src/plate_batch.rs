@@ -7,7 +7,7 @@
 //! Each plate has a [`PlateStatus`] (the plate bar and the plate list show it with a mark and
 //! words, never color alone) and [`Totals`] add up the sliced plates. **Export all plates…**
 //! slices what is missing, then writes one file per plate into a folder, named as Export names
-//! one plate's file (`vellum_core::export_name`, as `mica slice --each-plate` does). The Print
+//! one plate's file (`vellum_core::export_name`, as `vellum slice --each-plate` does). The Print
 //! dialog's "All plates" (`panels::print`) slices the same way and then sends the files.
 
 use crate::app::App;

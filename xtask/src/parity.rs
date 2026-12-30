@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! `cargo xtask parity [test filter]`: the CLI/GUI invariant in release. For the same models,
-//! presets and placement the GUI's exported G-code is byte-identical to `mica slice`'s
+//! presets and placement the GUI's exported G-code is byte-identical to `vellum slice`'s
 //! (crates/vellum-gui/src/cli_parity_tests.rs): STLs on the CORE One, XL and U1 (3DBenchy
 //! included, which the default debug test run skips) and on the MINI and MK3.5, an edited
 //! (moved, turned, scaled) STL and projects saved by the GUI and sliced by the CLI, 3MF

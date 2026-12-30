@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Settings and choices Mica's engine does not implement. The editor hides them (pages,
+//! Settings and choices Vellum's engine does not implement. The editor hides them (pages,
 //! search, the object and part scopes) and leaves their values alone: profiles and projects
 //! load and save them unchanged. A profile that sets one to a value with an effect upstream
 //! gets a guard-rail notification (`checks::guard_rails`), and a selected unsupported choice
-//! still shows, with a "not supported by Mica" note, so nothing changes silently.
+//! still shows, with a "not supported by Vellum" note, so nothing changes silently.
 //!
 //! Each entry was checked against the engine: no reader in `vellum-core` / `vellum-gcode` (or a
 //! reader that refuses the value or falls back).
@@ -18,7 +18,7 @@ use vellum_core::rules::Rules;
 pub enum Hidden {
     /// On every printer.
     Everywhere,
-    /// On Klipper printers (`gcode_flavor = klipper`), where Mica's writer ignores it.
+    /// On Klipper printers (`gcode_flavor = klipper`), where Vellum's writer ignores it.
     Klipper,
 }
 
@@ -31,30 +31,30 @@ impl Hidden {
     }
 }
 
-/// Under which slicing rules a value other than Mica's behavior changes the upstream G-code
+/// Under which slicing rules a value other than Vellum's behavior changes the upstream G-code
 /// (whether a profile value is worth a warning).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Upstream {
     /// Both slicers have the option.
     Both,
-    /// Only PrusaSlicer has it; OrcaSlicer's rules ignore it as Mica does.
+    /// Only PrusaSlicer has it; OrcaSlicer's rules ignore it as Vellum does.
     PrusaSlicer,
     /// Neither slicer uses it any more (PrusaSlicer 2.6 removed it).
     Neither,
     /// The engine warns about a value with an effect itself, in the CLI's and the slice's
     /// words (`vellum_core::safety::unsupported_settings`): no second notice here.
     Warned,
-    /// Hidden without a notice: the value only matters where Mica already refuses the print
+    /// Hidden without a notice: the value only matters where Vellum already refuses the print
     /// (single-extruder multi-material), with automatic (zero) speeds, or only in upstream's
     /// own interface and file naming; or only changes one speed (see the entry).
     Quiet,
 }
 
-/// A setting Mica does not implement.
+/// A setting Vellum does not implement.
 #[derive(Clone, Copy, Debug)]
 pub struct Setting {
     pub key: &'static str,
-    /// The value Mica prints as (the setting's raw text).
+    /// The value Vellum prints as (the setting's raw text).
     pub inert: &'static str,
     pub hidden: Hidden,
     pub upstream: Upstream,
@@ -71,7 +71,7 @@ const fn s(key: &'static str, inert: &'static str, hidden: Hidden, upstream: Ups
 
 use Hidden::{Everywhere, Klipper};
 
-/// The settings Mica hides (see the module comment).
+/// The settings Vellum hides (see the module comment).
 pub const SETTINGS: &[Setting] = &[
     // Quality.
     s(
@@ -161,7 +161,7 @@ pub const SETTINGS: &[Setting] = &[
         Everywhere,
         Upstream::Warned,
     ),
-    // PrusaSlicer's speed of solid infill over bridges (its InfillOverBridge role, which Mica
+    // PrusaSlicer's speed of solid infill over bridges (its InfillOverBridge role, which Vellum
     // prints as solid infill at the solid infill speed): a speed only, set by most Prusa
     // profiles, so no notice.
     s("over_bridge_speed", "0", Everywhere, Upstream::Quiet),
@@ -242,7 +242,7 @@ pub const SETTINGS: &[Setting] = &[
     ),
     s("filament_flush_speed", "0", Everywhere, Upstream::Quiet),
     s("filament_flush_volume", "0", Everywhere, Upstream::Quiet),
-    // Upstream's interface and file naming only: Mica's bed and export names do not use them.
+    // Upstream's interface and file naming only: Vellum's bed and export names do not use them.
     s("bed_custom_model", "", Everywhere, Upstream::Quiet),
     s("bed_custom_texture", "", Everywhere, Upstream::Quiet),
     s(
@@ -254,7 +254,7 @@ pub const SETTINGS: &[Setting] = &[
     s("variable_layer_height", "1", Everywhere, Upstream::Quiet),
 ];
 
-/// A choice of an enum setting Mica does not implement.
+/// A choice of an enum setting Vellum does not implement.
 #[derive(Clone, Copy, Debug)]
 pub struct Choice {
     pub key: &'static str,
@@ -266,7 +266,7 @@ const fn v(key: &'static str, value: &'static str, hidden: Hidden) -> Choice {
     Choice { key, value, hidden }
 }
 
-/// The choices Mica hides. A selected one still shows, noted as not supported.
+/// The choices Vellum hides. A selected one still shows, noted as not supported.
 pub const CHOICES: &[Choice] = &[
     // Slices as Regular: nothing reads the mode.
     v("slicing_mode", "even_odd", Everywhere),
@@ -280,14 +280,14 @@ pub const CHOICES: &[Choice] = &[
 ];
 
 /// The note next to an unsupported choice that is selected.
-pub const NOTE: &str = "not supported by Mica";
+pub const NOTE: &str = "not supported by Vellum";
 
-/// The entry for `key`, if Mica does not implement it.
+/// The entry for `key`, if Vellum does not implement it.
 pub fn setting(key: &str) -> Option<&'static Setting> {
     SETTINGS.iter().find(|s| s.key == key)
 }
 
-/// Whether the editor shows `key` with the configuration `c` (false for a setting Mica does
+/// Whether the editor shows `key` with the configuration `c` (false for a setting Vellum does
 /// not implement there).
 pub fn implemented(key: &str, c: &Config) -> bool {
     setting(key).is_none_or(|s| !s.hidden.holds(c))
@@ -299,7 +299,7 @@ pub fn hidden_everywhere(key: &str) -> bool {
     setting(key).is_some_and(|s| s.hidden == Everywhere)
 }
 
-/// Whether the choice `value` of `key` is one Mica implements with the configuration `c`.
+/// Whether the choice `value` of `key` is one Vellum implements with the configuration `c`.
 /// G-code flavors other than Marlin 2 and Klipper are refused by the writer.
 pub fn choice_supported(key: &str, value: &str, c: &Config) -> bool {
     if key == "gcode_flavor" {
@@ -310,7 +310,7 @@ pub fn choice_supported(key: &str, value: &str, c: &Config) -> bool {
         .any(|x| x.key == key && x.value == value && x.hidden.holds(c))
 }
 
-/// The labels of what the configuration sets that Mica does not implement, with the value
+/// The labels of what the configuration sets that Vellum does not implement, with the value
 /// (`Verbose G-code: on`, `Slicing mode: Even-odd`): hidden settings at a value with an effect
 /// upstream under the printer's rules, and unsupported choices that are selected.
 pub fn in_use(c: &Config) -> Vec<String> {

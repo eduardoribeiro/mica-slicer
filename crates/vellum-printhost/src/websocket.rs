@@ -5,7 +5,7 @@
 //! `ws://<host>/websocket`. It exists because some Moonraker endpoints (the Snapmaker U1's
 //! `server.files.start_local_print`) are registered for every transport except HTTP, so
 //! `POST /server/jsonrpc` answers "Method not found for transport HTTP". Plain `ws://` only:
-//! the printers are on the LAN and Mica's `https://` addresses fall back to other routes.
+//! the printers are on the LAN and Vellum's `https://` addresses fall back to other routes.
 
 use serde_json::{Value, json};
 use std::{
@@ -99,7 +99,7 @@ pub(crate) fn call(
 fn split_base(base: &str) -> Result<(String, String), WsError> {
     let Some(rest) = base.strip_prefix("http://") else {
         return Err(WsError::Unavailable(
-            "Mica opens WebSockets only to plain http:// addresses".into(),
+            "Vellum opens WebSockets only to plain http:// addresses".into(),
         ));
     };
     let (authority, path) = rest.split_once('/').unwrap_or((rest, ""));

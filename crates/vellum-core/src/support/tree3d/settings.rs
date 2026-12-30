@@ -106,7 +106,7 @@ impl From<InterfacePattern> for TreeInterfacePattern {
     }
 }
 
-/// All distances use Mica's scaled coordinates; angles are radians, rates percent.
+/// All distances use Vellum's scaled coordinates; angles are radians, rates percent.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TreeSupportMeshGroupSettings {
     pub layer_height: i64,
@@ -205,7 +205,7 @@ impl Default for TreeSupportMeshGroupSettings {
 }
 
 impl TreeSupportMeshGroupSettings {
-    /// Reuse Mica's resolved support flow and canonical option mapping. Orca import also
+    /// Reuse Vellum's resolved support flow and canonical option mapping. Orca import also
     /// retains raw option names as extras: prefer those for the organic-specific settings,
     /// even when the old generator mapped classic-tree values to the canonical keys.
     pub fn from_config(c: &Config) -> Result<Self, crate::resolve::ResolveError> {

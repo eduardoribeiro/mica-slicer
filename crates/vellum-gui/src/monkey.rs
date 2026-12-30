@@ -17,7 +17,7 @@
 //! - the scene stays valid (finite transforms, indices within their plates),
 //! - process memory (macOS physical footprint, else resident size) stays bounded over any
 //!   1,000 steps,
-//! - every completed slice passes `mica validate` (zero errors),
+//! - every completed slice passes `vellum validate` (zero errors),
 //! - a failed slice always shows: until its plate changes, the plate keeps the error, shows
 //!   no slice and carries the error marker, and its notification is shown (or was dismissed),
 //!   so the header reads "Slice failed" instead of old totals,
@@ -176,7 +176,7 @@ pub struct Stats {
     pub implausible_invalid: usize,
     /// Longest time a cancelled job took to stop (seconds, as seen between steps).
     pub cancel_max_s: f64,
-    /// Mica MCP live calls sent and answered.
+    /// Vellum MCP live calls sent and answered.
     pub mcp_calls: usize,
     pub mcp_answered: usize,
 }
@@ -236,7 +236,7 @@ fn install_panic_hook() {
                 .unwrap_or("unnamed")
                 .to_string();
             // Under `cargo test`, another test's own thread (named by its path) panicking on
-            // purpose (`should_panic`) is not the monkey's: Mica's threads have no `::`.
+            // purpose (`should_panic`) is not the monkey's: Vellum's threads have no `::`.
             if cfg!(test) && thread.contains("::") && !thread.starts_with("monkey::") {
                 previous(info);
                 return;
@@ -630,7 +630,7 @@ struct Monkey {
     time: f64,
     /// A home folder with other slicers' presets for the profile import.
     home: PathBuf,
-    /// Mica MCP live mode, in process.
+    /// Vellum MCP live mode, in process.
     mcp: features::Mcp,
 }
 
@@ -707,7 +707,7 @@ impl Monkey {
             mcp: features::Mcp::default(),
         };
         monkey.home = features::fake_home(&monkey.dir);
-        // Mica MCP live mode without a socket: calls queue for the window like the socket's.
+        // Vellum MCP live mode without a socket: calls queue for the window like the socket's.
         let (host, tx) = crate::mcp_live::Host::in_process();
         monkey.app.mcp = host;
         monkey.mcp.tx = Some(tx);
@@ -1922,7 +1922,7 @@ impl Monkey {
                 let text = self
                     .rng
                     .pick(&[
-                        "Mica",
+                        "Vellum",
                         "Hello\nworld",
                         "Åé%&@ 3D",
                         "",
@@ -4068,7 +4068,7 @@ pub fn run_seed(
     for step in 0..limits.steps {
         m.step = step;
         if limits.save_at == Some(step) {
-            // The scene and settings before this step, to reproduce a slice with `mica slice`.
+            // The scene and settings before this step, to reproduce a slice with `vellum slice`.
             let path = std::env::current_dir()
                 .unwrap_or_default()
                 .join(format!("monkey-seed{seed}-step{step}.3mf"));
@@ -4335,7 +4335,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         })
         .fold(0., f64::max);
     eprintln!(
-        "Monkey: {} seeds × {steps} steps in {:.0} s · {} failed · {:.0} steps · {:.0} slices started, {:.0} completed, {:.0} validated (0 errors), {:.0} slice errors, {:.0} cancels · {:.0} undo checks ({:.0} cached slices compared with fresh ones) · {:.0} save/load round trips · {:.0} UI frames · {:.0}/{:.0} Mica MCP calls answered · peak RSS {peak:.0} MB",
+        "Monkey: {} seeds × {steps} steps in {:.0} s · {} failed · {:.0} steps · {:.0} slices started, {:.0} completed, {:.0} validated (0 errors), {:.0} slice errors, {:.0} cancels · {:.0} undo checks ({:.0} cached slices compared with fresh ones) · {:.0} save/load round trips · {:.0} UI frames · {:.0}/{:.0} Vellum MCP calls answered · peak RSS {peak:.0} MB",
         results.len(),
         started.elapsed().as_secs_f64(),
         failed.len(),

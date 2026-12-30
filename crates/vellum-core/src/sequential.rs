@@ -26,7 +26,7 @@
 //! `extruder_clearance_height`. A later object may not lie where the head would be while it
 //! prints, given the parts of earlier objects standing above each slice. PrusaSlicer reports a
 //! conflict after slicing ("Extruder will crash into … while printing …") and still exports, so
-//! Mica treats it as a warning.
+//! Vellum treats it as a warning.
 //!
 //! OrcaSlicer refuses to slice instead: each object's convex hull, grown by half the
 //! `extruder_clearance_radius`, may not touch another's or a bed exclusion zone, and an object

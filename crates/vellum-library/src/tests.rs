@@ -279,7 +279,7 @@ fn removing_a_folder_forgets_its_files_only() {
     assert!(l.add_folder(a.path()).is_err(), "already there");
     assert!(
         l.add_folder(&data.path().join("x")).is_err(),
-        "Mica's own data"
+        "Vellum's own data"
     );
     assert_eq!(l.snapshot().files, 3);
     l.remove_folder(b.path());
@@ -582,7 +582,7 @@ fn thumbnails_wait_while_slicing_and_resume_after_a_restart() {
     assert_eq!(
         l.thumbnails_rendered(),
         paused_at,
-        "nothing renders while Mica slices"
+        "nothing renders while Vellum slices"
     );
     assert!(!l.idle());
     let pending = l.snapshot().pending_thumbnails;
@@ -601,7 +601,7 @@ fn thumbnails_wait_while_slicing_and_resume_after_a_restart() {
     );
 }
 
-/// Run as a separate process by the test below: a first Mica that owns the index of
+/// Run as a separate process by the test below: a first Vellum that owns the index of
 /// `VELLUM_TEST_LIBRARY_DATA`, has scanned `VELLUM_TEST_LIBRARY_DIR` and tagged a model, and
 /// keeps the index until its input closes.
 #[test]

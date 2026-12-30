@@ -163,7 +163,7 @@ impl Test {
             Test::MaxVolumetric => {
                 "How fast the hotend can melt plastic. A single-wall box asks for more flow with \
                  every millimeter of height; look for where the wall first turns rough, dull or \
-                 thin, read that height, and Mica saves a value with a safety margin. Useful \
+                 thin, read that height, and Vellum saves a value with a safety margin. Useful \
                  once flow and temperature are settled."
             }
         }
@@ -934,7 +934,7 @@ pub fn m572_value(gcode: &str, nozzle: f64) -> Option<f64> {
 /// wins. Without any `M572` the line is added at the top.
 pub fn set_m572(gcode: &str, nozzle: f64, value: f64) -> String {
     let text = trim_num(value, 4);
-    let added = format!("M572 S{text} ; pressure advance (Mica calibration)");
+    let added = format!("M572 S{text} ; pressure advance (Vellum calibration)");
     let Some(span) = m572_span(gcode) else {
         return if gcode.is_empty() {
             added
@@ -1012,12 +1012,12 @@ mod tests {
         // No M572 at all: added at the top. A commented M572 does not count.
         assert_eq!(
             set_m572("M142 S36", 0.4, 0.03),
-            "M572 S0.03 ; pressure advance (Mica calibration)\nM142 S36"
+            "M572 S0.03 ; pressure advance (Vellum calibration)\nM142 S36"
         );
         assert_eq!(m572_value("; M572 S0.1 was here\nM104 S0", 0.4), None);
         assert_eq!(
             set_m572("", 0.4, 0.03),
-            "M572 S0.03 ; pressure advance (Mica calibration)"
+            "M572 S0.03 ; pressure advance (Vellum calibration)"
         );
     }
 

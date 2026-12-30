@@ -2,7 +2,7 @@
 // Provenance: ported
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/PostProcessor.cpp :: run_script (POSIX and Windows)
 // Source: orca@8500fcdcca src/libslic3r/GCode/PostProcessor.cpp :: run_script (POSIX and Windows)
-// Changes: Builds a `std::process::Command` instead of running the process; the Windows command-line splitting is a Rust port of CommandLineToArgvW (no FFI: unsafe code is forbidden); a `.pl` script runs through `perl` from PATH because Mica ships no Perl.
+// Changes: Builds a `std::process::Command` instead of running the process; the Windows command-line splitting is a Rust port of CommandLineToArgvW (no FFI: unsafe code is forbidden); a `.pl` script runs through `perl` from PATH because Vellum ships no Perl.
 
 //! How one script line becomes a process.
 //!
@@ -44,7 +44,7 @@ pub(crate) fn build(script: &str, gcode: &Path) -> Result<Command, Error> {
     let lower = program.to_ascii_lowercase();
     let mut cmd;
     if lower.ends_with(".pl") {
-        // PrusaSlicer runs its bundled Perl; Mica has none, so Perl must be on PATH.
+        // PrusaSlicer runs its bundled Perl; Vellum has none, so Perl must be on PATH.
         cmd = Command::new("perl");
         cmd.args(&argv);
     } else if lower.ends_with(".bat") {

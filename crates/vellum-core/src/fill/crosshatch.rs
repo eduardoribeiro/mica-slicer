@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: ported
 // Source: orca@8500fcdcca src/libslic3r/Fill/FillCrossHatch.cpp :: generate_infill_layers, FillCrossHatch::_fill_surface_single
-// Changes: Single-line fill, Clipper2 and Mica connections; no multiline replication.
+// Changes: Single-line fill, Clipper2 and Vellum connections; no multiline replication.
 // CrossHatch by Bambu Lab; transformation inspired by David Eccles (gringer).
 
 use super::{

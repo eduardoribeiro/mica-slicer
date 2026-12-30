@@ -11,17 +11,17 @@
 //! first member is. Groups are display only; nothing about slicing reads them. A saved
 //! project keeps them in Mica's own metadata (`Metadata/mica.json`): a volume's as the part
 //! metadata [`GROUP_KEY`], the ranges' as the object metadata [`RANGE_GROUPS_KEY`]. Neither
-//! reaches the native model settings, so PrusaSlicer, OrcaSlicer and older Mica versions
+//! reaches the native model settings, so PrusaSlicer, OrcaSlicer and older Vellum versions
 //! ignore them and the G-code is unchanged.
 
 use crate::scene::{HeightRange, Object, Sub, Volume};
 use std::collections::BTreeMap;
 use vellum_core::threemf::PartKind;
 
-/// Part metadata with the volume's user group (Mica's sidecar only).
+/// Part metadata with the volume's user group (Vellum's sidecar only).
 pub const GROUP_KEY: &str = "mica_group";
 /// Part metadata marking a movable model part (an assembled piece, a part snapped onto the
-/// body): a reload keeps it a part of its own instead of merging it into the body (Mica's
+/// body): a reload keeps it a part of its own instead of merging it into the body (Vellum's
 /// sidecar only).
 pub const MOVABLE_KEY: &str = "mica_movable";
 /// Object metadata with the height ranges' user groups, one line per saved range.
@@ -37,7 +37,7 @@ pub enum Kind {
     Enforcers,
     Blockers,
     Ranges,
-    /// Volumes of a kind Mica does not know.
+    /// Volumes of a kind Vellum does not know.
     Other,
 }
 

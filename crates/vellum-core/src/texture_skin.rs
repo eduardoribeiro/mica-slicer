@@ -741,7 +741,7 @@ pub fn warnings(
     let cap = inward_cap(external);
     if inward > cap + 1e-9 {
         out.push(format!(
-            "Texture: {:.2} mm deep inward is more than half an outer wall ({cap:.2} mm); Mica limits it so the wall stays whole.",
+            "Texture: {:.2} mm deep inward is more than half an outer wall ({cap:.2} mm); Vellum limits it so the wall stays whole.",
             inward
         ));
     }
@@ -754,7 +754,7 @@ pub fn warnings(
     // so); only the Classic generator has to limit it.
     if outward > 0.5 * external.width + 1e-9 && !arachne {
         out.push(format!(
-            "Texture: {outward:.2} mm outward is more than half the outer wall width ({:.2} mm); with the Classic wall generator Mica limits it. Use Arachne for deeper textures.",
+            "Texture: {outward:.2} mm outward is more than half the outer wall width ({:.2} mm); with the Classic wall generator Vellum limits it. Use Arachne for deeper textures.",
             0.5 * external.width
         ));
     }
