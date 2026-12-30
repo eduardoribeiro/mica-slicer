@@ -132,7 +132,8 @@ Phase C, proof and upkeep:
 - ☑ VE-82 Crates, folders and binaries renamed to `vellum-*` (PR #9)
 - ◐ VE-83 `VELLUM_*` environment variables with `MICA_*` aliases (crate `vellum-env`, [docs](../environment-variables.md))
 - ☐ VE-84 Saved names (setting keys, 3MF entries, G-code header, settings folder, keychain) with read-old, write-new
-- ☐ VE-85 / VE-24 UI text and docs wording, attribution kept
+- ◐ VE-85 Attribution: `NOTICE`, README credit, Credits tab (Mica Slicer, Bambu-Mica, Support Fins, FilaMan)
+- ☐ VE-89 Wording: Mica Slicer to Vellum in UI, CLI help, About, docs and README body (rest of story VE-24)
 - ☐ VE-23 Packaging, Docker and bundle id (`io.github.eduardoribeiro.vellum`)
 - ☐ VE-25 GitHub repository renamed to `vellum` (ask the owner first)
 

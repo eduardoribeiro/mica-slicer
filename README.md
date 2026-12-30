@@ -1,10 +1,15 @@
-# Mica Slicer
+# Vellum
 
 A 3D-printing slicer written in Rust. It slices with the same rules as PrusaSlicer and
 OrcaSlicer, so your existing printer, print and filament profiles give the prints you know.
 
 Mica works on one layer at a time and streams its output, so memory use stays low even for
 large prints. It runs on macOS, Linux and Windows.
+
+> **Based on [Mica Slicer](https://github.com/steenfeldt/mica-slicer)** by steenfeldt and
+> contributors (AGPL-3.0). Vellum is a fork that moves forward as its own project, with the same
+> license, and it would not exist without Mica Slicer's work, or the PrusaSlicer, OrcaSlicer and
+> other projects Mica Slicer builds on. See [Acknowledgements](#acknowledgements) and [`NOTICE`](NOTICE).
 
 ## Status: Alpha (pre-release)
 
@@ -107,6 +112,28 @@ See [`PROVENANCE.md`](PROVENANCE.md).
 scripts/fetch-upstream.sh   # fetch the pinned upstream sources into upstream/
 cargo xtask provenance      # check every file's provenance header and the register
 ```
+
+## Acknowledgements
+
+Vellum stands on other people's work, and every project below is named on purpose:
+
+- **[Mica Slicer](https://github.com/steenfeldt/mica-slicer)** (steenfeldt and contributors, AGPL-3.0):
+  the project Vellum is forked from. Its engine, CLI and app, provenance discipline and regression
+  tests are the base this repository continues.
+- **[PrusaSlicer](https://github.com/prusa3d/PrusaSlicer)**, **[OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer)**,
+  **[Snapmaker Orca](https://github.com/Snapmaker/OrcaSlicer)**, **[Bambu Studio](https://github.com/bambulab/BambuStudio)**,
+  **[Slic3r](https://github.com/slic3r/Slic3r)** and **[CuraEngine](https://github.com/Ultimaker/CuraEngine)**
+  (all AGPL-3.0): the slicing rules and algorithms Vellum ports. Each ported file says where it came from.
+- **[Bambu-Mica](https://github.com/ex3lite/Bambu-Mica)** (ex3lite, AGPL-3.0): a Mica Slicer fork for
+  Bambu Lab printers, audited for ideas. No code is taken from it.
+- **[Support Fins](https://github.com/gittrahan/support-fins)** (gittrahan, MIT): snap-off support fins.
+  Planned for Vellum ([`docs/fork/support-fins.md`](docs/fork/support-fins.md)); nothing is taken from it yet.
+- **[FilaMan](https://github.com/Fire-Devils/filaman-system)** (Fire-Devils, MIT) and
+  **[SpoolmanDB](https://github.com/Donkie/SpoolmanDB)** (Donkie, MIT): the filament manager Vellum reads
+  spools from, and the filament catalogue behind My filaments. No FilaMan code is included.
+
+The full list, with licenses, is in [`NOTICE`](NOTICE), [`THIRD_PARTY.md`](THIRD_PARTY.md),
+[`PROVENANCE.md`](PROVENANCE.md) and the app's About window (Credits tab).
 
 ## License
 
