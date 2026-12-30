@@ -65,7 +65,7 @@ pub fn under_screen_centre(camera: &Camera, objects: &[Object], aspect: f32) -> 
         .map(|h| h.distance)
         .or_else(|| {
             (dir.z.abs() > 1e-5)
-                .then(|| -origin.z / dir.z)
+                .then_some(-origin.z / dir.z)
                 .filter(|t| *t > 0.)
         });
     distance

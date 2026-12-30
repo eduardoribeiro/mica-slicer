@@ -597,10 +597,10 @@ The 614 Rust crates Mica Slicer's app and command line use on any platform, gene
 | [`yasna`](https://github.com/qnighy/yasna.rs) | 0.6.0 | MIT OR Apache-2.0 | Copyright (c) 2016 Masaki Hara |
 | [`yoke`](https://github.com/unicode-org/icu4x) | 0.8.3 | Unicode-3.0 | Copyright © 2020-2024 Unicode, Inc. |
 | [`yoke-derive`](https://github.com/unicode-org/icu4x) | 0.8.4 | Unicode-3.0 | Copyright © 2020-2024 Unicode, Inc. |
-| [`zbus`](https://github.com/z-galaxy/zbus/) | 5.19.0 | MIT | Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors |
+| [`zbus`](https://github.com/z-galaxy/zbus/) | 5.19.2 | MIT | Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors |
 | [`zbus-lockstep`](https://github.com/luukvanderduim/zbus-lockstep) | 0.5.2 | MIT | The zbus-lockstep authors |
 | [`zbus-lockstep-macros`](https://github.com/luukvanderduim/zbus-lockstep) | 0.5.2 | MIT | The zbus-lockstep-macros authors |
-| [`zbus_macros`](https://github.com/z-galaxy/zbus/) | 5.19.0 | MIT | Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors |
+| [`zbus_macros`](https://github.com/z-galaxy/zbus/) | 5.19.2 | MIT | Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors |
 | [`zbus_names`](https://github.com/z-galaxy/zbus/) | 4.3.4 | MIT | Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors |
 | [`zbus_xml`](https://github.com/z-galaxy/zbus/) | 5.2.1 | MIT | Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors |
 | [`zcheapstr`](https://github.com/z-galaxy/zcheapstr/) | 1.1.0 | MIT | Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors |
@@ -617,6 +617,6 @@ The 614 Rust crates Mica Slicer's app and command line use on any platform, gene
 | [`zmij`](https://github.com/dtolnay/zmij) | 1.0.23 | MIT | The zmij authors |
 | [`zune-core`](https://github.com/etemesi254/zune-image) | 0.5.3 | MIT OR Apache-2.0 OR Zlib | Copyright (c) zune-image developers |
 | [`zune-jpeg`](https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg) | 0.5.15 | MIT OR Apache-2.0 OR Zlib | Copyright (c) zune-image developers |
-| [`zvariant`](https://github.com/z-galaxy/zbus/) | 5.15.0 | MIT | Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors |
+| [`zvariant`](https://github.com/z-galaxy/zbus/) | 5.15.2 | MIT | Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors |
 | [`zvariant_derive`](https://github.com/z-galaxy/zbus/) | 5.15.0 | MIT | Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors |
-| [`zvariant_utils`](https://github.com/z-galaxy/zbus/) | 4.2.0 | MIT | The zvariant_utils authors |
+| [`zvariant_utils`](https://github.com/z-galaxy/zbus/) | 4.2.1 | MIT | The zvariant_utils authors |
