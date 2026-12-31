@@ -75,11 +75,11 @@ use crate::toolpath::{BrickWall, ExtrusionPath, Role};
 
 /// Every brick-layers option.
 pub const KEYS: [&str; 5] = [
-    "mica_brick_layers",
-    "mica_brick_layers_start_layer",
-    "mica_brick_layers_flow_ratio",
-    "mica_brick_layers_travel_lift",
-    "mica_brick_layers_end_margin_layers",
+    "vellum_brick_layers",
+    "vellum_brick_layers_start_layer",
+    "vellum_brick_layers_flow_ratio",
+    "vellum_brick_layers_travel_lift",
+    "vellum_brick_layers_end_margin_layers",
 ];
 
 /// The brick-layers options of a print.
@@ -112,14 +112,14 @@ impl BrickSettings {
     pub fn from_config(c: &Config) -> Result<Self, crate::resolve::ResolveError> {
         let d = Self::default();
         let ratio = c
-            .float("mica_brick_layers_flow_ratio")
+            .float("vellum_brick_layers_flow_ratio")
             .map_or(d.flow_ratio, |p| p / 100.0);
         Ok(Self {
             // Vase mode prints a single wall: nothing to raise.
-            enabled: c.bool("mica_brick_layers").unwrap_or(false)
+            enabled: c.bool("vellum_brick_layers").unwrap_or(false)
                 && !c.bool("spiral_vase").unwrap_or(false),
             start_layer: c
-                .int("mica_brick_layers_start_layer")
+                .int("vellum_brick_layers_start_layer")
                 .map_or(d.start_layer, |v| v.max(1) as usize),
             // Product rule 1: extra flow only, never less.
             flow_ratio: if ratio.is_finite() {
@@ -128,10 +128,10 @@ impl BrickSettings {
                 1.0
             },
             travel_lift: c
-                .float("mica_brick_layers_travel_lift")
+                .float("vellum_brick_layers_travel_lift")
                 .map_or(d.travel_lift, |v| v.clamp(0.0, 5.0)),
             end_margin_layers: c
-                .int("mica_brick_layers_end_margin_layers")
+                .int("vellum_brick_layers_end_margin_layers")
                 .map_or(d.end_margin_layers, |v| v.clamp(0, 50) as usize),
         })
     }
@@ -139,7 +139,7 @@ impl BrickSettings {
 
 /// Whether a configuration turns brick layers on.
 pub fn enabled_in(c: &Config) -> bool {
-    c.bool("mica_brick_layers").unwrap_or(false)
+    c.bool("vellum_brick_layers").unwrap_or(false)
 }
 
 /// Where an object's raised walls are raised, per object layer.

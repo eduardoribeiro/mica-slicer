@@ -4,7 +4,7 @@
 // Source: orca@8500fcdcca src/slic3r/GUI/ConfigManipulation.cpp :: ConfigManipulation::toggle_print_fff_options
 // Changes: Click to add an ear, click an ear to remove it (no selection rectangle); ears live on the scene object (undo snapshots carry them); first layer sliced by Vellum's slicer at 0.1 mm.
 // Ear detection inherited from SuperSlicer (Remi Durand), as credited in Orca's Brim.cpp.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 //! The brim ears tool: hand-placed ears for `brim_type = painted` (OrcaSlicer's brim ear
 //! gizmo), and the brim settings' Orca vocabulary (ear types and their inline options).
@@ -297,7 +297,7 @@ mod tests {
         // An Orca key alone is not Orca's rules any more; the switch is.
         c.set_raw("initial_layer_print_height", "0.2").unwrap();
         assert!(!orca(&c));
-        c.set_raw("mica_slicing_rules", "orcaslicer").unwrap();
+        c.set_raw("vellum_slicing_rules", "orcaslicer").unwrap();
         c.set_raw("brim_type", "brim_ears").unwrap();
         assert!(option_shown("brim_ears_max_angle", &c));
         assert_eq!(option_value("brim_ears_max_angle", &c), 125.);

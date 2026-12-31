@@ -4,7 +4,7 @@
 // Source: orca@8500fcdcca src/libslic3r/GCode.cpp :: ProcessLayer::emit_custom_gcode_per_print_z, GCode::process_layer
 // Changes: The layer each item lands on is planned once per export from the schedule (`vellum_core::custom_gcode::assign`);
 // Changes: templates run through the exporter's own template runner; the writer's discarded unretract becomes a state reset.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 // Copyright (c) Prusa Research 2016 - 2023 Vojtěch Bubník, Lukáš Matěna, Pavel Mikuš, Oleksandra Iushchenko,
 // Enrico Turri, Lukáš Hejl, Filip Sykala, Tomáš Mészáros and others.

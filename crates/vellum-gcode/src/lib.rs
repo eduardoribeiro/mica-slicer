@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! G-code output for Mica Slicer.
+//! G-code output for Vellum.
 //!
 //! The engine produces machine-independent moves; this crate encodes them for a printer's
 //! firmware, either as text or as Prusa binary G-code (`.bgcode`).

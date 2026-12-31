@@ -112,7 +112,7 @@ fn optional_settings_do_not_inject_orca_defaults_and_reject_bad_values() {
 fn orca_scarf_resolves_units_and_applies_to_inner_walls() {
     let mut c = Config::defaults();
     for (k, v) in [
-        ("mica_slicing_rules", "orcaslicer"),
+        ("vellum_slicing_rules", "orcaslicer"),
         ("seam_slope_type", "all"),
         // A PrusaSlicer profile's "only on smooth perimeters" (on) is the merged Conditional
         // scarf joint; this test wants the scarf on the cube's corners.
@@ -184,7 +184,7 @@ fn prusa_rules_take_only_the_scarf_values_prusaslicer_has() {
     assert!(s.seam.scarf.only_on_smooth && !s.seam.scarf.conditional);
     assert_eq!(s.seam.scarf.speed, FloatOrPercent::Percent(100.));
     assert_eq!(s.seam.scarf.flow_ratio, 1.);
-    c.set_raw("mica_slicing_rules", "orcaslicer").unwrap();
+    c.set_raw("vellum_slicing_rules", "orcaslicer").unwrap();
     let s = PrintSettings::from_config(&c).unwrap();
     assert!(s.seam.scarf.orca && s.seam.scarf.conditional);
     assert_eq!(s.seam.scarf.angle_threshold, 170.);

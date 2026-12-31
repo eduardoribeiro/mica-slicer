@@ -328,12 +328,12 @@ fn variable_layer_heights_keep_every_bead_a_layer_tall() {
 #[test]
 fn settings_never_reduce_flow() {
     let mut c = Config::defaults();
-    c.set_raw("mica_brick_layers", "1").unwrap();
-    c.set_raw("mica_brick_layers_flow_ratio", "80%").unwrap();
+    c.set_raw("vellum_brick_layers", "1").unwrap();
+    c.set_raw("vellum_brick_layers_flow_ratio", "80%").unwrap();
     let s = BrickSettings::from_config(&c).unwrap();
     assert!(s.enabled);
     assert_eq!(s.flow_ratio, 1.0);
-    c.set_raw("mica_brick_layers_flow_ratio", "110%").unwrap();
+    c.set_raw("vellum_brick_layers_flow_ratio", "110%").unwrap();
     assert!((BrickSettings::from_config(&c).unwrap().flow_ratio - 1.1).abs() < 1e-12);
     c.set_raw("spiral_vase", "1").unwrap();
     assert!(!BrickSettings::from_config(&c).unwrap().enabled);

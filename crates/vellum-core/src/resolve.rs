@@ -14,7 +14,7 @@
 // Changes: percentage bases follow PrusaSlicer; resolved once for the first extruder into PrintSettings.
 // Changes: absolute_value: a percentage option's absolute value with the engine's arithmetic (for Orca files).
 // Changes: The wall order is the merged wall sequence on every printer (crate::merged).
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 //! Building engine settings from a resolved configuration.
 

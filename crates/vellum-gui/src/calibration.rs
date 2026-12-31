@@ -519,9 +519,9 @@ pub struct PlateJob {
 }
 
 /// The plate metadata key under which a calibration plate's job is saved in a project. It
-/// is written only to Mica's own `Metadata/mica.json` (the native plate metadata skips
+/// is written only to Mica's own `Metadata/vellum.json` (the native plate metadata skips
 /// `mica_` keys), so OrcaSlicer and PrusaSlicer never see it.
-pub const PLATE_METADATA_KEY: &str = "mica_calibration";
+pub const PLATE_METADATA_KEY: &str = "vellum_calibration";
 
 /// The saved form of a [`PlateJob`]: plain JSON with the test's `--calibrate` name. Numbers
 /// are kept as Rust's shortest exact text, so every value reads back bit for bit.

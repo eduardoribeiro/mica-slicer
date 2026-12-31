@@ -11,7 +11,7 @@
 //
 // PrusaSlicer is released under the terms of the AGPLv3 or higher
 //
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 //! Variable layer height: the layer height profile of an object and the layers it produces.
 //!
@@ -65,7 +65,7 @@ fn is_approx(a: f64, b: f64) -> bool {
 
 impl SlicingParams {
     /// Parameters for an object `height` mm tall printed with `config` (Vellum's PrusaSlicer
-    /// option names; `mica_slicing_rules` picks PrusaSlicer or Orca semantics).
+    /// option names; `vellum_slicing_rules` picks PrusaSlicer or Orca semantics).
     /// `extruders` are the zero-based tools printing the object's model parts.
     pub fn from_config(c: &Config, extruders: &[usize], height: f64) -> Self {
         let orca = crate::rules::Rules::of(c).is_orca();

@@ -20,9 +20,9 @@ use vellum_profiles::orca;
 /// What plates name, by plate id, epoch, configuration generation and with/without settings.
 pub type RefCache = std::collections::HashMap<(u64, u64, u64, bool), BTreeSet<usize>>;
 
-/// A plate's chosen tools in its metadata (`Metadata/mica.json` through the plate's
+/// A plate's chosen tools in its metadata (`Metadata/vellum.json` through the plate's
 /// metadata, which other slicers ignore): `6:2 5:3`, one-based filament:tool.
-pub const PLATE_METADATA_KEY: &str = "mica_filament_tools";
+pub const PLATE_METADATA_KEY: &str = "vellum_filament_tools";
 
 /// `pins` (zero-based filament -> tool) as [`PLATE_METADATA_KEY`]'s value.
 pub fn pins_text(pins: &BTreeMap<usize, usize>) -> String {

@@ -77,7 +77,7 @@ pub(super) fn fake_home(dir: &Path) -> PathBuf {
         write(
             &root.join("process/Thick.json"),
             &j(format!(
-                r#"{{"from":"User","inherits":"{u1_process}","name":"Thick @U1","layer_height":"0.6","wall_loops":"40","sparse_infill_density":"100%","mica_brick_layers":"1","mica_texture_skin":"all","mica_texture_skin_surfaces":"walls_and_tops","mica_texture_skin_amplitude":"2"}}"#
+                r#"{{"from":"User","inherits":"{u1_process}","name":"Thick @U1","layer_height":"0.6","wall_loops":"40","sparse_infill_density":"100%","vellum_brick_layers":"1","vellum_texture_skin":"all","vellum_texture_skin_surfaces":"walls_and_tops","vellum_texture_skin_amplitude":"2"}}"#
             )),
         );
         write(
@@ -240,11 +240,11 @@ impl Monkey {
         let point = *self.rng.pick(&["0.05", "0.25", "1", "5"]);
         let mut edits: Vec<(String, String)> = vec![
             (
-                "mica_texture_skin".into(),
+                "vellum_texture_skin".into(),
                 self.rng.pick(&["external", "all", "none"]).to_string(),
             ),
             (
-                "mica_texture_skin_surfaces".into(),
+                "vellum_texture_skin_surfaces".into(),
                 if self.rng.chance(0.8) {
                     "walls_and_tops"
                 } else {
@@ -252,15 +252,15 @@ impl Monkey {
                 }
                 .into(),
             ),
-            ("mica_texture_skin_texture".into(), texture),
-            ("mica_texture_skin_amplitude".into(), depth.into()),
-            ("mica_texture_skin_point_dist".into(), point.into()),
+            ("vellum_texture_skin_texture".into(), texture),
+            ("vellum_texture_skin_amplitude".into(), depth.into()),
+            ("vellum_texture_skin_point_dist".into(), point.into()),
             (
-                "mica_texture_skin_direction".into(),
+                "vellum_texture_skin_direction".into(),
                 self.rng.pick(&["outward", "inward", "both"]).to_string(),
             ),
             (
-                "mica_texture_skin_projection".into(),
+                "vellum_texture_skin_projection".into(),
                 self.rng
                     .pick(&[
                         "triplanar",
@@ -273,7 +273,7 @@ impl Monkey {
                     .to_string(),
             ),
             (
-                "mica_texture_skin_first_layer".into(),
+                "vellum_texture_skin_first_layer".into(),
                 self.rng.pick(&["0", "1"]).to_string(),
             ),
         ];
@@ -293,7 +293,7 @@ impl Monkey {
                     format!("{n}:texture={t},amplitude={d}{s}")
                 })
                 .collect();
-            edits.push(("mica_texture_paint_slots".into(), slots.join(";")));
+            edits.push(("vellum_texture_paint_slots".into(), slots.join(";")));
         }
         let target = match self.rng.below(3) {
             0 | 1 => Some(Target::Print),
@@ -417,20 +417,20 @@ impl Monkey {
         let on = !self.rng.chance(0.15);
         self.feature_on(|f| &mut f.brick_layers, on);
         let keys = [
-            ("mica_brick_layers", vec!["1", "1", "0"]),
+            ("vellum_brick_layers", vec!["1", "1", "0"]),
             (
-                "mica_brick_layers_flow_ratio",
+                "vellum_brick_layers_flow_ratio",
                 vec!["100%", "105%", "150%", "0%", "1000%"],
             ),
             (
-                "mica_brick_layers_start_layer",
+                "vellum_brick_layers_start_layer",
                 vec!["1", "2", "3", "7", "1000", "0"],
             ),
             (
-                "mica_brick_layers_end_margin_layers",
+                "vellum_brick_layers_end_margin_layers",
                 vec!["0", "1", "3", "50"],
             ),
-            ("mica_brick_layers_travel_lift", vec!["0", "0.2", "5"]),
+            ("vellum_brick_layers_travel_lift", vec!["0", "0.2", "5"]),
         ];
         let target = if self.rng.chance(0.7) {
             Some(Target::Print)
@@ -443,7 +443,7 @@ impl Monkey {
         };
         let mut set = vec![];
         for (key, values) in keys {
-            if key == "mica_brick_layers" || self.rng.chance(0.5) {
+            if key == "vellum_brick_layers" || self.rng.chance(0.5) {
                 let raw = self.rng.pick(&values).to_string();
                 set.push(format!("{key}={raw}"));
                 self.app.apply_edit(

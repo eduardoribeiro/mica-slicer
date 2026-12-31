@@ -1604,7 +1604,7 @@ impl App {
                             printer.file_header = None;
                             printer.file_header_detected = None;
                         }
-                        for h in [FileHeader::Mica, FileHeader::OrcaCompatible] {
+                        for h in [FileHeader::Vellum, FileHeader::OrcaCompatible] {
                             if ui
                                 .selectable_label(printer.file_header == Some(h), h.label())
                                 .clicked()
@@ -1806,13 +1806,13 @@ fn file_header_text(printer: &Printer) -> String {
 fn file_header_hint(printer: &Printer) -> &'static str {
     match (printer.file_header, printer.file_header_detected) {
         (None, Some(FileHeader::OrcaCompatible)) => {
-            "This printer's firmware didn't recognize Mica Slicer files, so they get an Orca-compatible header."
+            "This printer's firmware didn't recognize Vellum files, so they get an Orca-compatible header."
         }
         (None, _) => {
             "How files name their slicer. Vellum checks after uploads that the printer shows thumbnails and times."
         }
-        (Some(FileHeader::Mica), _) => {
-            "Files name Mica Slicer; older Klipper firmware then shows no thumbnail or print time."
+        (Some(FileHeader::Vellum), _) => {
+            "Files name Vellum; older Klipper firmware then shows no thumbnail or print time."
         }
         (Some(FileHeader::OrcaCompatible), _) => {
             "Files also name OrcaSlicer, which older Klipper firmware (Snapmaker U1) recognizes."

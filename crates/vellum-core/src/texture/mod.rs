@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! Surface textures: which height map, how it is laid onto the part and how deep it goes. The
-//! settings (`mica_texture_skin*`), texture sources and projections are independent of walls,
+//! settings (`vellum_texture_skin*`), texture sources and projections are independent of walls,
 //! so the wall texture ([`crate::texture_skin`]), the Prepare preview and a later mesh
 //! displacement for tops share them. Inspired by CNC Kitchen's BumpMesh.
 pub mod catalog;
@@ -133,34 +133,34 @@ impl Source {
     }
 }
 
-/// Every `mica_texture_skin*` option, by its suffix after `mica_texture_skin`.
+/// Every `vellum_texture_skin*` option, by its suffix after `vellum_texture_skin`.
 pub const KEYS: &[&str] = &[
-    "mica_texture_skin",
-    "mica_texture_skin_texture",
-    "mica_texture_skin_projection",
-    "mica_texture_skin_scale",
-    "mica_texture_skin_scale_v",
-    "mica_texture_skin_offset_u",
-    "mica_texture_skin_offset_v",
-    "mica_texture_skin_rotation",
-    "mica_texture_skin_amplitude",
-    "mica_texture_skin_direction",
-    "mica_texture_skin_invert",
-    "mica_texture_skin_smoothing",
-    "mica_texture_skin_blend",
-    "mica_texture_skin_cylinder_axis",
-    "mica_texture_skin_cap_angle",
-    "mica_texture_skin_top_angle",
-    "mica_texture_skin_bottom_angle",
-    "mica_texture_skin_overhang_clamp",
-    "mica_texture_skin_first_layer",
-    "mica_texture_skin_point_dist",
-    "mica_texture_skin_pattern_ratio",
-    "mica_texture_skin_pattern_softness",
-    "mica_texture_skin_falloff",
-    "mica_texture_skin_falloff_curve",
-    "mica_texture_skin_surfaces",
-    "mica_texture_paint_slots",
+    "vellum_texture_skin",
+    "vellum_texture_skin_texture",
+    "vellum_texture_skin_projection",
+    "vellum_texture_skin_scale",
+    "vellum_texture_skin_scale_v",
+    "vellum_texture_skin_offset_u",
+    "vellum_texture_skin_offset_v",
+    "vellum_texture_skin_rotation",
+    "vellum_texture_skin_amplitude",
+    "vellum_texture_skin_direction",
+    "vellum_texture_skin_invert",
+    "vellum_texture_skin_smoothing",
+    "vellum_texture_skin_blend",
+    "vellum_texture_skin_cylinder_axis",
+    "vellum_texture_skin_cap_angle",
+    "vellum_texture_skin_top_angle",
+    "vellum_texture_skin_bottom_angle",
+    "vellum_texture_skin_overhang_clamp",
+    "vellum_texture_skin_first_layer",
+    "vellum_texture_skin_point_dist",
+    "vellum_texture_skin_pattern_ratio",
+    "vellum_texture_skin_pattern_softness",
+    "vellum_texture_skin_falloff",
+    "vellum_texture_skin_falloff_curve",
+    "vellum_texture_skin_surfaces",
+    "vellum_texture_paint_slots",
 ];
 /// The deepest texture Vellum accepts, mm.
 pub const MAX_DEPTH: f64 = 2.;
@@ -218,8 +218,8 @@ pub fn parse_slots(s: &str) -> Result<BTreeMap<u8, BTreeMap<String, String>>, St
             let (k, v) = kv
                 .split_once('=')
                 .ok_or_else(|| format!("texture paint slot {n}: expected key=value, got “{kv}”"))?;
-            let key = format!("mica_texture_skin_{}", k.trim());
-            if !KEYS.contains(&key.as_str()) || key == "mica_texture_paint_slots" {
+            let key = format!("vellum_texture_skin_{}", k.trim());
+            if !KEYS.contains(&key.as_str()) || key == "vellum_texture_paint_slots" {
                 return Err(format!("texture paint slot {n}: unknown option “{k}”"));
             }
             map.insert(key, v.trim().to_string());
@@ -236,7 +236,12 @@ pub fn format_slots(slots: &BTreeMap<u8, BTreeMap<String, String>>) -> String {
         .map(|(n, map)| {
             let body = map
                 .iter()
-                .map(|(k, v)| format!("{}={v}", k.strip_prefix("mica_texture_skin_").unwrap_or(k)))
+                .map(|(k, v)| {
+                    format!(
+                        "{}={v}",
+                        k.strip_prefix("vellum_texture_skin_").unwrap_or(k)
+                    )
+                })
                 .collect::<Vec<_>>()
                 .join(",");
             format!("{n}:{body}")
@@ -286,71 +291,71 @@ impl TextureSettings {
             Some(v) => Err(format!("{k}: “{v}” is not 0 or 1")),
         };
         let enumerated = |k: &str, v: &str| format!("unsupported {k}: {v}");
-        let mode = match text("mica_texture_skin", "none").as_str() {
+        let mode = match text("vellum_texture_skin", "none").as_str() {
             "none" | "" => Mode::None,
             "external" => Mode::External,
             "all" => Mode::All,
-            v => return Err(enumerated("mica_texture_skin", v)),
+            v => return Err(enumerated("vellum_texture_skin", v)),
         };
         let source = Source::parse(&text(
-            "mica_texture_skin_texture",
+            "vellum_texture_skin_texture",
             "procedural:knurl_diamond",
         ))?;
-        let projection_text = text("mica_texture_skin_projection", "triplanar");
+        let projection_text = text("vellum_texture_skin_projection", "triplanar");
         let projection = Projection::parse(&projection_text)
-            .ok_or_else(|| enumerated("mica_texture_skin_projection", &projection_text))?;
-        let axis_text = text("mica_texture_skin_cylinder_axis", "z");
+            .ok_or_else(|| enumerated("vellum_texture_skin_projection", &projection_text))?;
+        let axis_text = text("vellum_texture_skin_cylinder_axis", "z");
         let axis = Axis::parse(&axis_text)
-            .ok_or_else(|| enumerated("mica_texture_skin_cylinder_axis", &axis_text))?;
-        let direction = match text("mica_texture_skin_direction", "outward").as_str() {
+            .ok_or_else(|| enumerated("vellum_texture_skin_cylinder_axis", &axis_text))?;
+        let direction = match text("vellum_texture_skin_direction", "outward").as_str() {
             "outward" => Direction::Outward,
             "inward" => Direction::Inward,
             "both" => Direction::Both,
-            v => return Err(enumerated("mica_texture_skin_direction", v)),
+            v => return Err(enumerated("vellum_texture_skin_direction", v)),
         };
-        let falloff_curve = match text("mica_texture_skin_falloff_curve", "ease").as_str() {
+        let falloff_curve = match text("vellum_texture_skin_falloff_curve", "ease").as_str() {
             "linear" => Curve::Linear,
             "scurve" => Curve::SCurve,
             "ease" => Curve::Ease,
-            v => return Err(enumerated("mica_texture_skin_falloff_curve", v)),
+            v => return Err(enumerated("vellum_texture_skin_falloff_curve", v)),
         };
-        let surfaces = match text("mica_texture_skin_surfaces", "walls").as_str() {
+        let surfaces = match text("vellum_texture_skin_surfaces", "walls").as_str() {
             "walls" => Surfaces::Walls,
             "walls_and_tops" => Surfaces::WallsAndTops,
-            v => return Err(enumerated("mica_texture_skin_surfaces", v)),
+            v => return Err(enumerated("vellum_texture_skin_surfaces", v)),
         };
         let mapping = Mapping {
             projection,
-            scale_u: float("mica_texture_skin_scale", 3.)?,
-            scale_v: float("mica_texture_skin_scale_v", 0.)?,
-            offset_u: float("mica_texture_skin_offset_u", 0.)?,
-            offset_v: float("mica_texture_skin_offset_v", 0.)?,
-            rotation: float("mica_texture_skin_rotation", 0.)?,
-            blend: float("mica_texture_skin_blend", 1.)?,
-            cap_angle: float("mica_texture_skin_cap_angle", 20.)?,
+            scale_u: float("vellum_texture_skin_scale", 3.)?,
+            scale_v: float("vellum_texture_skin_scale_v", 0.)?,
+            offset_u: float("vellum_texture_skin_offset_u", 0.)?,
+            offset_v: float("vellum_texture_skin_offset_v", 0.)?,
+            rotation: float("vellum_texture_skin_rotation", 0.)?,
+            blend: float("vellum_texture_skin_blend", 1.)?,
+            cap_angle: float("vellum_texture_skin_cap_angle", 20.)?,
             axis,
         };
         let s = Self {
             mode,
             source,
             mapping,
-            amplitude: float("mica_texture_skin_amplitude", 0.4)?,
+            amplitude: float("vellum_texture_skin_amplitude", 0.4)?,
             direction,
-            invert: flag("mica_texture_skin_invert", false)?,
-            smoothing: float("mica_texture_skin_smoothing", 0.)?,
-            top_angle: float("mica_texture_skin_top_angle", 10.)?,
-            bottom_angle: float("mica_texture_skin_bottom_angle", 10.)?,
-            overhang_clamp: flag("mica_texture_skin_overhang_clamp", true)?,
-            first_layer: flag("mica_texture_skin_first_layer", false)?,
-            point_distance: float("mica_texture_skin_point_dist", 0.25)?,
+            invert: flag("vellum_texture_skin_invert", false)?,
+            smoothing: float("vellum_texture_skin_smoothing", 0.)?,
+            top_angle: float("vellum_texture_skin_top_angle", 10.)?,
+            bottom_angle: float("vellum_texture_skin_bottom_angle", 10.)?,
+            overhang_clamp: flag("vellum_texture_skin_overhang_clamp", true)?,
+            first_layer: flag("vellum_texture_skin_first_layer", false)?,
+            point_distance: float("vellum_texture_skin_point_dist", 0.25)?,
             pattern: procedural::Params {
-                ratio: float("mica_texture_skin_pattern_ratio", 0.5)?,
-                softness: float("mica_texture_skin_pattern_softness", 0.3)?,
+                ratio: float("vellum_texture_skin_pattern_ratio", 0.5)?,
+                softness: float("vellum_texture_skin_pattern_softness", 0.3)?,
             },
-            falloff: float("mica_texture_skin_falloff", 1.)?,
+            falloff: float("vellum_texture_skin_falloff", 1.)?,
             falloff_curve,
             surfaces,
-            slots: parse_slots(&text("mica_texture_paint_slots", ""))?,
+            slots: parse_slots(&text("vellum_texture_paint_slots", ""))?,
             raw,
         };
         let m = &s.mapping;
@@ -420,11 +425,11 @@ impl TextureSettings {
     /// every outer wall the paint covers.
     pub fn slot(&self, n: u8) -> Result<Self, String> {
         let mut raw = self.raw.clone();
-        raw.remove("mica_texture_paint_slots");
+        raw.remove("vellum_texture_paint_slots");
         if let Some(over) = self.slots.get(&n) {
             raw.extend(over.iter().map(|(k, v)| (k.clone(), v.clone())));
         }
-        raw.insert("mica_texture_skin".into(), "all".into());
+        raw.insert("vellum_texture_skin".into(), "all".into());
         let mut s = Self::from_raw(raw).map_err(|e| format!("texture paint slot {n}: {e}"))?;
         s.slots.clear();
         Ok(s)
@@ -507,7 +512,7 @@ impl TextureSettings {
         }
         for over in self.slots.values() {
             if let Some(Ok(Source::Custom(h))) = over
-                .get("mica_texture_skin_texture")
+                .get("vellum_texture_skin_texture")
                 .map(|t| Source::parse(t))
             {
                 out.push(h);
@@ -587,23 +592,23 @@ pub fn custom_hashes() -> Vec<String> {
 
 /// The archive path of a custom texture inside a project 3MF.
 pub fn archive_path(hash: &str) -> String {
-    format!("Metadata/Vellum/textures/{hash}.png")
+    format!("Metadata/vellum/textures/{hash}.png")
 }
 
 /// Custom image hashes named by texture options in `settings` (option name → value maps).
 pub fn custom_images_in<'a>(settings: impl IntoIterator<Item = (&'a str, &'a str)>) -> Vec<String> {
     let mut out = Vec::new();
     for (k, v) in settings {
-        if k == "mica_texture_skin_texture"
+        if k == "vellum_texture_skin_texture"
             && let Ok(Source::Custom(h)) = Source::parse(v)
         {
             out.push(h);
-        } else if k == "mica_texture_paint_slots"
+        } else if k == "vellum_texture_paint_slots"
             && let Ok(slots) = parse_slots(v)
         {
             for over in slots.values() {
                 if let Some(Ok(Source::Custom(h))) = over
-                    .get("mica_texture_skin_texture")
+                    .get("vellum_texture_skin_texture")
                     .map(|t| Source::parse(t))
                 {
                     out.push(h);
@@ -642,10 +647,10 @@ mod tests {
     #[test]
     fn slots_override_the_region_settings() {
         let s = TextureSettings::from_lookup(|k| match k {
-            "mica_texture_paint_slots" => {
+            "vellum_texture_paint_slots" => {
                 Some("1:texture=builtin:bark,scale=6;3:amplitude=0.2".into())
             }
-            "mica_texture_skin_amplitude" => Some("0.5".into()),
+            "vellum_texture_skin_amplitude" => Some("0.5".into()),
             _ => None,
         })
         .unwrap();
@@ -663,7 +668,7 @@ mod tests {
         );
         assert!(
             TextureSettings::from_lookup(
-                |k| (k == "mica_texture_paint_slots").then(|| "1:nonsense=2".into())
+                |k| (k == "vellum_texture_paint_slots").then(|| "1:nonsense=2".into())
             )
             .is_err()
         );
@@ -675,8 +680,8 @@ mod tests {
         let get = |mode: &'static str| {
             let hash = hash.clone();
             move |k: &str| match k {
-                "mica_texture_skin_texture" => Some(format!("sha256:{hash}")),
-                "mica_texture_skin" => Some(mode.to_string()),
+                "vellum_texture_skin_texture" => Some(format!("sha256:{hash}")),
+                "vellum_texture_skin" => Some(mode.to_string()),
                 _ => None,
             }
         };
@@ -689,15 +694,15 @@ mod tests {
         let map = HeightMap::from_gray8(4, 2, &[0, 40, 80, 120, 160, 200, 240, 255]).unwrap();
         let value = register_map(&map);
         let s = TextureSettings::from_lookup(|k| match k {
-            "mica_texture_skin_texture" => Some(value.clone()),
-            "mica_texture_skin" => Some("external".into()),
+            "vellum_texture_skin_texture" => Some(value.clone()),
+            "vellum_texture_skin" => Some("external".into()),
             _ => None,
         })
         .unwrap();
         assert_eq!(s.map().unwrap().to_gray8(), map.to_gray8());
         assert_eq!(s.custom_images().len(), 1);
         assert_eq!(
-            custom_images_in([("mica_texture_skin_texture", value.as_str())]),
+            custom_images_in([("vellum_texture_skin_texture", value.as_str())]),
             s.custom_images()
         );
     }

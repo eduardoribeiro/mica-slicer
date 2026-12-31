@@ -211,7 +211,7 @@ pub fn bgcode_metadata(
         file: Some(Metadata::Ini(vec![
             (
                 "Producer".into(),
-                format!("Mica Slicer {}", vellum_core::VERSION),
+                format!("Vellum {}", vellum_core::VERSION),
             ),
             ("Produced on".into(), produced_on.to_string()),
         ])),

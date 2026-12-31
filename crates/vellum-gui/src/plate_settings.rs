@@ -4,7 +4,7 @@
 // Source: orca@8500fcdcca src/libslic3r/Format/bbs_3mf.cpp :: _BBS_3MF_Exporter::_add_model_config_file_to_archive
 // Source: orca@8500fcdcca src/slic3r/GUI/PartPlate.cpp :: PartPlate::set_bed_type
 // Source: orca@8500fcdcca src/slic3r/GUI/PlateSettingsDialog.cpp :: PlateSettingsDialog::PlateSettingsDialog
-// Changes: Only the plate keys and their values (bed_type, print_sequence, spiral_mode as Orca writes them in model_settings.config; "same as global" = key absent), mapped onto Mica's canonical option names; any other plate override travels as a mica_override: key Orca ignores; spiral vase is offered for Orca-rules printers. Original Rust.
+// Changes: Only the plate keys and their values (bed_type, print_sequence, spiral_mode as Orca writes them in model_settings.config; "same as global" = key absent), mapped onto Mica's canonical option names; any other plate override travels as a vellum_override: key Orca ignores; spiral vase is offered for Orca-rules printers. Original Rust.
 
 //! A plate's own settings, as OrcaSlicer's plate settings dialog has them: each plate may
 //! override plate-level options (bed type, print sequence, spiral vase…) and, in Vellum, any
@@ -14,8 +14,8 @@
 //! The overrides are `Plate::overrides` (canonical option names, plus `curr_bed_type`) and
 //! apply on top of the global configuration when that plate is sliced
 //! (`App::plate_config`). In a project they are plate metadata: Orca's own keys for what Orca
-//! has (so OrcaSlicer reads them natively) and `mica_override:KEY` for the rest, which Orca's
-//! importer ignores; the Prusa flavour keeps the plates in Vellum's marker (`mica.json`) with the
+//! has (so OrcaSlicer reads them natively) and `vellum_override:KEY` for the rest, which Orca's
+//! importer ignores; the Prusa flavour keeps the plates in Vellum's marker (`vellum.json`) with the
 //! same metadata.
 
 use std::collections::BTreeMap;
@@ -26,7 +26,7 @@ pub type Settings = BTreeMap<String, String>;
 pub const BED_TYPE: &str = "curr_bed_type";
 
 /// Prefix of a plate override Orca has no plate key for.
-const PREFIX: &str = "mica_override:";
+const PREFIX: &str = "vellum_override:";
 
 /// Options offered for a plate, in the order of Orca's plate settings dialog. The bed type
 /// and spiral vase (Orca's plate `spiral_mode`) are only offered on printers with OrcaSlicer
@@ -146,7 +146,7 @@ mod tests {
             ("print_sequence", "by object"),
             ("spiral_mode", "true"),
             ("first_layer_print_sequence", "2 1"),
-            ("mica_override:layer_height", "0.12"),
+            ("vellum_override:layer_height", "0.12"),
             ("filament_maps", "1 2"),
         ]
         .into_iter()
@@ -164,7 +164,7 @@ mod tests {
         assert_eq!(back["bed_type"], "Supertack Plate");
         assert_eq!(back["print_sequence"], "by object");
         assert_eq!(back["spiral_mode"], "true");
-        assert_eq!(back["mica_override:layer_height"], "0.12");
+        assert_eq!(back["vellum_override:layer_height"], "0.12");
         let mut again = back.clone();
         assert_eq!(take_overrides(&mut again), o);
         assert!(again.is_empty());

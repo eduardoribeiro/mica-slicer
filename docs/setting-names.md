@@ -5,7 +5,7 @@
 Every setting the editor shows, with its name in Vellum, PrusaSlicer and OrcaSlicer. Vellum's label is
 OrcaSlicer's where Orca has the option (the GUI follows Orca's layout), else PrusaSlicer's.
 
-- **Rules**: under which slicing rules (`mica_slicing_rules`, see slicing-rules.md) the row shows: `both`,
+- **Rules**: under which slicing rules (`vellum_slicing_rules`, see slicing-rules.md) the row shows: `both`,
   `PrusaSlicer` or `OrcaSlicer`.
 - **Merged**: one row on every printer for an option both slicers have under different names. The
   Orca key is Vellum's (the PrusaSlicer counterpart is hidden); PrusaSlicer files are translated on
@@ -106,11 +106,11 @@ OrcaSlicer's where Orca has the option (the GUI follows Orca's layout), else Pru
 | Quality › More settings | XY size compensation | `xy_size_compensation` | `xy_size_compensation` | XY Size Compensation | — |  | both | PrusaSlicer only |
 | Strength › Walls | Wall loops | `perimeters` | `perimeters` | Perimeters | `wall_loops` | Wall loops | both |  |
 | Strength › Walls | Detect thin walls | `thin_walls` | `thin_walls` | Detect thin walls | `detect_thin_wall` | Detect thin walls | both |  |
-| Strength › Brick layers | Brick layers | `mica_brick_layers` | — |  | — |  | both | Vellum-only |
-| Strength › Brick layers | Extra flow | `mica_brick_layers_flow_ratio` | — |  | — |  | both | Vellum-only |
-| Strength › Brick layers | First layer | `mica_brick_layers_start_layer` | — |  | — |  | both | Vellum-only |
-| Strength › Brick layers | Shell margin | `mica_brick_layers_end_margin_layers` | — |  | — |  | both | Vellum-only |
-| Strength › Brick layers | Travel lift | `mica_brick_layers_travel_lift` | — |  | — |  | both | Vellum-only |
+| Strength › Brick layers | Brick layers | `vellum_brick_layers` | — |  | — |  | both | Vellum-only |
+| Strength › Brick layers | Extra flow | `vellum_brick_layers_flow_ratio` | — |  | — |  | both | Vellum-only |
+| Strength › Brick layers | First layer | `vellum_brick_layers_start_layer` | — |  | — |  | both | Vellum-only |
+| Strength › Brick layers | Shell margin | `vellum_brick_layers_end_margin_layers` | — |  | — |  | both | Vellum-only |
+| Strength › Brick layers | Travel lift | `vellum_brick_layers_travel_lift` | — |  | — |  | both | Vellum-only |
 | Strength › Top/bottom shells | Top shell layers | `top_solid_layers` | `top_solid_layers` | Top | `top_shell_layers` | Top shell layers | both |  |
 | Strength › Top/bottom shells | Top shell thickness | `top_solid_min_thickness` | `top_solid_min_thickness` | Top | `top_shell_thickness` | Top shell thickness | both |  |
 | Strength › Top/bottom shells | Top surface pattern | `top_fill_pattern` | `top_fill_pattern` | Top fill pattern | `top_surface_pattern` | Top surface pattern | both |  |
@@ -209,31 +209,31 @@ OrcaSlicer's where Orca has the option (the GUI follows Orca's layout), else Pru
 | Support › More settings | Pattern | `support_material_pattern` | `support_material_pattern` | Pattern | — |  | both | PrusaSlicer only; not offered: Honeycomb |
 | Support › More settings | Synchronize with object layers | `support_material_synchronize_layers` | `support_material_synchronize_layers` | Synchronize with object layers | — |  | both | PrusaSlicer only |
 | Support › More settings | With sheath around the support | `support_material_with_sheath` | `support_material_with_sheath` | With sheath around the support | — |  | both | PrusaSlicer only |
-| Texture › Texture | Texture | `mica_texture_skin` | — |  | — |  | both | Vellum-only |
-| Texture › Texture | Textured surfaces | `mica_texture_skin_surfaces` | — |  | — |  | both | Vellum-only |
-| Texture › Texture | Texture image | `mica_texture_skin_texture` | — |  | — |  | both | Vellum-only |
-| Texture › Texture | Depth | `mica_texture_skin_amplitude` | — |  | — |  | both | Vellum-only |
-| Texture › Texture | Direction | `mica_texture_skin_direction` | — |  | — |  | both | Vellum-only |
-| Texture › Texture | Texture the first layer | `mica_texture_skin_first_layer` | — |  | — |  | both | Vellum-only |
-| Texture › Texture placement | Projection | `mica_texture_skin_projection` | — |  | — |  | both | Vellum-only |
-| Texture › Texture placement | Tile size | `mica_texture_skin_scale` | — |  | — |  | both | Vellum-only |
-| Texture › Texture placement | Tile height | `mica_texture_skin_scale_v` | — |  | — |  | both | Vellum-only |
-| Texture › Texture placement | Rotation | `mica_texture_skin_rotation` | — |  | — |  | both | Vellum-only |
-| Texture › Texture placement | Offset, across | `mica_texture_skin_offset_u` | — |  | — |  | both | Vellum-only |
-| Texture › Texture placement | Offset, up | `mica_texture_skin_offset_v` | — |  | — |  | both | Vellum-only |
-| Texture › Texture placement | Cylinder axis | `mica_texture_skin_cylinder_axis` | — |  | — |  | both | Vellum-only |
-| Texture › Texture placement | Cap angle | `mica_texture_skin_cap_angle` | — |  | — |  | both | Vellum-only |
-| Texture › Texture placement | Projection blend | `mica_texture_skin_blend` | — |  | — |  | both | Vellum-only |
-| Texture › Texture detail | Smoothing | `mica_texture_skin_smoothing` | — |  | — |  | both | Vellum-only |
-| Texture › Texture detail | Invert | `mica_texture_skin_invert` | — |  | — |  | both | Vellum-only |
-| Texture › Texture detail | Pattern proportion | `mica_texture_skin_pattern_ratio` | — |  | — |  | both | Vellum-only |
-| Texture › Texture detail | Pattern softness | `mica_texture_skin_pattern_softness` | — |  | — |  | both | Vellum-only |
-| Texture › Texture detail | Point distance | `mica_texture_skin_point_dist` | — |  | — |  | both | Vellum-only |
-| Texture › Texture limits | Top angle limit | `mica_texture_skin_top_angle` | — |  | — |  | both | Vellum-only |
-| Texture › Texture limits | Bottom angle limit | `mica_texture_skin_bottom_angle` | — |  | — |  | both | Vellum-only |
-| Texture › Texture limits | Gentle on overhangs | `mica_texture_skin_overhang_clamp` | — |  | — |  | both | Vellum-only |
-| Texture › Texture painting | Soft border | `mica_texture_skin_falloff` | — |  | — |  | both | Vellum-only |
-| Texture › Texture painting | Soft border shape | `mica_texture_skin_falloff_curve` | — |  | — |  | both | Vellum-only |
+| Texture › Texture | Texture | `vellum_texture_skin` | — |  | — |  | both | Vellum-only |
+| Texture › Texture | Textured surfaces | `vellum_texture_skin_surfaces` | — |  | — |  | both | Vellum-only |
+| Texture › Texture | Texture image | `vellum_texture_skin_texture` | — |  | — |  | both | Vellum-only |
+| Texture › Texture | Depth | `vellum_texture_skin_amplitude` | — |  | — |  | both | Vellum-only |
+| Texture › Texture | Direction | `vellum_texture_skin_direction` | — |  | — |  | both | Vellum-only |
+| Texture › Texture | Texture the first layer | `vellum_texture_skin_first_layer` | — |  | — |  | both | Vellum-only |
+| Texture › Texture placement | Projection | `vellum_texture_skin_projection` | — |  | — |  | both | Vellum-only |
+| Texture › Texture placement | Tile size | `vellum_texture_skin_scale` | — |  | — |  | both | Vellum-only |
+| Texture › Texture placement | Tile height | `vellum_texture_skin_scale_v` | — |  | — |  | both | Vellum-only |
+| Texture › Texture placement | Rotation | `vellum_texture_skin_rotation` | — |  | — |  | both | Vellum-only |
+| Texture › Texture placement | Offset, across | `vellum_texture_skin_offset_u` | — |  | — |  | both | Vellum-only |
+| Texture › Texture placement | Offset, up | `vellum_texture_skin_offset_v` | — |  | — |  | both | Vellum-only |
+| Texture › Texture placement | Cylinder axis | `vellum_texture_skin_cylinder_axis` | — |  | — |  | both | Vellum-only |
+| Texture › Texture placement | Cap angle | `vellum_texture_skin_cap_angle` | — |  | — |  | both | Vellum-only |
+| Texture › Texture placement | Projection blend | `vellum_texture_skin_blend` | — |  | — |  | both | Vellum-only |
+| Texture › Texture detail | Smoothing | `vellum_texture_skin_smoothing` | — |  | — |  | both | Vellum-only |
+| Texture › Texture detail | Invert | `vellum_texture_skin_invert` | — |  | — |  | both | Vellum-only |
+| Texture › Texture detail | Pattern proportion | `vellum_texture_skin_pattern_ratio` | — |  | — |  | both | Vellum-only |
+| Texture › Texture detail | Pattern softness | `vellum_texture_skin_pattern_softness` | — |  | — |  | both | Vellum-only |
+| Texture › Texture detail | Point distance | `vellum_texture_skin_point_dist` | — |  | — |  | both | Vellum-only |
+| Texture › Texture limits | Top angle limit | `vellum_texture_skin_top_angle` | — |  | — |  | both | Vellum-only |
+| Texture › Texture limits | Bottom angle limit | `vellum_texture_skin_bottom_angle` | — |  | — |  | both | Vellum-only |
+| Texture › Texture limits | Gentle on overhangs | `vellum_texture_skin_overhang_clamp` | — |  | — |  | both | Vellum-only |
+| Texture › Texture painting | Soft border | `vellum_texture_skin_falloff` | — |  | — |  | both | Vellum-only |
+| Texture › Texture painting | Soft border shape | `vellum_texture_skin_falloff_curve` | — |  | — |  | both | Vellum-only |
 | Multimaterial › Prime tower | Enable | `wipe_tower` | `wipe_tower` | Enable | `enable_prime_tower` | Enable | both |  |
 | Multimaterial › Prime tower | Width | `wipe_tower_width` | `wipe_tower_width` | Width | `prime_tower_width` | Width | both |  |
 | Multimaterial › Prime tower | Brim width | `wipe_tower_brim_width` | `wipe_tower_brim_width` | Wipe tower brim width | `prime_tower_brim_width` | Brim width | both |  |
@@ -356,7 +356,7 @@ OrcaSlicer's where Orca has the option (the GUI follows Orca's layout), else Pru
 
 | Page › group | Vellum label | Vellum key | PrusaSlicer key | PrusaSlicer label | OrcaSlicer key | OrcaSlicer label | Rules | Notes |
 |---|---|---|---|---|---|---|---|---|
-| Basic information › Slicer | Slicing rules | `mica_slicing_rules` | — |  | — |  | both | Vellum-only |
+| Basic information › Slicer | Slicing rules | `vellum_slicing_rules` | — |  | — |  | both | Vellum-only |
 | Basic information › Printable space | Printable height | `max_print_height` | `max_print_height` | Max print height | `printable_height` | Printable height | both |  |
 | Basic information › Printable space | Z offset | `z_offset` | `z_offset` | Z offset | `z_offset` | Z offset | both |  |
 | Basic information › Advanced | G-code flavor | `gcode_flavor` | `gcode_flavor` | G-code flavor | `gcode_flavor` | G-code flavor | both |  |

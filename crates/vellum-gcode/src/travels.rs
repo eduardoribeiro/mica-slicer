@@ -18,7 +18,7 @@
 // Changes: The Prusa path routes with the ported AvoidCrossingPerimeters (prusa_avoid_crossing.rs) only for travels that
 // Changes: need retraction, and plans the layer change on the previous layer; the adapted router remains for Orca.
 // Changes: Layer neighbours come from the source, so a sequential object's first layer has none below it.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 // Changes: The Orca travel geometry can be computed ahead of the planner from the layer's height and first external wall width (`orca_travel_geometry`).
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode/Travels.cpp :: slice_xy_path, generate_elevated_travel, ElevatedTravelFormula, get_smoothing_params, linspace
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode.cpp :: get_ramping_layer_change_params, generate_ramping_layer_change_gcode

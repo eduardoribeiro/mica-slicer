@@ -43,7 +43,7 @@ fn config(orca: bool) -> Config {
             ConfigValue::Scalar(Value::Float(0.2)),
         );
         c.set_raw("gcode_flavor", "klipper").unwrap();
-        c.set_raw("mica_slicing_rules", "orcaslicer").unwrap();
+        c.set_raw("vellum_slicing_rules", "orcaslicer").unwrap();
         c.set_raw("exclude_object", "1").unwrap();
     }
     c

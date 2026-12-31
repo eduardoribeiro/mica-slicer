@@ -593,7 +593,7 @@ impl MicaMcp {
 impl ServerHandler for MicaMcp {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
-            .with_server_info(Implementation::new("mica", vellum_core::VERSION))
+            .with_server_info(Implementation::new("vellum", vellum_core::VERSION))
             .with_instructions(self.instructions())
     }
 }

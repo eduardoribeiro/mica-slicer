@@ -9,7 +9,7 @@
 //! A part's user group is a name on the part itself (`Volume::group`, `HeightRange::group`):
 //! parts of one kind with the same name form the group, which sits in the tree where its
 //! first member is. Groups are display only; nothing about slicing reads them. A saved
-//! project keeps them in Mica's own metadata (`Metadata/mica.json`): a volume's as the part
+//! project keeps them in Mica's own metadata (`Metadata/vellum.json`): a volume's as the part
 //! metadata [`GROUP_KEY`], the ranges' as the object metadata [`RANGE_GROUPS_KEY`]. Neither
 //! reaches the native model settings, so PrusaSlicer, OrcaSlicer and older Vellum versions
 //! ignore them and the G-code is unchanged.
@@ -19,13 +19,13 @@ use std::collections::BTreeMap;
 use vellum_core::threemf::PartKind;
 
 /// Part metadata with the volume's user group (Vellum's sidecar only).
-pub const GROUP_KEY: &str = "mica_group";
+pub const GROUP_KEY: &str = "vellum_group";
 /// Part metadata marking a movable model part (an assembled piece, a part snapped onto the
 /// body): a reload keeps it a part of its own instead of merging it into the body (Vellum's
 /// sidecar only).
-pub const MOVABLE_KEY: &str = "mica_movable";
+pub const MOVABLE_KEY: &str = "vellum_movable";
 /// Object metadata with the height ranges' user groups, one line per saved range.
-pub const RANGE_GROUPS_KEY: &str = "mica_range_groups";
+pub const RANGE_GROUPS_KEY: &str = "vellum_range_groups";
 
 /// The fixed groups of the tree, in display order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

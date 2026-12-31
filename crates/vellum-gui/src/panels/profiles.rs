@@ -421,7 +421,7 @@ impl Profiles {
     }
 
     /// The slicer the selected printer's profile was made for: PrusaSlicer for a Prusa bundle
-    /// printer, OrcaSlicer for an Orca vendor profile. The default of `mica_slicing_rules`.
+    /// printer, OrcaSlicer for an Orca vendor profile. The default of `vellum_slicing_rules`.
     pub fn profile_rules(&self) -> vellum_core::rules::Rules {
         if self.is_orca() {
             vellum_core::rules::Rules::OrcaSlicer

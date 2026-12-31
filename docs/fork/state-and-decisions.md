@@ -71,8 +71,7 @@ Nothing below contains a secret; keys never go in the repo, a commit, a log or m
 
 1. `git fetch origin`, read `docs/fork/README.md`, this page, and the Windshift board (items In Progress first).
 2. Open PRs: merge order matters. The rename PR (#9, VE-82) goes before anything that edits crate paths.
-3. Next stories, in order: VE-23 packaging and VE-25 repo URLs (in progress; the update channel and signing keys are VE-19, so Vellum builds install no updates until then), VE-88 saved-name migrations (changes the G-code header, so update reference
-   hashes in the same commit). VE-83, VE-84, VE-85 and VE-89 are merged.
+3. Next stories, in order: VE-88 saved names (in review), then VE-16/VE-17 (VE-key enforcement, semver releases), VE-19 (Vellum's own update channel and signing keys; Vellum builds install no updates until then) and Phase 2 (P2.3 VE-33). VE-23, VE-25, VE-83, VE-84, VE-85 and VE-89 are merged.
 4. In parallel: VE-16 (VE-key enforcement) and VE-17 (semantic versions and conventional commits driving releases).
 5. Then Phase 2 P2.3 (printer link and slot pre-selection), P2.4 (pre-flight weight check), P2.5 (print-job logging), then Phase 3.
 

@@ -1,7 +1,7 @@
 # Slicing rules: PrusaSlicer or OrcaSlicer
 
 Vellum has two engines in one codebase: PrusaSlicer 2.9.6's rules (the CORE One and the XL) and
-OrcaSlicer's (the Snapmaker U1). One printer option, `mica_slicing_rules`, picks the engine. The GUI
+OrcaSlicer's (the Snapmaker U1). One printer option, `vellum_slicing_rules`, picks the engine. The GUI
 calls it **Slicing rules**. Its values are `prusaslicer` and `orcaslicer`.
 
 The G-code flavor (`gcode_flavor`) is a separate setting. It only decides the **firmware dialect**:
@@ -21,10 +21,10 @@ audit, findings 3 and 4). Every engine decision now asks one helper, `vellum_cor
 
 | | |
 |---|---|
-| Key | `mica_slicing_rules` (`crates/vellum-core/src/config/mica_options.tsv`, printer scope) |
+| Key | `vellum_slicing_rules` (`crates/vellum-core/src/config/vellum_options.tsv`, printer scope) |
 | Values | `prusaslicer` (the option default), `orcaslicer` |
 | Helper | `vellum_core::rules::Rules::of`, `crates/vellum-core/src/rules.rs` |
-| Companion | `mica_orca_values` = `orca_profile` (default) \| `orca_defaults`: where Orca-only values come from (see below) |
+| Companion | `vellum_orca_values` = `orca_profile` (default) \| `orca_defaults`: where Orca-only values come from (see below) |
 
 **Default by profile origin:**
 
@@ -41,8 +41,8 @@ A config without the key, such as a hand-built test config, follows PrusaSlicer.
 
 - **User printer presets:** the key is an ordinary printer option, so it is stored when it differs
   from the parent.
-- **Prusa INI and 3MF:** a plain `mica_slicing_rules = …` line. PrusaSlicer ignores unknown keys.
-- **Orca 3MF:** Mica's sidecar (`Metadata/mica.json`, `mica_settings`). Orca's
+- **Prusa INI and 3MF:** a plain `vellum_slicing_rules = …` line. PrusaSlicer ignores unknown keys.
+- **Orca 3MF:** Mica's sidecar (`Metadata/vellum.json`, `mica_settings`). Orca's
   `project_settings.config` only ever holds Orca options
   (`Project::update_settings`, `SaveSettings::write`).
 - **Default `.bgcode` files:** the slicer-metadata block leaves the `mica_*` keys out under
@@ -50,7 +50,7 @@ A config without the key, such as a hand-built test config, follows PrusaSlicer.
 
 **CLI:**
 
-- `--slicing-rules prusaslicer|orcaslicer`, or `--set mica_slicing_rules=…`.
+- `--slicing-rules prusaslicer|orcaslicer`, or `--set vellum_slicing_rules=…`.
 - `--vendor Orca:Prusa` loads OrcaSlicer's own Prusa profiles. Plain `Prusa` is PrusaSlicer's bundle.
 
 ## Filling in the other engine's settings
@@ -76,7 +76,7 @@ A config without the key, such as a hand-built test config, follows PrusaSlicer.
   - **Reporting.** The CLI prints a note naming the source, e.g. "367 Orca-only settings from
     OrcaSlicer's profiles Prusa CORE One HF 0.4 nozzle / 0.20mm SPEED @CORE One HF 0.4 /
     Prusament PLA @CORE One HF 0.4". The GUI note names the Orca printer. The "Take the Orca-only
-    settings from OrcaSlicer's own … profile" box sets `mica_orca_values`; off means Orca's defaults.
+    settings from OrcaSlicer's own … profile" box sets `vellum_orca_values`; off means Orca's defaults.
 - **PrusaSlicer rules on an Orca profile.** No lookup is needed. Orca profiles are mapped onto
   `Config::defaults`, so every PrusaSlicer-only option already holds PrusaSlicer's default.
   `rules_fill::prusa_only_options` lists them: ramping travel lift, cooling slowdown logic,
@@ -173,7 +173,7 @@ printers' profiles come from Orca, and Orca rules mean Orca's variable set.
   (PrusaSlicer / OrcaSlicer). The page opens with one line: "Slicing rules: which slicer's behaviour
   Vellum follows for walls, seams, travel, cooling and tool changes. Firmware commands are set by
   G-code flavor."
-  - The row lives in `crates/vellum-gui/src/settings/mica_text.tsv`, its help text in `help_text.tsv`, the placement in `mica_pages.tsv`.
+  - The row lives in `crates/vellum-gui/src/settings/vellum_text.tsv`, its help text in `help_text.tsv`, the placement in `vellum_pages.tsv`.
     Both are hand-written next to the generated tables.
 - **Printer card badge.** "PrusaSlicer rules" or "Orca rules". It is accented when the choice
   differs from the profile's origin, and clicking it opens Basic information.

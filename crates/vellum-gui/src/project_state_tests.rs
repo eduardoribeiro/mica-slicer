@@ -202,7 +202,7 @@ fn plate_settings_apply_to_their_plate_and_round_trip() {
     assert_eq!(meta.get("bed_type"), Some(&bed));
     assert_eq!(meta.get("spiral_mode").map(String::as_str), Some("true"));
     assert_eq!(
-        meta.get("mica_override:layer_height").map(String::as_str),
+        meta.get("vellum_override:layer_height").map(String::as_str),
         Some("0.12")
     );
     assert!(!saved.plates[0].metadata.contains_key("bed_type"));

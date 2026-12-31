@@ -46,12 +46,12 @@ fn settings(pairs: &[(&str, &str)]) -> PrintSettings {
 }
 
 const ALL: &[(&str, &str)] = &[
-    ("mica_texture_skin", "external"),
-    ("mica_texture_skin_surfaces", "walls_and_tops"),
-    ("mica_texture_skin_texture", "procedural:knurl_diamond"),
-    ("mica_texture_skin_scale", "4"),
-    ("mica_texture_skin_amplitude", "0.5"),
-    ("mica_texture_skin_point_dist", "0.5"),
+    ("vellum_texture_skin", "external"),
+    ("vellum_texture_skin_surfaces", "walls_and_tops"),
+    ("vellum_texture_skin_texture", "procedural:knurl_diamond"),
+    ("vellum_texture_skin_scale", "4"),
+    ("vellum_texture_skin_amplitude", "0.5"),
+    ("vellum_texture_skin_point_dist", "0.5"),
 ];
 
 fn plain(mesh: &TriangleMesh, s: &PrintSettings) -> Option<Arc<Displaced>> {
@@ -80,12 +80,12 @@ fn assert_watertight(m: &TriangleMesh) {
 fn walls_only_and_textures_off_change_nothing() {
     let mesh = cube([0.; 3], [20.; 3]);
     assert!(plain(&mesh, &settings(&[])).is_none());
-    assert!(plain(&mesh, &settings(&[("mica_texture_skin", "external")])).is_none());
+    assert!(plain(&mesh, &settings(&[("vellum_texture_skin", "external")])).is_none());
     // "All surfaces" without a texture turned on (and no paint) is nothing to do either.
     assert!(
         plain(
             &mesh,
-            &settings(&[("mica_texture_skin_surfaces", "walls_and_tops")])
+            &settings(&[("vellum_texture_skin_surfaces", "walls_and_tops")])
         )
         .is_none()
     );
@@ -151,14 +151,14 @@ fn the_cache_follows_settings_mesh_and_paint() {
     let s = settings(ALL);
     let a = plain(&mesh, &s).unwrap();
     let mut deeper = ALL.to_vec();
-    deeper.push(("mica_texture_skin_amplitude", "0.3"));
+    deeper.push(("vellum_texture_skin_amplitude", "0.3"));
     let b = plain(&mesh, &settings(&deeper)).unwrap();
     assert_ne!(*a, *b, "a new depth recomputes");
     let moved = cube([0.; 3], [10., 10., 11.]);
     let c = plain(&moved, &s).unwrap();
     assert_ne!(*a, *c, "a new mesh recomputes");
     // Paint is part of the key.
-    let base = config(&[("mica_texture_skin_surfaces", "walls_and_tops")]);
+    let base = config(&[("vellum_texture_skin_surfaces", "walls_and_tops")]);
     let model = |paint: &str| {
         let mut painting = crate::painting::FacetPainting::default();
         painting.texture.push(4, paint).unwrap();
@@ -230,9 +230,9 @@ fn painted_slots_texture_only_their_area_with_their_own_depth() {
             None => "1:surfaces=walls_and_tops".into(),
         };
         let c = config(&[
-            ("mica_texture_skin_amplitude", "0.8"),
-            ("mica_texture_skin_falloff", "0"),
-            ("mica_texture_paint_slots", &slots),
+            ("vellum_texture_skin_amplitude", "0.8"),
+            ("vellum_texture_skin_falloff", "0"),
+            ("vellum_texture_paint_slots", &slots),
         ]);
         let s = PrintSettings::from_config(&c).unwrap();
         let d = for_object(&mesh, &s, Some((&model, &c)), &crate::progress::Silent)
@@ -301,8 +301,8 @@ fn thin_walls_keep_their_inside() {
     // A 0.8 mm plate textured 1 mm inward on both sides would cut through itself.
     let mesh = cube([0.; 3], [20., 0.8, 10.]);
     let mut pairs = ALL.to_vec();
-    pairs.push(("mica_texture_skin_direction", "inward"));
-    pairs.push(("mica_texture_skin_amplitude", "1"));
+    pairs.push(("vellum_texture_skin_direction", "inward"));
+    pairs.push(("vellum_texture_skin_amplitude", "1"));
     let d = plain(&mesh, &settings(&pairs)).unwrap();
     assert!(
         d.warnings.iter().any(|w| w.contains("shallower")),

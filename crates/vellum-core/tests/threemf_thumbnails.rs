@@ -290,7 +290,7 @@ fn mica_saves_reopen_without_skipped_pictures() {
         let mut z = Archive::open(&temp.0);
         let mut out = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
         for name in z.names() {
-            if name == "Metadata/mica.json" {
+            if name == "Metadata/vellum.json" {
                 continue;
             }
             let data = z.bytes(&name);

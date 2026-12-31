@@ -260,7 +260,7 @@ fn app_icon() -> eframe::egui::IconData {
             }
         }
         Err(e) => {
-            eprintln!("mica: app icon could not be decoded: {e}");
+            eprintln!("vellum: app icon could not be decoded: {e}");
             eframe::egui::IconData::default()
         }
     }

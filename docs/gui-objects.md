@@ -48,7 +48,7 @@ added by what they are for (`gui-objects-*.png`).
   Moving a part onto another object is not offered: the scene keeps a volume in its object's
   frame and has no operation to re-home it yet. Groups are a name on the part
   (`Volume::group`, `HeightRange::group`) and are saved in Vellum's own sidecar
-  (`Metadata/mica.json`: part metadata `mica_group`, object metadata `mica_range_groups`), never
+  (`Metadata/vellum.json`: part metadata `vellum_group`, object metadata `vellum_range_groups`), never
   in the native model settings: PrusaSlicer, OrcaSlicer and older Vellum versions ignore them,
   and the G-code does not change (`save::tests::tree_groups_round_trip_in_mica_metadata_only`).
 - **Breadcrumb**: with a selection, a chip at the top left of the 3D view reads `3DBenchy ›

@@ -51,7 +51,7 @@ Slice options:
               OrcaSlicer's own Prusa profiles (CORE One, XL 5T, …)
   --slicing-rules prusaslicer|orcaslicer  which slicer's behavior to follow (walls, seams,
               travel, cooling, tool changes); default: PrusaSlicer for Prusa bundle printers,
-              OrcaSlicer for Orca profiles. Same as --set mica_slicing_rules=…
+              OrcaSlicer for Orca profiles. Same as --set vellum_slicing_rules=…
   --profiles-dir Orca resources/profiles directory (default: installed OrcaSlicer, then checkout)
   --bed       Orca plate type, e.g. \"High Temp Plate\" (default: machine default_bed_type)
   --bundle    Prusa vendor bundle (default: the one `vellum profiles fetch` downloaded from Prusa,
@@ -73,7 +73,7 @@ Slice options:
   --set       override a profile setting, e.g. --set support_material=1 (repeatable)
   --allow-project-scripts  run the post-processing scripts a 3MF project carries (skipped
               otherwise, with a warning); scripts from your profiles or --set always run
-  --texture-image FILE  a grayscale PNG as the surface texture (mica_texture_skin_texture);
+  --texture-image FILE  a grayscale PNG as the surface texture (vellum_texture_skin_texture);
               --export-3mf embeds it in the project
   --export-3mf save the loaded project to this path (also slice when -o is supplied)
   --project-settings use|update|ignore  a 3MF's own settings (default: use for a matching
@@ -291,12 +291,12 @@ fn parse_slice(args: &[String]) -> Result<SliceArgs, String> {
             }
             "--gcode-identity" => {
                 let identity = match value()?.as_str() {
-                    "mica" => "mica",
+                    "vellum" | "mica" => "vellum",
                     "orca-compatible" => "orca_compatible",
-                    _ => return Err("--gcode-identity expects mica or orca-compatible".into()),
+                    _ => return Err("--gcode-identity expects vellum or orca-compatible".into()),
                 };
                 a.overrides
-                    .push(("mica_gcode_identity".into(), identity.into()));
+                    .push(("vellum_gcode_identity".into(), identity.into()));
             }
             "--allow-project-scripts" => a.allow_project_scripts = true,
             "--slicing-rules" => {
@@ -372,7 +372,7 @@ fn parse_slice(args: &[String]) -> Result<SliceArgs, String> {
                 let texture = vellum_core::texture::register_png(&bytes)
                     .map_err(|e| format!("{path}: {e} (PNG images only)"))?;
                 a.overrides
-                    .insert(0, ("mica_texture_skin_texture".into(), texture));
+                    .insert(0, ("vellum_texture_skin_texture".into(), texture));
             }
             "--set" => {
                 let v = value()?;
@@ -826,7 +826,7 @@ pub fn binary_output(config: &vellum_core::config::Config) -> bool {
     config.bool("binary_gcode").unwrap_or(false) && config.string("gcode_flavor") == Some("marlin2")
 }
 
-/// `--slicing-rules` (or `--set mica_slicing_rules=…`), then the other engine's settings: a
+/// `--slicing-rules` (or `--set vellum_slicing_rules=…`), then the other engine's settings: a
 /// PrusaSlicer bundle profile sliced like OrcaSlicer gets the Orca-only options from Orca's
 /// matching profile, else Orca's defaults (`rules_fill`). Explicit `--set` values still win:
 /// they are applied afterwards and the fill only adds options the profile lacks.
@@ -1055,7 +1055,7 @@ pub fn main(args: &[String]) -> ExitCode {
     match run(args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("mica: {e}");
+            eprintln!("vellum: {e}");
             ExitCode::FAILURE
         }
     }

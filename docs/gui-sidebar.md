@@ -235,7 +235,7 @@ slice only (`App::plate_config`; a bed type re-resolves the Orca bundle on that 
 temperatures follow). Saved as Orca's own plate keys in `model_settings.config` (`bed_type`,
 `print_sequence`, `spiral_mode`; OrcaSlicer 2.4.1 `--slice 1` of a Vellum save printed
 `curr_bed_type = Textured PEI Plate`, `spiral_mode = 1`), other settings as
-`mica_override:KEY` (ignored by Orca), and in the Prusa flavour through Mica's marker. A locked
+`vellum_override:KEY` (ignored by Orca), and in the Prusa flavour through Mica's marker. A locked
 plate keeps its layout, not its settings. Code: `plate_settings.rs`, `panels/plate_scope.rs`.
 
 **Filament colours are project state** (`Overlays::colours`), as `filament_colour` is in Orca's

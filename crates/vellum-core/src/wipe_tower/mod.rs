@@ -12,7 +12,7 @@
 // Changes: TowerBlock carries the joined-block index and tool_change_start_pos.
 // Source: prusaslicer@b028299c77 src/libslic3r/BuildVolume.cpp :: BuildVolume::all_paths_inside
 // Changes: The tower is checked on round and polygonal beds and, under Orca rules, against the bed exclusion areas.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 // Copyright (c) Prusa Research 2017–2023 Lukáš Matěna, Vojtěch Bubník, Enrico Turri.
 // Copyright (c) SuperSlicer 2023 Remi Durand; 2020 Paul Arden; 2019 Thomas Moore.

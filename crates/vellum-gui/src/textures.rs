@@ -14,8 +14,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::{Mutex, OnceLock};
 use vellum_core::texture::{self, Source, catalog::Category, heightmap::HeightMap, procedural};
 
-pub const TEXTURE_KEY: &str = "mica_texture_skin_texture";
-pub const SLOTS_KEY: &str = "mica_texture_paint_slots";
+pub const TEXTURE_KEY: &str = "vellum_texture_skin_texture";
+pub const SLOTS_KEY: &str = "vellum_texture_paint_slots";
 /// Texture paint slots offered in the paint card.
 pub const SLOTS: u8 = 4;
 
@@ -437,7 +437,7 @@ impl App {
     }
 
     /// The Texture painting slots: the slot the brush paints and that slot's texture and depth
-    /// (`mica_texture_paint_slots` on the object), plus the soft border width.
+    /// (`vellum_texture_paint_slots` on the object), plus the soft border width.
     pub(crate) fn texture_paint_slots(&mut self, ui: &mut egui::Ui, slot: &mut u8) {
         let Some(i) = self.selected else { return };
         let Some(o) = self.plates.current().objects.get(i) else {
@@ -510,7 +510,7 @@ impl App {
             if let Some((value, tile)) = picker(ui, ui.make_persistent_id(("texture-slot", n)), field, &value_of(n), true) {
                 let entry = slots.entry(n).or_default();
                 entry.insert(TEXTURE_KEY.into(), value);
-                entry.insert("mica_texture_skin_scale".into(), widgets::format_number(tile, 1));
+                entry.insert("vellum_texture_skin_scale".into(), widgets::format_number(tile, 1));
                 edits.push((SLOTS_KEY.into(), texture::format_slots(&slots)));
             }
             let number = |ui: &mut egui::Ui, label: &str, id: &str, v: f64, max: f64, tip: &str| {
@@ -555,7 +555,7 @@ impl App {
                 edits.push((SLOTS_KEY.into(), texture::format_slots(&slots)));
             }
             if let Some(f) = number(ui, "Soft border", "texture-paint-falloff", falloff, 50., "The texture fades in over this distance from the painted area's edge (0: hard edge)") {
-                edits.push(("mica_texture_skin_falloff".into(), widgets::format_number(f, 2)));
+                edits.push(("vellum_texture_skin_falloff".into(), widgets::format_number(f, 2)));
             }
             ui.label(
                 egui::RichText::new("Painted faces get the slot's texture, also with Texture off.")
@@ -571,7 +571,7 @@ impl App {
 }
 
 /// The slot option that holds a slot's own depth.
-const DEPTH_KEY: &str = "mica_texture_skin_amplitude";
+const DEPTH_KEY: &str = "vellum_texture_skin_amplitude";
 
 /// Gives slot `n` its own depth (mm), or with `None` lets it follow the object's Depth again
 /// (a slot without overrides is dropped from the list).
@@ -776,7 +776,7 @@ pub fn objects_use_textures(
     config: &vellum_core::config::Config,
 ) -> bool {
     let on = |get: &dyn Fn(&str) -> Option<String>| {
-        get("mica_texture_skin").is_some_and(|v| v != "none")
+        get("vellum_texture_skin").is_some_and(|v| v != "none")
     };
     on(&|k| config.raw(k))
         || objects.iter().any(|o| {
@@ -796,7 +796,8 @@ pub fn objects_use_textures(
 
 /// The objects without any texture settings or texture paint (the Textures feature is off).
 pub fn without_textures(mut objects: Vec<crate::scene::Object>) -> Vec<crate::scene::Object> {
-    let strip = |m: &mut BTreeMap<String, String>| m.retain(|k, _| !k.starts_with("mica_texture"));
+    let strip =
+        |m: &mut BTreeMap<String, String>| m.retain(|k, _| !k.starts_with("vellum_texture"));
     for o in &mut objects {
         strip(&mut o.overrides);
         for v in &mut o.volumes {
@@ -853,7 +854,7 @@ mod tests {
         let object = |slots: &BTreeMap<u8, BTreeMap<String, String>>| {
             let text = texture::format_slots(slots);
             texture::TextureSettings::from_lookup(|k| match k {
-                "mica_texture_skin_amplitude" => Some("0.6".into()),
+                "vellum_texture_skin_amplitude" => Some("0.6".into()),
                 SLOTS_KEY => Some(text.clone()),
                 _ => None,
             })
@@ -878,8 +879,8 @@ mod tests {
     #[test]
     fn stripping_textures_leaves_other_overrides() {
         let mut c = vellum_core::config::Config::defaults();
-        c.set_raw("mica_texture_skin", "external").unwrap();
+        c.set_raw("vellum_texture_skin", "external").unwrap();
         config_without_textures(&mut c);
-        assert_eq!(c.string("mica_texture_skin"), Some("none"));
+        assert_eq!(c.string("vellum_texture_skin"), Some("none"));
     }
 }

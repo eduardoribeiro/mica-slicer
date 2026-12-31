@@ -6,11 +6,11 @@
 //! both write the same G-code. The project's own data is never changed by them; they work on
 //! the copies a slice takes.
 //!
-//! - **Textures off**: no `mica_texture*` setting and no texture paint reaches the slicer
+//! - **Textures off**: no `vellum_texture*` setting and no texture paint reaches the slicer
 //!   (every texture option at its default).
 //! - **ColorMix off**: every mixed color prints in its main color alone
 //!   ([`FullSpectrum::main_colors_only`]), so parts and paint on a mix keep a defined tool.
-//! - **Brick layers off** (the default): no `mica_brick_layers*` setting reaches the slicer
+//! - **Brick layers off** (the default): no `vellum_brick_layers*` setting reaches the slicer
 //!   (every brick-layers option at its default, which is off).
 
 use crate::config::Config;
@@ -18,8 +18,8 @@ use crate::full_spectrum::FullSpectrum;
 use crate::input::InputObject;
 use crate::regions::RegionModel;
 
-/// The prefix of every texture option (`mica_texture_skin*`, the paint slots).
-const TEXTURE_PREFIX: &str = "mica_texture";
+/// The prefix of every texture option (`vellum_texture_skin*`, the paint slots).
+const TEXTURE_PREFIX: &str = "vellum_texture";
 
 fn texture_keys(c: &Config) -> Vec<String> {
     c.values()
@@ -31,7 +31,7 @@ fn texture_keys(c: &Config) -> Vec<String> {
 }
 
 fn texture_on(c: &Config) -> bool {
-    c.raw("mica_texture_skin").is_some_and(|v| v != "none")
+    c.raw("vellum_texture_skin").is_some_and(|v| v != "none")
 }
 
 /// Whether a regions model has texture settings or texture paint.
@@ -104,7 +104,7 @@ pub fn without_textures(config: &mut Config, objects: &mut [InputObject]) {
 }
 
 /// The prefix of every brick-layers option.
-const BRICK_PREFIX: &str = "mica_brick_layers";
+const BRICK_PREFIX: &str = "vellum_brick_layers";
 
 fn brick_keys(c: &Config) -> Vec<String> {
     c.values()
@@ -256,14 +256,14 @@ mod tests {
     fn brick_layers_are_stripped_to_their_defaults() {
         let mut c = Config::defaults();
         assert!(!uses_brick_layers(&c, &[]));
-        c.set_raw("mica_brick_layers", "1").unwrap();
-        c.set_raw("mica_brick_layers_flow_ratio", "110%").unwrap();
+        c.set_raw("vellum_brick_layers", "1").unwrap();
+        c.set_raw("vellum_brick_layers_flow_ratio", "110%").unwrap();
         c.set_raw("perimeters", "4").unwrap();
         assert!(uses_brick_layers(&c, &[]));
         config_without_brick_layers(&mut c);
         assert!(!uses_brick_layers(&c, &[]));
         assert_eq!(
-            c.raw("mica_brick_layers_flow_ratio").as_deref(),
+            c.raw("vellum_brick_layers_flow_ratio").as_deref(),
             Some("105%")
         );
         assert_eq!(c.int("perimeters"), Some(4));
@@ -272,7 +272,7 @@ mod tests {
     #[test]
     fn texture_options_leave_sparse_configs() {
         let mut c = Config::new();
-        c.set_raw("mica_texture_skin", "external").unwrap();
+        c.set_raw("vellum_texture_skin", "external").unwrap();
         c.set_raw("perimeters", "3").unwrap();
         let mut model = RegionModel {
             volumes: vec![crate::regions::Volume {
@@ -284,10 +284,10 @@ mod tests {
             ..Default::default()
         };
         region_without_textures(&mut model);
-        assert!(model.volumes[0].config.get("mica_texture_skin").is_none());
+        assert!(model.volumes[0].config.get("vellum_texture_skin").is_none());
         assert_eq!(model.volumes[0].config.int("perimeters"), Some(3));
         let mut base = Config::defaults();
-        base.set_raw("mica_texture_skin", "external").unwrap();
+        base.set_raw("vellum_texture_skin", "external").unwrap();
         assert!(uses_textures(&base, &[]));
         config_without_textures(&mut base);
         assert!(!uses_textures(&base, &[]));

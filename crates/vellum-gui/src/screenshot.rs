@@ -1336,7 +1336,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         }
     }
     for (k, v) in &a.overrides {
-        // Printer options (`mica_slicing_rules`…) are printer edits, the rest print edits.
+        // Printer options (`vellum_slicing_rules`…) are printer edits, the rest print edits.
         let printer = vellum_core::config::option_defs()
             .get(k.as_str())
             .is_some_and(|d| d.scope == vellum_core::config::Scope::Printer);

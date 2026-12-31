@@ -7,7 +7,7 @@
 //! Texture skin: the outer walls carry a grey height map, laid onto the part by the
 //! [`crate::texture`] projections. Like fuzzy skin it runs before seam placement and Arachne's
 //! width split, so seams and overhang detection see the textured wall. Off unless
-//! `mica_texture_skin` is set or a part has texture paint.
+//! `vellum_texture_skin` is set or a part has texture paint.
 use crate::{
     arachne::{ExtrusionLine, Junction},
     flow::Flow,

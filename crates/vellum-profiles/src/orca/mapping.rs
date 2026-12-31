@@ -14,7 +14,7 @@
 // Changes: organic or (for classic tree styles) classic tree settings and the tree wall count map
 // Changes: to Prusa's support_tree_* options; the wall count also selects the support sheath.
 // Source: orca@8500fcdcca src/libslic3r/Support/TreeSupport.cpp :: TreeSupport::TreeSupport
-// Changes: A mapped Orca profile slices with OrcaSlicer rules unless it records mica_slicing_rules; z_hop_types typed.
+// Changes: A mapped Orca profile slices with OrcaSlicer rules unless it records vellum_slicing_rules; z_hop_types typed.
 // Changes: Sparse project and object values go through handle_legacy (legacy.rs) as in Orca; vertical shell
 // Changes: modes map both ways; top_one_wall_type keeps Topmost; no curr_bed_type reads the smooth PEI plate.
 
@@ -311,7 +311,7 @@ fn bed_prefix(raw: &RawConfig) -> Option<&'static str> {
 /// Convert without silently dropping input. Every key gets exactly one report entry. Values absent
 /// from the source use Vellum defaults; unsupported modes remain visible in the report and raw map.
 /// A full Orca profile slices with OrcaSlicer's rules unless it records Vellum's
-/// `mica_slicing_rules` itself.
+/// `vellum_slicing_rules` itself.
 pub fn map_config(raw: &RawConfig, dialect: Dialect) -> MappingResult {
     let (raw, notes) = super::flow_variant::resolved(raw, dialect);
     let raw = &raw;
@@ -327,7 +327,7 @@ pub fn map_config(raw: &RawConfig, dialect: Dialect) -> MappingResult {
     result
 }
 
-/// The `mica_slicing_rules` an Orca file records (Mica's sidecar or a Mica-written preset).
+/// The `vellum_slicing_rules` an Orca file records (Mica's sidecar or a Mica-written preset).
 pub fn explicit_rules(raw: &RawConfig) -> Option<vellum_core::rules::Rules> {
     raw.get(vellum_core::rules::KEY)
         .and_then(Value::as_str)
@@ -410,11 +410,12 @@ fn map_into(raw: &RawConfig, dialect: Dialect, mut config: Config) -> MappingRes
         };
         let result = normalized.and_then(|v| {
             // Vellum's own options mean the same in both dialects. Without this an Orca project's
-            // object and part values (`mica_texture_paint_slots`, textures, brick layers) were
+            // object and part values (`vellum_texture_paint_slots`, textures, brick layers) were
             // dropped as "no canonical equivalent" when it was opened, and texture paint lost
             // its slots.
-            if key == "mica_gcode_identity"
-                || (key.starts_with("mica_") && option_defs().contains_key(key.as_str()))
+            if key == "vellum_gcode_identity"
+                || (vellum_core::config::is_own_key(key)
+                    && option_defs().contains_key(vellum_core::config::canonical_key(key).as_ref()))
             {
                 let text = v.as_str().map_or_else(|| text.clone(), str::to_string);
                 config.set_raw(key, &text).map_err(|e| e.to_string())?;

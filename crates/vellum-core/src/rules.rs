@@ -4,7 +4,7 @@
 //! Which slicer's behaviour Vellum follows: PrusaSlicer 2.9.6 or OrcaSlicer.
 //!
 //! Vellum carries two engines in one codebase. Every place that picks one of them asks
-//! [`Rules::of`], which reads the printer option `mica_slicing_rules`. Firmware commands
+//! [`Rules::of`], which reads the printer option `vellum_slicing_rules`. Firmware commands
 //! (EXCLUDE_OBJECT, SET_VELOCITY_LIMIT, macros, M486, arc syntax) follow `gcode_flavor` instead.
 //! The classification of every decision site is in `docs/slicing-rules.md`.
 //!
@@ -16,7 +16,7 @@
 use crate::config::Config;
 
 /// The option key, stored in printer presets and projects.
-pub const KEY: &str = "mica_slicing_rules";
+pub const KEY: &str = "vellum_slicing_rules";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Rules {
@@ -68,7 +68,7 @@ impl Rules {
     /// Records these rules in `c`.
     pub fn set(self, c: &mut Config) {
         c.set_raw(KEY, self.name())
-            .expect("mica_slicing_rules is a known enum option");
+            .expect("vellum_slicing_rules is a known enum option");
     }
 }
 

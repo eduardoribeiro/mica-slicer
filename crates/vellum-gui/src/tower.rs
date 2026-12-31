@@ -1003,7 +1003,7 @@ mod tests {
         let mut c = Config::defaults();
         assert!(rotation_supported(&c));
         c.set_raw("gcode_flavor", "klipper").unwrap();
-        c.set_raw("mica_slicing_rules", "orcaslicer").unwrap();
+        c.set_raw("vellum_slicing_rules", "orcaslicer").unwrap();
         assert!(rotation_supported(&c));
         c.set_raw("wipe_tower_type", "type2").unwrap();
         assert!(rotation_supported(&c));

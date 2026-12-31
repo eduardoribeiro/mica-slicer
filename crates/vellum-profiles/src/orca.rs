@@ -924,7 +924,7 @@ impl Bundle {
         }
         // Firmware compatibility is a printer-profile default; saved/user values win.
         if machine.get("printer_model").and_then(Value::as_str) == Some("Snapmaker U1") {
-            out.entry("mica_gcode_identity".into())
+            out.entry("vellum_gcode_identity".into())
                 .or_insert_with(|| Value::String("orca_compatible".into()));
         }
         // PresetBundle::full_fff_config: one selected variant for each tool's filament.

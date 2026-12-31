@@ -13,7 +13,7 @@ fn settings(s: &Settings) -> Json {
 fn read_settings(j: &Json) -> Result<Settings, ThreeMfError> {
     j.map()?
         .iter()
-        .map(|(k, v)| Ok((k.clone(), v.text()?.into())))
+        .map(|(k, v)| Ok((crate::config::legacy_key(k).into_owned(), v.text()?.into())))
         .collect()
 }
 fn source(s: &ResourceId) -> Json {
@@ -53,7 +53,7 @@ pub(super) fn manifest<R: Read + Seek>(zip: &mut zip::ZipArchive<R>) -> Result<J
     for i in 0..zip.len() {
         let f = zip.by_index(i)?;
         let name = f.name()?.into_owned();
-        if name != "Metadata/mica.json" {
+        if name != super::SIDECAR && name != super::LEGACY_SIDECAR {
             files.push((
                 name,
                 Json::Array(vec![Json::number(f.crc32()), Json::number(f.size())]),
@@ -143,7 +143,7 @@ pub(super) fn encode(p: &Project, flavour: Flavour, manifest: Json) -> Json {
         .collect();
     Json::object([
         ("schema", Json::number(1)),
-        ("mica_version", Json::from(env!("CARGO_PKG_VERSION"))),
+        ("vellum_version", Json::from(env!("CARGO_PKG_VERSION"))),
         ("flavour", Json::from(flavour.name())),
         ("native_entries", manifest),
         (
@@ -198,15 +198,22 @@ pub(super) fn encode(p: &Project, flavour: Flavour, manifest: Json) -> Json {
             "ignored_features",
             Json::Array(p.ignored_features.iter().cloned().map(Json::from).collect()),
         ),
-        ("mica_settings", settings(&p.mica_settings)),
+        ("vellum_settings", settings(&p.mica_settings)),
     ])
 }
 fn read<R: Read + Seek>(zip: &mut zip::ZipArchive<R>) -> Result<Option<Json>, ThreeMfError> {
     let text = {
-        let Ok(file) = zip.by_name("Metadata/mica.json") else {
+        // Mica Slicer called the sidecar `Metadata/mica.json`.
+        let mut s = String::new();
+        let named = |zip: &mut zip::ZipArchive<R>, name: &str| zip.by_name(name).is_ok();
+        let name = if named(zip, super::SIDECAR) {
+            super::SIDECAR
+        } else if named(zip, super::LEGACY_SIDECAR) {
+            super::LEGACY_SIDECAR
+        } else {
             return Ok(None);
         };
-        let mut s = String::new();
+        let file = zip.by_name(name)?;
         // Metadata is bounded independently of mesh size, including malicious archives.
         file.take(64 * 1024 * 1024 + 1).read_to_string(&mut s)?;
         if s.len() > 64 * 1024 * 1024 {
@@ -244,7 +251,8 @@ pub(super) fn mica_settings<R: Read + Seek>(
     if j.get("native_entries")? != &manifest(zip)? {
         return Ok(Settings::new());
     }
-    j.get("mica_settings")
+    j.get("vellum_settings")
+        .or_else(|_| j.get("mica_settings"))
         .map_or(Ok(Settings::new()), read_settings)
 }
 fn read_config(c: &Json) -> Result<Option<RawConfig>, ThreeMfError> {
@@ -388,10 +396,15 @@ pub(super) fn restore<R: Read + Seek>(
         .collect::<Result<_, _>>()?;
     // Older saves carried the source project's pictures as skipped; Mica now draws its own.
     p.ignored_features.remove("thumbnails/images");
-    if let Ok(settings) = j.get("mica_settings") {
+    if let Ok(settings) = j.get("vellum_settings").or_else(|_| j.get("mica_settings")) {
         p.mica_settings = read_settings(settings)?;
     }
-    if let Ok(file) = zip.by_name(super::paint::BACKUP) {
+    let backup = if zip.by_name(super::paint::BACKUP).is_ok() {
+        super::paint::BACKUP
+    } else {
+        super::paint::LEGACY_BACKUP
+    };
+    if let Ok(file) = zip.by_name(backup) {
         super::paint::restore(std::io::BufReader::new(file), p)?;
     }
     super::write::validate(p)?;

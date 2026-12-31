@@ -192,7 +192,7 @@ fn project_json_round_trips_and_stays_readable_by_prusaslicer() {
     assert_eq!(back, fs);
     assert_eq!(back.to_json(&physical), text);
     // PrusaSlicer's reader: version 1, kind fullspectrum, no `position` keys (which would
-    // make an entry a Prusa gradient), and the start ratios; it ignores the `mica` object.
+    // make an entry a Prusa gradient), and the start ratios; it ignores the `vellum` object.
     assert!(text.contains("\"version\":1"));
     assert!(!text.contains("position"));
     assert!(!text.contains("\"gradient\",\"minz\""));
@@ -203,7 +203,7 @@ fn project_json_round_trips_and_stays_readable_by_prusaslicer() {
     let mut depth = 0;
     let mut skip = false;
     for (i, c) in text.char_indices() {
-        if !skip && text[i..].starts_with(",\"mica\":{") {
+        if !skip && text[i..].starts_with(",\"vellum\":{") {
             skip = true;
             depth = 0;
         }
@@ -560,4 +560,22 @@ fn dual_wall_prints_the_outer_wall_with_its_own_tool() {
     }
     // A A B outside, 5:1 inside: at best 3 of every 6 layers differ.
     assert!(differ >= 9, "the walls differ on {differ} of 20 layers");
+}
+
+/// A project saved by Mica Slicer keeps the mix settings in a `"mica"` object; Vellum reads it
+/// as its own `"vellum"` object and writes the new name (VE-88).
+#[test]
+fn a_project_from_mica_slicer_keeps_its_mix_patterns() {
+    let mut gradient = mix(8, &[0.8, 0.2], Pattern::Gradient);
+    gradient.end_ratios = vec![0.2, 0.8];
+    let owf = mix(7, &[0.25, 0.75], Pattern::OuterWallFirst);
+    let fs = FullSpectrum::new(vec![owf, gradient], 5).unwrap();
+    let physical: Vec<String> = (0..5).map(|i| format!("#00000{i}")).collect();
+    let text = fs.to_json(&physical);
+    assert!(text.contains(",\"vellum\":{") && !text.contains("\"mica\""));
+    let legacy = text.replace(",\"vellum\":{", ",\"mica\":{");
+    assert_ne!(legacy, text);
+    let back = FullSpectrum::from_json(&legacy, 5).unwrap();
+    assert_eq!(back, fs);
+    assert_eq!(back.to_json(&physical), text);
 }

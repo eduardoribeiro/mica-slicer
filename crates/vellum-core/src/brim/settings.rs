@@ -3,7 +3,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/Print.cpp :: Print::brim_flow, Print::skirt_flow
 // Source: orca@8500fcdcca src/libslic3r/PrintConfig.cpp :: PrintConfigDef::init
 // Changes: Typed adhesion settings, validated once; Orca-only options may also be CLI extras.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 use crate::{config::Config, resolve::ResolveError};
 

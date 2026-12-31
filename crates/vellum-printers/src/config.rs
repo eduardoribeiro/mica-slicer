@@ -67,24 +67,26 @@ impl Kind {
 }
 
 /// The generator line Mica writes into G-code for a Moonraker printer
-/// (`mica_gcode_identity`): Mica's own, or one older Moonraker forks recognise as OrcaSlicer.
+/// (`vellum_gcode_identity`): Vellum's own, or one older Moonraker forks recognise as OrcaSlicer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FileHeader {
-    Mica,
+    /// Written as `vellum`; Mica Slicer's printers.toml says `mica`.
+    #[serde(alias = "mica")]
+    Vellum,
     OrcaCompatible,
 }
 impl FileHeader {
-    /// The `mica_gcode_identity` value.
+    /// The `vellum_gcode_identity` value.
     pub fn key(self) -> &'static str {
         match self {
-            FileHeader::Mica => "mica",
+            FileHeader::Vellum => "vellum",
             FileHeader::OrcaCompatible => "orca_compatible",
         }
     }
     pub fn label(self) -> &'static str {
         match self {
-            FileHeader::Mica => "Mica Slicer",
+            FileHeader::Vellum => "Vellum",
             FileHeader::OrcaCompatible => "Orca-compatible",
         }
     }
@@ -178,7 +180,7 @@ impl Printer {
         matches!(self.kind, Kind::Moonraker | Kind::SnapmakerU1)
     }
 
-    /// The `mica_gcode_identity` files for this printer are written with, when the printer
+    /// The `vellum_gcode_identity` files for this printer are written with, when the printer
     /// decides it (`None`: the profile's default stands).
     pub fn gcode_identity(&self) -> Option<&'static str> {
         if !self.is_moonraker() {
@@ -387,6 +389,23 @@ pub fn save(path: &Path, printers: &[Printer]) -> Result<(), String> {
 mod tests {
     use super::*;
     use crate::secrets::MemoryStore;
+
+    /// Mica Slicer's printers.toml says `file_header = "mica"` (VE-88): it reads as Vellum's
+    /// header and is saved as `vellum`.
+    #[test]
+    fn the_old_file_header_name_is_read_and_the_new_one_written() {
+        #[derive(Serialize, Deserialize)]
+        struct One {
+            file_header: FileHeader,
+        }
+        let old: One = toml::from_str("file_header = \"mica\"").unwrap();
+        assert_eq!(old.file_header, FileHeader::Vellum);
+        assert_eq!(old.file_header.key(), "vellum");
+        let saved = toml::to_string(&old).unwrap();
+        assert!(saved.contains("\"vellum\""), "{saved}");
+        let orca: One = toml::from_str("file_header = \"orca_compatible\"").unwrap();
+        assert_eq!(orca.file_header, FileHeader::OrcaCompatible);
+    }
 
     fn xl() -> Printer {
         Printer {

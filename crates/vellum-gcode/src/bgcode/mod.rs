@@ -25,7 +25,7 @@
 //! let metadata = BgcodeMetadata {
 //!     printer: Metadata::Ini(vec![("printer_model".into(), "COREONE".into())]),
 //!     print: Metadata::Ini(vec![("layer_height".into(), "0.2".into())]),
-//!     slicer: vec![Metadata::Ini(vec![("Producer".into(), "Mica Slicer".into())])],
+//!     slicer: vec![Metadata::Ini(vec![("Producer".into(), "Vellum".into())])],
 //!     ..BgcodeMetadata::default()
 //! };
 //! let bytes = encode("G1 X10 Y20\n", &metadata, &BinarizerConfig::default())?;

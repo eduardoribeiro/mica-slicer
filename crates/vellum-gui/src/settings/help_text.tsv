@@ -2,8 +2,8 @@
 # Columns: key, help text, label (empty keeps the generated label), choice labels (value=Label|…, only the values listed are relabeled).
 # Rules: American English, 1–3 short sentences, at most 400 characters, no hex colors. Name the slicing rules only as "With PrusaSlicer rules" / "With Orca rules".
 # The upstream tooltips in option_text.tsv are reference data only; they are never shown.
-mica:support_mode	Off: no supports. Enforcers only: supports only where you paint or place them. Everywhere: automatic supports under every overhang flatter than the threshold angle. Build plate only: automatic, but never standing on the model.
-mica:top_bottom	Solid layers at the top and at the bottom of the model. Drag the left number for the top, the right one for the bottom, or click to type "5 / 3".
+vellum:support_mode	Off: no supports. Enforcers only: supports only where you paint or place them. Everywhere: automatic supports under every overhang flatter than the threshold angle. Build plate only: automatic, but never standing on the model.
+vellum:top_bottom	Solid layers at the top and at the bottom of the model. Drag the left number for the top, the right one for the bottom, or click to type "5 / 3".
 brim_ears_max_angle	Ears go on corners sharper than this angle. Lower values put ears only on the pointiest corners; around 180° puts them almost everywhere except straight edges, and 0 adds none.
 brim_ears_detection_length	How much the outline is simplified before corners are looked for, so tiny wiggles don't count as corners. 0 uses the outline as it is.
 printer_notes	Your own notes about this printer. They are saved with the printer profile and don't affect the G-code.
@@ -393,38 +393,38 @@ xy_hole_compensation	Grows (positive) or shrinks (negative) holes in parts. A sm
 xy_size_compensation	Grows (positive) or shrinks (negative) the whole outline of each layer, outside and holes alike. Use it to fine-tune dimensions.	XY size compensation
 z_hop_types	How the nozzle lifts before a travel. Normal lifts straight up, Slope lifts while it starts moving, Spiral lifts in a small helix, and Auto lifts only when the travel would cross printed parts.		Auto Lift=Auto|Normal Lift=Normal|Slope Lift=Slope|Spiral Lift=Spiral
 z_offset	Shifts every Z position in the G-code by this amount. Use it to fine-tune the first layer gap when the printer's own Z offset is off: negative moves the nozzle closer to the bed.
-mica_slicing_rules	Which slicer's behavior Mica follows for walls, seams, travel, cooling and tool changes. Profiles are tuned for one set of rules, so keep the one the profile came from. Firmware commands follow G-code flavor.
-mica_texture_skin	Gives the outer walls a surface texture from a grayscale image: white stands out, black stays low. Outer walls covers the part's outside; All outer walls also does the walls of holes. Faces painted with Texture painting get their slot's texture either way.\n\nInspired by CNC Kitchen's BumpMesh.
-mica_texture_skin_texture	The texture to use: one of Mica's patterns, a bundled image, or your own image, which is saved in the project. Picking one also sets its suggested tile size.
-mica_texture_skin_amplitude	How far the texture moves the surface. With Walls only, inward textures stop at half an outer wall, and deeper outward textures widen Arachne walls; Classic walls are limited to half the width. With All surfaces, Mica only keeps the surface from running into itself.
-mica_texture_skin_direction	Outward: white stands out by the depth and the part grows. Inward: black sinks in by the depth and the part keeps its size. Both ways: half out, half in.
-mica_texture_skin_projection	How the image is laid onto the part. Triplanar suits most parts. Cubic gives each side of a box its own projection. Cylindrical and Spherical wrap round parts with whole tiles, so there is no seam. Planar projects from one direction.
-mica_texture_skin_scale	The width of one repeat of the texture.
-mica_texture_skin_scale_v	The height of one repeat of the texture. 0 keeps the image's proportions.
-mica_texture_skin_rotation	Turns the texture on the part.
-mica_texture_skin_offset_u	Moves the texture sideways on the part.
-mica_texture_skin_offset_v	Moves the texture up or down on the part.
-mica_texture_skin_cylinder_axis	For cylindrical projection: the axis the texture wraps around.
-mica_texture_skin_cap_angle	For cylindrical projection: surfaces that face up or down more steeply than this take the image from above instead of around the sides (when Projection blend is above 0).
-mica_texture_skin_blend	For cubic projection: how softly neighboring sides blend (0 gives a sharp edge). For cylindrical projection: how softly the sides blend into the caps.
-mica_texture_skin_smoothing	Blurs the image first, in pixels of a 512 px image. Softens detail finer than the nozzle can print.
-mica_texture_skin_invert	Swaps black and white, so what stood out sinks in.
-mica_texture_skin_pattern_ratio	For Mica's patterns only: the pattern's own proportion, such as the flat land of knurling, the groove width of hexagons and diamonds, the size of dots or the height of waves.
-mica_texture_skin_pattern_softness	For Mica's patterns only: rounds the pattern's profile. 0 keeps sharp edges.
-mica_texture_skin_point_dist	The distance between the points of a textured wall. 0.2–0.3 mm suits a 0.4 mm nozzle; smaller values only make the G-code larger.
-mica_texture_skin_first_layer	Off keeps the first layer plain, for bed adhesion and elephant foot compensation.
-mica_texture_skin_top_angle	No texture on upward-facing surfaces flatter than this angle; the texture fades in over the next 10°. 0 turns the limit off, though walls flatter than about 8° never get a texture. With All surfaces, tops are textured and this limit does not apply.
-mica_texture_skin_bottom_angle	No texture on downward-facing surfaces flatter than this angle; the texture fades in over the next 10°.
-mica_texture_skin_overhang_clamp	Less outward texture on overhangs: full above 60°, none below 35°, so the texture adds no overhang of its own.
-mica_texture_skin_falloff	For Texture painting: the texture fades in over this distance from the edge of the painted area. 0 gives a hard edge.
-mica_texture_skin_falloff_curve	How the texture fades in at a painted area's edge: evenly (Linear), slowly at both ends (S-curve) or slowly at the edge (Ease in).
-mica_texture_skin_surfaces	Walls only moves the outer walls while slicing (fast). All surfaces textures the model's surface before slicing, so tops, slopes and bottoms get the texture too. Slower the first time; Mica reuses the result until the model, texture or paint changes.
-mica_texture_paint_slots	The texture of each Texture painting slot, as the paint card sets it.
-mica_brick_layers	Prints every other inner wall half a layer higher, so layer lines in the walls are staggered like bricks and no layer line runs straight through a wall. Parts get stronger across the layers. Top and bottom shells print as usual; multi-tool plates slice without it.\n\nInspired by GeekDetour's Brick Layers; strength tests by CNC Kitchen.
-mica_brick_layers_flow_ratio	Extra flow on the raised walls and the inner walls between them, so the staggered lines press into each other. 100% adds none; it's never less than 100%.
-mica_brick_layers_start_layer	The first layer, counted from 0, whose walls may be raised. Walls are never raised in the bottom shell or right above a bottom surface.
-mica_brick_layers_end_margin_layers	Layers kept on the normal grid between the raised walls and every top or bottom shell, in addition to the shell itself.
-mica_brick_layers_travel_lift	How far travels stay above raised walls. 0 uses the retraction lift, at least 0.2 mm.
+vellum_slicing_rules	Which slicer's behavior Mica follows for walls, seams, travel, cooling and tool changes. Profiles are tuned for one set of rules, so keep the one the profile came from. Firmware commands follow G-code flavor.
+vellum_texture_skin	Gives the outer walls a surface texture from a grayscale image: white stands out, black stays low. Outer walls covers the part's outside; All outer walls also does the walls of holes. Faces painted with Texture painting get their slot's texture either way.\n\nInspired by CNC Kitchen's BumpMesh.
+vellum_texture_skin_texture	The texture to use: one of Mica's patterns, a bundled image, or your own image, which is saved in the project. Picking one also sets its suggested tile size.
+vellum_texture_skin_amplitude	How far the texture moves the surface. With Walls only, inward textures stop at half an outer wall, and deeper outward textures widen Arachne walls; Classic walls are limited to half the width. With All surfaces, Mica only keeps the surface from running into itself.
+vellum_texture_skin_direction	Outward: white stands out by the depth and the part grows. Inward: black sinks in by the depth and the part keeps its size. Both ways: half out, half in.
+vellum_texture_skin_projection	How the image is laid onto the part. Triplanar suits most parts. Cubic gives each side of a box its own projection. Cylindrical and Spherical wrap round parts with whole tiles, so there is no seam. Planar projects from one direction.
+vellum_texture_skin_scale	The width of one repeat of the texture.
+vellum_texture_skin_scale_v	The height of one repeat of the texture. 0 keeps the image's proportions.
+vellum_texture_skin_rotation	Turns the texture on the part.
+vellum_texture_skin_offset_u	Moves the texture sideways on the part.
+vellum_texture_skin_offset_v	Moves the texture up or down on the part.
+vellum_texture_skin_cylinder_axis	For cylindrical projection: the axis the texture wraps around.
+vellum_texture_skin_cap_angle	For cylindrical projection: surfaces that face up or down more steeply than this take the image from above instead of around the sides (when Projection blend is above 0).
+vellum_texture_skin_blend	For cubic projection: how softly neighboring sides blend (0 gives a sharp edge). For cylindrical projection: how softly the sides blend into the caps.
+vellum_texture_skin_smoothing	Blurs the image first, in pixels of a 512 px image. Softens detail finer than the nozzle can print.
+vellum_texture_skin_invert	Swaps black and white, so what stood out sinks in.
+vellum_texture_skin_pattern_ratio	For Mica's patterns only: the pattern's own proportion, such as the flat land of knurling, the groove width of hexagons and diamonds, the size of dots or the height of waves.
+vellum_texture_skin_pattern_softness	For Mica's patterns only: rounds the pattern's profile. 0 keeps sharp edges.
+vellum_texture_skin_point_dist	The distance between the points of a textured wall. 0.2–0.3 mm suits a 0.4 mm nozzle; smaller values only make the G-code larger.
+vellum_texture_skin_first_layer	Off keeps the first layer plain, for bed adhesion and elephant foot compensation.
+vellum_texture_skin_top_angle	No texture on upward-facing surfaces flatter than this angle; the texture fades in over the next 10°. 0 turns the limit off, though walls flatter than about 8° never get a texture. With All surfaces, tops are textured and this limit does not apply.
+vellum_texture_skin_bottom_angle	No texture on downward-facing surfaces flatter than this angle; the texture fades in over the next 10°.
+vellum_texture_skin_overhang_clamp	Less outward texture on overhangs: full above 60°, none below 35°, so the texture adds no overhang of its own.
+vellum_texture_skin_falloff	For Texture painting: the texture fades in over this distance from the edge of the painted area. 0 gives a hard edge.
+vellum_texture_skin_falloff_curve	How the texture fades in at a painted area's edge: evenly (Linear), slowly at both ends (S-curve) or slowly at the edge (Ease in).
+vellum_texture_skin_surfaces	Walls only moves the outer walls while slicing (fast). All surfaces textures the model's surface before slicing, so tops, slopes and bottoms get the texture too. Slower the first time; Mica reuses the result until the model, texture or paint changes.
+vellum_texture_paint_slots	The texture of each Texture painting slot, as the paint card sets it.
+vellum_brick_layers	Prints every other inner wall half a layer higher, so layer lines in the walls are staggered like bricks and no layer line runs straight through a wall. Parts get stronger across the layers. Top and bottom shells print as usual; multi-tool plates slice without it.\n\nInspired by GeekDetour's Brick Layers; strength tests by CNC Kitchen.
+vellum_brick_layers_flow_ratio	Extra flow on the raised walls and the inner walls between them, so the staggered lines press into each other. 100% adds none; it's never less than 100%.
+vellum_brick_layers_start_layer	The first layer, counted from 0, whose walls may be raised. Walls are never raised in the bottom shell or right above a bottom surface.
+vellum_brick_layers_end_margin_layers	Layers kept on the normal grid between the raised walls and every top or bottom shell, in addition to the shell itself.
+vellum_brick_layers_travel_lift	How far travels stay above raised walls. 0 uses the retraction lift, at least 0.2 mm.
 infill_shift_step	How far Cross zag (and the skin of Locked zag) moves its lines sideways every two layers, in mm. The lines of neighboring layer pairs then cross each other instead of stacking. 0 keeps them in place.
 symmetric_infill_y_axis	Mirrors the zig-zag infill about the object's front-to-back center line. Turn it on for one of two mirrored parts so both get mirror-image infill.
 skin_infill_density	Locked zag: how dense the skin is, the band of infill right inside the walls. A denser skin backs the walls up more firmly.

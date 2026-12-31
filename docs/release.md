@@ -250,9 +250,9 @@ scripts/release.sh --dry-run --platforms windows --profile fast   # ~8 min
   libraries), finds the shipped Orca profiles in `usr/share/vellum/profiles/orca` (79
   printers, all U1 variants) and says the Prusa profiles are not downloaded yet; a Linux
   `vellum` CLI copied next to `usr/bin/vellum-gui` slices the U1 cube to the reference
-  `d86e39a8`; with the pinned Prusa bundle placed in the default settings folder
+  `bccfb1fe`; with the pinned Prusa bundle placed in the default settings folder
   (`~/.config/vellum/vendor-profiles/PrusaResearch/2.5.12.ini`, `$HOME` with spaces)
-  the CORE One cube gives the reference `d833d655`. The window itself was not opened (no
+  the CORE One cube gives the reference `d9d8232a`. The window itself was not opened (no
   display in the container).
 - **Windows** (`Vellum_<v>_x64-setup.exe`, ~28 MB; `vellum-gui.exe` ~70 MB). The installer
   (per user, `%LOCALAPPDATA%\Vellum`) holds `vellum-gui.exe` and `profiles\orca` with all

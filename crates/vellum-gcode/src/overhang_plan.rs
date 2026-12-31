@@ -12,7 +12,7 @@
 // Changes: Bounded parallel curve preparation; ordered per-range cooling/fan state in a layer-local plan.
 // Source: orca@8500fcdcca src/libslic3r/GCode/CoolingBuffer.cpp :: CoolingBuffer::parse_layer_gcode
 // Changes: Orca cooling slows every block (bridges and overhang walls too) and times feedrate-only lines with the last E word, as parse_layer_gcode does; fan marker decisions per section feed orca_fan.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 // Changes: Orca overhang sections (orca_overhang) print at their resolved `_extrude` speeds.
 use crate::{
     cooling::{self, CoolingConfig, Move},

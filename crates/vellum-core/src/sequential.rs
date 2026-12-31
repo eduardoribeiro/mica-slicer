@@ -14,7 +14,7 @@
 // Changes: gantry slices are a table instead of a JSON file read at run time; the solver's 0.1 mm truncation
 // Changes: and redundant-zone simplification are not reproduced; every conflicting pair is found (the message
 // Changes: names the first, as upstream). Orca: offset-hull intersection is an exact convex distance test.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 //! Sequential printing ("complete individual objects", Orca's "print sequence: by object"):
 //! whether a plate can be printed one object after another without the print head hitting a
@@ -46,7 +46,7 @@ pub fn enabled(c: &Config) -> bool {
         .unwrap_or_else(|| c.raw("print_sequence").as_deref().map(str::trim) == Some("by object"))
 }
 
-/// Whether `c` slices with OrcaSlicer's rules (`mica_slicing_rules`).
+/// Whether `c` slices with OrcaSlicer's rules (`vellum_slicing_rules`).
 pub fn orca_rules(c: &Config) -> bool {
     crate::rules::Rules::of(c).is_orca()
 }
@@ -1096,7 +1096,7 @@ mod tests {
         let mut c = Config::defaults();
         c.set_raw("complete_objects", "1").unwrap();
         c.set_raw("initial_layer_print_height", "0.25").unwrap();
-        c.set_raw("mica_slicing_rules", "orcaslicer").unwrap();
+        c.set_raw("vellum_slicing_rules", "orcaslicer").unwrap();
         c.set_raw("extruder_clearance_radius", "72.5").unwrap();
         c.set_raw("max_print_height", "270").unwrap();
         c

@@ -14,20 +14,20 @@ brick_layers = true
 ```
 
 The GUI and `vellum slice` read the same table (`vellum_profiles::features`), so the same settings
-folder gives the same G-code from both. Without it, a project that sets `mica_brick_layers`
+folder gives the same G-code from both. Without it, a project that sets `vellum_brick_layers`
 slices without brick layers, keeps the settings when saved, and says so.
 
 ## Settings (print, Strength › Brick layers)
 
 | Key | Default | Meaning |
 |---|---|---|
-| `mica_brick_layers` | off | Raise every other inner wall. |
-| `mica_brick_layers_flow_ratio` | 105 % | Extra flow on raised walls and the inner walls between them. Never below 100 %. |
-| `mica_brick_layers_start_layer` | 2 | First layer (from 0) whose walls may be raised. |
-| `mica_brick_layers_end_margin_layers` | 1 | Unraised layers kept between raised walls and every top or bottom shell, beyond the shell. |
-| `mica_brick_layers_travel_lift` | 0 | Travel height above raised walls, mm; 0 = the retraction lift, at least 0.2 mm. |
+| `vellum_brick_layers` | off | Raise every other inner wall. |
+| `vellum_brick_layers_flow_ratio` | 105 % | Extra flow on raised walls and the inner walls between them. Never below 100 %. |
+| `vellum_brick_layers_start_layer` | 2 | First layer (from 0) whose walls may be raised. |
+| `vellum_brick_layers_end_margin_layers` | 1 | Unraised layers kept between raised walls and every top or bottom shell, beyond the shell. |
+| `vellum_brick_layers_travel_lift` | 0 | Travel height above raised walls, mm; 0 = the retraction lift, at least 0.2 mm. |
 
-They are Mica-only options (`mica_options.tsv`), saved in 3MF projects like the other `mica_*`
+They are Mica-only options (`vellum_options.tsv`), saved in 3MF projects like the other `mica_*`
 settings, and work under PrusaSlicer rules (CORE One, XL) and Orca rules (U1).
 
 ## Product rules

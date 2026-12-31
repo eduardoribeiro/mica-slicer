@@ -5,7 +5,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/PrintConfig.cpp :: PrintConfigDef::init_fff_params
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode.cpp :: get_seam_gap_distance_value, GCodeGenerator::extrude_perimeters
 // Changes: Typed seam settings resolved for the first extruder, including non-nil filament overrides; reject invalid numeric values.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 // Changes: One scarf setting on every printer (crate::merged): PrusaSlicer rules take the Orca scarf values PrusaSlicer's scarf has, Orca rules the PrusaSlicer ones translated.
 
 use crate::config::{Config, ConfigValue, Value};

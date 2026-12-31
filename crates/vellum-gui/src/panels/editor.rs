@@ -216,9 +216,9 @@ pub fn disabled_reason(key: &str, c: &Config) -> Option<String> {
         }
         // Texture Off: the texture rows do nothing, unless painted texture slots fall back to
         // them (`TextureSettings::slot`). UX C10.
-        k if k.starts_with("mica_texture_skin_")
-            && c.raw("mica_texture_skin").is_none_or(|v| v == "none")
-            && c.raw("mica_texture_paint_slots")
+        k if k.starts_with("vellum_texture_skin_")
+            && c.raw("vellum_texture_skin").is_none_or(|v| v == "none")
+            && c.raw("vellum_texture_paint_slots")
                 .is_none_or(|v| v.trim().is_empty()) =>
         {
             "No effect while Texture is Off"
@@ -1016,7 +1016,7 @@ fn control_widget(
                 raw: value,
             });
             edits.push(Edit::Set {
-                key: "mica_texture_skin_scale".into(),
+                key: "vellum_texture_skin_scale".into(),
                 raw: widgets::format_number(tile, 1),
             });
         }
@@ -1574,17 +1574,17 @@ mod tests {
     #[test]
     fn texture_rows_have_no_effect_while_texture_is_off() {
         let mut c = Config::defaults();
-        c.set_raw("mica_texture_skin", "none").unwrap();
+        c.set_raw("vellum_texture_skin", "none").unwrap();
         assert_eq!(
-            disabled_reason("mica_texture_skin_amplitude", &c).as_deref(),
+            disabled_reason("vellum_texture_skin_amplitude", &c).as_deref(),
             Some("No effect while Texture is Off")
         );
-        assert!(disabled_reason("mica_texture_skin", &c).is_none());
-        c.set_raw("mica_texture_paint_slots", "2:texture=procedural:ribs")
+        assert!(disabled_reason("vellum_texture_skin", &c).is_none());
+        c.set_raw("vellum_texture_paint_slots", "2:texture=procedural:ribs")
             .unwrap();
-        assert!(disabled_reason("mica_texture_skin_amplitude", &c).is_none());
-        c.set_raw("mica_texture_paint_slots", "").unwrap();
-        c.set_raw("mica_texture_skin", "external").unwrap();
-        assert!(disabled_reason("mica_texture_skin_amplitude", &c).is_none());
+        assert!(disabled_reason("vellum_texture_skin_amplitude", &c).is_none());
+        c.set_raw("vellum_texture_paint_slots", "").unwrap();
+        c.set_raw("vellum_texture_skin", "external").unwrap();
+        assert!(disabled_reason("vellum_texture_skin_amplitude", &c).is_none());
     }
 }

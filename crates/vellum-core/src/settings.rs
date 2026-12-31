@@ -259,7 +259,7 @@ pub struct PrintSettings {
     /// micrometre, or a hundredth of a millimetre on the infill side of the walls) but not every
     /// bit of the plain code's output. Untextured objects never see it.
     pub textured_mesh: bool,
-    /// Brick layers: every other inner wall raised half a layer (`mica_brick_layers*`).
+    /// Brick layers: every other inner wall raised half a layer (`vellum_brick_layers*`).
     pub brick: crate::brick_layers::BrickSettings,
     /// Longest hook of an unconnected sparse infill line end along the walls; percentages are of the
     /// infill line spacing.

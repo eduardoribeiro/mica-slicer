@@ -97,10 +97,10 @@ channels may have independent winding flags. A reoriented tree exceeding the imp
 limit is rejected. Standard mesh import can compact
 vertex numbering; ordered triangle coordinates and painting remain unchanged.
 
-`Metadata/mica.json` schema 1 records the Mica version, flavour and metadata that needs lossless
+`Metadata/vellum.json` (Mica Slicer: `Metadata/mica.json`, still read) schema 1 records the Mica version, flavour and metadata that needs lossless
 restoration: original settings/dialect, source IDs and transforms, structural metadata, all plates,
 original printable flags and per-plate rotations. It contains **no mesh or painting**. When facet winding needs conversion,
-`Metadata/mica_painting.bin` streams the exact original sparse codes for only the affected channels;
+`Metadata/vellum_painting.bin` streams the exact original sparse codes for only the affected channels;
 this preserves the original tree representation and fingerprint on Vellum reload. A single backed-up
 facet is bounded to 16 MiB; the whole painting is never buffered for writing.
 A manifest of native entry CRCs and uncompressed sizes prevents applying it after another slicer
@@ -109,7 +109,7 @@ and malformed markers are errors. The marker is bounded to 64 MiB on read.
 
 The `Application=BambuStudio-2.4.1` and `OrcaSlicer=2.4.1` compatibility tags select the native
 project importer in Orca and the older Snapmaker fork. This follows Orca's own legacy application
-tag convention; `Generator` and `mica.json` identify Vellum as the actual writer. Numeric resource IDs are unique across the whole package because
+tag convention; `Generator` and `vellum.json` identify Vellum as the actual writer. Numeric resource IDs are unique across the whole package because
 Orca's shared-mesh bookkeeping relies on this, beyond the Production extension's path-scoped IDs.
 
 Native same-flavour settings retain unknown options and template text. Cross-flavour conversion

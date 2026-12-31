@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! `mica_slicing_rules`: one explicit switch picks PrusaSlicer's or OrcaSlicer's behaviour,
+//! `vellum_slicing_rules`: one explicit switch picks PrusaSlicer's or OrcaSlicer's behaviour,
 //! independent of the firmware's G-code flavor (docs/slicing-rules.md).
 //!
 //! - A CORE One (Marlin 2) sliced like OrcaSlicer takes the Orca path (Orca cooling and fan
@@ -152,11 +152,11 @@ fn core_one_sliced_like_orcaslicer_takes_the_orca_path() {
     )
     .unwrap();
     assert_ne!(scarf, orca);
-    // `--set mica_slicing_rules=…` is the same switch.
+    // `--set vellum_slicing_rules=…` is the same switch.
     let set = slice(
         "hole_block.stl",
         CORE_ONE,
-        &["--set", "mica_slicing_rules=orcaslicer"],
+        &["--set", "vellum_slicing_rules=orcaslicer"],
     )
     .unwrap();
     assert_eq!(set, orca);
