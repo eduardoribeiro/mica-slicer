@@ -280,3 +280,52 @@ pub(super) fn assign_assembly(
         }
     }
 }
+
+#[cfg(test)]
+mod legacy_key_tests {
+    use super::*;
+
+    /// Keys Mica Slicer saved in `model_settings.config` (`mica_group`, `mica_range_groups`,
+    /// `mica_override:KEY`) are read under Vellum's names (VE-88).
+    #[test]
+    fn metadata_keys_from_mica_slicer_read_as_vellum_keys() {
+        let xml = r#"<config>
+  <object id="1">
+    <metadata key="name" value="cube"/>
+    <metadata key="mica_range_groups" value="a,b"/>
+    <part id="1" subtype="normal_part">
+      <metadata key="mica_group" value="Body"/>
+      <metadata key="mica_movable" value="1"/>
+    </part>
+  </object>
+  <plate>
+    <metadata key="plater_id" value="1"/>
+    <metadata key="mica_override:layer_height" value="0.12"/>
+  </plate>
+</config>"#;
+        let mut ignored = BTreeSet::new();
+        let m = parse(xml.as_bytes(), &mut ignored).unwrap();
+        let object = &m.objects[&1];
+        assert_eq!(
+            object.values.get("vellum_range_groups").map(String::as_str),
+            Some("a,b")
+        );
+        let part = &object.parts[0].values;
+        assert_eq!(part.get("vellum_group").map(String::as_str), Some("Body"));
+        assert_eq!(part.get("vellum_movable").map(String::as_str), Some("1"));
+        assert!(
+            object
+                .values
+                .keys()
+                .chain(part.keys())
+                .all(|k| !k.starts_with("mica_"))
+        );
+        let plate = &m.plates[0].values;
+        assert_eq!(
+            plate
+                .get("vellum_override:layer_height")
+                .map(String::as_str),
+            Some("0.12")
+        );
+    }
+}

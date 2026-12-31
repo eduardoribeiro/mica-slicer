@@ -444,4 +444,43 @@ mod tests {
         m.remove(SVG_DATA_KEY);
         assert!(EmbossConfig::from_metadata(&m).is_none());
     }
+    /// A shape saved by Mica Slicer names its own fields `mica_*` (VE-88); they still read.
+    #[test]
+    fn an_svg_saved_by_mica_slicer_still_reads() {
+        let cfg = EmbossConfig {
+            source: EmbossSource::Svg(SvgSource {
+                path: "logo.svg".into(),
+                path_in_3mf: "3D/logo.svg".into(),
+                data: Arc::from("<svg/>"),
+                mm_per_unit: 0.25,
+                mirror: [true, true],
+                tolerance_mm: 0.05,
+            }),
+            depth: 1.5,
+            use_surface: false,
+        };
+        let new = cfg.to_metadata(Transform::IDENTITY);
+        let old: BTreeMap<String, String> = new
+            .iter()
+            .map(|(k, v)| {
+                let k = k
+                    .replace("shape:vellum_", "shape:mica_")
+                    .replace("vellum_svg_data", "mica_svg_data");
+                (k, v.clone())
+            })
+            .collect();
+        assert!(old.keys().any(|k| k.ends_with("mica_mm_per_unit")));
+        assert!(old.keys().any(|k| k.ends_with("mica_mirror")));
+        assert!(old.contains_key("mica_svg_data"));
+        // The 3MF reader renames the top-level key as it reads (config::legacy_key); the
+        // shape fields are read by name here.
+        let mut read = old.clone();
+        let data = read.remove("mica_svg_data").unwrap();
+        read.insert(
+            crate::config::legacy_key("mica_svg_data").into_owned(),
+            data,
+        );
+        let (back, _) = EmbossConfig::from_metadata(&read).unwrap();
+        assert_eq!(back, cfg);
+    }
 }
