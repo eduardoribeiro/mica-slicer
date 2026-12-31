@@ -3,7 +3,7 @@
 
 //! Brick layers in the app: a hidden opt-in. Settings › Features shows its switch, and the
 //! print settings its group, only once `brick_layers = true` is set by hand under `[features]`
-//! in mica.toml. Otherwise every plate slices without it, as `vellum slice` does.
+//! in vellum.toml. Otherwise every plate slices without it, as `vellum slice` does.
 
 use std::collections::BTreeMap;
 

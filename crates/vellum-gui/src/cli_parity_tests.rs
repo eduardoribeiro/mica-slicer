@@ -1335,7 +1335,7 @@ fn painted_slot_depth_slices_alike() {
 }
 
 /// `vellum slice` with these Settings › Features switches (as the settings folder's
-/// mica.toml would give them).
+/// vellum.toml would give them).
 fn cli_gcode_with(paths: &[PathBuf], args: &[String], features: crate::state::Features) -> Vec<u8> {
     let out = temp("cli-features.gcode");
     let mut all: Vec<String> = paths

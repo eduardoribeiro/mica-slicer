@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Settings › Features (`[features]` in the settings folder's mica.toml) as the CLI
+//! Settings › Features (`[features]` in the settings folder's vellum.toml) as the CLI
 //! process honors them: a feature that is off slices without it and says so; `vellum mcp`
 //! refuses to start with Vellum MCP off.
 use std::path::{Path, PathBuf};
@@ -11,7 +11,7 @@ fn settings(dir: &Path, name: &str, features: &str) -> PathBuf {
     let settings = dir.join(name);
     std::fs::create_dir_all(&settings).unwrap();
     std::fs::write(
-        settings.join("mica.toml"),
+        settings.join("vellum.toml"),
         format!("theme = \"dark\"\n\n[features]\n{features}\n"),
     )
     .unwrap();
@@ -91,7 +91,7 @@ fn mcp_refuses_to_start_when_off() {
         "{err}"
     );
     assert!(
-        err.contains("mcp = true") && err.contains("mica.toml"),
+        err.contains("mcp = true") && err.contains("vellum.toml"),
         "{err}"
     );
     // Help still works, and with MCP on (stdin closed) the server starts and ends cleanly.

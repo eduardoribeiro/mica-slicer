@@ -169,7 +169,7 @@ fn welcome_once_then_whats_new_once_per_version() {
 #[test]
 fn settings_from_before_the_welcome_window_get_whats_new() {
     let (_ctx, mut app) = app();
-    // mica.toml existed but remembers no version: an earlier user updating.
+    // vellum.toml existed but remembers no version: an earlier user updating.
     app.launch_windows(true, false, false, false);
     assert!(app.dialogs.welcome.is_none());
     assert!(app.prefs.welcome_seen);

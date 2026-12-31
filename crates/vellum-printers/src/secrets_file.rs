@@ -11,7 +11,7 @@
 //! - it is created with mode 0600 (a temporary file in the same folder, made 0600 before the
 //!   secret is written, then renamed over the old file, so a crash never leaves half a file);
 //! - a settings folder Vellum has to create is created 0700 (an existing folder is left as is:
-//!   it also holds `mica.toml` and the user's profiles);
+//!   it also holds `vellum.toml` and the user's profiles);
 //! - a file that other users can read or write, or that belongs to another user, is refused
 //!   with the `chmod` / `chown` that fixes it. Vellum never repairs it silently: a secrets file
 //!   that was readable by others may have been read, and its owner should know.

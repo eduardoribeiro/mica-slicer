@@ -1772,7 +1772,7 @@ impl App {
                 let groups = page
                     .groups
                     .iter()
-                    // Brick layers: hidden unless turned on by hand in mica.toml.
+                    // Brick layers: hidden unless turned on by hand in vellum.toml.
                     .filter(|g| {
                         g.name != crate::brick_layers::GROUP
                             || self.prefs.features.brick_layers_enabled()

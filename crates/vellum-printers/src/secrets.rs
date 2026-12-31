@@ -3,7 +3,7 @@
 
 //! Where printer secrets live. `printers.toml` only ever holds a *reference*; the API key or
 //! password itself goes to the macOS Keychain (a generic password item of the service
-//! "Mica Slicer", the reference as its account), on Linux and other Unix systems to
+//! "Vellum", the reference as its account), on Linux and other Unix systems to
 //! `secrets.toml`, a file only its owner can read in Mica's settings folder
 //! ([`crate::secrets_file`]). Windows gets a clear "not supported yet" answer, tests and
 //! headless screenshots an in-memory store that never touches disk.
@@ -16,9 +16,14 @@ use std::{
     },
 };
 
-/// Keychain service name of every Mica item.
+/// Keychain service name of every Vellum item.
 #[cfg(target_os = "macos")]
-pub const SERVICE: &str = "Mica Slicer";
+pub const SERVICE: &str = "Vellum";
+
+/// The service Mica Slicer used; its items are still read (and copied to [`SERVICE`] on first
+/// use), never changed or deleted by a read.
+#[cfg(target_os = "macos")]
+pub const LEGACY_SERVICE: &str = "Mica Slicer";
 
 pub trait SecretStore: Send + Sync {
     /// Where secrets go, for the UI after "the" ("macOS Keychain").
@@ -39,8 +44,9 @@ pub trait SecretStore: Send + Sync {
     fn delete(&self, reference: &str) -> Result<(), String>;
 }
 
-/// A fresh, unique reference for one printer's secret (`mica-printer-<n>-<time>`); the
-/// reference is what `printers.toml` stores.
+/// A fresh, unique reference for one printer's secret (`vellum-printer-<n>-<time>`); the
+/// reference is what `printers.toml` stores. References made by Mica Slicer
+/// (`mica-printer-…`) keep working.
 pub fn new_reference() -> String {
     static NEXT: AtomicU64 = AtomicU64::new(1);
     let stamp = std::time::SystemTime::now()
@@ -48,7 +54,7 @@ pub fn new_reference() -> String {
         .unwrap_or_default()
         .as_millis();
     format!(
-        "mica-printer-{stamp:x}-{}",
+        "vellum-printer-{stamp:x}-{}",
         NEXT.fetch_add(1, Ordering::Relaxed)
     )
 }
@@ -79,8 +85,54 @@ impl SecretStore for MemoryStore {
     }
 }
 
+/// The secret store of Vellum with a fallback to what Mica Slicer saved: a secret missing
+/// from `primary` is read from `legacy` and copied to `primary` (best effort), so existing
+/// printers keep their keys after the rebrand. Writes go to `primary` only; deleting removes
+/// the item from both, so a deleted printer leaves no key behind in either place.
+pub struct Migrating {
+    primary: Box<dyn SecretStore>,
+    legacy: Box<dyn SecretStore>,
+}
+
+impl Migrating {
+    pub fn new(primary: Box<dyn SecretStore>, legacy: Box<dyn SecretStore>) -> Self {
+        Self { primary, legacy }
+    }
+}
+
+impl SecretStore for Migrating {
+    fn label(&self) -> &'static str {
+        self.primary.label()
+    }
+    fn short_label(&self) -> &'static str {
+        self.primary.short_label()
+    }
+    fn available(&self) -> bool {
+        self.primary.available()
+    }
+    fn get(&self, reference: &str) -> Result<Option<String>, String> {
+        if let Some(secret) = self.primary.get(reference)? {
+            return Ok(Some(secret));
+        }
+        let Some(secret) = self.legacy.get(reference).unwrap_or(None) else {
+            return Ok(None);
+        };
+        let _ = self.primary.set(reference, &secret);
+        Ok(Some(secret))
+    }
+    fn set(&self, reference: &str, secret: &str) -> Result<(), String> {
+        self.primary.set(reference, secret)
+    }
+    fn delete(&self, reference: &str) -> Result<(), String> {
+        self.primary.delete(reference)?;
+        self.legacy.delete(reference)
+    }
+}
+
 #[cfg(target_os = "macos")]
-pub struct Keychain;
+pub struct Keychain {
+    service: &'static str,
+}
 #[cfg(target_os = "macos")]
 impl SecretStore for Keychain {
     fn label(&self) -> &'static str {
@@ -91,7 +143,7 @@ impl SecretStore for Keychain {
     }
     fn get(&self, reference: &str) -> Result<Option<String>, String> {
         use security_framework::passwords::get_generic_password;
-        match get_generic_password(SERVICE, reference) {
+        match get_generic_password(self.service, reference) {
             Ok(bytes) => String::from_utf8(bytes)
                 .map(Some)
                 .map_err(|_| "the Keychain item is not text".to_string()),
@@ -101,11 +153,15 @@ impl SecretStore for Keychain {
         }
     }
     fn set(&self, reference: &str, secret: &str) -> Result<(), String> {
-        security_framework::passwords::set_generic_password(SERVICE, reference, secret.as_bytes())
-            .map_err(|e| format!("Keychain: {e}"))
+        security_framework::passwords::set_generic_password(
+            self.service,
+            reference,
+            secret.as_bytes(),
+        )
+        .map_err(|e| format!("Keychain: {e}"))
     }
     fn delete(&self, reference: &str) -> Result<(), String> {
-        match security_framework::passwords::delete_generic_password(SERVICE, reference) {
+        match security_framework::passwords::delete_generic_password(self.service, reference) {
             Ok(()) => Ok(()),
             Err(e) if e.code() == -25300 => Ok(()),
             Err(e) => Err(format!("Keychain: {e}")),
@@ -137,7 +193,7 @@ impl SecretStore for Unsupported {
 #[cfg(not(unix))]
 const UNSUPPORTED: &str = "Saving printer secrets is not supported yet on this platform; use an api_key_env entry in printers.toml";
 
-/// The platform's store: the Keychain on macOS, `secrets.toml` in Mica's settings folder (the
+/// The platform's store: the Keychain on macOS, `secrets.toml` in Vellum's settings folder (the
 /// folder of `printers.toml`, `VELLUM_CONFIG_DIR` when set) on other Unix systems, the
 /// unsupported stub elsewhere (Windows).
 pub fn system() -> Box<dyn SecretStore> {
@@ -147,7 +203,12 @@ pub fn system() -> Box<dyn SecretStore> {
     );
     #[cfg(target_os = "macos")]
     {
-        Box::new(Keychain)
+        Box::new(Migrating::new(
+            Box::new(Keychain { service: SERVICE }),
+            Box::new(Keychain {
+                service: LEGACY_SERVICE,
+            }),
+        ))
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
@@ -185,11 +246,71 @@ mod tests {
     }
 
     #[test]
+    fn secrets_saved_by_mica_slicer_are_found_and_copied() {
+        use std::sync::Arc;
+        struct Shared(Arc<MemoryStore>);
+        impl SecretStore for Shared {
+            fn label(&self) -> &'static str {
+                "shared"
+            }
+            fn get(&self, r: &str) -> Result<Option<String>, String> {
+                self.0.get(r)
+            }
+            fn set(&self, r: &str, s: &str) -> Result<(), String> {
+                self.0.set(r, s)
+            }
+            fn delete(&self, r: &str) -> Result<(), String> {
+                self.0.delete(r)
+            }
+        }
+        let (new, old) = (
+            Arc::new(MemoryStore::default()),
+            Arc::new(MemoryStore::default()),
+        );
+        old.set("mica-printer-1", "old-key").unwrap();
+        new.set("vellum-printer-2", "new-key").unwrap();
+        let store = Migrating::new(Box::new(Shared(new.clone())), Box::new(Shared(old.clone())));
+
+        assert_eq!(
+            store.get("vellum-printer-2").unwrap().as_deref(),
+            Some("new-key")
+        );
+        assert_eq!(store.get("missing").unwrap(), None);
+        // The old item is found and copied; the old one stays for Mica Slicer.
+        assert_eq!(
+            store.get("mica-printer-1").unwrap().as_deref(),
+            Some("old-key")
+        );
+        assert_eq!(
+            new.get("mica-printer-1").unwrap().as_deref(),
+            Some("old-key")
+        );
+        assert_eq!(
+            old.get("mica-printer-1").unwrap().as_deref(),
+            Some("old-key")
+        );
+        // A newer value wins over the old item; saving never touches the old store.
+        store.set("mica-printer-1", "changed").unwrap();
+        assert_eq!(
+            store.get("mica-printer-1").unwrap().as_deref(),
+            Some("changed")
+        );
+        assert_eq!(
+            old.get("mica-printer-1").unwrap().as_deref(),
+            Some("old-key")
+        );
+        // Deleting removes it from both, so it cannot come back from the old store.
+        store.delete("mica-printer-1").unwrap();
+        assert_eq!(store.get("mica-printer-1").unwrap(), None);
+        assert_eq!(old.get("mica-printer-1").unwrap(), None);
+    }
+
+    #[test]
     fn references_are_unique_and_opaque() {
         let a = new_reference();
         let b = new_reference();
         assert_ne!(a, b);
-        assert!(a.starts_with("mica-printer-"));
+        assert!(a.starts_with("vellum-printer-"));
         assert!(!a.contains(' '));
     }
 }

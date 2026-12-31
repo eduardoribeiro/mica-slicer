@@ -13,7 +13,7 @@
 //!    model comes with and without, the name, and an optional connection with Test connection
 //!    and the camera.
 //!
-//! Adding writes what the old flow wrote: the profile goes into `my_printers` (mica.toml) and
+//! Adding writes what the old flow wrote: the profile goes into `my_printers` (vellum.toml) and
 //! becomes the current printer; a connection becomes a `printers.toml` entry linked to that
 //! profile, its key in the secret store (the macOS Keychain, or secrets.toml on Linux).
 

@@ -181,7 +181,7 @@ No tool macros are required. Read failures retain earlier warnings and stop late
 
 ## CLI configuration
 
-On macOS: `~/Library/Application Support/Mica Slicer/printers.toml`. Other platforms use Mica's
+On macOS: `~/Library/Application Support/Vellum/printers.toml`. Other platforms use Mica's
 existing config directory. `VELLUM_CONFIG_DIR` overrides the directory for testing or a separate setup.
 
 ```toml

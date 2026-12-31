@@ -763,7 +763,7 @@ fn visible_filaments_are_seeded_and_only_change_the_picker() {
             .visible_filaments
             .contains_key(&crate::state::printer_id("Snapmaker", "My U1"))
     );
-    // The list survives mica.toml.
+    // The list survives vellum.toml.
     let back = crate::state::Prefs::from_toml(&app.prefs.to_toml()).unwrap();
     assert_eq!(back.visible_filaments, app.prefs.visible_filaments);
 

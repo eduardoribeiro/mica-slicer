@@ -6,7 +6,7 @@
 //! (or, when the first run found the user's printers in PrusaSlicer or Snapmaker Orca, those
 //! printers first and "Add another printer" second), import profiles from PrusaSlicer /
 //! OrcaSlicer (only when there are some), or put a Benchy on the plate. Closing it (Get started, Esc, one of the starts, or Take a quick tour, which
-//! starts the tour in `tour.rs`) marks it seen in mica.toml.
+//! starts the tour in `tour.rs`) marks it seen in vellum.toml.
 //!
 //! At launch, [`App::launch_windows`] picks at most one window: Welcome on the first launch,
 //! else What's new once per new version (`whats_new.rs`). Only the real window calls it; tests,
@@ -125,7 +125,7 @@ impl App {
     }
 
     /// At launch: Welcome on the first launch, else What's new once after an update. `existed`:
-    /// mica.toml was there before this launch. `dev`: a development build, which shows What's
+    /// vellum.toml was there before this launch. `dev`: a development build, which shows What's
     /// new only when `force_whats_new` asks. Remembers the running version either way.
     pub(crate) fn launch_windows(
         &mut self,
