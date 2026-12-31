@@ -86,7 +86,7 @@ fn checked_plate(
     let unlocked = settings(&dir, true);
     let (off, _) = slice(&unlocked, &dir, "off.gcode", model, args);
     let mut on_args = args.to_vec();
-    on_args.extend(["--set", "mica_brick_layers=1"]);
+    on_args.extend(["--set", "vellum_brick_layers=1"]);
     let (on, said) = slice(&unlocked, &dir, "on.gcode", model, &on_args);
     assert!(!said.contains("which are off"), "{said}");
     let report = vellum_gcode::brick_check::check_with(&on, &off, shells.0, shells.1, one_object);
@@ -208,7 +208,7 @@ fn several_tools_slice_without_brick_layers() {
     args.extend(xl);
     args.extend(["--object-extruder", "2=2"]);
     let (off, _) = slice(&unlocked, &dir, "off.gcode", &cube, &args);
-    args.extend(["--set", "mica_brick_layers=1"]);
+    args.extend(["--set", "vellum_brick_layers=1"]);
     let (on, said) = slice(&unlocked, &dir, "on.gcode", &cube, &args);
     assert!(
         said.contains("Brick layers are off for this plate"),
@@ -219,7 +219,7 @@ fn several_tools_slice_without_brick_layers() {
     let mut one = vec![shells.as_str()];
     one.extend(xl);
     let (plain, _) = slice(&unlocked, &dir, "plain.gcode", &cube, &one);
-    one.extend(["--set", "mica_brick_layers=1"]);
+    one.extend(["--set", "vellum_brick_layers=1"]);
     let (bricked, said) = slice(&unlocked, &dir, "bricked.gcode", &cube, &one);
     assert!(!said.contains("Brick layers are off"), "{said}");
     let report = vellum_gcode::brick_check::check_with(&bricked, &plain, 4, 6, false);
@@ -241,7 +241,7 @@ fn hidden_unless_unlocked_and_identical_when_off() {
     let (unused, quiet) = slice(&unlocked, &dir, "unused.gcode", &cube, &[]);
     assert!(reference == unused && !quiet.contains("Brick layers"));
     // Turned on in the settings without the opt-in: sliced without it, and said.
-    let on = ["--set", "mica_brick_layers=1"];
+    let on = ["--set", "vellum_brick_layers=1"];
     let (locked, said) = slice(&plain, &dir, "locked.gcode", &cube, &on);
     assert!(reference == locked, "brick layers apply only when unlocked");
     assert!(said.contains("This project uses Brick layers"), "{said}");

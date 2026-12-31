@@ -46,9 +46,9 @@ fn textures_off_in_mica_toml_slice_without_them_and_say_so() {
         if textured {
             args.extend([
                 "--set",
-                "mica_texture_skin=external",
+                "vellum_texture_skin=external",
                 "--set",
-                "mica_texture_skin_texture=builtin:shingles",
+                "vellum_texture_skin_texture=builtin:shingles",
             ]);
         }
         args.extend(["-o", out.to_str().unwrap()]);

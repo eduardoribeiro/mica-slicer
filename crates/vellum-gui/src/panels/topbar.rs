@@ -45,7 +45,7 @@ impl App {
                     |ui| {
                         ui.spacing_mut().item_spacing.x = 2.;
                         ui.label(
-                            egui::RichText::new("mica")
+                            egui::RichText::new("vellum")
                                 .font(theme::semibold(15.))
                                 .color(p.text),
                         );

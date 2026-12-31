@@ -276,7 +276,7 @@ pub struct SlicerReport {
     /// `Printer::id`.
     pub printer: u64,
     pub file: String,
-    /// The identity the file was written with (`mica` / `orca_compatible`).
+    /// The identity the file was written with (`vellum` / `orca_compatible`).
     pub identity: &'static str,
     pub slicer: String,
 }

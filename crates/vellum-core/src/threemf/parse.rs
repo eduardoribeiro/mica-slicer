@@ -71,7 +71,7 @@ pub(super) fn load(mut reader: impl Read + Seek) -> Result<Project, ThreeMfError
             return Err(invalid(format!("duplicate ZIP entry {name}")));
         }
         let lower = name.to_ascii_lowercase();
-        let feature = if lower.starts_with(super::TEXTURES) {
+        let feature = if super::is_texture_path(&lower) {
             // Mica's custom texture images, read below.
             None
         } else if lower.ends_with(".png") || lower.ends_with(".jpg") || lower.ends_with(".jpeg") {

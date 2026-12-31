@@ -5,7 +5,7 @@
 // Source: orca@8500fcdcca src/libslic3r/Flow.cpp :: Flow::mm3_per_mm
 // Changes: Orca volumetric caps use float32 path volume and the filament flow ratio, also used by role-based wipe speed. Independent Orca internal bridge speed, resolved against external bridge speed; first-layer non-wall roles use infill speed.
 // Changes: Existing Mica roles, first-layer infill override, small perimeters and positive-only volumetric caps.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 use vellum_core::{
     config::Config,
     geometry::{SCALE, polyline_length},

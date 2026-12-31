@@ -21,7 +21,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/GCode.cpp :: GCodeGenerator::PlaceholderParserIntegration::update_from_gcodewriter
 // Changes: extruded_volume/extruded_weight(_total) also reach single-object Prusa prints (MK4IS/MK3.9/MINI IS before_layer_gcode reads extruded_weight_total).
 // Changes: is_extruder_used is padded to max(255, tools) (Orca: max(64, tools)) so out-of-range template reads see false.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 use crate::export::ExportError;
 use crate::writer::{Writer, num};

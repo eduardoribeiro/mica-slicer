@@ -5,7 +5,7 @@
 // Source: orca@8500fcdcca src/libslic3r/GCode.cpp :: GCode::_do_export, GCode::_print_first_layer_extruder_temperatures
 // Changes: The move between two sequentially printed objects as a writer helper: the exporter runs the
 // Changes: between-objects template and the first object's state resets itself.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 //! Between two objects printed one after another: lift clear of everything printed, travel
 //! to the next object's centre, and set its first-layer temperatures again.

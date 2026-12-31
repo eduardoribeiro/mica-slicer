@@ -5,7 +5,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/Print.hpp :: WipeTowerData
 // Changes: The estimate plans a synthetic job (every used tool on every layer up to the tallest object) with the real planner instead of a volume/area formula, so it carries the brim, cone and rib footprint; the exact shape is read from the job's plan after slicing.
 // Changes: The synthetic job orders its tools as toolchange_ordering says.
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 //! The tower as the GUI shows it: its body box and complete first-layer footprint, either
 //! estimated before slicing from the tools a plate uses and its tallest object, or exact
@@ -176,7 +176,7 @@ mod tests {
                 ("bed_shape", "0x0,270x0,270x270,0x270"),
                 ("layer_height", "0.2"),
                 ("gcode_flavor", "klipper"),
-                ("mica_slicing_rules", "orcaslicer"),
+                ("vellum_slicing_rules", "orcaslicer"),
                 ("nozzle_diameter", "0.4,0.4,0.4,0.4"),
                 ("wipe_tower", "1"),
                 ("wipe_tower_width", "35"),

@@ -118,7 +118,7 @@ pub(super) fn parse(
                             object.as_mut().map(|(_, o)| &mut o.values)
                         };
                         if let Some(values) = values {
-                            values.insert(k.into(), v.into());
+                            values.insert(crate::config::legacy_key(k).into_owned(), v.into());
                         }
                     }
                 }

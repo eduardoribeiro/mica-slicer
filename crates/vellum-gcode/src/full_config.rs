@@ -243,7 +243,7 @@ pub fn entries(config: &Config) -> Vec<(String, String)> {
     let types = orca_types();
     values
         .into_iter()
-        .filter(|(k, _)| !banned(k) && !k.starts_with("mica_"))
+        .filter(|(k, _)| !banned(k) && !k.starts_with("vellum_"))
         .map(|(k, v)| {
             let ty = if orca {
                 types.get(k.as_str()).map(|t| t.0)
@@ -415,7 +415,7 @@ mod tests {
             let e = entries(&c);
             assert!(e.windows(2).all(|p| p[0].0 < p[1].0));
             assert!(!text(&c, &[0]).contains("SECRET"));
-            assert!(e.iter().all(|(k, _)| !k.starts_with("mica_")));
+            assert!(e.iter().all(|(k, _)| !k.starts_with("vellum_")));
         }
     }
 }

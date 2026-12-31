@@ -11,7 +11,7 @@
 // Copyright (c) Prusa Research 2016 - 2017 Vojtěch Bubník @bubnikv
 // Copyright (c) Slic3r 2013 - 2016 Alessandro Ranellucci @alranel
 // Copyright (c) 2016 Chow Loong Jin @hyperair
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 //! Layer-local, per-extruder cooling. Durations use nominal feedrates, as upstream does.
 mod adjustment;

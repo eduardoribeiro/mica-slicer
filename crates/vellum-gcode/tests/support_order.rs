@@ -26,7 +26,7 @@ fn export(rules: &str, style: &str) -> String {
     let mut config = Config::defaults();
     for (key, value) in [
         ("gcode_flavor", "marlin2"),
-        ("mica_slicing_rules", rules),
+        ("vellum_slicing_rules", rules),
         ("support_material_style", style),
         ("start_gcode", ""),
         ("end_gcode", ""),

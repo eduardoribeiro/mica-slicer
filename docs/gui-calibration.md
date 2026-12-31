@@ -102,7 +102,7 @@ synchronously), `--calibrate-result V`, `--calibrate-save` (into the throwaway s
 - `vellum-gui::save`: a calibration plate for XL tool 3 survives Save/Open in both flavours (test,
   tool, parameters, samples, overrides and the typed reading); the reopened project is
   unmodified and reads the same result. `vellum-core/tests/threemf_write.rs` checks that the
-  `mica_` plate key is only in `Metadata/mica.json`.
+  `mica_` plate key is only in `Metadata/vellum.json`.
 - `vellum-gui::regressions`: a U1 temperature tower for tool 2's PETG prints on T1 alone and
   validates against the plate's configuration.
 
@@ -110,9 +110,9 @@ synchronously), `--calibrate-result V`, `--calibrate-save` (into the throwaway s
 
 A project keeps which plates are calibration plates. Each one's `PlateJob` (test, tool,
 parameters, samples, overrides, filament, profile name, the typed reading and the saved
-message) is stored as JSON under the plate metadata key `mica_calibration`. The native plate
+message) is stored as JSON under the plate metadata key `vellum_calibration`. The native plate
 metadata (Orca's `model_settings.config`) skips `mica_` keys, so the value only goes into Mica's own
-`Metadata/mica.json`. OrcaSlicer and PrusaSlicer ignore that entry. Opening the project restores
+`Metadata/vellum.json`. OrcaSlicer and PrusaSlicer ignore that entry. Opening the project restores
 the job and strips the key from the plate's metadata. A file that another slicer saved again
 loses the sidecar (its manifest no longer matches), and its plates open as ordinary locked
 plates.

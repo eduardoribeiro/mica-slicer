@@ -241,8 +241,8 @@ pub fn orca_defaults() -> Arc<MappingResult> {
         .clone()
 }
 
-/// `mica_orca_values`: where the Orca-only values come from.
-pub const SOURCE_KEY: &str = "mica_orca_values";
+/// `vellum_orca_values`: where the Orca-only values come from.
+pub const SOURCE_KEY: &str = "vellum_orca_values";
 
 type Matched = Option<(Arc<MappingResult>, String, String, String)>;
 
@@ -316,7 +316,7 @@ pub fn prusa_only_options() -> Vec<&'static str> {
         .copied()
         .filter(|k| !mapped.contains(k))
         .filter(|k| orca_table(k).is_none())
-        .filter(|k| !k.starts_with("mica_"))
+        .filter(|k| !k.starts_with("vellum_"))
         .collect()
 }
 

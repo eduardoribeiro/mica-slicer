@@ -808,7 +808,7 @@ impl App {
                 self.set_object_mesh(i, &baked, "Bake texture");
                 let object_id = self.plates.current().objects[i].object_id;
                 let strip = |m: &mut std::collections::BTreeMap<String, String>| {
-                    m.retain(|k, _| !k.starts_with("mica_texture"));
+                    m.retain(|k, _| !k.starts_with("vellum_texture"));
                 };
                 for o in self
                     .plates
@@ -819,7 +819,7 @@ impl App {
                 {
                     strip(&mut o.overrides);
                     o.overrides
-                        .insert("mica_texture_skin".into(), "none".into());
+                        .insert("vellum_texture_skin".into(), "none".into());
                     for v in &mut o.volumes {
                         strip(&mut v.overrides);
                     }
@@ -1174,8 +1174,8 @@ mod tests {
         a.select(Some(0), false);
         assert_eq!(a.bake_texture(), None, "nothing to bake without a texture");
         for (key, raw) in [
-            ("mica_texture_skin", "external"),
-            ("mica_texture_skin_surfaces", "walls_and_tops"),
+            ("vellum_texture_skin", "external"),
+            ("vellum_texture_skin_surfaces", "walls_and_tops"),
         ] {
             a.apply_edit(
                 None,
@@ -1194,7 +1194,7 @@ mod tests {
         assert!(closed(&o.mesh));
         assert!(o.bounds().1.z > top.z + 0.1, "the top carries the texture");
         assert_eq!(
-            o.overrides.get("mica_texture_skin").map(String::as_str),
+            o.overrides.get("vellum_texture_skin").map(String::as_str),
             Some("none")
         );
         a.undo();
@@ -1202,7 +1202,7 @@ mod tests {
         assert_eq!(o.mesh.faces.len(), before);
         assert_eq!(
             o.overrides
-                .get("mica_texture_skin_surfaces")
+                .get("vellum_texture_skin_surfaces")
                 .map(String::as_str),
             Some("walls_and_tops")
         );

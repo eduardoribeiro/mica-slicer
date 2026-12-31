@@ -493,7 +493,7 @@ mod tests {
                 ("printer_notes", "PRINTER_MODEL_XL"),
                 ("temperature", "225,250"),
                 ("first_layer_temperature", "230,240"),
-                ("mica_slicing_rules", rules),
+                ("vellum_slicing_rules", rules),
             ] {
                 c.set_raw(k, v).unwrap();
             }

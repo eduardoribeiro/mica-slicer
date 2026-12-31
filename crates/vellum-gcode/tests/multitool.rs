@@ -316,7 +316,7 @@ fn cyclic_toolchange_ordering_keeps_the_tool_order_on_every_layer() {
     };
     assert!(tools(&cyclic) > tools(&optimized));
     // OrcaSlicer has no such option: its rules keep the optimized order.
-    c.set_raw("mica_slicing_rules", "orcaslicer").unwrap();
+    c.set_raw("vellum_slicing_rules", "orcaslicer").unwrap();
     assert_eq!(layer_tools(&two_tool_job(&c)), layer_tools(&optimized));
 }
 

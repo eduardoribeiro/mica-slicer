@@ -193,7 +193,7 @@ fn u1_zero_z_speed_falls_back_and_uses_firmware_speed_backup() {
     let mut c = config();
     for (k, v) in [
         ("gcode_flavor", "klipper"),
-        ("mica_slicing_rules", "orcaslicer"),
+        ("vellum_slicing_rules", "orcaslicer"),
         ("printer_model", "Snapmaker U1"),
         ("travel_speed_z", "0"),
         ("filament_multitool_ramming", "0,0,0,0,0"),
@@ -230,7 +230,7 @@ fn orca_toolchange_wipes_spiral_lifts_and_restores_on_the_tower() {
     let mut c = config();
     for (k, v) in [
         ("gcode_flavor", "klipper"),
-        ("mica_slicing_rules", "orcaslicer"),
+        ("vellum_slicing_rules", "orcaslicer"),
         ("printer_model", "Snapmaker U1"),
         ("exclude_object", "1"),
         ("filament_multitool_ramming", "0,0,0,0,0"),

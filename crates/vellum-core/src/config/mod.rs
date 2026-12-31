@@ -7,7 +7,7 @@
 // Changes: One typed value enum instead of PrusaSlicer's class hierarchy; same text serialization so
 // Changes: PrusaSlicer INI files and Vellum configs read and write identically. Option types, scopes and
 // Changes: defaults come from prusa_options.tsv (generated, see xtask gen-prusa-options).
-// Changes: Mica's own options (mica_options.tsv, e.g. mica_slicing_rules) join the same table.
+// Changes: Mica's own options (vellum_options.tsv, e.g. vellum_slicing_rules) join the same table.
 // Changes: Setting the PrusaSlicer counterpart of a merged Orca option drops the Orca key (crate::merged).
 // Source: prusaslicer@b028299c77 src/libslic3r/Config.hpp :: ConfigOptionVector::resize
 // Changes: Extending a non-empty vector repeats its first element; only an empty one takes the default.
@@ -119,6 +119,33 @@ pub struct OptionDef {
     pub ratio_over: Option<&'static str>,
 }
 
+/// The name an option has today: Vellum's own options were called `mica_*` by Mica Slicer
+/// (VE-88), and files from it still carry those names. A `mica_*` key becomes `vellum_*` when
+/// that is a defined option; every other key is returned as it is.
+pub fn canonical_key(key: &str) -> std::borrow::Cow<'_, str> {
+    if let Some(rest) = key.strip_prefix("mica_") {
+        let renamed = format!("vellum_{rest}");
+        if option_defs().contains_key(renamed.as_str()) {
+            return std::borrow::Cow::Owned(renamed);
+        }
+    }
+    std::borrow::Cow::Borrowed(key)
+}
+
+/// A name Mica Slicer saved a value under (`mica_*`, `vellum_override:KEY`) as Vellum names it
+/// (`vellum_*`). For maps of saved metadata, where the key need not be a defined option.
+pub fn legacy_key(key: &str) -> std::borrow::Cow<'_, str> {
+    match key.strip_prefix("mica_") {
+        Some(rest) => std::borrow::Cow::Owned(format!("vellum_{rest}")),
+        None => std::borrow::Cow::Borrowed(key),
+    }
+}
+
+/// Whether a saved key belongs to Vellum itself, under its current or Mica Slicer's old name.
+pub fn is_own_key(key: &str) -> bool {
+    key.starts_with("vellum_") || key.starts_with("mica_")
+}
+
 /// Prusa FFF options plus neutral Orca additions, with types, scopes and defaults.
 pub fn option_defs() -> &'static BTreeMap<&'static str, OptionDef> {
     static DEFS: OnceLock<BTreeMap<&'static str, OptionDef>> = OnceLock::new();
@@ -127,7 +154,7 @@ pub fn option_defs() -> &'static BTreeMap<&'static str, OptionDef> {
             .lines()
             .chain(include_str!("orca_options.tsv").lines())
             .chain(include_str!("orca_options_optional.tsv").lines())
-            .chain(include_str!("mica_options.tsv").lines())
+            .chain(include_str!("vellum_options.tsv").lines())
             .filter(|l| !l.starts_with('#') && !l.is_empty())
             .map(|line| {
                 let mut f = line.splitn(6, '\t');
@@ -517,19 +544,33 @@ impl Config {
     }
 
     /// Sets an option from PrusaSlicer text form. Unknown keys are kept verbatim.
+    ///
+    /// Files written by Mica Slicer name Vellum's own options `mica_*`; they are read as the
+    /// `vellum_*` option they became ([`canonical_key`]), and always written with the new name.
     pub fn set_raw(&mut self, key: &str, raw: &str) -> Result<(), ParseError> {
+        let key = canonical_key(key);
+        let key = key.as_ref();
         // Prusa's legacy/CLI aliases address both visible faces, not the internal solid shells.
         if matches!(key, "solid_fill_pattern" | "external_fill_pattern") {
             self.set_raw("top_fill_pattern", raw)?;
             return self.set_raw("bottom_fill_pattern", raw);
         }
-        if key == "mica_gcode_identity" && !matches!(raw, "mica" | "orca_compatible") {
-            return Err(ParseError {
-                key: key.into(),
-                raw: raw.into(),
-                reason: "expected mica or orca_compatible".into(),
-            });
-        }
+        let raw = if key == "vellum_gcode_identity" {
+            // Mica Slicer called the plain identity `mica`.
+            match raw {
+                "mica" | "vellum" => "vellum",
+                "orca_compatible" => raw,
+                _ => {
+                    return Err(ParseError {
+                        key: key.into(),
+                        raw: raw.into(),
+                        reason: "expected vellum or orca_compatible".into(),
+                    });
+                }
+            }
+        } else {
+            raw
+        };
         match option_defs().get(key) {
             Some(def) => {
                 let v = parse_value(def.ty, raw).map_err(|reason| ParseError {
@@ -551,7 +592,7 @@ impl Config {
     }
 
     pub fn set(&mut self, key: &str, value: ConfigValue) {
-        self.values.insert(key.to_string(), value);
+        self.values.insert(canonical_key(key).into_owned(), value);
     }
 
     /// Drops the value of `key` (a defined option), returning it.
@@ -835,3 +876,6 @@ mod tests {
         assert!(c.set_raw("bed_shape", "250,220").is_err());
     }
 }
+
+#[cfg(test)]
+mod legacy_names_tests;

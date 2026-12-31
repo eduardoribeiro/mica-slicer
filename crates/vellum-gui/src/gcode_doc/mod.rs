@@ -43,7 +43,7 @@ pub fn is_gcode_path(path: &Path) -> bool {
 /// The printer a file was made for, as far as it says.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Origin {
-    /// `PrusaSlicer 2.9.6 on 2026-10-15 at 19:30:58 UTC`, `Mica Slicer 0.1`.
+    /// `PrusaSlicer 2.9.6 on 2026-10-15 at 19:30:58 UTC`, `Vellum 0.1`.
     pub generator: Option<String>,
     /// `Prusa` or `Snapmaker` (the printer host families Vellum knows), when it can tell.
     pub vendor: Option<&'static str>,
@@ -72,9 +72,9 @@ impl Origin {
         let mut model = value("printer_model").or_else(|| scan.printer_check.clone());
         // Vellum's U1 output carries Snapmaker's compatibility header and nothing else.
         if model.is_none()
-            && generator
-                .as_deref()
-                .is_some_and(|g| g.contains("Snapmaker Orca") && g.contains("Mica Slicer"))
+            && generator.as_deref().is_some_and(|g| {
+                g.contains("Snapmaker Orca") && (g.contains("Vellum") || g.contains("Mica Slicer"))
+            })
         {
             model = Some("Snapmaker U1".into());
         }

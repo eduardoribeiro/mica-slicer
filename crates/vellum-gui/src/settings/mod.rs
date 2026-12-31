@@ -102,7 +102,7 @@ pub fn text() -> &'static BTreeMap<&'static str, OptionText> {
         // Generated rows, then the hand-written ones (which replace a generated row).
         let mut all: BTreeMap<&'static str, OptionText> = include_str!("option_text.tsv")
             .lines()
-            .chain(include_str!("mica_text.tsv").lines())
+            .chain(include_str!("vellum_text.tsv").lines())
             .filter(|l| !l.starts_with('#') && !l.is_empty())
             .filter_map(|line| {
                 let f: Vec<&str> = line.split('\t').collect();
@@ -372,12 +372,12 @@ pub fn with_bed_label(pages: &[Page], plate: &str) -> Vec<Page> {
     out
 }
 
-/// Hand-placed rows (`mica_pages.tsv`): after a given key in its group, as a new group after
+/// Hand-placed rows (`vellum_pages.tsv`): after a given key in its group, as a new group after
 /// a named one (`group:Name`), or as a new group opening the page. A page no upstream row names (Vellum's own "Texture") is created, and its
 /// groups follow in file order.
 fn place_mica_rows(out: &mut BTreeMap<&'static str, Vec<Page>>) {
     let mut own_pages: Vec<String> = Vec::new();
-    for line in include_str!("mica_pages.tsv")
+    for line in include_str!("vellum_pages.tsv")
         .lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
     {
@@ -440,7 +440,7 @@ fn place_mica_rows(out: &mut BTreeMap<&'static str, Vec<Page>>) {
     }
 }
 
-/// Pages of Mica's own settings (`mica_pages.tsv`), shown as their own sidebar topics.
+/// Pages of Mica's own settings (`vellum_pages.tsv`), shown as their own sidebar topics.
 pub const MICA_PAGES: &[&str] = &["Texture"];
 
 /// One line under Printer settings → Basic information for the "Slicing rules" switch.
@@ -574,10 +574,10 @@ pub fn is_long_text(key: &str) -> bool {
 /// Synthetic key for the Essentials "Supports" mode (off / enforcers only / everywhere / build
 /// plate only), which stands for `support_material`, `support_material_auto` and
 /// `support_material_buildplate_only` together.
-pub const SUPPORT_MODE: &str = "mica:support_mode";
+pub const SUPPORT_MODE: &str = "vellum:support_mode";
 /// Synthetic key for the combined `5 / 3 layers` field (`top_solid_layers` and
 /// `bottom_solid_layers`).
-pub const TOP_BOTTOM: &str = "mica:top_bottom";
+pub const TOP_BOTTOM: &str = "vellum:top_bottom";
 
 /// The real keys a synthetic key edits.
 pub fn synthetic_keys(key: &str) -> &'static [&'static str] {
@@ -743,10 +743,10 @@ pub const TOPIC_KEYS: &[(&str, &[&str])] = &[
     (
         "Texture",
         &[
-            "mica_texture_skin",
-            "mica_texture_skin_texture",
-            "mica_texture_skin_amplitude",
-            "mica_texture_skin_direction",
+            "vellum_texture_skin",
+            "vellum_texture_skin_texture",
+            "vellum_texture_skin_amplitude",
+            "vellum_texture_skin_direction",
         ],
     ),
 ];

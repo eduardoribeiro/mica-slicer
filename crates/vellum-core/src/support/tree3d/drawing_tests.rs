@@ -37,7 +37,7 @@ fn config(orca: bool) -> Config {
         cfg.set_raw(k, v).unwrap();
     }
     if orca {
-        cfg.set_raw("mica_slicing_rules", "orcaslicer").unwrap();
+        cfg.set_raw("vellum_slicing_rules", "orcaslicer").unwrap();
     }
     cfg
 }

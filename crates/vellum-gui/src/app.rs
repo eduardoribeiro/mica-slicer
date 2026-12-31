@@ -6,7 +6,7 @@
 // Source: orca@8500fcdcca src/slic3r/GUI/3DScene.cpp :: adjust_color_for_rendering
 // Changes: Near-black display colours lifted so the brightest channel reaches 0.2, keeping the hue (Orca greys them).
 // Changes: Filament alpha below 0.1 drawn at 0.3 (Orca's FullyTransparentMaterialThreshold), keeping the colour (Orca whitens it).
-// Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
+// Changes: Engine choices read vellum_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/ConfigManipulation.cpp :: ConfigManipulation::update_print_fff_config
 // Changes: Turning spiral vase on in the print settings also sets what it needs (vellum_core::spiral_vase::companions) in the same undo step, with a notice instead of a dialog.
 
@@ -4849,7 +4849,7 @@ impl App {
 
 /// The overlays applied to the presets' configuration `c`, as the app slices with it;
 /// returns the keys that failed to parse. `identity` is the linked Moonraker printer's G-code
-/// file header (`mica_gcode_identity`), applied last like the CLI's `--gcode-identity`.
+/// file header (`vellum_gcode_identity`), applied last like the CLI's `--gcode-identity`.
 fn compose(
     c: &mut Config,
     overlays: &Overlays,
@@ -4858,9 +4858,9 @@ fn compose(
 ) -> Vec<String> {
     let mut invalid = overlays.apply(c);
     if let Some(id) = identity
-        && c.set_raw("mica_gcode_identity", id).is_err()
+        && c.set_raw("vellum_gcode_identity", id).is_err()
     {
-        invalid.push("mica_gcode_identity".into());
+        invalid.push("vellum_gcode_identity".into());
     }
     // A PrusaSlicer profile sliced like OrcaSlicer: the Orca-only settings from Orca's
     // matching profile or Orca's defaults, as the CLI does (`vellum_cli` slice_job).

@@ -15,7 +15,7 @@ use std::ops::Range;
 pub const ARCHIVE_PATH: &str = "Metadata/Prusa_Slicer_full_spectrum.json";
 /// Vellum's region option for the outer wall's own tool (one-based; 0 = the walls' tool), set
 /// only by a Dual wall mix.
-pub const OUTER_WALL_KEY: &str = "mica_outer_wall_extruder";
+pub const OUTER_WALL_KEY: &str = "vellum_outer_wall_extruder";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Component {
@@ -566,7 +566,8 @@ impl FullSpectrum {
                         "PrusaSlicer ColorMix gradients are not supported (use a Vellum gradient mix)",
                     ));
                 }
-                let mica = entry.get("mica").ok();
+                // Mica Slicer wrote these settings under "mica".
+                let mica = entry.get("vellum").or_else(|_| entry.get("mica")).ok();
                 let field = |key: &str| mica.and_then(|m| m.get(key).ok());
                 let pattern = match field("pattern") {
                     None => Pattern::Layers,
@@ -665,7 +666,7 @@ impl FullSpectrum {
                     ));
                 }
                 if !mica.is_empty() {
-                    entry.push(("mica", Json::object(mica)));
+                    entry.push(("vellum", Json::object(mica)));
                 }
                 Json::object(entry)
             })

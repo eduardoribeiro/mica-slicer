@@ -23,7 +23,7 @@ pub const TEXT_PREFIX: &str = "slic3rpe:text:";
 /// Part metadata keys `slic3rpe:shape:<attribute>` hold the `<slic3rpe:shape>` element.
 pub const SHAPE_PREFIX: &str = "slic3rpe:shape:";
 /// The SVG file's text, kept with the part so the archive carries it at `filepath3mf`.
-pub const SVG_DATA_KEY: &str = "mica_svg_data";
+pub const SVG_DATA_KEY: &str = "vellum_svg_data";
 
 /// PrusaSlicer's `SHAPE_SCALE`: glyph shapes are font units / 1000 in its integer space.
 const SHAPE_SCALE: f64 = 0.001;
@@ -162,8 +162,8 @@ impl EmbossConfig {
                 }
                 shape("filepath3mf", s.path_in_3mf.clone());
                 shape("scale", num(s.mm_per_unit * SCALING_FACTOR));
-                shape("mica_mm_per_unit", num(s.mm_per_unit));
-                shape("mica_tolerance", num(s.tolerance_mm));
+                shape("vellum_mm_per_unit", num(s.mm_per_unit));
+                shape("vellum_tolerance", num(s.tolerance_mm));
                 let mirror = match s.mirror {
                     [true, true] => "xy",
                     [true, false] => "x",
@@ -171,7 +171,7 @@ impl EmbossConfig {
                     [false, false] => "",
                 };
                 if !mirror.is_empty() {
-                    shape("mica_mirror", mirror.into());
+                    shape("vellum_mirror", mirror.into());
                 }
             }
         }
@@ -297,18 +297,20 @@ impl EmbossConfig {
             })
         } else {
             let data = m.get(SVG_DATA_KEY)?;
-            let mm_per_unit = f(shape("mica_mm_per_unit"))
+            let mm_per_unit = f(shape("vellum_mm_per_unit").or_else(|| shape("mica_mm_per_unit")))
                 .or_else(|| f(shape("scale")).map(|s| s / SCALING_FACTOR))
                 .filter(|s| *s > 0.)
                 .unwrap_or(1.);
-            let mirror = shape("mica_mirror").unwrap_or("");
+            let mirror = shape("vellum_mirror")
+                .or_else(|| shape("mica_mirror"))
+                .unwrap_or("");
             EmbossSource::Svg(SvgSource {
                 path: shape("filepath").unwrap_or("").to_string(),
                 path_in_3mf: shape("filepath3mf").unwrap_or("").to_string(),
                 data: Arc::from(data.as_str()),
                 mm_per_unit,
                 mirror: [mirror.contains('x'), mirror.contains('y')],
-                tolerance_mm: f(shape("mica_tolerance"))
+                tolerance_mm: f(shape("vellum_tolerance").or_else(|| shape("mica_tolerance")))
                     .filter(|t| *t > 0.)
                     .unwrap_or(0.1),
             })

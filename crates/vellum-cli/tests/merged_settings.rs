@@ -102,7 +102,7 @@ fn the_orca_key_and_its_prusaslicer_counterpart_slice_the_same() {
     let Some(base) = slice("hole_block.stl", CORE_ONE, &[]) else {
         return;
     };
-    let orca_rules = [("mica_slicing_rules", "orcaslicer")];
+    let orca_rules = [("vellum_slicing_rules", "orcaslicer")];
     for rules in [&[][..], &orca_rules[..]] {
         let with = |set: &[(&str, &str)]| {
             let all: Vec<_> = rules.iter().chain(set).copied().collect();

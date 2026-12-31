@@ -678,7 +678,7 @@ impl App {
                 if plate.locked { "true" } else { "false" }.into(),
             );
             // Calibration plates keep their test, tool, parameters and reading in Vellum's own
-            // metadata entry (`Metadata/mica.json`), which other slicers ignore.
+            // metadata entry (`Metadata/vellum.json`), which other slicers ignore.
             metadata.remove(crate::calibration::PLATE_METADATA_KEY);
             metadata.remove(crate::filaments::PLATE_METADATA_KEY);
             if !plate.filament_tools.is_empty() {
@@ -1489,7 +1489,7 @@ mod tests {
             a.save_project_to(&path, flavour).unwrap();
             // Native model settings never carry them: the writer only puts a part's `matrix` /
             // `source_*` metadata there (`vellum_core::threemf::write`), and object metadata
-            // lives in `Metadata/mica.json` alone.
+            // lives in `Metadata/vellum.json` alone.
             let b = reopen(&ctx, &path, None);
             let o = &b.plates.current().objects[0];
             let groups: Vec<&str> = o.volumes.iter().map(|v| v.group.as_str()).collect();
@@ -1499,7 +1499,7 @@ mod tests {
         }
     }
 
-    /// Texture paint slots (`mica_texture_paint_slots`, on the print and on an object) come back
+    /// Texture paint slots (`vellum_texture_paint_slots`, on the print and on an object) come back
     /// from an Orca project on the U1 and from a PrusaSlicer project (a former bug:
     /// the Orca import dropped every Vellum object option as having no canonical equivalent).
     #[test]
@@ -1521,27 +1521,28 @@ mod tests {
             a.apply_edit(
                 Some(crate::overlays::Target::Print),
                 crate::panels::editor::Edit::Set {
-                    key: "mica_texture_paint_slots".into(),
+                    key: "vellum_texture_paint_slots".into(),
                     raw: slots.into(),
                 },
             );
-            a.plates.current_mut().objects[0]
-                .overrides
-                .insert("mica_texture_paint_slots".into(), "2:amplitude=1.5".into());
+            a.plates.current_mut().objects[0].overrides.insert(
+                "vellum_texture_paint_slots".into(),
+                "2:amplitude=1.5".into(),
+            );
             let path = temp("slots.3mf");
             a.save_project_to(&path, flavour).unwrap();
             let b = reopen(&ctx, &path, printer);
             assert_eq!(
                 b.plates.current().objects[0]
                     .overrides
-                    .get("mica_texture_paint_slots")
+                    .get("vellum_texture_paint_slots")
                     .map(String::as_str),
                 Some("2:amplitude=1.5"),
                 "{flavour:?}: object slots"
             );
             let c = b.config.as_ref().unwrap();
             assert_eq!(
-                c.raw("mica_texture_paint_slots").as_deref(),
+                c.raw("vellum_texture_paint_slots").as_deref(),
                 Some(slots),
                 "{flavour:?}: print slots"
             );

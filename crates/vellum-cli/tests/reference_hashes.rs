@@ -148,10 +148,10 @@ reference!(
     core_one_cube20,
     core_one_benchy,
     CORE_ONE,
-    "d833d655",
-    "82b5234b"
+    "d9d8232a",
+    "eaeeb665"
 );
-reference!(xl_5t_cube20, xl_5t_benchy, XL, "525f4840", "50db0e69");
-reference!(u1_cube20, u1_benchy, U1, "d86e39a8", "1a3357ae");
-reference!(mini_is_cube20, mini_is_benchy, MINI, "5093345f", "1c06b7ab");
-reference!(mk35_cube20, mk35_benchy, MK35, "c923aa75", "01f46892");
+reference!(xl_5t_cube20, xl_5t_benchy, XL, "aa54cc54", "8c75e686");
+reference!(u1_cube20, u1_benchy, U1, "bccfb1fe", "b5b866f8");
+reference!(mini_is_cube20, mini_is_benchy, MINI, "5a503881", "4c19266d");
+reference!(mk35_cube20, mk35_benchy, MK35, "b300b4b0", "487b6970");

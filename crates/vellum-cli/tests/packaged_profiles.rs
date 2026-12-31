@@ -108,7 +108,7 @@ fn a_packaged_build_uses_the_shipped_orca_profiles_and_asks_to_fetch_prusas() {
         slashes(&out).contains(&slashes(shipped.to_str().unwrap())),
         "{out}"
     );
-    assert_eq!(app.slice("cube20.stl", &U1), "d86e39a8");
+    assert_eq!(app.slice("cube20.stl", &U1), "bccfb1fe");
 
     // A vendor that is not shipped comes from an installed OrcaSlicer, if any, or says so.
     let r = app.mica(&["profiles", "printer", "--vendor", "Flashforge"]);
@@ -163,7 +163,7 @@ fn the_downloaded_prusa_bundle_slices_the_reference() {
         "{}",
         text(&r)
     );
-    assert_eq!(app.slice("cube20.stl", &[]), "d833d655");
+    assert_eq!(app.slice("cube20.stl", &[]), "d9d8232a");
 }
 
 /// Paths as text with one separator, so a Windows path printed with `\` matches one built with `/`.

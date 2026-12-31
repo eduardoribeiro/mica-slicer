@@ -137,14 +137,14 @@ fn textured_cylinders_validate_on_both_slicing_rules() {
             ("procedural:hexagons", "both"),
             ("procedural:wood_grain", "outward"),
         ] {
-            let tex = format!("mica_texture_skin_texture={texture}");
-            let dir = format!("mica_texture_skin_direction={direction}");
+            let tex = format!("vellum_texture_skin_texture={texture}");
+            let dir = format!("vellum_texture_skin_direction={direction}");
             let g = slice(
                 &model,
                 profile,
                 &[
                     "--set",
-                    "mica_texture_skin=external",
+                    "vellum_texture_skin=external",
                     "--set",
                     &tex,
                     "--set",
@@ -180,11 +180,11 @@ fn textured_benchy_validates_on_both_slicing_rules() {
             profile,
             &[
                 "--set",
-                "mica_texture_skin=external",
+                "vellum_texture_skin=external",
                 "--set",
-                "mica_texture_skin_texture=builtin:shingles",
+                "vellum_texture_skin_texture=builtin:shingles",
                 "--set",
-                "mica_texture_skin_scale=6",
+                "vellum_texture_skin_scale=6",
             ],
         ) else {
             continue;
@@ -214,7 +214,7 @@ fn custom_texture_image_travels_in_the_project() {
             "--texture-image",
             &image.to_string_lossy(),
             "--set",
-            "mica_texture_skin=external",
+            "vellum_texture_skin=external",
             "--export-3mf",
             &project.to_string_lossy(),
         ],
@@ -223,7 +223,7 @@ fn custom_texture_image_travels_in_the_project() {
     };
     // ZIP entry names are stored as plain text.
     let bytes = std::fs::read(&project).unwrap();
-    let name = b"Metadata/Vellum/textures/";
+    let name = b"Metadata/vellum/textures/";
     assert!(
         bytes.windows(name.len()).any(|w| w == name),
         "the image is in the project"

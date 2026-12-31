@@ -224,7 +224,7 @@ pub fn uses_all_surfaces(s: &TextureSettings, painted: bool) -> bool {
         || (painted
             && s.slots
                 .values()
-                .any(|o| all(o.get("mica_texture_skin_surfaces"))))
+                .any(|o| all(o.get("vellum_texture_skin_surfaces"))))
 }
 
 /// The texture settings of a chain of configurations (first wins), over the object's.

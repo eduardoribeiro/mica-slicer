@@ -16,7 +16,7 @@ pub fn objects_use_brick_layers(
     config: &vellum_core::config::Config,
 ) -> bool {
     let on = |m: &BTreeMap<String, String>| {
-        m.get("mica_brick_layers")
+        m.get("vellum_brick_layers")
             .is_some_and(|v| v == "1" || v == "true")
     };
     vellum_core::brick_layers::enabled_in(config)
@@ -33,7 +33,7 @@ pub fn objects_use_brick_layers(
 /// The objects without brick-layers settings (the feature is off), as `vellum slice` strips them.
 pub fn without_brick_layers(mut objects: Vec<crate::scene::Object>) -> Vec<crate::scene::Object> {
     let strip =
-        |m: &mut BTreeMap<String, String>| m.retain(|k, _| !k.starts_with("mica_brick_layers"));
+        |m: &mut BTreeMap<String, String>| m.retain(|k, _| !k.starts_with("vellum_brick_layers"));
     for o in &mut objects {
         strip(&mut o.overrides);
         for v in &mut o.volumes {
@@ -57,5 +57,5 @@ pub fn without_brick_layers(mut objects: Vec<crate::scene::Object>) -> Vec<crate
 
 /// Whether `key` is a brick-layers option (hidden with the feature off).
 pub fn is_option(key: &str) -> bool {
-    key.starts_with("mica_brick_layers")
+    key.starts_with("vellum_brick_layers")
 }

@@ -81,7 +81,7 @@ fn prusa_name(key: &str) -> (String, String) {
     let t = text();
     let prusa = match merged::by_orca(key) {
         Some(p) => p.prusa,
-        None if orca_table(key).is_none() && !key.starts_with("mica_") => key,
+        None if orca_table(key).is_none() && !key.starts_with("vellum_") => key,
         None => return Default::default(),
     };
     let label = t
@@ -111,7 +111,7 @@ fn note(key: &str, group: &str, prusa: &str, orca: &[(String, String)]) -> Strin
         return format!("merged: {n}");
     }
     let mut notes = Vec::new();
-    if key.starts_with("mica_") {
+    if key.starts_with("vellum_") {
         notes.push("Vellum-only".to_string());
     } else if prusa.is_empty() {
         notes.push("OrcaSlicer only".into());
@@ -154,7 +154,7 @@ pub fn markdown() -> String {
          # Setting names\n\n\
          Every setting the editor shows, with its name in Vellum, PrusaSlicer and OrcaSlicer. Vellum's label is\n\
          OrcaSlicer's where Orca has the option (the GUI follows Orca's layout), else PrusaSlicer's.\n\n\
-         - **Rules**: under which slicing rules (`mica_slicing_rules`, see slicing-rules.md) the row shows: `both`,\n  \
+         - **Rules**: under which slicing rules (`vellum_slicing_rules`, see slicing-rules.md) the row shows: `both`,\n  \
          `PrusaSlicer` or `OrcaSlicer`.\n\
          - **Merged**: one row on every printer for an option both slicers have under different names. The\n  \
          Orca key is Vellum's (the PrusaSlicer counterpart is hidden); PrusaSlicer files are translated on\n  \

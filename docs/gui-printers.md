@@ -129,7 +129,7 @@ backend protocol logic stays in `vellum-printhost` and is registered there.
   tool chip of its own after the combo: `T3` where the current plate prints it, `T4 later` for a
   filament loaded at a pause, `unused`, or `no tool` when the plate cannot print it; the chip
   is a dropdown (*Any free tool*, T1…) that pins it, as ⋯ › *Print on this plate with* does
-  (saved with the plate, `mica_filament_tools` in its metadata). Each plate is one print job
+  (saved with the plate, `vellum_filament_tools` in its metadata). Each plate is one print job
   and maps the filaments it uses onto the tools: a filament stays on its own tool when the
   printer has it, the others take the free tools. Under the rows a **Loading plan · Plate 1**
   box (`loading_plan.rs`) says what to load before the print ("Start: T1 F1 Orange · T2 F2 Sky

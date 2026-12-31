@@ -193,7 +193,7 @@ pub struct ProjectSettings {
     /// coordinates of the plate), one entry per plate in plate order. Empty for Prusa
     /// projects, whose tower placement is model metadata the importer reads.
     pub towers: Vec<Option<[f64; 2]>>,
-    /// Mica's own options from Mica's sidecar (an Orca project's `mica_slicing_rules`); set by
+    /// Mica's own options from Mica's sidecar (an Orca project's `vellum_slicing_rules`); set by
     /// the loader, applied as printer values of the layer.
     pub mica: std::collections::BTreeMap<String, String>,
     /// The whole Prusa project configuration in canonical form.
@@ -519,13 +519,15 @@ impl ProjectSettings {
         (layer, notes)
     }
 
-    /// A project slices like the slicer that saved it: without its own `mica_slicing_rules`
+    /// A project slices like the slicer that saved it: without its own `vellum_slicing_rules`
     /// (Vellum writes it into Prusa projects and into its sidecar for Orca ones), a PrusaSlicer
     /// project follows PrusaSlicer's rules and an OrcaSlicer project Orca's.
     fn default_rules(&self, base: &Config, layer: &mut Layer) {
         use vellum_core::rules::{KEY, Rules};
         for (key, value) in &self.mica {
-            if key.starts_with("mica_") && option_defs().contains_key(key.as_str()) {
+            if vellum_core::config::is_own_key(key)
+                && option_defs().contains_key(vellum_core::config::canonical_key(key).as_ref())
+            {
                 let _ = layer.printer.set_raw(key, value);
             }
         }
@@ -1034,7 +1036,7 @@ mod tests {
         for (text, expected) in [
             ("; perimeters = 3\n", Rules::PrusaSlicer),
             (
-                "; perimeters = 3\n; mica_slicing_rules = orcaslicer\n",
+                "; perimeters = 3\n; vellum_slicing_rules = orcaslicer\n",
                 Rules::OrcaSlicer,
             ),
         ] {

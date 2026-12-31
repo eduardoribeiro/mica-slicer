@@ -497,8 +497,8 @@ fn a_slice_fits_its_plate_with_a_feature_off_that_its_parts_use() {
     let mut app = app(&ctx, Some(CORE_ONE), &["cube20.stl"]);
     let o = &mut app.plates.current_mut().objects[0];
     let mut config = vellum_core::config::Config::new();
-    config.set_raw("mica_brick_layers", "1").unwrap();
-    config.set_raw("mica_texture_skin", "external").unwrap();
+    config.set_raw("vellum_brick_layers", "1").unwrap();
+    config.set_raw("vellum_texture_skin", "external").unwrap();
     o.region = Some(std::sync::Arc::new(vellum_core::regions::RegionModel {
         volumes: vec![vellum_core::regions::Volume {
             mesh: (*o.mesh).clone(),

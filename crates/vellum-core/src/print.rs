@@ -251,7 +251,7 @@ pub struct PreparedObject {
     pub report: SliceReport,
     /// Hand-placed brim ears (bed coordinates of this prepared instance).
     pub(crate) brim_ears: Vec<crate::brim::BrimEar>,
-    /// Texture skin of the outer walls (`mica_texture_skin`, texture paint). Regional objects
+    /// Texture skin of the outer walls (`vellum_texture_skin`, texture paint). Regional objects
     /// carry it in their regions' painting too.
     texture: Option<std::sync::Arc<crate::texture_skin::TextureSkin>>,
     /// Walls generated while classifying the surfaces of an object without regions, per
@@ -333,7 +333,7 @@ pub(crate) fn prepare_with_regions(
 }
 
 /// The object's texture context: from its own texture settings, its modifiers' and height
-/// ranges' (`mica_texture_skin*` overrides) and its texture paint.
+/// ranges' (`vellum_texture_skin*` overrides) and its texture paint.
 fn prepare_texture(
     mesh: &TriangleMesh,
     s: &PrintSettings,

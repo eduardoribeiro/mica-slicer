@@ -257,8 +257,8 @@ pub struct Project {
     pub custom_gcode_templates: custom_gcode::Templates,
     /// Features detected but not imported (thumbnails, etc.).
     pub ignored_features: BTreeSet<String>,
-    /// Mica's own options (`mica_*`, e.g. `mica_slicing_rules`) of an Orca project. OrcaSlicer
-    /// files carry only Orca options, so these live in Mica's sidecar (`Metadata/mica.json`);
+    /// Mica's own options (`mica_*`, e.g. `vellum_slicing_rules`) of an Orca project. OrcaSlicer
+    /// files carry only Orca options, so these live in Mica's sidecar (`Metadata/vellum.json`);
     /// Prusa projects keep them in `Slic3r_PE.config`, which PrusaSlicer ignores unknown keys in.
     pub mica_settings: Settings,
 }
@@ -340,8 +340,19 @@ fn append_mesh(
     Ok(())
 }
 
-/// Where Mica keeps custom texture images in a project (lower case).
-pub(crate) const TEXTURES: &str = "metadata/mica/textures/";
+/// Where Vellum keeps custom texture images in a project (lower case).
+pub(crate) const TEXTURES: &str = "metadata/vellum/textures/";
+/// Mica Slicer's folder for them (read only).
+const LEGACY_TEXTURES: &str = "metadata/mica/textures/";
+
+/// The sidecar entry Vellum adds to every project it saves, and Mica Slicer's name for it.
+pub(crate) const SIDECAR: &str = "Metadata/vellum.json";
+pub(crate) const LEGACY_SIDECAR: &str = "Metadata/mica.json";
+
+/// Whether a lower-cased entry name is in a project's custom texture folder.
+pub(crate) fn is_texture_path(lower: &str) -> bool {
+    lower.starts_with(TEXTURES) || lower.starts_with(LEGACY_TEXTURES)
+}
 
 // A 3MF comes from anywhere (a download, a mail): budgets that no real project reaches, so a
 // crafted archive cannot exhaust memory or time. A project's densest models have a few million
@@ -393,7 +404,7 @@ pub(crate) fn register_textures<R: Read + Seek>(
         .map(|n| n.map(std::borrow::Cow::into_owned))
         .collect::<Result<Vec<_>, _>>()?
         .into_iter()
-        .filter(|n| n.to_ascii_lowercase().starts_with(TEXTURES) && n.ends_with(".png"))
+        .filter(|n| is_texture_path(&n.to_ascii_lowercase()) && n.ends_with(".png"))
         .collect();
     for name in names {
         let mut png = Vec::new();
@@ -441,4 +452,19 @@ pub fn load_config(path: impl AsRef<Path>) -> Result<Option<RawConfig>, ThreeMfE
         }
     }
     Ok(None)
+}
+
+#[cfg(test)]
+mod name_tests {
+    use super::*;
+
+    /// The folder the writer uses is the one the reader looks in (VE-88 fixed a mismatch), and
+    /// Mica Slicer's folder is still read.
+    #[test]
+    fn texture_images_are_found_where_they_are_written() {
+        let written = crate::texture::archive_path("abc").to_ascii_lowercase();
+        assert!(is_texture_path(&written), "{written}");
+        assert!(is_texture_path("metadata/mica/textures/abc.png"));
+        assert!(!is_texture_path("metadata/other/abc.png"));
+    }
 }

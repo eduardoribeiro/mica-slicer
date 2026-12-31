@@ -83,7 +83,7 @@
     "reason": "Obsolete profile key retained as an extra; upstream discards it.",
     "resolved": "0.8"
   },
-  "mica_gcode_identity": {
+  "vellum_gcode_identity": {
     "reason": "Mica U1 printer-profile default for the legacy Moonraker parser; absent in upstream projects.",
     "resolved": "orca_compatible"
   },

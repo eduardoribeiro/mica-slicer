@@ -192,7 +192,7 @@ fn project_json_round_trips_and_stays_readable_by_prusaslicer() {
     assert_eq!(back, fs);
     assert_eq!(back.to_json(&physical), text);
     // PrusaSlicer's reader: version 1, kind fullspectrum, no `position` keys (which would
-    // make an entry a Prusa gradient), and the start ratios; it ignores the `mica` object.
+    // make an entry a Prusa gradient), and the start ratios; it ignores the `vellum` object.
     assert!(text.contains("\"version\":1"));
     assert!(!text.contains("position"));
     assert!(!text.contains("\"gradient\",\"minz\""));
@@ -203,7 +203,7 @@ fn project_json_round_trips_and_stays_readable_by_prusaslicer() {
     let mut depth = 0;
     let mut skip = false;
     for (i, c) in text.char_indices() {
-        if !skip && text[i..].starts_with(",\"mica\":{") {
+        if !skip && text[i..].starts_with(",\"vellum\":{") {
             skip = true;
             depth = 0;
         }

@@ -86,7 +86,7 @@ pub struct Bundle {
     pub printer_models: BTreeMap<String, BTreeMap<String, String>>,
     presets: HashMap<(Kind, String), Section>,
     /// User printer presets with no system parent (custom printers): they slice like
-    /// OrcaSlicer unless they record `mica_slicing_rules` themselves.
+    /// OrcaSlicer unless they record `vellum_slicing_rules` themselves.
     custom_printers: std::collections::HashSet<String>,
 }
 

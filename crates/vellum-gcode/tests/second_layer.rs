@@ -19,7 +19,7 @@ fn config(flavor: &str) -> Config {
         ("gcode_flavor", flavor),
         // The Klipper variant models the U1: Klipper firmware sliced with Orca's rules.
         (
-            "mica_slicing_rules",
+            "vellum_slicing_rules",
             if flavor == "klipper" {
                 "orcaslicer"
             } else {

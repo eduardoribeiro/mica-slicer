@@ -726,8 +726,8 @@ fn texture_modifier_textures_only_the_walls_it_covers() {
         mesh: cube([-1., -1., 9.], [21., 21., 15.]),
         kind: PartKind::Modifier,
         config: patch(&[
-            ("mica_texture_skin", "external"),
-            ("mica_texture_skin_texture", "procedural:ribs"),
+            ("vellum_texture_skin", "external"),
+            ("vellum_texture_skin_texture", "procedural:ribs"),
         ]),
     });
     let textured = prepare(&m, &c);

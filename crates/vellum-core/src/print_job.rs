@@ -1918,7 +1918,9 @@ mod support_tool_tests {
             dont_care_support_tool(&config, &[0, 1, 2], base, (None, Some(1))),
             1
         );
-        config.set_raw("mica_slicing_rules", "orcaslicer").unwrap();
+        config
+            .set_raw("vellum_slicing_rules", "orcaslicer")
+            .unwrap();
         // Orca: a soluble first tool gives way to a non-soluble one, a support filament to the
         // layer's first body filament (upstream checks that one for solubility no more).
         assert_eq!(

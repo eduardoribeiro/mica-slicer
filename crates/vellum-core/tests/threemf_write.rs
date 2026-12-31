@@ -261,7 +261,7 @@ fn per_layer_custom_gcode_roundtrips_in_both_dialects() {
         assert!(text.contains("extra=\"M117 one&#10;M117 two\""), "{text}");
         assert!(z.by_name(other).is_err());
         // Read without Vellum's sidecar, as another slicer would leave it.
-        rewrite(&temp.0, |name, _| name != "Metadata/mica.json");
+        rewrite(&temp.0, |name, _| name != "Metadata/vellum.json");
         let again = load_3mf(&temp.0).unwrap();
         assert_eq!(again.custom_gcodes, p.custom_gcodes);
         assert!(
@@ -273,14 +273,14 @@ fn per_layer_custom_gcode_roundtrips_in_both_dialects() {
     }
 }
 /// Plate metadata keys starting with `mica_` (a calibration plate's job) are Mica's own: they
-/// round-trip through Metadata/mica.json and never reach the native files other slicers read.
+/// round-trip through Metadata/vellum.json and never reach the native files other slicers read.
 #[test]
 fn mica_plate_metadata_stays_in_the_sidecar() {
     let mut p = complex();
     let job = "{\"test\":\"pa-tower\",\"note\":\"<&>\"}";
     p.plates[1]
         .metadata
-        .insert("mica_calibration".into(), job.into());
+        .insert("vellum_calibration".into(), job.into());
     for flavour in [Flavour::Orca, Flavour::Prusa] {
         let temp = Temp::new();
         write(&temp.0, &p, flavour).unwrap();
@@ -291,11 +291,11 @@ fn mica_plate_metadata_stays_in_the_sidecar() {
             let mut data = Vec::new();
             f.read_to_end(&mut data).unwrap();
             let text = String::from_utf8_lossy(&data);
-            if f.name().unwrap() == "Metadata/mica.json" {
-                sidecar = text.contains("mica_calibration");
+            if f.name().unwrap() == "Metadata/vellum.json" {
+                sidecar = text.contains("vellum_calibration");
             } else {
                 assert!(
-                    !text.contains("mica_calibration"),
+                    !text.contains("vellum_calibration"),
                     "{flavour:?} {}",
                     f.name().unwrap()
                 );
@@ -306,7 +306,7 @@ fn mica_plate_metadata_stays_in_the_sidecar() {
         assert_eq!(
             again.plates[1]
                 .metadata
-                .get("mica_calibration")
+                .get("vellum_calibration")
                 .map(String::as_str),
             Some(job)
         );
@@ -315,16 +315,91 @@ fn mica_plate_metadata_stays_in_the_sidecar() {
             Some("true")
         );
         // Without the sidecar (a file re-saved by another slicer) the key is simply gone.
-        rewrite(&temp.0, |name, _| name != "Metadata/mica.json");
+        rewrite(&temp.0, |name, _| name != "Metadata/vellum.json");
         let native = load_3mf(&temp.0).unwrap();
         assert!(
             native
                 .plates
                 .iter()
-                .all(|p| !p.metadata.contains_key("mica_calibration"))
+                .all(|p| !p.metadata.contains_key("vellum_calibration"))
         );
     }
 }
+/// Turns a project Vellum saved into the one Mica Slicer would have saved: the sidecar and the
+/// painting stream under their old entry names, and the old key names inside the sidecar.
+fn as_mica_slicer_wrote_it(path: &Path) {
+    let mut z = zip::ZipArchive::new(std::fs::File::open(path).unwrap()).unwrap();
+    let mut out = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    for i in 0..z.len() {
+        let mut f = z.by_index(i).unwrap();
+        let mut data = Vec::new();
+        f.read_to_end(&mut data).unwrap();
+        let name = match f.name().unwrap().as_ref() {
+            "Metadata/vellum.json" => {
+                let text = String::from_utf8(data).unwrap();
+                data = text
+                    .replace("Metadata/vellum_painting.bin", "Metadata/mica_painting.bin")
+                    .replace("vellum_", "mica_")
+                    .into_bytes();
+                "Metadata/mica.json".to_string()
+            }
+            "Metadata/vellum_painting.bin" => "Metadata/mica_painting.bin".to_string(),
+            other => other.to_string(),
+        };
+        out.start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        out.write_all(&data).unwrap();
+    }
+    std::fs::write(path, out.finish().unwrap().into_inner()).unwrap();
+}
+
+/// A project saved by Mica Slicer (VE-88): its sidecar is `Metadata/mica.json` with `mica_*`
+/// keys. It opens with the same content, and the keys read as Vellum's.
+#[test]
+fn a_project_from_mica_slicer_still_opens() {
+    let mut p = complex();
+    let job = "{\"test\":\"pa-tower\"}";
+    p.plates[1]
+        .metadata
+        .insert("vellum_calibration".into(), job.into());
+    p.mica_settings
+        .insert("vellum_slicing_rules".into(), "orcaslicer".into());
+    for flavour in [Flavour::Orca, Flavour::Prusa] {
+        let temp = Temp::new();
+        write(&temp.0, &p, flavour).unwrap();
+        let fresh = load_3mf(&temp.0).unwrap();
+        as_mica_slicer_wrote_it(&temp.0);
+        let mut z = zip::ZipArchive::new(std::fs::File::open(&temp.0).unwrap()).unwrap();
+        assert!(z.by_name("Metadata/mica.json").is_ok());
+        assert!(z.by_name("Metadata/vellum.json").is_err());
+        let old = load_3mf(&temp.0).unwrap();
+        assert_eq!(
+            old.plates[1]
+                .metadata
+                .get("vellum_calibration")
+                .map(String::as_str),
+            Some(job),
+            "{flavour:?}"
+        );
+        assert_eq!(
+            old.mica_settings
+                .get("vellum_slicing_rules")
+                .map(String::as_str),
+            Some("orcaslicer"),
+            "{flavour:?}"
+        );
+        assert!(old.mica_settings.keys().all(|k| !k.starts_with("mica_")));
+        assert_eq!(old.objects[0].parts.len(), fresh.objects[0].parts.len());
+        assert_eq!(old.mica_settings, fresh.mica_settings, "{flavour:?}");
+        // Saving it again writes Vellum's names only.
+        let again = Temp::new();
+        write(&again.0, &old, flavour).unwrap();
+        let mut z = zip::ZipArchive::new(std::fs::File::open(&again.0).unwrap()).unwrap();
+        assert!(z.by_name("Metadata/vellum.json").is_ok());
+        assert!(z.by_name("Metadata/mica.json").is_err());
+    }
+}
+
 fn rewrite(path: &Path, mut change: impl FnMut(&str, &mut Vec<u8>) -> bool) {
     let mut z = zip::ZipArchive::new(std::fs::File::open(path).unwrap()).unwrap();
     let mut out = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
@@ -346,7 +421,7 @@ fn native_content_works_without_marker_and_stale_marker_does_not_override_edits(
         let p = complex();
         let temp = Temp::new();
         write(&temp.0, &p, flavour).unwrap();
-        rewrite(&temp.0, |name, _| name != "Metadata/mica.json");
+        rewrite(&temp.0, |name, _| name != "Metadata/vellum.json");
         let native = load_3mf(&temp.0).unwrap();
         assert_eq!(native.objects[0].parts.len(), 6);
         assert_eq!(native.objects[0].instances.len(), 2);
@@ -499,7 +574,7 @@ fn orca_source_vertices_and_component_build_matrices_keep_all_bits() {
             // Native data, without Vellum's metadata, must also retain the exact matrices.
             let native = Temp::new();
             std::fs::copy(&temp.0, &native.0).unwrap();
-            rewrite(&native.0, |name, _| name != "Metadata/mica.json");
+            rewrite(&native.0, |name, _| name != "Metadata/vellum.json");
             let native = load_3mf(&native.0).unwrap();
             for (a, b) in p.objects.iter().zip(&native.objects) {
                 assert_eq!(a.instances[0].transform, b.instances[0].transform);

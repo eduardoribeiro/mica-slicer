@@ -88,11 +88,11 @@ fn square_wall_gets_textured_closed_and_untangled() {
     let flow = Flow::new(0.45, 0.2);
     for direction in ["outward", "inward", "both"] {
         let s = settings(&[
-            ("mica_texture_skin", "external"),
-            ("mica_texture_skin_texture", "procedural:knurl_diamond"),
-            ("mica_texture_skin_scale", "2"),
-            ("mica_texture_skin_amplitude", "0.6"),
-            ("mica_texture_skin_direction", direction),
+            ("vellum_texture_skin", "external"),
+            ("vellum_texture_skin_texture", "procedural:knurl_diamond"),
+            ("vellum_texture_skin_scale", "2"),
+            ("vellum_texture_skin_amplitude", "0.6"),
+            ("vellum_texture_skin_direction", direction),
         ]);
         let skin = TextureSkin::prepare(&mesh, &[&s], None, &zs)
             .unwrap()
@@ -141,7 +141,7 @@ fn hole_loops_follow_the_mode() {
     let mesh = cube([0.; 3], [20.; 3]);
     let zs = [0.1, 0.3, 0.5];
     let flow = Flow::new(0.45, 0.2);
-    let ext = settings(&[("mica_texture_skin", "external")]);
+    let ext = settings(&[("vellum_texture_skin", "external")]);
     let skin = TextureSkin::prepare(&mesh, &[&ext], None, &zs)
         .unwrap()
         .unwrap();
@@ -249,10 +249,10 @@ fn painted_slots_texture_unpainted_objects() {
     };
     let s = settings(&[
         (
-            "mica_texture_paint_slots",
+            "vellum_texture_paint_slots",
             "2:texture=procedural:ribs,amplitude=0.3",
         ),
-        ("mica_texture_skin_falloff", "0"),
+        ("vellum_texture_skin_falloff", "0"),
     ]);
     assert_eq!(s.slot(2).unwrap().source, Source::Procedural("ribs".into()));
     let zs: Vec<f64> = (0..20).map(|i| 0.1 + 0.2 * i as f64).collect();
@@ -293,10 +293,10 @@ fn painted_slots_use_their_own_depth() {
     let zs: Vec<f64> = (0..20).map(|i| 0.1 + 0.2 * i as f64).collect();
     let reach = |slots: &str| {
         let s = settings(&[
-            ("mica_texture_paint_slots", slots),
-            ("mica_texture_skin_amplitude", "0.4"),
-            ("mica_texture_skin_direction", "outward"),
-            ("mica_texture_skin_falloff", "0"),
+            ("vellum_texture_paint_slots", slots),
+            ("vellum_texture_skin_amplitude", "0.4"),
+            ("vellum_texture_skin_direction", "outward"),
+            ("vellum_texture_skin_falloff", "0"),
         ]);
         let skin = TextureSkin::prepare(&mesh, &[&s], Some(&model), &zs)
             .unwrap()
@@ -324,8 +324,8 @@ fn painted_slots_use_their_own_depth() {
 fn all_surfaces_leave_the_walls_to_the_mesh() {
     let mesh = cube([0.; 3], [20.; 3]);
     let s = settings(&[
-        ("mica_texture_skin", "external"),
-        ("mica_texture_skin_surfaces", "walls_and_tops"),
+        ("vellum_texture_skin", "external"),
+        ("vellum_texture_skin_surfaces", "walls_and_tops"),
     ]);
     assert!(
         TextureSkin::prepare(&mesh, &[&s], None, &[0.1, 0.3])
@@ -343,11 +343,11 @@ fn steep_walls_left_by_the_mesh_get_the_texture_by_their_share() {
     let zs: Vec<f64> = (0..100).map(|i| 0.1 + 0.2 * i as f64).collect();
     let flow = Flow::new(0.45, 0.2);
     let s = settings(&[
-        ("mica_texture_skin", "external"),
-        ("mica_texture_skin_surfaces", "walls_and_tops"),
-        ("mica_texture_skin_texture", "procedural:knurl_diamond"),
-        ("mica_texture_skin_scale", "2"),
-        ("mica_texture_skin_amplitude", "0.2"),
+        ("vellum_texture_skin", "external"),
+        ("vellum_texture_skin_surfaces", "walls_and_tops"),
+        ("vellum_texture_skin_texture", "procedural:knurl_diamond"),
+        ("vellum_texture_skin_scale", "2"),
+        ("vellum_texture_skin_amplitude", "0.2"),
     ]);
     let top = |a: [f64; 2], b: [f64; 2]| [[a[0], a[1], 20.], [b[0], b[1], 20.]];
     let rims = Arc::new(crate::texture::displace::Rims::new(

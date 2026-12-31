@@ -576,14 +576,14 @@ impl App {
     }
 }
 
-/// A printer profile sliced with the other slicer's rules (`mica_slicing_rules`).
+/// A printer profile sliced with the other slicer's rules (`vellum_slicing_rules`).
 pub(crate) struct RulesNote {
     rules: vellum_core::rules::Rules,
     /// The slicer the profile was made for.
     tuned: vellum_core::rules::Rules,
     /// OrcaSlicer's own printer profile for this printer, if Orca ships one.
     counterpart: Option<String>,
-    /// The Orca-only values come from that profile (`mica_orca_values`).
+    /// The Orca-only values come from that profile (`vellum_orca_values`).
     use_profile: bool,
 }
 

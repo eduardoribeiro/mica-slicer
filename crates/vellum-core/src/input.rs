@@ -113,7 +113,7 @@ pub struct Loaded {
     pub plates: Vec<LoadedPlate>,
     /// The first archive's embedded printer/process/filament settings, unparsed.
     pub config: Option<crate::threemf::RawConfig>,
-    /// That archive's Mica options kept in Mica's sidecar (`mica_slicing_rules` of an Orca
+    /// That archive's Mica options kept in Mica's sidecar (`vellum_slicing_rules` of an Orca
     /// project).
     pub mica_settings: Settings,
     /// Per-layer custom G-code (colour changes, pauses…) of the selected plate (the first

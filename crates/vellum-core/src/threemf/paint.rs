@@ -7,7 +7,9 @@ use super::{Project, ThreeMfError, invalid};
 use crate::painting::{FacetStates, PaintKind, selector::encode_state};
 use std::io::{Read, Write};
 
-pub(super) const BACKUP: &str = "Metadata/mica_painting.bin";
+pub(super) const BACKUP: &str = "Metadata/vellum_painting.bin";
+/// Mica Slicer's name for the same entry (read only). The stream's magic is unchanged.
+pub(super) const LEGACY_BACKUP: &str = "Metadata/mica_painting.bin";
 const MAGIC: &[u8] = b"MICA_PAINT_1\0";
 
 enum Node {

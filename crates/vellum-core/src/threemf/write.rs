@@ -61,7 +61,7 @@ pub fn write(
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let (tmp, file) = loop {
         let tmp = dir.join(format!(
-            ".mica-3mf-{}-{}.tmp",
+            ".vellum-3mf-{}-{}.tmp",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -433,7 +433,7 @@ fn archive_with(
     let mut readable = zip::ZipArchive::new(zip.finish()?)?;
     let manifest = super::marker::manifest(&mut readable)?;
     let mut zip = ZipWriter::new_append(readable.into_inner())?;
-    entry(&mut zip, "Metadata/mica.json", |w| {
+    entry(&mut zip, super::SIDECAR, |w| {
         super::marker::encode(p, flavour, manifest).write(w)?;
         Ok(())
     })?;
@@ -475,12 +475,12 @@ fn header(w: &mut impl Write, f: Flavour) -> Result<(), ThreeMfError> {
         if f == Flavour::Orca {
             "BambuStudio-2.4.1".to_string()
         } else {
-            format!("Mica Slicer {}", env!("CARGO_PKG_VERSION"))
+            format!("Vellum {}", env!("CARGO_PKG_VERSION"))
         }
     )?;
     writeln!(
         w,
-        "<metadata name=\"Generator\">Mica Slicer {}</metadata>",
+        "<metadata name=\"Generator\">Vellum {}</metadata>",
         env!("CARGO_PKG_VERSION")
     )?;
     Ok(())
@@ -665,10 +665,10 @@ fn model_config(
             metadata(w, "plate", "plater_id", &(plate_index + 1).to_string())?;
             metadata(w, "plate", "plater_name", &plate.name)?;
             for (k, v) in &plate.metadata {
-                // `mica_` keys are Mica's own; they live in Metadata/mica.json only.
+                // `vellum_` keys are Vellum's own (`mica_` in old files); they live in the sidecar only.
                 if !matches!(k.as_str(), "plater_id" | "plater_name")
                     && !k.ends_with("_file")
-                    && !k.starts_with("mica_")
+                    && !crate::config::is_own_key(k)
                 {
                     metadata(w, "plate", k, v)?;
                 }
