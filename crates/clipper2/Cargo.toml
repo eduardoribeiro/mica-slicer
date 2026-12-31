@@ -1,4 +1,4 @@
-# Mica's vendored fork of Lars Brubaker's `clipper2-rust` 1.2.0 (BSL-1.0), a Rust port of Angus
+# Vellum's vendored fork of Lars Brubaker's `clipper2-rust` 1.2.0 (BSL-1.0), a Rust port of Angus
 # Johnson's Clipper2 (the polygon clipper PrusaSlicer and OrcaSlicer bundle). See THIRD_PARTY.md and
 # the `Changes:` header lines; the SVG/file/timer utilities, demo binary and examples were removed,
 # and the sweep's hot paths were tuned without changing any result.

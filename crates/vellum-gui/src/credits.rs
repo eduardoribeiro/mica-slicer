@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Who Mica owes: the data behind the About window's Credits tab and Open-source licenses
+//! Who Vellum owes: the data behind the About window's Credits tab and Open-source licenses
 //! view, and the repository's `THIRD_PARTY_LICENSES.md` (the crate list as a file for GitHub,
 //! written by `third_party_licenses_md`, which the test `third_party_licenses_are_current`
 //! checks and `cargo xtask gen-credits` runs). The website only has a short Thanks section.
 //!
-//! Credits name the projects Mica is built on or inspired by, with a short list of its key
+//! Credits name the projects Vellum is built on or inspired by, with a short list of its key
 //! libraries; the full generated crate list is only on the licenses view and in that file.
 //!
-//! The rule: credit the originals, also when Mica only adopted an idea.
+//! The rule: credit the originals, also when Vellum only adopted an idea.
 //! The hand-written entries follow PROVENANCE.md (every upstream of `upstream/UPSTREAM.lock`
 //! is credited, see the tests), THIRD_PARTY.md and its "Ideas adopted without their code"
 //! table; the textures come from the texture catalog; the Rust crates are generated from
@@ -55,17 +55,17 @@ impl Group {
     pub fn intro(self) -> &'static str {
         match self {
             Self::Engines => {
-                "Mica's slicing rules are ported from these slicers, and their authors' \
+                "Vellum's slicing rules are ported from these slicers, and their authors' \
                  notices are kept in every ported file."
             }
             Self::Ideas => {
-                "Features that started elsewhere, whether Mica ported the code or only \
+                "Features that started elsewhere, whether Vellum ported the code or only \
                  adopted the idea."
             }
-            Self::Textures => "The height maps that come with Mica and the people who made them.",
-            Self::Models => "The ready-made models in Add shape that Mica did not make itself.",
-            Self::Printers => "Printer profiles, cameras and the printer software Mica talks to.",
-            Self::Libraries => "The key libraries, fonts and formats inside Mica.",
+            Self::Textures => "The height maps that come with Vellum and the people who made them.",
+            Self::Models => "The ready-made models in Add shape that Vellum did not make itself.",
+            Self::Printers => "Printer profiles, cameras and the printer software Vellum talks to.",
+            Self::Libraries => "The key libraries, fonts and formats inside Vellum.",
         }
     }
 }
@@ -80,7 +80,7 @@ pub struct Entry {
     /// stated.
     pub license: String,
     pub link: String,
-    /// What Mica took from it.
+    /// What Vellum took from it.
     pub what: String,
     /// The `upstream/UPSTREAM.lock` id, for the pinned version line.
     pub upstream: Option<&'static str>,
@@ -186,7 +186,7 @@ pub fn upstream_pins() -> Vec<Pin> {
         .collect()
 }
 
-/// The full text of a license Mica can show, by SPDX id.
+/// The full text of a license Vellum can show, by SPDX id.
 pub fn license_text(id: &str) -> Option<&'static str> {
     Some(match id {
         "AGPL-3.0" | "AGPL-3.0-only" | "AGPL-3.0-or-later" => AGPL,
@@ -303,7 +303,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "Prusa Research and contributors",
             "AGPL-3.0",
             "https://github.com/prusa3d/PrusaSlicer",
-            "Mica's main source. Its structure and most of its slicing rules are ported from \
+            "Vellum's main source. Its structure and most of its slicing rules are ported from \
              PrusaSlicer: walls, Arachne, infill, supports, seams, cooling, the G-code writer and \
              3MF projects. CORE One and XL output matches PrusaSlicer.",
             Some("prusaslicer"),
@@ -334,7 +334,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "Bambu Lab and contributors",
             "AGPL-3.0",
             "https://github.com/bambulab/BambuStudio",
-            "OrcaSlicer grew from Bambu Studio, so much of the OrcaSlicer code Mica ports \
+            "OrcaSlicer grew from Bambu Studio, so much of the OrcaSlicer code Vellum ports \
              began there.",
             None,
         ),
@@ -345,7 +345,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "AGPL-3.0",
             "https://github.com/slic3r/Slic3r",
             "Where PrusaSlicer, Bambu Studio and OrcaSlicer began. The Slic3r authors' notices \
-             are kept in Mica's ported files.",
+             are kept in Vellum's ported files.",
             None,
         ),
         entry(
@@ -374,7 +374,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "Stefan Hermann (CNC Kitchen) and contributors",
             "AGPL-3.0",
             "https://github.com/CNCKitchen/stlTexturizer",
-            "Surface textures: Mica's projections, texture sampling, boundary falloff and \
+            "Surface textures: Vellum's projections, texture sampling, boundary falloff and \
              crease handling follow BumpMesh, and its height maps come from BumpMesh's \
              collection.",
             Some("bumpmesh"),
@@ -388,7 +388,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "GPL-3.0-or-later",
             "https://github.com/GeekDetour/BrickLayers",
             "The idea behind Brick layers: every other inner wall half a layer higher, so the \
-             walls interlock like bricks. Re-implemented in Mica's engine; no code was taken.",
+             walls interlock like bricks. Re-implemented in Vellum's engine; no code was taken.",
             Some("bricklayers"),
         ));
         out.push(entry(
@@ -418,7 +418,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "Ondrej Bartas (Prusa Research) and contributors",
             "MIT",
             "https://github.com/prusa3d/prusa-fdm-mixer",
-            "The color model that predicts how a mix will look; Mica's mixed-color swatches use \
+            "The color model that predicts how a mix will look; Vellum's mixed-color swatches use \
              a Rust port of it.",
             None,
         ),
@@ -438,7 +438,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "Alexander Þór",
             "GPL-3.0",
             "https://github.com/Alexander-T-Moss/Small-Area-Flow-Comp",
-            "Where OrcaSlicer's small area flow compensation and its default curve, which Mica \
+            "Where OrcaSlicer's small area flow compensation and its default curve, which Vellum \
              ports, come from.",
             None,
         ),
@@ -468,7 +468,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "The LLVM Project",
             "Apache-2.0 WITH LLVM-exception",
             "https://github.com/llvm/llvm-project",
-            "Mica sorts equal elements in the same order as libc++'s std::sort, so its output \
+            "Vellum sorts equal elements in the same order as libc++'s std::sort, so its output \
              matches PrusaSlicer's builds.",
             None,
         ),
@@ -514,7 +514,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "Kamil Trzciński (ayufan)",
             "GPL-3.0",
             "https://github.com/ayufan/camera-streamer",
-            "Mica plays camera-streamer's WebRTC video (the U1's case camera) by speaking its \
+            "Vellum plays camera-streamer's WebRTC video (the U1's case camera) by speaking its \
              signaling protocol; no code was taken.",
             None,
         ),
@@ -524,7 +524,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "Eric Callahan (Arksine) and contributors",
             "GPL-3.0",
             "https://github.com/Arksine/moonraker",
-            "The Klipper API Mica sends prints to and reads printer status from, written from \
+            "The Klipper API Vellum sends prints to and reads printer status from, written from \
              OrcaSlicer's Moonraker client.",
             None,
         ),
@@ -534,7 +534,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "Kevin O'Connor and contributors",
             "GPL-3.0",
             "https://www.klipper3d.org",
-            "The firmware whose G-code and macros Mica writes for the Snapmaker U1.",
+            "The firmware whose G-code and macros Vellum writes for the Snapmaker U1.",
             None,
         ),
         entry(
@@ -553,7 +553,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "MIT",
             "https://github.com/Donkie/SpoolmanDB",
             "The filament catalogue My filaments searches: about 6000 filaments with their \
-             names, materials and colors, an offline copy shipped with Mica.",
+             names, materials and colors, an offline copy shipped with Vellum.",
             None,
         ),
         entry(
@@ -573,7 +573,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "",
             "https://github.com/prusa3d/PrusaSlicer-settings-prusa-fff",
             "Printer, print and filament profiles for Prusa printers, downloaded from Prusa's \
-             profile server once (not shipped with Mica), with their bed models and printer \
+             profile server once (not shipped with Vellum), with their bed models and printer \
              pictures; they are trademarks of Prusa Research.",
             Some("prusa-profiles"),
         ),
@@ -585,7 +585,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "https://github.com/OrcaSlicer/OrcaSlicer/tree/main/resources/profiles",
             "Printer, print and filament profiles, bed models and pictures for Snapmaker, \
              RatRig, Bambu Lab, Creality, Voron, Elegoo, Anycubic, QIDI and Sovol (plus OrcaSlicer's own \
-             Prusa profiles), shipped with Mica from OrcaSlicer 2.4.2, with OrcaSlicer's shared filament library. \
+             Prusa profiles), shipped with Vellum from OrcaSlicer 2.4.2, with OrcaSlicer's shared filament library. \
              Names and logos are trademarks of their owners.",
             Some("orca"),
         ),
@@ -637,7 +637,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "Angus Johnson",
             "BSL-1.0",
             "https://github.com/AngusJohnson/Clipper2",
-            "Polygon clipping and offsetting, the base of every layer Mica slices.",
+            "Polygon clipping and offsetting, the base of every layer Vellum slices.",
             Some("clipper2"),
         ),
         entry(
@@ -646,7 +646,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "Lars Brubaker",
             "BSL-1.0",
             "https://github.com/larsbrubaker/clipper2-rust",
-            "The Rust port of Clipper2 that Mica ships as a tuned fork.",
+            "The Rust port of Clipper2 that Vellum ships as a tuned fork.",
             Some("clipper2-rust"),
         ),
         entry(
@@ -655,7 +655,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "eadf, after Boost.Polygon by Andrii Sydorchuk",
             "BSL-1.0",
             "https://codeberg.org/eadf/boostvoronoi_rs",
-            "Voronoi diagrams for the medial axis, Arachne walls and painting; Mica ships a \
+            "Voronoi diagrams for the medial axis, Arachne walls and painting; Vellum ships a \
              tuned fork.",
             Some("boostvoronoi"),
         ),
@@ -713,14 +713,14 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "tokio",
             "The Tokio contributors",
             "https://github.com/tokio-rs/tokio",
-            "Networking for cameras and Mica MCP.",
+            "Networking for cameras and Vellum MCP.",
         ),
         library(
             "rmcp",
             "rmcp",
             "The Model Context Protocol Rust SDK contributors",
             "https://github.com/modelcontextprotocol/rust-sdk",
-            "Mica MCP.",
+            "Vellum MCP.",
         ),
         library(
             "rustls and ring",
@@ -735,7 +735,7 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "IBM",
             "OFL-1.1",
             "https://github.com/IBM/plex",
-            "Mica's typeface, and the Text tool's default font.",
+            "Vellum's typeface, and the Text tool's default font.",
             None,
         ),
         entry(
@@ -796,7 +796,7 @@ fn textures() -> Vec<Entry> {
         "https://heropatterns.com",
         &format!(
             "“Hero Patterns” by Steve Schoger (heropatterns.com), licensed under CC BY 4.0. \
-             Made into height maps by CNC Kitchen for BumpMesh and resized for Mica. Used for \
+             Made into height maps by CNC Kitchen for BumpMesh and resized for Vellum. Used for \
              {} textures: {}.",
             hero.len(),
             hero.join(", ")
@@ -838,7 +838,7 @@ fn textures() -> Vec<Entry> {
             "CC0-1.0",
             link,
             &format!(
-                "Public domain. Through BumpMesh, resized for Mica: {}.",
+                "Public domain. Through BumpMesh, resized for Vellum: {}.",
                 used.join(", ")
             ),
             None,
@@ -848,7 +848,7 @@ fn textures() -> Vec<Entry> {
 }
 
 #[cfg(test)]
-/// `THIRD_PARTY_LICENSES.md` at the repository root: every Rust crate in Mica, with its
+/// `THIRD_PARTY_LICENSES.md` at the repository root: every Rust crate in Vellum, with its
 /// version, license, repository and copyright holders (the app's Open-source licenses view as
 /// a file for GitHub).
 pub fn third_party_licenses_md() -> String {
@@ -864,11 +864,11 @@ pub fn third_party_licenses_md() -> String {
     let mut out = format!(
         "# Third-party licenses\n\n\
          <!-- Generated by `cargo xtask gen-credits` from crates/vellum-gui/assets/credits/crates.tsv. Do not edit. -->\n\n\
-         The {} Rust crates Mica Slicer's app and command line use on any platform, generated \
+         The {} Rust crates Vellum's app and command line use on any platform, generated \
          from Cargo's dependency data, with each crate's license and copyright notice. The full \
          license texts are in [`crates/vellum-gui/assets/credits/licenses/`](crates/vellum-gui/assets/credits/licenses/). \
-         The projects, ideas and assets Mica is built on are listed in [`THIRD_PARTY.md`](THIRD_PARTY.md) \
-         and [`PROVENANCE.md`](PROVENANCE.md). The same lists are in the app under About Mica \
+         The projects, ideas and assets Vellum is built on are listed in [`THIRD_PARTY.md`](THIRD_PARTY.md) \
+         and [`PROVENANCE.md`](PROVENANCE.md). The same lists are in the app under About Vellum \
          Slicer › Credits and Open-source licenses.\n\n\
          | Crate | Version | License | Copyright |\n|---|---|---|---|\n",
         list.len()
@@ -1121,7 +1121,7 @@ mod tests {
     #[test]
     fn license_texts_are_bundled() {
         // Every license of the crate list has its full text in the app, except alternatives
-        // Mica does not take.
+        // Vellum does not take.
         for c in crates() {
             for id in license_ids(c.license) {
                 if [

@@ -2,14 +2,14 @@
 // Provenance: original
 
 //! Importing the user's own presets from other slicers (PrusaSlicer, OrcaSlicer, Snapmaker
-//! Orca) into Mica's profile store, on request: finding them, telling which are new, already
+//! Orca) into Vellum's profile store, on request: finding them, telling which are new, already
 //! imported or changed since, importing a selection idempotently and spotting duplicates.
 //!
 //! Everything here only reads the other slicers' folders; removing an imported profile moves
-//! Mica's copy to Mica's trash and never touches the original file.
+//! Vellum's copy to Vellum's trash and never touches the original file.
 //!
 //! An imported profile's identity is its source and file (`ImportInfo::source`, `path`), so
-//! importing the same file again updates Mica's copy instead of adding a second one.
+//! importing the same file again updates Vellum's copy instead of adding a second one.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -18,7 +18,7 @@ use crate::orca;
 use crate::prusa::{Bundle, Kind};
 use crate::user::{ImportInfo, ProfileError, UserProfile, import_prusa_user_preset, kind_name};
 
-/// A slicer whose user presets Mica can import.
+/// A slicer whose user presets Vellum can import.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Source {
     OrcaSlicer,
@@ -257,18 +257,18 @@ pub fn now() -> u64 {
         .map_or(0, |d| d.as_secs())
 }
 
-/// How a found preset relates to Mica's profiles.
+/// How a found preset relates to Vellum's profiles.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Status {
     /// Not imported yet.
     New,
-    /// Imported as the named Mica profile, unchanged since.
+    /// Imported as the named Vellum profile, unchanged since.
     Imported(String),
-    /// Imported as the named Mica profile; the file has changed since.
+    /// Imported as the named Vellum profile; the file has changed since.
     Changed(String),
 }
 
-/// The Mica profile imported from `found`'s file, if any.
+/// The Vellum profile imported from `found`'s file, if any.
 pub fn imported_copy<'a>(found: &Found, profiles: &'a [UserProfile]) -> Option<&'a UserProfile> {
     profiles.iter().find(|p| {
         p.kind == found.kind
@@ -282,7 +282,7 @@ pub fn status(found: &Found, profiles: &[UserProfile]) -> Status {
         None => Status::New,
         Some(p) => match &p.import {
             Some(i) if i.hash != found.hash => Status::Changed(p.name.clone()),
-            // Imported before Mica kept a fingerprint: can't tell, count it as current.
+            // Imported before Vellum kept a fingerprint: can't tell, count it as current.
             _ => Status::Imported(p.name.clone()),
         },
     }
@@ -304,7 +304,7 @@ pub fn unique_name(name: &str, source: Source, taken: impl Fn(&str) -> bool) -> 
         .expect("an unbounded range always has a free name")
 }
 
-/// The name `found` is imported under: the name of Mica's earlier copy of the same file (so
+/// The name `found` is imported under: the name of Vellum's earlier copy of the same file (so
 /// importing again updates it), else a free name ([`unique_name`]) among `existing` and the
 /// names `taken` reports (the vendor bundle's own presets).
 pub fn target_name(
@@ -320,7 +320,7 @@ pub fn target_name(
     })
 }
 
-/// Saves an imported profile, replacing Mica's earlier copy of the same file, and updates
+/// Saves an imported profile, replacing Vellum's earlier copy of the same file, and updates
 /// `existing` to match.
 pub fn save(
     store: &crate::user::Store,
@@ -344,7 +344,7 @@ fn import_info(found: &Found, date: u64) -> ImportInfo {
     }
 }
 
-/// A PrusaSlicer user preset as a Mica profile named `name` (only its real changes against the
+/// A PrusaSlicer user preset as a Vellum profile named `name` (only its real changes against the
 /// parent, see `user::import_prusa_user_preset`).
 pub fn prusa_profile(
     found: &Found,
@@ -361,8 +361,8 @@ pub fn prusa_profile(
     Ok(p)
 }
 
-/// An OrcaSlicer / Snapmaker Orca user preset as a Mica profile named `name`, built on the Orca
-/// vendor `vendor` (Mica's vendor key, e.g. `Snapmaker`) at `version`. The preset's own values
+/// An OrcaSlicer / Snapmaker Orca user preset as a Vellum profile named `name`, built on the Orca
+/// vendor `vendor` (Vellum's vendor key, e.g. `Snapmaker`) at `version`. The preset's own values
 /// are kept as they are (`UserProfile::orca`).
 pub fn orca_profile(
     found: &Found,
@@ -405,9 +405,9 @@ pub fn orca_profile(
 /// every printer sliced with OrcaSlicer rules, as OrcaSlicer itself lists them.
 pub const ORCA_LIBRARY: &str = "OrcaFilamentLibrary";
 
-/// Mica's own changes to an imported profile: setting → Mica's value (`None`: Mica removed it).
-/// For an Orca import every `settings` entry is Mica's; for a PrusaSlicer import, what differs
-/// from the settings as imported (none known for imports made before Mica kept them).
+/// Vellum's own changes to an imported profile: setting → Vellum's value (`None`: Vellum removed it).
+/// For an Orca import every `settings` entry is Vellum's; for a PrusaSlicer import, what differs
+/// from the settings as imported (none known for imports made before Vellum kept them).
 pub fn mica_edits(p: &UserProfile) -> BTreeMap<String, Option<String>> {
     if p.orca.is_some() {
         return p
@@ -433,7 +433,7 @@ pub fn mica_edits(p: &UserProfile) -> BTreeMap<String, Option<String>> {
     edits
 }
 
-/// The settings (Mica's names) the other slicer changed between Mica's earlier copy `old` and a
+/// The settings (Vellum's names) the other slicer changed between Vellum's earlier copy `old` and a
 /// fresh import `new` of the same file.
 pub fn source_changes(old: &UserProfile, new: &UserProfile) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
@@ -471,8 +471,8 @@ pub fn source_changes(old: &UserProfile, new: &UserProfile) -> BTreeSet<String> 
     out
 }
 
-/// The settings Mica changed that the other slicer changed too since `old` was imported: what
-/// a re-import asks about ("Changed in PrusaSlicer and in Mica").
+/// The settings Vellum changed that the other slicer changed too since `old` was imported: what
+/// a re-import asks about ("Changed in PrusaSlicer and in Vellum").
 pub fn conflicts(old: &UserProfile, new: &UserProfile) -> Vec<String> {
     let changed = source_changes(old, new);
     mica_edits(old)
@@ -481,7 +481,7 @@ pub fn conflicts(old: &UserProfile, new: &UserProfile) -> Vec<String> {
         .collect()
 }
 
-/// Lays Mica's own changes to `old` on top of `new`, a fresh import of the same file: a
+/// Lays Vellum's own changes to `old` on top of `new`, a fresh import of the same file: a
 /// re-import keeps them. With `take_theirs`, the settings both sides changed take the other
 /// slicer's value instead.
 pub fn carry_edits(old: &UserProfile, new: &mut UserProfile, take_theirs: bool) {

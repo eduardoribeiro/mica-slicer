@@ -80,7 +80,7 @@ pub struct SeamSettings {
     /// Retraction wiping along a perimeter disables Prusa's inward seam-hiding travel.
     pub wipe: bool,
     /// PrusaSlicer 2.9 parity: decimated-mesh visibility and upstream perimeter rules. Orca
-    /// profiles keep Mica's earlier model (full-mesh visibility), as Orca's seam placer differs.
+    /// profiles keep Vellum's earlier model (full-mesh visibility), as Orca's seam placer differs.
     pub prusa_parity: bool,
 }
 impl Default for SeamSettings {

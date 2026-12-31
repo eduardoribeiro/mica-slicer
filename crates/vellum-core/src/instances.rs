@@ -10,7 +10,7 @@
 //! PrusaSlicer and Orca build one `PrintObject` per distinct instance transformation with the
 //! XY translation removed, and list the instances with their scaled `shift`. Slicing, walls,
 //! infill and supports happen once; G-code generation moves the origin to each instance.
-//! Mica's inputs are already placed on the bed, so equality is decided on the placed data: the
+//! Vellum's inputs are already placed on the bed, so equality is decided on the placed data: the
 //! same faces, model and modifier volumes, painting, layer-height ranges, tools and resolved
 //! configuration, with every vertex displaced by the same XY vector. A rotation about Z, a
 //! scale or a mirror changes the transformation, so such copies are prepared on their own, as

@@ -14,7 +14,7 @@ Only nearest retains classified boundary candidates, because it must choose usin
 position while generating toolpaths. Reordered or differently sized toolpath batches produce
 identical results.
 
-The existing `mica slice --set key=value` interface now consumes:
+The existing `vellum slice --set key=value` interface now consumes:
 
 - `seam_position=aligned|nearest|rear|random`
 - `staggered_inner_seams`
@@ -62,7 +62,7 @@ it remains a 2D preview, not a visualization of scarf height.
   point queries for cube20, hole_block and 3DBenchy at both bed placements. Without a loaded
   mesh (GUI, 3MF) the placed mesh is used as the model frame. Negative volumes are not
   ray-cast; the placed mesh must already represent the desired solid.
-- Orca profiles (`seam_slope_type` present, `SeamSettings::prusa_parity` false) keep Mica's
+- Orca profiles (`seam_slope_type` present, `SeamSettings::prusa_parity` false) keep Vellum's
   earlier model: full-mesh f64 visibility (`seam/visibility.rs`), simplify-first boundaries,
   same-hole shell matching and nearest-vertex Arachne splits. U1 output is unchanged.
 - `SeamScarf`: boundary-projected endpoints, subdivided rising/falling ramps, inner-wall offsets,
@@ -79,16 +79,16 @@ Review these remaining differences closely:
    classified from the previous outlines (for Prusa profiles with upstream's order, angle test,
    per-run simplification, and the uncompensated first layer below layer 1) and scarves
    conservatively avoid them.
-2. Visibility is exact for Prusa profiles (above); what remains are the inputs: Mica's slice
+2. Visibility is exact for Prusa profiles (above); what remains are the inputs: Vellum's slice
    polygons and Arachne walls are not vertex-identical to PrusaSlicer's, and the first-layer
    expansion uses Clipper2 instead of Clipper1 (no shortest-edge filter). Near-ties between
    mirrored corners (Benchy's symmetric holes) can therefore still pick the other twin.
 3. Ordinary staggering follows the final wall's distance; combining staggering with inner
    scarves also uses wall-distance offsets. Unstaggered scarves project boundary endpoints.
-4. Nearest uses Mica's per-layer toolpath position/order; its first loop uses Mica's existing
+4. Nearest uses Vellum's per-layer toolpath position/order; its first loop uses Vellum's existing
    layer-start position, not the previous layer's final firmware position. This preserves
    parallel, order-independent batches.
-5. Random uses MT19937 with an explicit two-word real conversion. It is deterministic in Mica;
+5. Random uses MT19937 with an explicit two-word real conversion. It is deterministic in Vellum;
    C++ standard-library distribution implementations need not produce identical coordinates.
 6. There is no arc fitting in the seam implementation. Scarf paths preserve their linear
    segments, including the flat section. No physical test print was performed.
@@ -96,7 +96,7 @@ Review these remaining differences closely:
 ## Visibility parity, 2026-10-17
 
 Same reference runs as the move-level oracle (Arachne, CORE One centred at 125,110 and XL at
-180,180). Counts are reference loop starts with a Mica start within 0.5 mm.
+180,180). Counts are reference loop starts with a Vellum start within 0.5 mm.
 
 | Model, printer | Before (external / internal) | After (external / internal) |
 |---|---:|---:|
@@ -131,15 +131,15 @@ Cube layer 2 is **(134.775, 119.775)** in both generated files, the rear-right c
 The often-quoted (134.55, 119.55) coordinate does not describe this reference run's 0.45 mm external
 line centre. All 100 cube layers agree, including elephant-foot compensation on layer 1.
 
-For the cylinder, excluding layer 1, RMS spread of seam positions is **0.00127 mm Mica /
+For the cylinder, excluding layer 1, RMS spread of seam positions is **0.00127 mm Vellum /
 0.00109 mm Prusa**. The largest adjacent-layer movement is 0.009 / 0.003 mm. Layer 2 is
 (125.474, 100.237) in both files.
 
 For Benchy's largest external loop per layer, median adjacent-layer movement is
-**0.0338 mm Mica / 0.0295 mm Prusa**. Whole-object RMS position spread is 15.578 / 16.854 mm,
+**0.0338 mm Vellum / 0.0295 mm Prusa**. Whole-object RMS position spread is 15.578 / 16.854 mm,
 which also includes genuine geometry/topology changes and is not a pure continuity measure.
 The corresponding largest-loop median distance between slicers is 0.1026 mm. Lower hull
-choices and some shell transitions still differ markedly (layer 2 is at the stern in Mica and
+choices and some shell transitions still differ markedly (layer 2 is at the stern in Vellum and
 near the bow in Prusa); this is the main remaining oracle discrepancy.
 
 An additional cylinder scarf run used `scarf_seam_placement=everywhere`, start height 20%,
@@ -170,7 +170,7 @@ out/ref/PrusaSlicer-2.9.6.app/Contents/MacOS/PrusaSlicer \
   --center 125,110 --perimeter-generator classic --no-binary-gcode --export-gcode \
   -o /tmp/mica-seams-oracle/prusa-cube20.gcode tests/models/cube20.stl
 
-./target/release/mica slice tests/models/cube20.stl \
+./target/release/vellum slice tests/models/cube20.stl \
   -o /tmp/mica-seams-oracle/mica-cube20.gcode \
   --preview /tmp/mica-seams-oracle/preview-cube --layers 2,50,99
 python3 scripts/seam-oracle.py \
@@ -180,7 +180,7 @@ python3 scripts/seam-oracle.py \
 
 Repeat with `hole_block.stl`, `3DBenchy.stl`, and the temporary cylinder. The compact plan and
 scarf/wipe modules have upstream-derived geometry, snapping, random-uniformity, mapping,
-painted-edge and ramp tests, plus Mica integration regressions. Required verification:
+painted-edge and ramp tests, plus Vellum integration regressions. Required verification:
 `cargo fmt --all`, `cargo clippy --offline --workspace --all-targets -- -D warnings`,
 `cargo test --offline --workspace`, and `cargo xtask provenance`. Profile tests need the pinned
 profiles from `scripts/fetch-upstream.sh --profiles`.

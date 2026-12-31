@@ -54,7 +54,7 @@ enum Sliced {
     Skipped,
 }
 
-/// `mica slice cube20.stl <profile> --center <center> <extra>`.
+/// `vellum slice cube20.stl <profile> --center <center> <extra>`.
 fn slice(profile: &[&str], center: &str, extra: &[&str]) -> Sliced {
     let path = out();
     let mut all: Vec<String> = vec!["slice".into(), model("cube20.stl")];

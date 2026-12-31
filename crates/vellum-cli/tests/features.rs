@@ -2,8 +2,8 @@
 // Provenance: original
 
 //! Settings › Features (`[features]` in the settings folder's mica.toml) as the CLI
-//! process honors them: a feature that is off slices without it and says so; `mica mcp`
-//! refuses to start with Mica MCP off.
+//! process honors them: a feature that is off slices without it and says so; `vellum mcp`
+//! refuses to start with Vellum MCP off.
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
@@ -87,7 +87,7 @@ fn mcp_refuses_to_start_when_off() {
     assert!(!r.status.success());
     let err = String::from_utf8_lossy(&r.stderr);
     assert!(
-        err.contains("Mica MCP is turned off in Settings › Features"),
+        err.contains("Vellum MCP is turned off in Settings › Features"),
         "{err}"
     );
     assert!(

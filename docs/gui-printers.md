@@ -5,7 +5,7 @@ see [Prusa Connect](prusa-connect.md) for setup, queue options and the browser l
 Cloud connections do not join the LAN status monitors described below.
 
 The printer workflow in the desktop GUI, on top of [printhost.md](printhost.md) (the
-`vellum-printhost` crate) and the earlier GUI rounds. Everything here is original Mica code; the
+`vellum-printhost` crate) and the earlier GUI rounds. Everything here is original Vellum code; the
 backend protocol logic stays in `vellum-printhost` and is registered there.
 
 ## What it does
@@ -13,19 +13,19 @@ backend protocol logic stays in `vellum-printhost` and is registered there.
 - **My printers** (`Printer › My printers…`, the printer card's menu, the `+` in the Machine
   view, "Add printer…" in the Print dialog; `panels/printers.rs`): add / edit / remove physical printers with a name, type
   (PrusaLink, Klipper via Moonraker, Snapmaker U1), address, credentials (PrusaLink API key or
-  user name + password; Moonraker optional API key) and the Mica profile the printer prints
+  user name + password; Moonraker optional API key) and the Vellum profile the printer prints
   with. **Test connection** shows what the backend reports (model, firmware, state, tools, what
   it can do, loaded spools) or a plain-language error ("401: XL refused the credentials — check
   the API key in My printers against the printer's Settings → Network → PrusaLink → API key").
 - **Secrets go to the macOS Keychain, on Linux to a private file** (`vellum-printers/src/secrets.rs`,
   `vellum-printers/src/secrets_file.rs`). On macOS: one generic-password item per printer under the
-  service "Mica Slicer" (`security-framework` 3.7.0), the account being an opaque reference like
+  service "Vellum" (`security-framework` 3.7.0), the account being an opaque reference like
   `mica-printer-19c6…-3`. On Linux (the AppImage, the Docker image) and other Unix systems:
-  `secrets.toml` in Mica's settings folder (next to `printers.toml`, `VELLUM_CONFIG_DIR` when set),
+  `secrets.toml` in Vellum's settings folder (next to `printers.toml`, `VELLUM_CONFIG_DIR` when set),
   a `[secrets]` table of reference = secret lines. It is created with mode 0600 (a temporary file
   in the same folder, made 0600 before the secret is written, then renamed over the old one); a
-  settings folder Mica has to create is created 0700. If the file can be read or written by
-  group or others, or belongs to another user, Mica refuses to use it and says which `chmod 600`
+  settings folder Vellum has to create is created 0700. If the file can be read or written by
+  group or others, or belongs to another user, Vellum refuses to use it and says which `chmod 600`
   (or `chown`) fixes it, instead of repairing it silently: a key that others could read may need
   changing. The file is not encrypted; it is as private as the account and disk it is on. In the
   Docker image the settings folder is the mounted `/config`, so the file lives on the host's
@@ -37,7 +37,7 @@ backend protocol logic stays in `vellum-printhost` and is registered there.
   and the form says so instead of pretending to save. Tests and headless screenshots use an
   in-memory store, so they never touch the real Keychain, secrets file or disk (the file store's
   own tests use temporary folders).
-  The file is the CLI's: `mica print` still reads `api_key_env` / `password_env` entries, and the
+  The file is the CLI's: `vellum print` still reads `api_key_env` / `password_env` entries, and the
   GUI reads them too; the CLI accepts the GUI's extra `profile` / `model` fields and says clearly
   that it cannot read the Keychain or secrets file yet.
 - **Profile link**: each physical printer may name a profile (`profile = "Prusa/Original Prusa
@@ -64,7 +64,7 @@ backend protocol logic stays in `vellum-printhost` and is registered there.
   `[u1_start."<name>"]`). Options: *Start printing after upload* (on by default) and the file name.
   When the preflight finds the printer printing, paused, in error or offline, the option is
   turned off and greyed out with the reason ("not possible while the printer is printing"),
-  the button reads *Upload only*, and one sentence says the file will wait on the printer (Mica
+  the button reads *Upload only*, and one sentence says the file will wait on the printer (Vellum
   has no queue on LAN printers). Upload shows a progress bar ("Uploading 3DBenchy.bgcode ·
   1.2 MB of 2.4 MB", then "0.8 MB/s · about 20 s left") and *Cancel upload*. An upload has no
   total time limit; it stops when the printer accepts no data for 30 s ("Upload stalled at
@@ -88,7 +88,7 @@ backend protocol logic stays in `vellum-printhost` and is registered there.
   answered yet reads "Checking…"). A failure names its kind on the chip ("Key refused",
   "Unreachable", "Busy", "Unexpected answer", "Not set up"); a refused key or unreachable
   address offers *Edit printer…* (also in the Print dialog's failed check), and the camera tile
-  says it waits for the key instead of "Looking for a camera…". A job Mica sends with *Start
+  says it waits for the key instead of "Looking for a camera…". A job Vellum sends with *Start
   printing* is watched in the background until it ends (at most 3 minutes when it never
   starts), so "finished" and "error" notifications arrive while you work in Prepare; a dot on
   the Machine tab shows running jobs (hover: printer, job, progress, time left). Commands run
@@ -240,7 +240,7 @@ GUI's extra fields.
 3. **Machine view**: watch a running job: progress, elapsed / remaining, layer, Z, the five XL
    / four U1 tool temperatures, bed and chamber; the U1 camera frame updating every few seconds.
    Pause, resume, cancel (confirm the modal). Switch to Prepare and check with the printer's
-   own interface (or `tcpdump`) that polling stops; put Mica in the background and check the
+   own interface (or `tcpdump`) that polling stops; put Vellum in the background and check the
    same; come back and confirm it resumes within a poll interval.
 4. **Filament sync**: load spools the project does not match, confirm the chips, press sync,
    confirm colours (and presets where a Generic preset exists) follow the printer; undo once.
@@ -251,7 +251,7 @@ The first iteration of the approved mockups (`Main`, `Gallery`, `Setup`, `MyPrin
 `Printer › Add printer…` (the Printer menu, the printer card's menu, My printers' `Add printer…`;
 one name everywhere) opens one window with three screens (`panels/add_printer.rs`):
 
-1. **Found on your network.** When the window opens (and on *Refresh*) Mica sends one mDNS /
+1. **Found on your network.** When the window opens (and on *Refresh*) Vellum sends one mDNS /
    DNS-SD query (`vellum_printhost::discovery`, own code over `UdpSocket`, no crate) for
    `_snapmaker._tcp` (the U1: TXT `machine_type`, `device_name`, `ip`; Moonraker is then asked on
    :7125, not the announced MQTT port 1884; the TXT `sn` / `userid` are dropped on arrival),
@@ -259,7 +259,7 @@ one name everywhere) opens one window with three screens (`panels/add_printer.rs
    PrusaSlicer's Bonjour browser use, TXT `model` / `version`), `_prusa-link._tcp` and
    `_http._tcp` (only answers whose name, host or TXT look like a printer, and only kept when a
    PrusaLink / Moonraker API answers: smart plugs named after printers are not). It is a legacy-unicast
-   query from an ephemeral port, so Mica does not bind 5353 next to the system's responder;
+   query from an ephemeral port, so Vellum does not bind 5353 next to the system's responder;
    incomplete answers get one follow-up for SRV / TXT / A. Each answer is then asked, without
    credentials and with GETs only, what it is: PrusaLink `/api/version`, `/api/v1/info`,
    `/api/v1/status`; Moonraker `/server/info`, `/printer/info`, `/printer/objects/list` (a U1
@@ -343,13 +343,13 @@ three JSON POSTs to the stream URL,
 ```text
 POST /webcam/webrtc  {"type":"request","keepAlive":true}
   → {"id":"rtc-…","type":"offer","sdp":"…","keepAlive":true,"iceServers":[…]}
-POST /webcam/webrtc  {"type":"answer","id":"rtc-…","sdp":"<Mica's answer>"}
+POST /webcam/webrtc  {"type":"answer","id":"rtc-…","sdp":"<Vellum's answer>"}
 POST /webcam/webrtc  {"type":"remote_candidate","id":"rtc-…","candidates":[{"candidate":"candidate:… <LAN IP> <port> typ host","sdpMid":"…","sdpMLineIndex":0}]}
 ```
 
 then ICE/DTLS/SRTP on one UDP port bound to the LAN address that routes to the camera. Only
 host candidates on the LAN are contacted (the camera's own address when it offers it); no STUN or
-TURN. Mica answers the `keepalive` channel's `ping` with `pong`, closes the session (DTLS
+TURN. Vellum answers the `keepalive` channel's `ping` with `pong`, closes the session (DTLS
 close_notify) when the picture is hidden, and decodes H.264 with the system decoder. Lost
 packets are NACKed; a gap that stays skips frames until the next key frame (a PLI is sent;
 camera-streamer itself ignores it and recovers at its next key frame). If WebRTC never delivers
@@ -383,7 +383,7 @@ one connection, pause when unwatched).
 
 ## Every brand in the gallery (allbrands)
 
-The gallery lists every printer vendor of the OrcaSlicer `profiles` folder Mica uses
+The gallery lists every printer vendor of the OrcaSlicer `profiles` folder Vellum uses
 (`VELLUM_ORCA_PROFILES`, an installed OrcaSlicer, else the pinned checkout): RatRig, Voron, Bambu
 Lab, Creality, Elegoo, Anycubic, Qidi, Sovol, Flashforge and ~55 more (Orca's own copy of the
 Prusa profiles and its test printer are left out; Prusa comes from PrusaSlicer's bundle, whose
@@ -434,7 +434,7 @@ Tests: `printhost::catalog` (sizes / modes split, brands popular-first, RatRig /
 Creality grouping, every variant resolving to itself, Moonraker matches across brands, the
 index loading on a thread and its cache), `cli_parity_tests::gallery_printers_of_other_brands_…`
 (RatRig V-Core 4, Voron 2.4, Creality K1 picked in the gallery, vendor loaded only then, added
-slice-only, Orca rules, Klipper G-code byte-identical to `mica slice --vendor …`),
+slice-only, Orca rules, Klipper G-code byte-identical to `vellum slice --vendor …`),
 `vellum-profiles` `orca_vendors` (every vendor's printers load and flatten machine-only).
 
 ## Left for later

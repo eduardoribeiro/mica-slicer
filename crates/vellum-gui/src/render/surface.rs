@@ -34,7 +34,7 @@ fn pipeline(
         attributes: &wgpu::vertex_attr_array![0=>Float32x3],
     })];
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-        label: Some("Mica surface texture"),
+        label: Some("Vellum surface texture"),
         layout: Some(layout),
         vertex: wgpu::VertexState {
             module,
@@ -85,11 +85,11 @@ impl Surfaces {
             include_str!("surface_texture.wgsl")
         );
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Mica surface texture shader"),
+            label: Some("Vellum surface texture shader"),
             source: wgpu::ShaderSource::Wgsl(source.into()),
         });
         let pl = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("Mica surface texture layout"),
+            label: Some("Vellum surface texture layout"),
             bind_group_layouts: &[Some(layout)],
             immediate_size: 0,
         });
@@ -122,7 +122,7 @@ impl Surfaces {
         }
         let (w, h) = (p.map.width() as u32, p.map.height() as u32);
         let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("Mica height map"),
+            label: Some("Vellum height map"),
             size: wgpu::Extent3d {
                 width: w,
                 height: h,
@@ -190,7 +190,7 @@ impl Surfaces {
                 }
                 self.areas.entry(*key).or_insert_with(|| {
                     let buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                        label: Some("Mica texture paint area"),
+                        label: Some("Vellum texture paint area"),
                         contents: bytemuck::cast_slice(triangles.as_slice()),
                         usage: wgpu::BufferUsages::VERTEX,
                     });
@@ -200,7 +200,7 @@ impl Surfaces {
             let n = self.draws.len();
             if self.slots.len() <= n {
                 let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-                    label: Some("Mica surface texture uniform"),
+                    label: Some("Vellum surface texture uniform"),
                     size: std::mem::size_of::<Uniform>() as u64,
                     usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
                     mapped_at_creation: false,
@@ -211,7 +211,7 @@ impl Surfaces {
             queue.write_buffer(buffer, 0, bytemuck::bytes_of(&u));
             if group.as_ref().is_none_or(|(k, _)| *k != p.map_key) {
                 let g = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                    label: Some("Mica surface texture group"),
+                    label: Some("Vellum surface texture group"),
                     layout,
                     entries: &[
                         wgpu::BindGroupEntry {

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
-// Source (original): Mica CLI argument parsing and profile selection.
+// Source (original): Vellum CLI argument parsing and profile selection.
 // Changes: Track explicit profile flags so project printer detection preserves user choices.
 
-//! `mica`: the Mica Slicer command line, as the library the `mica` binary wraps.
+//! `mica`: the Vellum command line, as the library the `mica` binary wraps.
 
 mod calibrate;
 mod custom_gcode;
@@ -28,18 +28,18 @@ use vellum_profiles::orca;
 use vellum_profiles::prusa::{Bundle, Kind};
 
 const USAGE: &str = "\
-Mica Slicer
+Vellum
 
 Usage:
-  mica slice <model.stl|model.3mf> [more models...] [options]   (slice --help: this text)
-  mica calibrate <kind> [options] -o out.gcode (calibrate --help for kinds)
-  mica validate <file.gcode|file.bgcode> [profile options] [--json] [--estimate]
-  mica profiles [printer|print|filament] [--vendor <name>] [options]
-  mica profiles fetch   download the Prusa printer profiles from Prusa (once; checked by SHA-256)
+  vellum slice <model.stl|model.3mf> [more models...] [options]   (slice --help: this text)
+  vellum calibrate <kind> [options] -o out.gcode (calibrate --help for kinds)
+  vellum validate <file.gcode|file.bgcode> [profile options] [--json] [--estimate]
+  vellum profiles [printer|print|filament] [--vendor <name>] [options]
+  vellum profiles fetch   download the Prusa printer profiles from Prusa (once; checked by SHA-256)
   mica profile …   (your own profiles; see below)
-  mica print <file.gcode|file.bgcode> --printer-host <name> [--upload-only | --queue]
+  vellum print <file.gcode|file.bgcode> --printer-host <name> [--upload-only | --queue]
   mica printers status <name>
-  mica mcp [--live|--headless] [model] [profile options]  Mica MCP server on stdio (the open Mica window when one answers); first capability: color painting (docs/mcp.md)
+  vellum mcp [--live|--headless] [model] [profile options]  Vellum MCP server on stdio (the open Vellum window when one answers); first capability: color painting (docs/mcp.md)
   mica --version
   mica --help
 
@@ -54,7 +54,7 @@ Slice options:
               OrcaSlicer for Orca profiles. Same as --set mica_slicing_rules=…
   --profiles-dir Orca resources/profiles directory (default: installed OrcaSlicer, then checkout)
   --bed       Orca plate type, e.g. \"High Temp Plate\" (default: machine default_bed_type)
-  --bundle    Prusa vendor bundle (default: the one `mica profiles fetch` downloaded from Prusa,
+  --bundle    Prusa vendor bundle (default: the one `vellum profiles fetch` downloaded from Prusa,
               else your PrusaSlicer installation's)
   --gcode-identity mica|orca-compatible  generator identity (U1 defaults to orca-compatible)
   -o          output file; .bgcode writes Prusa binary G-code (default: <model>.gcode or .bgcode,
@@ -63,7 +63,7 @@ Slice options:
   --all-objects slice all 3MF objects/instances (default; --first-object selects the first)
   --plate N   slice one plate, one based (default: plate 1 in multi-plate 3MFs)
   --all-plates retain all plates in one file at their global placement
-  --each-plate one file per plate into the folder -o names, named as Mica's Export all plates
+  --each-plate one file per plate into the folder -o names, named as Vellum's Export all plates
               names them (first object and plate name: cube20_plate_2.bgcode)
   --extruder  default tool, one based (default: 1)
   --object-extruder i=n override object i with tool n, one based (repeatable)
@@ -89,7 +89,7 @@ Slice options:
   --brim-ear X,Y,R     with --export-3mf: a hand-placed brim ear (bed mm), for
               brim_type=painted (repeatable)
 
-Your profiles (stored in Mica's settings folder, selectable with --print/--filament/--printer;
+Your profiles (stored in Vellum's settings folder, selectable with --print/--filament/--printer;
 Prusa-format profiles for now):
 {PROFILE_USAGE}
 
@@ -101,13 +101,13 @@ const DEFAULT_PRINTER: &str = "Prusa CORE One HF0.4 nozzle";
 const DEFAULT_PRINT: &str = "0.20mm SPEED @COREONE HF0.4";
 const DEFAULT_FILAMENT: &str = "Prusament PLA @COREONE HF0.4";
 
-/// Prusa's vendor profiles (Mica does not redistribute them, see PROVENANCE.md): `--bundle`,
-/// `VELLUM_PRUSA_BUNDLE`, a development checkout's pinned copy, the copy `mica profiles fetch`
+/// Prusa's vendor profiles (Vellum does not redistribute them, see PROVENANCE.md): `--bundle`,
+/// `VELLUM_PRUSA_BUNDLE`, a development checkout's pinned copy, the copy `vellum profiles fetch`
 /// downloaded from Prusa, else the user's PrusaSlicer installation
 /// (`vellum_profiles::vendor_profiles::prusa::find_bundle`).
 fn find_bundle(explicit: Option<&Path>) -> Result<PathBuf, String> {
     vellum_profiles::vendor_profiles::prusa::find_bundle(explicit).ok_or_else(|| {
-        "the Prusa printer profiles are not on this computer yet: run `mica profiles fetch` \
+        "the Prusa printer profiles are not on this computer yet: run `vellum profiles fetch` \
          to download them from Prusa (once), or pass --bundle"
             .to_string()
     })
@@ -173,12 +173,12 @@ struct SliceArgs {
     brim_ears: Vec<[f64; 3]>,
     /// `--slicing-rules`.
     slicing_rules: Option<vellum_core::rules::Rules>,
-    /// Run the profile's post-processing scripts on the written file (`mica slice`, yes;
-    /// `mica mcp`'s previews, no).
+    /// Run the profile's post-processing scripts on the written file (`vellum slice`, yes;
+    /// `vellum mcp`'s previews, no).
     run_scripts: bool,
     /// `--allow-project-scripts`: also run the scripts only a 3MF project carries.
     allow_project_scripts: bool,
-    /// Settings › Features of Mica's settings folder (`[features]` in mica.toml), as the
+    /// Settings › Features of Vellum's settings folder (`[features]` in mica.toml), as the
     /// GUI slices with them.
     features: vellum_profiles::features::Features,
 }
@@ -482,8 +482,8 @@ struct EachPlate {
     taken: Vec<String>,
 }
 
-/// `mica slice --each-plate -o DIR`: every plate sliced on its own (as `--plate N`) into
-/// `DIR/<first object>_<plate name>.<gcode|bgcode>`, the names and bytes Mica's Export all
+/// `vellum slice --each-plate -o DIR`: every plate sliced on its own (as `--plate N`) into
+/// `DIR/<first object>_<plate name>.<gcode|bgcode>`, the names and bytes Vellum's Export all
 /// plates writes.
 fn slice_each(a: SliceArgs) -> Result<(), String> {
     let dir = a.output.clone().ok_or("--each-plate needs -o DIR")?;
@@ -559,7 +559,7 @@ fn plate_names(model: &Path) -> Result<Vec<String>, String> {
     Ok(names)
 }
 
-/// The `[features]` switches of Mica's settings folder; a broken file is said and gives the
+/// The `[features]` switches of Vellum's settings folder; a broken file is said and gives the
 /// defaults, as the GUI does.
 fn load_features() -> vellum_profiles::features::Features {
     let (features, problem) = vellum_profiles::features::Features::load();
@@ -569,11 +569,11 @@ fn load_features() -> vellum_profiles::features::Features {
     features
 }
 
-/// What `mica slice` says about a project that uses a feature turned off in Preferences.
+/// What `vellum slice` says about a project that uses a feature turned off in Preferences.
 fn feature_off_warning(f: vellum_profiles::features::Feature) -> String {
     if f == vellum_profiles::features::Feature::BrickLayers {
         // Brick layers has no switch in Preferences unless it was turned on by hand.
-        return "warning: This project uses Brick layers, which are off in this Mica; slicing \
+        return "warning: This project uses Brick layers, which are off in this Vellum; slicing \
                 without them (the project file keeps them)"
             .into();
     }
@@ -584,7 +584,7 @@ fn feature_off_warning(f: vellum_profiles::features::Feature) -> String {
     )
 }
 
-/// `mica slice` with these feature switches instead of the settings folder's (tests compare
+/// `vellum slice` with these feature switches instead of the settings folder's (tests compare
 /// it with the GUI under the same switches).
 pub fn slice_with_features(
     args: &[String],
@@ -595,7 +595,7 @@ pub fn slice_with_features(
     slice(a)
 }
 
-/// `mica mcp` starts only with Mica MCP on in Settings › Features (`--help` always works).
+/// `vellum mcp` starts only with Vellum MCP on in Settings › Features (`--help` always works).
 fn mcp_allowed(args: &[String]) -> Result<(), String> {
     if args.iter().any(|a| a == "--help" || a == "-h") {
         return Ok(());
@@ -615,7 +615,7 @@ fn slice(a: SliceArgs) -> Result<(), String> {
     job.run(|| slice_job(a, &job)).map(drop)
 }
 
-/// What a slice wrote, for callers that report on it (`mica mcp`'s slice summary).
+/// What a slice wrote, for callers that report on it (`vellum mcp`'s slice summary).
 pub(crate) struct Sliced {
     pub out: PathBuf,
     pub layers: usize,
@@ -626,7 +626,7 @@ pub(crate) struct Sliced {
     pub config: vellum_core::config::Config,
 }
 
-/// Slices as `mica slice` does; `None` when the arguments only export a project.
+/// Slices as `vellum slice` does; `None` when the arguments only export a project.
 fn slice_job(a: SliceArgs, job: &vellum_core::job::Boundary) -> Result<Option<Sliced>, String> {
     let _timings = vellum_core::timing::Report::default();
     let t0 = std::time::Instant::now();
@@ -885,13 +885,13 @@ fn write_previews(obj: &dyn LayerSource, dir: &Path, layers: &[usize]) -> Result
     Ok(())
 }
 
-/// `mica profiles fetch`: downloads the pinned Prusa bundle (and its bed assets) into Mica's
+/// `vellum profiles fetch`: downloads the pinned Prusa bundle (and its bed assets) into Vellum's
 /// settings folder, unless an intact copy is already there.
 fn fetch_profiles(args: &[String]) -> Result<(), String> {
     use vellum_profiles::vendor_profiles::prusa;
     if let Some(a) = args.first() {
         return Err(format!(
-            "unknown argument '{a}' (mica profiles fetch takes none)"
+            "unknown argument '{a}' (vellum profiles fetch takes none)"
         ));
     }
     eprintln!(
@@ -1026,7 +1026,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             println!("{}", usage());
             Ok(())
         }
-        // `mica slice --help`: the same text, which lists the slice options.
+        // `vellum slice --help`: the same text, which lists the slice options.
         Some("slice") if args[1..].iter().any(|a| a == "--help" || a == "-h") => {
             println!("{}", usage());
             Ok(())

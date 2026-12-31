@@ -13,7 +13,7 @@ some solid/mixed-fill layers and Benchy role averages remain outside tolerance.
 extrusion blocks and physical tool indices, updates their feedrates and protected
 tail lengths, and returns the whole layer's nominal duration. `slow_down` remains
 the single-tool adapter. `CoolingLine` and `PerExtruderAdjustments` expose the
-upstream duration/feedrate model; parser-only records are represented by Mica's
+upstream duration/feedrate model; parser-only records are represented by Vellum's
 writer and layer plan.
 
 The CLI uses imported profiles without new switches or dependencies. Existing
@@ -22,7 +22,7 @@ The CLI uses imported profiles without new switches or dependencies. Existing
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 cargo build --offline --release -p vellum-cli
-./target/release/mica slice tests/models/cube20.stl -o /tmp/cube.gcode \
+./target/release/vellum slice tests/models/cube20.stl -o /tmp/cube.gcode \
   --set cooling_slowdown_logic=consistent_surface \
   --set cooling_perimeter_transition_distance=10
 ```
@@ -109,7 +109,7 @@ Fresh PrusaSlicer 2.9.6 outputs used CORE One HF0.4 / 0.20mm SPEED / Prusament P
 center 125,110 and text G-code. Small fixtures were a 10 mm cube scaled from
 `cube20.stl` and a 10 mm diameter × 10 mm high cylinder with 128 sides.
 
-| Model | Reference / Mica estimated seconds | Time error | Role-speed result |
+| Model | Reference / Vellum estimated seconds | Time error | Role-speed result |
 |---|---:|---:|---|
 | CORE One cube20 | 923 / 914 | −0.98% | Interior sparse layers meet 250/200/21; full every-layer criterion fails |
 | CORE One Benchy | 2308 / 2288 | −0.87% | External +0.08%, inner −8.16%, sparse +10.57%, solid +6.70%, top +1.86%, bridge 0%, overhang +0.58% |
@@ -129,7 +129,7 @@ python3 scripts/compare-cooling.py reference.gcode mica.gcode --json /tmp/report
 For cube20, inner-wall per-layer means differ by at most 0.35 mm/s and external
 means by 0.10 mm/s. However, the second-layer external **feedrate set** still has
 a discrepancy over 1 mm/s. Solid-fill layers 2, 95, 97 and 98 exceed 1 mm/s.
-Layer 95 prints solid before sparse in Mica and sparse before solid in Prusa,
+Layer 95 prints solid before sparse in Vellum and sparse before solid in Prusa,
 putting the 10 mm fast tail on different roles. Its role-mean differences are
 −30.45 mm/s solid and +12.33 mm/s sparse. These failures are reported, not hidden
 by the aggregate cube averages.
@@ -137,7 +137,7 @@ by the aggregate cube averages.
 A cooling-disabled Benchy control also fails nominal role-speed parity: inner
 walls −10.20% and solid fill +5.88%. Thus the cooling solver alone cannot satisfy
 the Benchy role-average limits. This control used the same fresh
-Prusa oracle and Mica with `cooling=0`.
+Prusa oracle and Vellum with `cooling=0`.
 
 The attempted fresh Orca launch supplied four explicit filament files but Orca
 rejected vector validation (`filament_is_support` count 1 versus

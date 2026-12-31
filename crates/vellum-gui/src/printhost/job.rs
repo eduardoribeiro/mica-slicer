@@ -269,7 +269,7 @@ pub enum Stage {
     Failed(Explanation),
 }
 
-/// What a Moonraker printer's file index said about a file Mica just uploaded: the slicer
+/// What a Moonraker printer's file index said about a file Vellum just uploaded: the slicer
 /// its metadata names (`Unknown` when its firmware does not recognise the header).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SlicerReport {
@@ -622,7 +622,7 @@ impl Dialog {
                     for i in &mut p.items {
                         if matches!(i.state, ItemState::Waiting | ItemState::Failed(_)) {
                             i.state = ItemState::Failed(Explanation {
-                                headline: format!("Mica cannot connect to {name}"),
+                                headline: format!("Vellum cannot connect to {name}"),
                                 advice: e.clone(),
                             });
                         }
@@ -786,7 +786,7 @@ impl Dialog {
             Event::UploadFailed(e) => ItemState::Failed(explained(&e)),
             Event::ScriptFailed(message) => ItemState::Failed(script_failure(message)),
             Event::Unavailable(e) => ItemState::Failed(Explanation {
-                headline: format!("Mica cannot connect to {}", target.name),
+                headline: format!("Vellum cannot connect to {}", target.name),
                 advice: e,
             }),
             Event::Checked(_) | Event::BatchEnd => return false,
@@ -859,7 +859,7 @@ impl Dialog {
             .map(|t| t.name.clone())
             .unwrap_or_default();
         let x = Explanation {
-            headline: format!("Mica cannot connect to {name}"),
+            headline: format!("Vellum cannot connect to {name}"),
             advice: e,
         };
         self.stage = if matches!(self.stage, Stage::Uploading { .. }) {
@@ -1164,7 +1164,7 @@ impl Dialog {
             }
             (Stage::Checking, Event::Unavailable(e)) => {
                 self.stage = Stage::CheckFailed(Explanation {
-                    headline: format!("Mica cannot connect to {}", target.name),
+                    headline: format!("Vellum cannot connect to {}", target.name),
                     advice: e,
                 });
             }
@@ -1207,7 +1207,7 @@ impl Dialog {
             }
             (Stage::Uploading { .. }, Event::Unavailable(e)) => {
                 self.stage = Stage::Failed(Explanation {
-                    headline: format!("Mica cannot connect to {}", target.name),
+                    headline: format!("Vellum cannot connect to {}", target.name),
                     advice: e,
                 });
             }
@@ -1226,7 +1226,7 @@ fn script_failure(message: String) -> Explanation {
 }
 
 /// What a failed single upload says, where the general explanation is not enough: a
-/// stall says how far it got, and a busy printer that refused a start says what Mica knows
+/// stall says how far it got, and a busy printer that refused a start says what Vellum knows
 /// about the file. `(sent, total)` is the last progress seen.
 pub fn upload_failure(
     e: &Error,
@@ -1259,7 +1259,7 @@ pub fn upload_failure(
         return Explanation {
             headline: format!("{status}{name} is busy and did not start the print"),
             advice: if total > 0 && sent >= total {
-                "The whole file was sent, but Mica cannot tell whether the printer kept it. \
+                "The whole file was sent, but Vellum cannot tell whether the printer kept it. \
                  Check its file list in the Machine view, or send it again with \"Upload only\"."
                     .into()
             } else {
@@ -1539,7 +1539,7 @@ mod tests {
             }
             s => panic!("{s:?}"),
         }
-        // 409 after the whole body: Mica cannot know whether the file stayed.
+        // 409 after the whole body: Vellum cannot know whether the file stayed.
         d.stage = Stage::Uploading {
             sent: 4096,
             total: 4096,

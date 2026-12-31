@@ -95,13 +95,13 @@ operations and lazy volume jobs complete before the next cancellation check.
   not its vertex count. The 0.01 mm tip seed has
   `ceil(pi/acos(1-25/10000)) = 45` vertices. Roof-tip circles scale those discretized
   seed vertices as upstream does.
-- Mica's coordinate storage is 64-bit. In particular, the closed-contour
+- Vellum's coordinate storage is 64-bit. In particular, the closed-contour
   farthest-vertex sampler retains its squared-distance maximum in `i64` rather
   than upstream's 32-bit `coord_t`. Ordinary millimetre-scale squared distances
   overflow the latter's floating-to-integer conversion; that undefined native
   conversion is not emulated. The port follows the stated farthest-pair formula
   with a defined wider accumulator.
-- Sampling uses Mica's existing `fill::fill` port and `FillParams` with the original
+- Sampling uses Vellum's existing `fill::fill` port and `FillParams` with the original
   spacing/density/angle/anchor settings. Exact upstream polygon vertex or fill
   traversal parity is not claimed across the Clipper6/Clipper2 boundary. The
   upstream roof angle expression's conditional precedence is preserved: it tests

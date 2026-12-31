@@ -53,7 +53,7 @@ pub struct Choice {
     /// The manual URL's login applies (never sent to a camera the printer reported).
     pub manual: bool,
     /// The frame rate the printer configured for this camera (Moonraker's `target_fps`):
-    /// Mica asks for no more than this.
+    /// Vellum asks for no more than this.
     pub target_fps: Option<f32>,
     /// For WebRTC: the snapshot URL shown when WebRTC does not connect.
     pub fallback: Option<String>,
@@ -75,7 +75,7 @@ pub enum NoCamera {
     Unknown,
     /// The printer reports none and no URL was entered.
     None,
-    /// The printer reports a camera Mica cannot play and that has no snapshot.
+    /// The printer reports a camera Vellum cannot play and that has no snapshot.
     Unsupported(String),
     /// The manual URL is not usable.
     BadUrl(String),
@@ -99,7 +99,7 @@ fn kind_label(k: Kind) -> &'static str {
     }
 }
 
-/// Moonraker WebRTC services Mica plays: camera-streamer's (go2rtc, MediaMTX and Janus
+/// Moonraker WebRTC services Vellum plays: camera-streamer's (go2rtc, MediaMTX and Janus
 /// signal differently and show snapshots).
 fn plays_webrtc(service_name: &str) -> bool {
     service_name.eq_ignore_ascii_case("webrtc-camerastreamer")
@@ -183,7 +183,7 @@ pub fn choose(
         (_, Some(stream), _) => choice(stream, None),
         (Role::Focused, None, Some(s)) => choice(Plan::Url(s, Kind::Snapshot), note),
         (_, None, None) => Err(NoCamera::Unsupported(format!(
-            "{} streams {} ({}), which Mica cannot show yet, and offers no snapshot",
+            "{} streams {} ({}), which Vellum cannot show yet, and offers no snapshot",
             c.name,
             c.service.label(),
             c.service_name
@@ -298,7 +298,7 @@ mod tests {
         let g = choose(&p, Some(&go2rtc), Role::Focused).unwrap();
         assert_eq!(g.plan, Plan::Url("http://h/snap".into(), Kind::Snapshot));
         assert!(g.note.as_ref().unwrap().contains("webrtc-go2rtc"));
-        // The camera's configured frame rate caps what Mica asks for.
+        // The camera's configured frame rate caps what Vellum asks for.
         assert_eq!(c.limit(Rate::FOCUSED).fps, Rate::FOCUSED.fps);
         let slow = Choice {
             target_fps: Some(2.),

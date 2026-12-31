@@ -85,7 +85,7 @@ impl Discovery {
                     !(loopback_only || cfg!(test)) || super::is_loopback(address)
                 };
                 let result = discovery::discover(target, WAIT, allow).map_err(|e| {
-                    format!("Mica could not search the network ({e}). Enter the printer's address instead.")
+                    format!("Vellum could not search the network ({e}). Enter the printer's address instead.")
                 });
                 let _ = tx.send(result);
                 wake();

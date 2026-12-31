@@ -319,7 +319,7 @@ fn rtsp_connection(
         let reply = |status: &str, extra: &str, body: &str| {
             let mut w = writer.lock().unwrap();
             let text = format!(
-                "RTSP/1.0 {status}\r\nCSeq: {cseq}\r\nServer: Mica mock\r\n{extra}{}\r\n{body}",
+                "RTSP/1.0 {status}\r\nCSeq: {cseq}\r\nServer: Vellum mock\r\n{extra}{}\r\n{body}",
                 if body.is_empty() {
                     String::new()
                 } else {
@@ -354,7 +354,7 @@ fn rtsp_connection(
             )?,
             "DESCRIBE" if !on_path(base) => reply("404 Not Found", "", "")?,
             "DESCRIBE" => {
-                let sdp = "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=Mica mock camera\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\n\
+                let sdp = "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=Vellum mock camera\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\n\
                            m=video 0 RTP/AVP 96\r\na=rtpmap:96 H264/90000\r\n\
                            a=fmtp:96 packetization-mode=1\r\na=control:trackID=0\r\n";
                 reply(

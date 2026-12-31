@@ -6,7 +6,7 @@
 //! endpoint (`/api/v1/slicer-link/jobs`), which opens a job the user confirms in FilaMan when the
 //! print is done.
 //!
-//! Auth is an API key in `Authorization: ApiKey uak.<id>.<secret>`; Mica needs `spools:read`,
+//! Auth is an API key in `Authorization: ApiKey uak.<id>.<secret>`; Vellum needs `spools:read`,
 //! `printers:read` and `print_jobs:create`. Answers are read field by field, tolerant of what is
 //! missing and deaf to what is new: FilaMan changes quickly and its answers are large.
 //! Environment proxies are ignored on purpose, as for printers.
@@ -351,7 +351,7 @@ fn range(v: &Value) -> Option<Range> {
     })
 }
 
-/// One FilaMan spool as Mica's [`Spool`]; `None` when it has no id.
+/// One FilaMan spool as Vellum's [`Spool`]; `None` when it has no id.
 fn spool_from(v: &Value, statuses: &[(i64, String)]) -> Option<Spool> {
     let id = id_string(&v["id"])?;
     let f = &v["filament"];

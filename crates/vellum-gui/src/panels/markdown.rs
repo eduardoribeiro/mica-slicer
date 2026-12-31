@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! A small Markdown subset for text Mica ships or downloads (release notes in What's new and
+//! A small Markdown subset for text Vellum ships or downloads (release notes in What's new and
 //! the update notification): `#`/`##`/`###` headings, `-`/`*` bullets (indented lines continue
 //! a bullet), paragraphs, `**bold**`, `` `code` `` and `[links](https://…)`. Anything else is
 //! shown as plain text, never dropped.

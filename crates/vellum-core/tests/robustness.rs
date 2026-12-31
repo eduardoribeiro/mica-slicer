@@ -210,7 +210,7 @@ fn contradictory_and_nonfinite_settings_are_diagnosed() {
     s.layer_height = 0.;
     assert!(try_prepare_object(&cube(), &s).is_err());
     // GUI monkey test: a 0.0001 mm first layer was sliced and written as an empty layer at
-    // `;Z:0` (Z has three decimals in G-code), which `mica validate` rejects.
+    // `;Z:0` (Z has three decimals in G-code), which `vellum validate` rejects.
     s = settings();
     s.first_layer_height = 0.0001;
     let error = try_prepare_object(&cube(), &s).err().expect("refused");

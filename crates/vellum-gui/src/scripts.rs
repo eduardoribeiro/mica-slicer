@@ -8,7 +8,7 @@
 //! own (one downloaded from the web can hold any command), so those run only after the user
 //! has seen the exact commands and agreed: the approval is remembered for that exact list in
 //! the preferences (`approved_scripts`), a refusal for this session. Until the user decides,
-//! the delivery that asked stops; the prompt says to repeat it. `mica slice` has the same
+//! the delivery that asked stops; the prompt says to repeat it. `vellum slice` has the same
 //! rule (`vellum_cli::post_process`, `--allow-project-scripts`).
 
 use crate::app::App;
@@ -21,7 +21,7 @@ use vellum_core::config::Config;
 #[derive(Default)]
 pub struct State {
     pub prompt: Option<Prompt>,
-    /// Fingerprints of the project script lists the user chose not to run (until Mica closes).
+    /// Fingerprints of the project script lists the user chose not to run (until Vellum closes).
     pub denied: BTreeSet<String>,
 }
 

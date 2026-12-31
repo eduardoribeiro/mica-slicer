@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/Gizmos/GLGizmoPainterBase.cpp :: get_projected_mouse_positions, gizmo_event
-// Changes: Stroke continuity only (the rest is original Mica code): pointer samples between the previous and the current position at about half a brush radius (upstream: every pixel), capped per frame; the hits are simplified with Douglas-Peucker in 3D at a tenth of the radius (upstream projects them on a plane through three hits and simplifies the 2D polyline); one capsule per pair of consecutive hits starting its walk at the first hit's facet. A miss ends the chain and the next hit starts a new one (upstream stops at the first miss).
+// Changes: Stroke continuity only (the rest is original Vellum code): pointer samples between the previous and the current position at about half a brush radius (upstream: every pixel), capped per frame; the hits are simplified with Douglas-Peucker in 3D at a tenth of the radius (upstream projects them on a plane through three hits and simplifies the 2D polyline); one capsule per pair of consecutive hits starting its walk at the first hit's facet. A miss ends the chain and the next hit starts a new one (upstream stops at the first miss).
 
 //! The painting tools' state: brush settings shared by the four tools, and the session that
 //! holds the engine's [`TriangleSelector`] for the object being painted. Strokes go through

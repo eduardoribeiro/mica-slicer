@@ -127,7 +127,7 @@ pub struct Printers {
     pub warning: Option<String>,
     /// Live monitors by printer name, created when first looked at.
     pub watchers: HashMap<String, Watcher>,
-    /// Printers Mica just sent a job to, by name: watched in the background (wherever the
+    /// Printers Vellum just sent a job to, by name: watched in the background (wherever the
     /// app is) until the job ends, so "finished" and "error" arrive. The time is when it was
     /// sent; the flag says whether the printer has been seen printing since.
     pub followed: HashMap<String, (std::time::Instant, bool)>,
@@ -213,7 +213,7 @@ impl Printers {
             Some(s) if !s.is_empty() => {
                 if !self.secrets.available() {
                     return Err(format!(
-                        "Mica cannot save the {} here: secret storage is {}",
+                        "Vellum cannot save the {} here: secret storage is {}",
                         if printer.username.is_some() {
                             "password"
                         } else {
@@ -298,7 +298,7 @@ impl Printers {
         }
         if !available {
             return Err(format!(
-                "Mica cannot save the camera password here: secret storage is {label}"
+                "Vellum cannot save the camera password here: secret storage is {label}"
             ));
         }
         let reference = p
@@ -410,12 +410,12 @@ fn spawn_test(
         .spawn(move || {
             let result = match connector {
                 Err(e) => Err(Explanation {
-                    headline: format!("Mica cannot connect to {}", p.name),
+                    headline: format!("Vellum cannot connect to {}", p.name),
                     advice: e,
                 }),
                 Ok(connect) => match connect() {
                     Err(e) => Err(Explanation {
-                        headline: format!("Mica cannot connect to {}", p.name),
+                        headline: format!("Vellum cannot connect to {}", p.name),
                         advice: e,
                     }),
                     Ok(h) => test_host(h.as_ref())
@@ -615,7 +615,7 @@ fn test_host(h: &dyn PrinterHost) -> vellum_printhost::Result<TestReport> {
     })
 }
 
-/// How long a printer Mica sent a job to is watched before it has been seen printing (a
+/// How long a printer Vellum sent a job to is watched before it has been seen printing (a
 /// start that never happened stops the watch).
 const FOLLOW_START: std::time::Duration = std::time::Duration::from_secs(180);
 
@@ -648,7 +648,7 @@ mod tests {
         Printers::load(None, Arc::new(MemoryStore::default()))
     }
 
-    /// D4: a printer Mica sent a job to is watched until the job ends, or for a few minutes
+    /// D4: a printer Vellum sent a job to is watched until the job ends, or for a few minutes
     /// when it never starts.
     #[test]
     fn a_sent_job_is_followed_until_it_ends() {

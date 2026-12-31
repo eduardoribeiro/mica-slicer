@@ -3,7 +3,7 @@
 
 //! Brick layers in the app: a hidden opt-in. Settings › Features shows its switch, and the
 //! print settings its group, only once `brick_layers = true` is set by hand under `[features]`
-//! in mica.toml. Otherwise every plate slices without it, as `mica slice` does.
+//! in mica.toml. Otherwise every plate slices without it, as `vellum slice` does.
 
 use std::collections::BTreeMap;
 
@@ -30,7 +30,7 @@ pub fn objects_use_brick_layers(
         })
 }
 
-/// The objects without brick-layers settings (the feature is off), as `mica slice` strips them.
+/// The objects without brick-layers settings (the feature is off), as `vellum slice` strips them.
 pub fn without_brick_layers(mut objects: Vec<crate::scene::Object>) -> Vec<crate::scene::Object> {
     let strip =
         |m: &mut BTreeMap<String, String>| m.retain(|k, _| !k.starts_with("mica_brick_layers"));

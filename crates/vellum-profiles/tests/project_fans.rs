@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! An Orca project's per-filament fan values arrive per tool in the configuration Mica slices.
+//! An Orca project's per-filament fan values arrive per tool in the configuration Vellum slices.
 use serde_json::{Value, json};
 use vellum_core::{print_job::tool_config, threemf::RawConfig};
 use vellum_profiles::{

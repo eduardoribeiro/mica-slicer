@@ -226,7 +226,7 @@ impl LibraryView {
         // the index or its error. Never show an empty library between those two reads.
         self.opening = !lib.loaded();
         self.error = lib.error();
-        // A refusal while another Mica had the library is over once this one has taken it over.
+        // A refusal while another Vellum had the library is over once this one has taken it over.
         if self.notice.as_deref() == Some(vellum_library::READ_ONLY_NOTE) && !lib.read_only() {
             self.notice = None;
         }

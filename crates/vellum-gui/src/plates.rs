@@ -190,7 +190,7 @@ impl Plate {
         p.overrides = crate::plate_settings::take_overrides(&mut p.metadata);
         p.tower_placement = imported.tower;
         p.custom_gcode = imported.custom_gcode.clone();
-        // A calibration plate saved by Mica: its job comes back from Mica's own metadata.
+        // A calibration plate saved by Vellum: its job comes back from Vellum's own metadata.
         if let Some(text) = p.metadata.remove(crate::calibration::PLATE_METADATA_KEY) {
             p.calibration = crate::calibration::PlateJob::from_metadata(&text);
         }

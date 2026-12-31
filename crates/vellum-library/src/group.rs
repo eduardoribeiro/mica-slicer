@@ -339,7 +339,7 @@ impl Project {
             .min_by_key(|f| (self.path(models, *f).components().count(), f.model))
     }
 
-    /// The parts Mica can put on a plate (STL files).
+    /// The parts Vellum can put on a plate (STL files).
     pub fn plate_parts(&self, models: &[Model]) -> Vec<FileRef> {
         self.files
             .iter()

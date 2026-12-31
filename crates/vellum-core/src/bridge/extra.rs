@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: adapted
 // Source: orca@8500fcdcca src/libslic3r/PrintObject.cpp :: PrintObject::detect_surfaces_type, PrintObject::bridge_over_infill
-// Changes: Two-phase snapshots over Mica's compact surfaces; normal bridge roles carry second layers, without adding a whole-object extrusion cache.
+// Changes: Two-phase snapshots over Vellum's compact surfaces; normal bridge roles carry second layers, without adding a whole-object extrusion cache.
 
 use super::BridgeSurface;
 use crate::{

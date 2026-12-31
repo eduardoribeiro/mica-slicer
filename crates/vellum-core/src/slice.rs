@@ -246,7 +246,7 @@ pub fn prusa_object_mesh(
     let t = [
         ((shift[0] - centre[0]) / 0.000_001) as f32,
         ((shift[1] - centre[1]) / 0.000_001) as f32,
-        // Z on the bed, or as high as the placed mesh floats (Mica keeps such objects in place).
+        // Z on the bed, or as high as the placed mesh floats (Vellum keeps such objects in place).
         (shift[2] - bmin[2] + f64::from(pmin[2])) as f32,
     ];
     let s = (1.0 / 0.000_001) as f32;

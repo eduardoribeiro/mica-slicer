@@ -6,7 +6,7 @@
 //!
 //! The 3MF and G-code keys read here (`printer_settings_id`, `filament_colour`,
 //! `; thumbnail begin`, `slice_info.config`, …) are file-format knowledge shared by
-//! PrusaSlicer, OrcaSlicer and Mica's own output; no slicer code is involved.
+//! PrusaSlicer, OrcaSlicer and Vellum's own output; no slicer code is involved.
 
 use crate::image::{base64_decode, normalise};
 use crate::model::{Info, Kind};
@@ -47,7 +47,7 @@ pub fn extract(kind: Kind, path: &Path, data: Option<&[u8]>) -> Extracted {
         Kind::Step => Ok(Extracted {
             info: Info {
                 readable: false,
-                error: Some("Mica can't read STEP files yet; listed by name".into()),
+                error: Some("Vellum can't read STEP files yet; listed by name".into()),
                 ..Default::default()
             },
             thumbnail: None,

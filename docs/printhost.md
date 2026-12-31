@@ -30,8 +30,8 @@ PrusaLink instance initially advertises v1; call `info`/`status` to negotiate be
 Discovery is cached for a Moonraker connection; reconnect after changing Klipper's configured tools.
 
 Prusa upload preserves the supplied bytes and filename. It does not convert text to binary or rename
-an existing file. Mica's existing CORE One/XL slice defaults already produce `.bgcode`; pass that
-output to `mica print`. Use `.gcode` for U1. Acknowledged upload is distinct from acknowledged start:
+an existing file. Vellum's existing CORE One/XL slice defaults already produce `.bgcode`; pass that
+output to `vellum print`. Use `.gcode` for U1. Acknowledged upload is distinct from acknowledged start:
 Moonraker's `print_started` response sets `Job.started`; it is never inferred from the request alone.
 PrusaLink's successful `Print-After-Upload` request is treated as acceptance of that action.
 
@@ -133,7 +133,7 @@ The following is confirmed **in the pinned source**, not against a real printer'
 `orca@8500fcdcca src/slic3r/Utils/SnapmakerPrinterAgent.cpp::fetch_filament_info` uses
 `GET /printer/objects/query?print_task_config&filament_detect`, reads parallel
 `filament_exist`, `filament_type`, `filament_sub_type`, `filament_color_rgba`, `filament_vendor` arrays,
-and optionally NFC `filament_detect.info`. Mica queries these objects only when discovered, reads
+and optionally NFC `filament_detect.info`. Vellum queries these objects only when discovered, reads
 present-slot material/RGBA values, and keeps missing/short-array values unknown. It does not parse
 NFC temperature recommendations, concatenate subtypes, match presets, infer absent slots, or use
 proprietary control endpoints. Missing extension objects/fields or 404/405/501 degrade to an empty
@@ -146,7 +146,7 @@ T0…T3; the user (or the proposal, `src/u1_mapping.rs`, ported from Snapmaker O
 `compute_color_match`: same type, then nearest CIEDE2000 color; unlike upstream the tools are
 matched together, so two tools only share a slot when no free slot of their type is left) picks
 the slot for each used tool.
-Mica uploads with `print` unset, reads the firmware version (`GET /machine/system_info` →
+Vellum uploads with `print` unset, reads the firmware version (`GET /machine/system_info` →
 `system_info.product_info.firmware_version`, else a plain dotted version in `/printer/info`), then:
 
 - **1.3.0 and later:** `server.files.start_local_print` over the Moonraker WebSocket
@@ -169,13 +169,13 @@ performs only reads. A job describes zero-based tools and optional per-tool mate
 cover reachability/auth, idle/finished state, known tool inventory, supported file format, reported
 plate type, known material/colour and an optional chamber-sensor requirement. Unknown tools, plates
 or requested filament attributes produce explicit warnings. Material comparisons ignore case;
-opaque RRGGBBAA colours match RRGGBB, with or without `#`. Parsed colours compare within Mica's
+opaque RRGGBBAA colours match RRGGBB, with or without `#`. Parsed colours compare within Vellum's
 CIEDE2000 tolerance; other colour strings use normalized text.
 
-Issues are advisory; they never block by themselves. `mica print` prints them and attempts the
+Issues are advisory; they never block by themselves. `vellum print` prints them and attempts the
 requested upload/start, so the printer remains authoritative about busy state. There is necessarily
 a race between preflight and upload. No automatic pause, cancel, tool change, heat or motion command
-runs during preflight. These are original Mica requirement checks: T0 must appear in the reported
+runs during preflight. These are original Vellum requirement checks: T0 must appear in the reported
 inventory just like every other tool; a chamber requirement needs an observed temperature.
 No tool macros are required. Read failures retain earlier warnings and stop later reads.
 
@@ -215,8 +215,8 @@ secret is written by these commands.
 
 ```sh
 mica printers status coreone
-mica print cube.bgcode --printer-host coreone
-mica print cube.gcode --printer-host u1 --upload-only
+vellum print cube.bgcode --printer-host coreone
+vellum print cube.gcode --printer-host u1 --upload-only
 ```
 
 `print` requests printing after upload unless `--upload-only` is present.
@@ -225,7 +225,7 @@ See [Prusa Connect](prusa-connect.md) for its API-key setup, exact requests, war
 handling and browser link. Connect has no status polling or native printer controls. Remote name is the local basename.
 The CLI scans text G-code or checked, bounded binary G-code blocks for T selections, optional
 filament-type/colour metadata and bed type. Absent selections default to T0; startup special T1000
-and unload T-1 are ignored. It does not infer materials from motion. Some generated Mica text files
+and unload T-1 are ignored. It does not infer materials from motion. Some generated Vellum text files
 have no filament metadata, so only their observed tools/format can be checked. `needs_chamber_sensor`
 is available to API callers; the CLI does not infer it from arbitrary custom G-code.
 
@@ -276,7 +276,7 @@ firmware, the U1 slot mapping and the camera service.
 - CORE One and XL 5T cube20 and 3DBenchy **text G-code** is byte-identical before and after this
   change; the binary exports match after normalizing only the `Produced on` timestamp and its
   metadata block's CRC.
-- `mica validate` reports zero errors on all eight exports (text and binary).
+- `vellum validate` reports zero errors on all eight exports (text and binary).
 - `cargo xtask corpus --quick`: 11 applicable cases passed with zero validation errors.
 - No real printer was contacted by the tests.
 
@@ -291,16 +291,16 @@ Pinned OrcaSlicer `Moonraker::upload`, `MoonrakerPrinterAgent::query_printer_sta
 references. Snapmaker Orca's `Moonraker::get_machine_info` and upload path were reviewed for
 U1 compatibility; their preprint dialog, MQTT and command execution are not used here.
 
-Mica retains GET queries of discovered objects in sorted order, the first chamber sensor with
+Vellum retains GET queries of discovered objects in sorted order, the first chamber sensor with
 an available reading in discovery order, fractional progress clamped to 0–100%, and an estimate
 of remaining seconds `elapsed * (100 - progress) / progress` only between 0 and 100%.
 Missing hotend readings remain unknown temperatures on the discovered tool; absent bed/chamber
 readings remain absent. Uploads stream to the `gcodes` root with a directory field and a filename;
 only a requested start sends `print=true`. A returned `print_started=true` confirms the start.
-Mica accepts both a direct upload receipt and a `result` envelope and does not issue a second
+Vellum accepts both a direct upload receipt and a `result` envelope and does not issue a second
 start request. The public Rust API, diagnostics and warning order stay unchanged.
 
-Polling in `vellum-printers/src/poll.rs` (shared by the window and the web dashboard) is original Mica scheduling policy. A visible
+Polling in `vellum-printers/src/poll.rs` (shared by the window and the web dashboard) is original Vellum scheduling policy. A visible
 printing or paused job refreshes every 2 seconds so the Machine view feels responsive;
 an idle card refreshes every 10 seconds to reduce unnecessary requests. A hidden running job
 keeps a 10-second watch for completion/error notifications; other hidden printers do not poll.

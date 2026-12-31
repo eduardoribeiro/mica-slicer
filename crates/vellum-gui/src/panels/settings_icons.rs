@@ -4,7 +4,7 @@
 //! Line icons of the process settings: one per topic in the rail (Essentials, Quality, …) and
 //! one per section inside a topic (Layer height, Seam, Infill, …). Drawn with the egui painter
 //! on a 24-unit grid as thin strokes, so they follow the theme and need no image assets. Every
-//! picture is Mica's own.
+//! picture is Vellum's own.
 
 use eframe::egui::{self, Color32, Pos2, Rect, Shape, Stroke};
 use std::f32::consts::{PI, TAU};
@@ -534,7 +534,7 @@ fn cog(p: &Pen<'_>) {
 mod tests {
     use super::*;
 
-    /// Every print section Mica shows has its own picture, not the fallback ring.
+    /// Every print section Vellum shows has its own picture, not the fallback ring.
     #[test]
     fn every_print_section_has_an_icon() {
         let ctx = egui::Context::default();

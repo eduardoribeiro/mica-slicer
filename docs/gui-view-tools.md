@@ -33,7 +33,7 @@ upstream's "edit to scale": type the size it should be (Enter or Scale), and the
 features lie on scale uniformly by new / old about their middle on the bed, as one undo step
 ("Scale to measurement"); the selected features move with them (upstream's `scale_feature`),
 so the card then reads the new size. Upstream puts the field on the distance label in the
-view; Mica puts it in the card, on every length row.
+view; Vellum puts it in the card, on every length row.
 
 Not ported: the debug dialog, inches.
 

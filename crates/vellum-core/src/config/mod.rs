@@ -5,7 +5,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/PrintConfig.cpp :: PrintConfigDef::init_fff_params
 // Source: prusaslicer@b028299c77 src/libslic3r/Config.hpp :: ConfigOption*::serialize, ConfigOption*::deserialize
 // Changes: One typed value enum instead of PrusaSlicer's class hierarchy; same text serialization so
-// Changes: PrusaSlicer INI files and Mica configs read and write identically. Option types, scopes and
+// Changes: PrusaSlicer INI files and Vellum configs read and write identically. Option types, scopes and
 // Changes: defaults come from prusa_options.tsv (generated, see xtask gen-prusa-options).
 // Changes: Mica's own options (mica_options.tsv, e.g. mica_slicing_rules) join the same table.
 // Changes: Setting the PrusaSlicer counterpart of a merged Orca option drops the Orca key (crate::merged).
@@ -14,9 +14,9 @@
 
 //! Typed configuration values, using PrusaSlicer's option names and text format.
 //!
-//! Canonical option names are PrusaSlicer's (Mica's structure follows PrusaSlicer, and Prusa profile
+//! Canonical option names are PrusaSlicer's (Vellum's structure follows PrusaSlicer, and Prusa profile
 //! templates use these names). Options from other slicers are mapped onto them at import; options
-//! Mica doesn't know are kept verbatim as strings so templates can still read them.
+//! Vellum doesn't know are kept verbatim as strings so templates can still read them.
 
 pub mod native;
 
@@ -159,7 +159,7 @@ pub fn option_defs() -> &'static BTreeMap<&'static str, OptionDef> {
     })
 }
 
-/// Names in PrusaSlicer's FFF option table (excluding Mica and Orca additions).
+/// Names in PrusaSlicer's FFF option table (excluding Vellum and Orca additions).
 pub fn prusa_option_keys() -> impl Iterator<Item = &'static str> {
     include_str!("prusa_options.tsv")
         .lines()
@@ -167,7 +167,7 @@ pub fn prusa_option_keys() -> impl Iterator<Item = &'static str> {
         .filter_map(|l| l.split('\t').next())
 }
 
-/// Which Orca table an option comes from (`None`: PrusaSlicer's or Mica's own).
+/// Which Orca table an option comes from (`None`: PrusaSlicer's or Vellum's own).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OrcaTable {
     /// `orca_options.tsv`: neutral additions with Prusa-preserving defaults.
@@ -490,7 +490,7 @@ pub struct Config {
     /// Source-format values for full-configuration export, separate from template extras.
     pub native: std::sync::Arc<native::NativeConfig>,
     values: BTreeMap<String, ConfigValue>,
-    /// Keys Mica has no definition for (other slicers' options, preset bookkeeping), raw text.
+    /// Keys Vellum has no definition for (other slicers' options, preset bookkeeping), raw text.
     extras: BTreeMap<String, String>,
 }
 

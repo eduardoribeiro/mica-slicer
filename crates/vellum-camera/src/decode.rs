@@ -28,12 +28,12 @@ pub fn decode(bytes: &[u8], o: Orientation, max_width: u32) -> Result<RgbaImage,
         .map_err(|_| "the camera sent an unreadable picture".to_string())?;
     let (w, h) = reader
         .into_dimensions()
-        .map_err(|_| "the camera sent a picture Mica cannot decode".to_string())?;
+        .map_err(|_| "the camera sent a picture Vellum cannot decode".to_string())?;
     if w == 0 || h == 0 || w > MAX_SIDE || h > MAX_SIDE {
         return Err("the camera picture has an unsupported size".into());
     }
     let image = image::load_from_memory(bytes)
-        .map_err(|_| "the camera sent a picture Mica cannot decode".to_string())?
+        .map_err(|_| "the camera sent a picture Vellum cannot decode".to_string())?
         .to_rgba8();
     Ok(finish(image, o, max_width))
 }

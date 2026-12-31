@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
-// Source (original): Mica geometry module organization.
+// Source (original): Vellum geometry module organization.
 // Changes: Expose the scoped Clipper cache job API.
 
 //! 2D geometry in scaled integer coordinates.

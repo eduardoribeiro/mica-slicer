@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! `vellum-web`: Mica's web dashboard (see `docs/web-dashboard.md`).
+//! `vellum-web`: Vellum's web dashboard (see `docs/web-dashboard.md`).
 
 use std::{net::SocketAddr, path::PathBuf, process::ExitCode, sync::Arc};
 use vellum_printers::secrets::{self, MemoryStore, SecretStore};
@@ -10,7 +10,7 @@ use vellum_web::{Dashboard, Options};
 const DEFAULT_LISTEN: &str = "127.0.0.1:7380";
 
 const HELP: &str = "\
-vellum-web: Mica Slicer's web dashboard (printers, cameras, uploads, library)
+vellum-web: Vellum's web dashboard (printers, cameras, uploads, library)
 
 USAGE: vellum-web [OPTIONS]
 
@@ -23,15 +23,15 @@ OPTIONS:
                         IP addresses, localhost, short names (mica-box) and .local names
                         are always answered; other names are refused (DNS rebinding).
                         Repeatable; also VELLUM_WEB_ALLOW_HOSTS (comma-separated).
-  --open-url URL        Where \"Open in Mica\" goes (the streamed Mica window); {host}
+  --open-url URL        Where \"Open in Vellum\" goes (the streamed Vellum window); {host}
                         stands for the name the page was opened with, e.g.
                         https://{host}:3001/. Also VELLUM_WEB_OPEN_URL.
   --allow-printing      Take G-code uploads and send / start prints from the page. Off by
                         default: the dashboard is read-only (status, cameras, library).
                         Also VELLUM_WEB_ALLOW_PRINTING=1.
-  --printers FILE       The printer list (default: printers.toml in Mica's settings
+  --printers FILE       The printer list (default: printers.toml in Vellum's settings
                         folder, VELLUM_CONFIG_DIR when set).
-  --library DIR         The library's data folder (default: Mica's).
+  --library DIR         The library's data folder (default: Vellum's).
   -h, --help            This help.
   -V, --version         The version.
 ";
@@ -104,8 +104,8 @@ fn run() -> Result<(), String> {
         }
     }
     // Printer and camera secrets come from the window's store: the macOS Keychain, on Linux
-    // `secrets.toml` in Mica's settings folder (only its owner may read it, so the dashboard
-    // runs as the same user as Mica). `api_key_env` / `password_env` work everywhere.
+    // `secrets.toml` in Vellum's settings folder (only its owner may read it, so the dashboard
+    // runs as the same user as Vellum). `api_key_env` / `password_env` work everywhere.
     let secrets: Arc<dyn SecretStore> = if vellum_core::user_data::isolated() {
         // Started by a test harness: never the real secret store.
         Arc::new(MemoryStore::default())

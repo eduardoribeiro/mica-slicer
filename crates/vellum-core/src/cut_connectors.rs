@@ -4,7 +4,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/TriangleMesh.cpp :: its_make_cylinder, its_make_frustum, its_make_snap
 // Source: prusaslicer@b028299c77 src/libslic3r/CutUtils.cpp :: apply_tolerance, process_connector_cut
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/Gizmos/GLGizmoCut.cpp :: get_connector_mesh, apply_cut_connectors, apply_connectors_in_model, is_outside_of_cut_contour, is_conflict_for_connector
-// Changes: Connector geometry only, as data for the GUI's cut tool: the unit meshes are centred on their bounding box (upstream's add_volume centring) and placed by a scale and an offset along the plane normal instead of a ModelVolume transformation; a dowel is always a prism (upstream's UI resets the style for dowels, so its_make_frustum_dowel is not ported); the contour test samples the outline (rotated by the connector's angle) against the plane section of the mesh (crossing segments, parity test) instead of the object clipper's contours; the snap's side steps are counted (2 × sectors) instead of compared with is_approx; the bounding-box test checks the connector's far end against the object box. Snap bulge and space proportions keep upstream's defaults. "Place automatically" (`Section::auto_place`, `spread`) is original Mica code.
+// Changes: Connector geometry only, as data for the GUI's cut tool: the unit meshes are centred on their bounding box (upstream's add_volume centring) and placed by a scale and an offset along the plane normal instead of a ModelVolume transformation; a dowel is always a prism (upstream's UI resets the style for dowels, so its_make_frustum_dowel is not ported); the contour test samples the outline (rotated by the connector's angle) against the plane section of the mesh (crossing segments, parity test) instead of the object clipper's contours; the snap's side steps are counted (2 × sectors) instead of compared with is_approx; the bounding-box test checks the connector's far end against the object box. Snap bulge and space proportions keep upstream's defaults. "Place automatically" (`Section::auto_place`, `spread`) is original Vellum code.
 // Upstream attribution (Model.hpp, TriangleMesh.cpp):
 // Copyright (c) Prusa Research 2016 - 2023 Tomáš Mészáros @tamasmeszaros, Oleksandra Iushchenko @YuSanka, David Kocík @kocikdav, Enrico Turri @enricoturri1966, Lukáš Matěna @lukasmatena, Vojtěch Bubník @bubnikv, Filip Sykala @Jony01, Lukáš Hejl @hejllukas
 // Copyright (c) Slic3r 2014 - 2016 Alessandro Ranellucci @alranel
@@ -370,7 +370,7 @@ impl Section {
     /// distance transform that carries each cell's nearest segment, and each island's inset
     /// area is split into clusters (k-means seeded by farthest points): one spot for a small
     /// inset, two along the principal axis for an elongated one, three or four for a large
-    /// one. Every spot is checked exactly against the whole outline. Original Mica code.
+    /// one. Every spot is checked exactly against the whole outline. Original Vellum code.
     pub fn auto_place(&self, radius: f32, existing: &[([f32; 2], f32)]) -> AutoPlacement {
         let mut out = AutoPlacement::default();
         if self.segments.is_empty() || radius <= 0. {

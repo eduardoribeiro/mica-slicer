@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! "What's new in Mica <version>": this version's release notes, shown once after an update
+//! "What's new in Vellum <version>": this version's release notes, shown once after an update
 //! (`welcome::launch_windows`) and from Help › What's new….
 //!
 //! The notes are the `## <version>` section of the repository's `CHANGELOG.md`, compiled in.
@@ -65,7 +65,7 @@ impl App {
             && !widgets::field_editing(ctx)
             && !ctx.egui_wants_keyboard_input();
         let height = (ctx.content_rect().height() - 200.).clamp(220., 460.);
-        egui::Window::new(format!("What's new in Mica {VERSION}"))
+        egui::Window::new(format!("What's new in Vellum {VERSION}"))
             .id(egui::Id::unique("mica-whats-new"))
             .open(&mut open)
             .default_pos(ctx.content_rect().center_top() + egui::vec2(-WINDOW_W / 2., 90.))

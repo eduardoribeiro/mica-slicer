@@ -1,6 +1,6 @@
 [package]
 name = "vellum-profiles"
-description = "Mica Slicer profiles: vendor bundle import (PrusaSlicer INI, Orca JSON), inheritance, user profiles"
+description = "Vellum profiles: vendor bundle import (PrusaSlicer INI, Orca JSON), inheritance, user profiles"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

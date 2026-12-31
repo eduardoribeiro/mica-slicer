@@ -46,11 +46,11 @@ volume/winding and compacts referenced vertices. Expansion is limited to 128 com
 ## CLI
 
 ```sh
-mica slice project.3mf -o /tmp/plate1.gcode
-mica slice project.3mf --plate 2 -o /tmp/plate2.gcode
-mica slice project.3mf --all-plates -o /tmp/global-layout.gcode
-mica slice project.3mf --each-plate -o /tmp/plates/
-mica slice project.3mf --first-object -o /tmp/first.gcode
+vellum slice project.3mf -o /tmp/plate1.gcode
+vellum slice project.3mf --plate 2 -o /tmp/plate2.gcode
+vellum slice project.3mf --all-plates -o /tmp/global-layout.gcode
+vellum slice project.3mf --each-plate -o /tmp/plates/
+vellum slice project.3mf --first-object -o /tmp/first.gcode
 ```
 
 For a multi-plate 3MF, the default selects **plate 1**. `--plate N` selects the one-based
@@ -105,11 +105,11 @@ Subsequent setting/modifier slicing validation is recorded in [regions.md](regio
 
 The private projects (`VELLUM_PRIVATE_MODELS`) are read in place; none are copied or extracted into the
 repository. PrusaSlicer 2.9.6 `--info` was
-run on every oracle. Volume units below are mm³. Mica's totals include printable model instances at
+run on every oracle. Volume units below are mm³. Vellum's totals include printable model instances at
 build placement. `--info` reports Orca modifier meshes separately; its `number_of_parts` counts mesh
 components, not slicer metadata volumes.
 
-| File | Mica objects | Parts (volumes) | Explicit plates | Model triangles | Mica model volume | Prusa model volume |
+| File | Vellum objects | Parts (volumes) | Explicit plates | Model triangles | Vellum model volume | Prusa model volume |
 |---|---:|---:|---:|---:|---:|---:|
 | `dense-painted.3mf` | 1 | 1 | 1 | 1,998,378 | 38,542.494836 | 38,541.828125 |
 | `cat.3mf` | 20 | 20 | 5 | 1,462,512 | 801,200.409245 | 801,204.857909 |
@@ -119,13 +119,13 @@ components, not slicer metadata volumes.
 | Snapmaker upstream `3DBenchy.3mf` | 1 | 1 | 0 | 225,154 | 15,550.532575 | 15,550.378906 |
 
 Every imported part's triangle count matches Prusa's count. Per-part volume comparisons pass at a
-0.003% relative tolerance (the largest observed model difference is under 0.002%). Mica sums in
+0.003% relative tolerance (the largest observed model difference is under 0.002%). Vellum sums in
 f64, Prusa reports float volumes, and mesh transforms are rounded to f32. Dense-painted is not closed:
 Prusa reports 81 open edges and 44 connected mesh components, so its volume is also sensitive to
-coordinate origin. Mica deliberately leaves its topology unchanged.
+coordinate origin. Vellum deliberately leaves its topology unchanged.
 
 The holder's second part is `Generic-Cube`, a **modifier**: 12 triangles, 11,968.909995 mm³ in object
-coordinates; Prusa reports it separately at 11,968.921875 mm³. It is excluded from Mica's model totals
+coordinates; Prusa reports it separately at 11,968.921875 mm³. It is excluded from Vellum's model totals
 and the model mesh. Its volume and overrides now feed the region pipeline; the original geometry-import
 measurements below remain unchanged. See the [region slicing results](regions.md#oracle-results-2026-10-16).
 
@@ -148,7 +148,7 @@ Dense-painted contains one part (ID 2, plate 1). Its object-coordinate volume is
 945.164115 mm³; build scaling gives the placed volume in the table.
 
 **Benchy asset discrepancy:** the pinned 3MF and repository STL are not identical tessellations.
-The STL has 225,102 triangles and Mica volume 15,550.735132 mm³; the 3MF has 52 more triangles and
+The STL has 225,102 triangles and Vellum volume 15,550.735132 mm³; the 3MF has 52 more triangles and
 0.00130% less volume. Prusa independently confirms both triangle counts and slightly different
 bounding dimensions. The regression test records both counts and compares volume within 0.01%;
 it does not discard triangles to force equality.
@@ -194,7 +194,7 @@ registers all three adapted modules; `THIRD_PARTY.md` records ZIP/XML dependenci
 A part's editable emboss source (`<slic3rpe:text>` / `<slic3rpe:shape>`, PrusaSlicer's and Orca's
 text and SVG tool) is kept as `slic3rpe:text:*` / `slic3rpe:shape:*` part metadata, the SVG file
 named by `filepath3mf` included, so the GUI's Text tool re-opens it.
-Thumbnails and plate pictures are not read (Mica draws its own when it saves, so they are not
+Thumbnails and plate pictures are not read (Vellum draws its own when it saves, so they are not
 reported). Cut relationships are not kept: the cut parts load as separate objects, and the import
 says so in an informational note rather than a project warning. Adaptive layer-height profiles,
 core color/material assignments and custom G-code are not interpreted. Explicit height-range settings

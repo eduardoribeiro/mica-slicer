@@ -205,7 +205,7 @@ fn status_codes_become_typed_errors() {
             id: "1".into(),
             name: None,
         }),
-        slicer: "Mica Slicer".into(),
+        slicer: "Vellum".into(),
         slicer_version: None,
         time_s: None,
         filaments: vec![crate::FilamentUse {
@@ -409,7 +409,7 @@ fn job() -> PrintJob {
             id: "4".into(),
             name: None,
         }),
-        slicer: "Mica Slicer".into(),
+        slicer: "Vellum".into(),
         slicer_version: Some("0.0.6".into()),
         time_s: Some(5400),
         filaments: vec![
@@ -481,7 +481,7 @@ fn a_job_is_sent_the_way_slicer_link_expects_and_matched_back() {
     let b = &post.body;
     assert_eq!(b["printer_id"], 4);
     assert_eq!(b["job_name"], "benchy");
-    assert_eq!(b["slicer"], "Mica Slicer");
+    assert_eq!(b["slicer"], "Vellum");
     assert_eq!(b["slicer_version"], "0.0.6");
     assert_eq!(b["print_time_s"], 5400);
     assert_eq!(b["script_version"], "mica-1");

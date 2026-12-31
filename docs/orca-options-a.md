@@ -12,7 +12,7 @@ and tooltips with `cargo xtask gen-option-text`.
 custom `(length_mm, multiplier)` points and `multiplier` evaluates Orca's PCHIP curve.
 `small_features::compensate` exposes the independent polygon operation.
 
-| Key | Mica / Prusa default | Orca profile behavior |
+| Key | Vellum / Prusa default | Orca profile behavior |
 |---|---|---|
 | `xy_hole_compensation` | 0 mm | Positive expands holes; negative contracts them |
 | `xy_contour_compensation` | 0 mm | Positive expands the outside; negative contracts it |
@@ -26,7 +26,7 @@ custom `(length_mm, multiplier)` points and `multiplier` evaluates Orca's PCHIP 
 Example, after the usual U1 profile arguments:
 
 ```sh
-mica slice model.stl ... -o /tmp/part.gcode \
+vellum slice model.stl ... -o /tmp/part.gcode \
   --set xy_hole_compensation=0.1 --set xy_contour_compensation=-0.05 \
   --set small_perimeter_threshold=4 --set small_perimeter_speed=25% \
   --set initial_layer_min_bead_width=125% --set filter_out_gap_fill=1 \
@@ -73,16 +73,16 @@ The writer accounts for the actual compensated extrusion, including per-tool tot
 
 Review the following limits closely:
 
-- Polygon math remains Mica's Clipper2 implementation, with the explicit 5 µm cleanup above. The
+- Polygon math remains Vellum's Clipper2 implementation, with the explicit 5 µm cleanup above. The
   dimensional oracle below passes; this is not a wholesale port of Orca's slice-volume machinery.
 - Gap filtering covers classic wall gap fill and the existing Ensuring fill's reconstructed gaps.
-  Mica does not acquire Orca's general `FillBase` surface-gap generation in this batch, and does not
+  Vellum does not acquire Orca's general `FillBase` surface-gap generation in this batch, and does not
   filter ordinary narrow concentric solid fill as if it were gap fill. Classic Benchy gap-role totals
   still differ substantially from Orca; those results are reported, not accepted as parity.
-- Mica folds bottom solid fill into `SolidInfill`; it does not add Orca's separate bottom-surface role.
+- Vellum folds bottom solid fill into `SolidInfill`; it does not add Orca's separate bottom-surface role.
   First-layer bottom-pattern eligibility is handled, but later bottom surfaces share the internal-solid
   pattern gate. The oracle uses the standard monotonic bottom/rectilinear internal patterns.
-- Bead percentages use Mica's resolved nozzle for the active tool; unlike upstream's global minimum
+- Bead percentages use Vellum's resolved nozzle for the active tool; unlike upstream's global minimum
   across all nozzles, this is not a mixed-nozzle-diameter extension. The U1 fixture uses four 0.4 mm tools.
 - No changes to the general cooling, resonance-avoidance, shell or bridge policies are included. Post
   speed comparisons disable cooling slowdown and resonance avoidance to isolate this option.
@@ -121,7 +121,7 @@ The five on-cases are:
 Hole boundary estimates use outer-wall centerline X/Y extents minus the declared 0.42 mm bead width,
 at Z=1.05 mm (above elephant-foot effects). These are G-code measurements, not physical print tests.
 
-| Nominal hole | Orca X / Y (mm) | Mica X / Y (mm) | Largest difference |
+| Nominal hole | Orca X / Y (mm) | Vellum X / Y (mm) | Largest difference |
 |---|---|---|---|
 | 3 mm | 3.194 / 3.194 | 3.194 / 3.194 | 0.000 mm |
 | 5 mm | 5.195 / 5.195 | 5.200 / 5.195 | 0.005 mm |
@@ -133,12 +133,12 @@ Both slicers emit **50 mm/s** inner/outer post walls at Z=1.05 mm with the isola
 
 Values are positive extrusion on XY moves, in mm of 1.75 mm filament. Retract/unretract-only moves
 are excluded; the startup purge is reported separately as Custom. Orca reports Bottom surface separately;
-compare its **bottom + internal solid** sum with Mica internal solid. Missing roles are zero. These tables
+compare its **bottom + internal solid** sum with Vellum internal solid. Missing roles are zero. These tables
 are measurements, not a claim of complete per-role parity.
 
 ### xy
 
-| Role | Orca (mm) | Mica (mm) |
+| Role | Orca (mm) | Vellum (mm) |
 |---|---:|---:|
 | Bottom surface | 53.164 | 0.000 |
 | Custom | 15.000 | 15.000 |
@@ -151,7 +151,7 @@ are measurements, not a claim of complete per-role parity.
 
 ### posts
 
-| Role | Orca (mm) | Mica (mm) |
+| Role | Orca (mm) | Vellum (mm) |
 |---|---:|---:|
 | Bottom surface | 3.738 | 0.000 |
 | Custom | 15.000 | 15.000 |
@@ -164,7 +164,7 @@ are measurements, not a claim of complete per-role parity.
 
 ### bead
 
-| Role | Orca (mm) | Mica (mm) |
+| Role | Orca (mm) | Vellum (mm) |
 |---|---:|---:|
 | Bottom surface | 20.862 | 0.000 |
 | Bridge | 47.867 | 48.695 |
@@ -180,7 +180,7 @@ are measurements, not a claim of complete per-role parity.
 
 ### gap
 
-| Role | Orca (mm) | Mica (mm) |
+| Role | Orca (mm) | Vellum (mm) |
 |---|---:|---:|
 | Bottom surface | 20.028 | 0.000 |
 | Bridge | 46.955 | 48.592 |
@@ -197,7 +197,7 @@ are measurements, not a claim of complete per-role parity.
 
 ### flow
 
-| Role | Orca (mm) | Mica (mm) |
+| Role | Orca (mm) | Vellum (mm) |
 |---|---:|---:|
 | Bottom surface | 18.135 | 0.000 |
 | Bridge | 47.772 | 48.694 |
@@ -215,7 +215,7 @@ are measurements, not a claim of complete per-role parity.
 
 Additional Benchy runs changed only the named option, using the same per-case settings.
 
-| Effect | Orca off → on (mm filament) | Mica off → on (mm filament) |
+| Effect | Orca off → on (mm filament) | Vellum off → on (mm filament) |
 |---|---:|---:|
 | Gap role, threshold 0 → 1 mm | 235.943 → 226.986 | 156.773 → 155.997 |
 | Solid + bottom, flow off → on | 722.429 → 651.203 | 725.840 → 653.025 |
@@ -234,7 +234,7 @@ parity work; the filter does not supply missing surface gap paths.
   speed/auto/percentage handling, mapping in both Orca dialects, painted-material exclusion and independent modifier settings.
 - `cargo xtask provenance`: pass (288 files, 168 ported/adapted).
 - `cargo xtask corpus --quick`: all 11 cases pass, each with 0 validation errors.
-- `mica validate`: 0 errors for all five on-cases, both off-cases, and the four Prusa baseline outputs.
+- `vellum validate`: 0 errors for all five on-cases, both off-cases, and the four Prusa baseline outputs.
   Profile arguments must match the output's printer. Existing bridge-height warnings remain. The flow-on
   output has 6,617 warnings, predominantly expected flow-consistency warnings because the validator's
   geometric bead check assumes nominal flow; it does not interpret this new empirical model.

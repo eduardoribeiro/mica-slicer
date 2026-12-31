@@ -398,7 +398,7 @@ fn the_first_layer_bed_temperature_field_goes_up_to_300() {
 
 /// On the U1 every tool carried the first filament's Orca-only filament options
 /// (`nozzle_temperature_range_low/high`, …): a PLA tool next to a PETG one was judged
-/// against the PETG range, and `mica validate` failed its G-code as cold extrusion.
+/// against the PETG range, and `vellum validate` failed its G-code as cold extrusion.
 #[test]
 fn every_u1_tool_keeps_its_own_filament_options() {
     let ctx = egui::Context::default();

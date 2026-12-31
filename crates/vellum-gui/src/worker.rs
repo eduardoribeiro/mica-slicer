@@ -677,7 +677,7 @@ pub fn slice_with_custom_gcode(
 }
 
 /// What the print builder warned about, as the CLI prints it (open contours dropped, a model
-/// smaller than 1 mm, a collision notice, what Mica limited in a texture), without the
+/// smaller than 1 mm, a collision notice, what Vellum limited in a texture), without the
 /// placement warnings the plate view already shows in its own words while the objects are
 /// placed so (`plate_warnings`, the skirt and brim check), and each once.
 pub fn slice_warnings(print: &vellum_core::input::PlatePrint) -> Vec<String> {
@@ -692,7 +692,7 @@ pub fn slice_warnings(print: &vellum_core::input::PlatePrint) -> Vec<String> {
 
 /// A calibration plate: the test is regenerated from its parameters (including the tool it
 /// prints on) on the plate's configuration and exported through the engine's calibration
-/// source, exactly as `mica calibrate` does, so the per-path pressure advance, temperature,
+/// source, exactly as `vellum calibrate` does, so the per-path pressure advance, temperature,
 /// retraction and flow controls reach the G-code. The user's settings are not changed; the
 /// engine's overrides apply to this job alone.
 pub fn slice_calibration(
@@ -1548,7 +1548,7 @@ mod tests {
     }
 
     /// A calibration plate's job exports exactly what the engine's calibration source does
-    /// (`mica calibrate`): the per-height pressure advance commands and sample comments are in
+    /// (`vellum calibrate`): the per-height pressure advance commands and sample comments are in
     /// the G-code, and the preview, totals and binary file are made from it.
     #[test]
     fn calibration_plate_exports_like_the_cli() {

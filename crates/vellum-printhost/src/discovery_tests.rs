@@ -491,7 +491,7 @@ fn smart_plugs_named_after_printers_are_not_printers() {
 
 /// The U1's webcam list as it answers: an enabled WebRTC camera ("case") and a disabled one
 /// ("gui"). The enabled one is kept, its relative URLs resolve against the printer's web
-/// origin, and a snapshot is what Mica can show.
+/// origin, and a snapshot is what Vellum can show.
 #[test]
 fn the_u1_webcam_list_keeps_the_enabled_camera_with_an_absolute_snapshot() {
     let list = json!({"webcams":[

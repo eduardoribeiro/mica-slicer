@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica job requirements checked against read-only host observations. Missing information
+//! Vellum job requirements checked against read-only host observations. Missing information
 //! is an advisory issue, never evidence that a requested tool or sensor exists. The caller
 //! decides whether to upload; this module neither changes printer state nor blocks a job.
 

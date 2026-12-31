@@ -40,7 +40,7 @@ const U1: &str = "Snapmaker U1 (0.4 nozzle)";
 const U1_PROCESS: &str = "0.20 Standard @Snapmaker U1 (0.4 nozzle)";
 
 /// A home folder with an OrcaSlicer user printer, process and filament for the U1, the same
-/// process again in Snapmaker Orca, a process for a printer Mica doesn't have, and two
+/// process again in Snapmaker Orca, a process for a printer Vellum doesn't have, and two
 /// PrusaSlicer filaments (one for the CORE One, one on an unknown parent).
 fn fake_home() -> PathBuf {
     let home = temp("home");
@@ -292,7 +292,7 @@ fn review_checks_what_suits_my_printers_and_import_is_idempotent() {
     assert!(done.names.is_empty(), "{:?}", done.names);
     assert_eq!(app.profiles.store.list_all().unwrap(), stored);
 
-    // A fresh start finds the copies in Mica's store, with their badges.
+    // A fresh start finds the copies in Vellum's store, with their badges.
     let Some(fresh) = self::app(&ctx, &store, &home, Some(app.prefs.clone())) else {
         return;
     };
@@ -366,7 +366,7 @@ fn duplicates_merge_changed_sources_reimport_and_removal_keeps_the_originals() {
     assert!(unused.contains(&(Kind::Filament, "PLA Tweaked".to_string())));
     assert!(!unused.iter().any(|(_, n)| n == "Fine (Snapmaker Orca)"));
     assert!(!unused.iter().any(|(_, n)| n == "My U1"));
-    // Removing all of a slicer's imports: Mica's copies go to its trash, the other slicer's
+    // Removing all of a slicer's imports: Vellum's copies go to its trash, the other slicer's
     // files stay, My printers and the selection let go.
     let orca: Vec<(Kind, String)> = app
         .profiles
@@ -616,7 +616,7 @@ fn library_filaments_show_for_every_orca_printer() {
     assert!(!fresh.profiles.materials.iter().any(|m| m == "Lib PLA"));
 }
 
-/// Re-importing a changed PrusaSlicer preset keeps the changes made in Mica on top; a
+/// Re-importing a changed PrusaSlicer preset keeps the changes made in Vellum on top; a
 /// setting changed on both sides is named, and "Take theirs" uses PrusaSlicer's value.
 #[test]
 fn prusaslicer_reimport_keeps_mica_edits_and_asks_about_conflicts() {
@@ -639,7 +639,7 @@ fn prusaslicer_reimport_keeps_mica_edits_and_asks_about_conflicts() {
         .unwrap();
     app.profiles
         .select_printer(vi, "Prusa CORE One HF0.4 nozzle");
-    // Edited in Mica: one setting PrusaSlicer will change too, one it won't.
+    // Edited in Vellum: one setting PrusaSlicer will change too, one it won't.
     app.profiles
         .save_user_profile(
             PresetKind::Filament,
@@ -666,7 +666,7 @@ fn prusaslicer_reimport_keeps_mica_edits_and_asks_about_conflicts() {
     assert!(matches!(row.status, Status::Changed(_)));
     assert_eq!(row.conflicts, ["temperature"]);
     assert!(!row.take_theirs);
-    // Keep mine: Mica's values stay, PrusaSlicer's other change comes in.
+    // Keep mine: Vellum's values stay, PrusaSlicer's other change comes in.
     let done = app.profiles.reimport(
         &[(Kind::Filament, "PLA Tweaked".into())],
         false,
@@ -712,7 +712,7 @@ fn prusaslicer_reimport_keeps_mica_edits_and_asks_about_conflicts() {
         app.profiles.config().unwrap().float_at("temperature", 0),
         Some(205.)
     );
-    // Changed only in PrusaSlicer: no question, Mica's change stays.
+    // Changed only in PrusaSlicer: no question, Vellum's change stays.
     write(
         &file,
         "inherits = Prusament PLA @COREONE HF0.4\ntemperature = 205\nbed_temperature = 64\n",
@@ -811,7 +811,7 @@ fn visible_filaments_are_seeded_and_only_change_the_picker() {
         app.profiles.config().unwrap().values().collect::<Vec<_>>(),
         config.values().collect::<Vec<_>>()
     );
-    // A printer without a list, or a slicer without one, lists everything (Mica's default).
+    // A printer without a list, or a slicer without one, lists everything (Vellum's default).
     let Some(mut bare) = self::app(&ctx, &temp("store"), &temp("empty-home"), None) else {
         return;
     };

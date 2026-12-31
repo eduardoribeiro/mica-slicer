@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
-// Source (original): Mica project-settings layer between the selected presets and user edits.
+// Source (original): Vellum project-settings layer between the selected presets and user edits.
 // Changes: A project slices with its own embedded values; differences to the current presets are informational.
 
 //! A project's own values: what its embedded configuration sets that differs from the
@@ -8,7 +8,7 @@
 //!
 //! OrcaSlicer and PrusaSlicer slice a project with the configuration it was saved with (Orca
 //! loads `project_settings.config` over its full defaults; PrusaSlicer loads `Slic3r_PE.config`
-//! as the project's modified presets), whatever the vendor profiles say today. Mica composes
+//! as the project's modified presets), whatever the vendor profiles say today. Vellum composes
 //! the presets the project names (for display, the slice cache and as the source of options the
 //! project does not set) and puts this layer on top. User edits go on top of the layer, so the
 //! project's values never count as the user's own changes.
@@ -86,7 +86,7 @@ pub fn excluded(key: &str) -> bool {
         || key.starts_with("printhost")
 }
 
-/// The scope an option belongs to: Mica's definition, else Orca's schema; unknown options
+/// The scope an option belongs to: Vellum's definition, else Orca's schema; unknown options
 /// count as process options.
 pub fn scope_of(key: &str, dialect: Option<Dialect>) -> Scope {
     let scope = option_defs().get(key).map(|d| d.scope).or_else(|| {
@@ -129,7 +129,7 @@ fn join_text(items: &[String], kind: &str) -> String {
     }
 }
 
-/// An option neither Mica nor Orca's schema knows, which the presets do not have either
+/// An option neither Vellum nor Orca's schema knows, which the presets do not have either
 /// (another fork's options): nothing reads it, so it is not one of the project's values.
 fn unknown(key: &str, base: &Config, dialect: Option<Dialect>) -> bool {
     let dialects = match dialect {
@@ -197,7 +197,7 @@ fn element(value: &ConfigValue, tool: usize) -> Option<ConfigValue> {
 }
 
 impl Layer {
-    /// The values of `source` (the project's embedded configuration in Mica's form, holding
+    /// The values of `source` (the project's embedded configuration in Vellum's form, holding
     /// only what the project sets) that differ from `base` (the composed presets). Filament
     /// vectors are compared per tool for `tools` tools; a project with fewer filaments leaves
     /// the remaining tools to their presets. `keep` filters by scope, tool and key.
@@ -470,8 +470,8 @@ impl Layer {
     }
 
     /// The project's values as the user sees them, one entry per option: an Orca option that
-    /// the mapping also stores under Mica's name, and the text twin of a typed value, appear
-    /// once (under Mica's name). `base` supplies the current preset's value.
+    /// the mapping also stores under Vellum's name, and the text twin of a typed value, appear
+    /// once (under Vellum's name). `base` supplies the current preset's value.
     pub fn differences(&self, base: &Config) -> Vec<Difference> {
         let mut seen = BTreeSet::new();
         let mut out = Vec::new();

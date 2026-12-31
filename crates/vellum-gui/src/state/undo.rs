@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/slic3r/Utils/UndoRedo.cpp :: StackImpl::StackImpl, StackImpl::release_least_recently_used
-// Changes: Only the memory policy is taken: a byte limit of min(RAM / 10, 1 GiB), here a fixed 1 GiB, over what the history alone keeps alive, enforced by dropping the oldest snapshots; Mica's stack stores whole Arc-sharing snapshots, not per-object histories.
+// Changes: Only the memory policy is taken: a byte limit of min(RAM / 10, 1 GiB), here a fixed 1 GiB, over what the history alone keeps alive, enforced by dropping the oldest snapshots; Vellum's stack stores whole Arc-sharing snapshots, not per-object histories.
 
 //! A snapshot undo stack with gestures. Each entry is a labelled copy of the editable state
 //! taken *before* a change; redo stores the state that was undone. Snapshots are cheap because

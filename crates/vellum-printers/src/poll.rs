@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica's polling budget: visible active jobs update within two seconds; idle cards need
+//! Vellum's polling budget: visible active jobs update within two seconds; idle cards need
 //! only a ten-second refresh. Hidden active jobs retain a ten-second notification watch.
 //! Failed requests wait 15, 30, then 60 seconds to limit traffic to an offline printer.
 //! Minimising suspends all status requests; resuming starts a fresh deadline. These rates
-//! are Mica product choices, independent of the host protocol. Camera budgets are separate.
+//! are Vellum product choices, independent of the host protocol. Camera budgets are separate.
 
 use std::time::{Duration, Instant};
 use vellum_printhost::PrinterState;

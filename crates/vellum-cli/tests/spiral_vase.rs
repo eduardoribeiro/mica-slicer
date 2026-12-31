@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Spiral vase through `mica slice`: on the CORE One (PrusaSlicer rules) and the U1 (Orca
+//! Spiral vase through `vellum slice`: on the CORE One (PrusaSlicer rules) and the U1 (Orca
 //! rules) the hole block prints its solid bottom, then one wall whose Z rises within every
 //! layer (the hole closes), a finishing loop at the top, and G-code the validator accepts; and
 //! the prints spiral vase cannot make (supports, two objects at once) are refused.

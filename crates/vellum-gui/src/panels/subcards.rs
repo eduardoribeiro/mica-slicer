@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/Gizmos/GLGizmoCut.cpp :: render_connectors_input_window, render_slider_double_input
-// Changes: Only the cut card's connectors section follows upstream (type with its dependent style and shape, size and depth each with a tolerance under it, rotation, delete and clear); it is laid out as Mica chips and fields, the size and its tolerance are diameters as upstream's UI shows them, and "Add connectors" toggles a click-to-place mode instead of a separate connectors window. The dovetail fields follow upstream's groove inputs (depth, width, flap angle, groove angle, with one clearance for both tolerances). The volume, range and plane cards are original.
+// Changes: Only the cut card's connectors section follows upstream (type with its dependent style and shape, size and depth each with a tolerance under it, rotation, delete and clear); it is laid out as Vellum chips and fields, the size and its tolerance are diameters as upstream's UI shows them, and "Add connectors" toggles a click-to-place mode instead of a separate connectors window. The dovetail fields follow upstream's groove inputs (depth, width, flap angle, groove angle, with one clearance for both tolerances). The volume, range and plane cards are original.
 
 //! Tool cards for what sits inside an object: a selected modifier / negative / support
 //! volume (position, rotation, size relative to the object), a selected height range

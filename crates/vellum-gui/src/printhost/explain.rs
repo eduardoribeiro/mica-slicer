@@ -59,7 +59,7 @@ pub fn explain(e: &Error, kind: Kind, name: &str, address: &str) -> Explanation 
             ),
         },
         ErrorKind::Unreachable => Explanation {
-            headline: format!("Mica could not reach {name} at {address}"),
+            headline: format!("Vellum could not reach {name} at {address}"),
             advice: "Check that the printer is on and on the same network, and that the address \
                      (and port) is right. Firewalls and VPNs can block it too."
                 .into(),
@@ -72,7 +72,7 @@ pub fn explain(e: &Error, kind: Kind, name: &str, address: &str) -> Explanation 
                     .into(),
         },
         ErrorKind::Protocol => Explanation {
-            headline: format!("{status}{name} answered in a way Mica did not expect"),
+            headline: format!("{status}{name} answered in a way Vellum did not expect"),
             advice: format!(
                 "{}. Check the printer type ({}) and the address: a PrusaLink address is the \
                  printer itself, a Klipper address is the Moonraker port (usually 7125).",

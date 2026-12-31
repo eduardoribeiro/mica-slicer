@@ -294,9 +294,9 @@ impl Resident {
                     mapped_at_creation: true,
                 })
             };
-            let records = mapped("Mica preview records", len * 32);
+            let records = mapped("Vellum preview records", len * 32);
             let attrs = mapped(
-                "Mica preview attributes",
+                "Vellum preview attributes",
                 len * crate::preview::attrs::SIZE as u64,
             );
             {
@@ -329,18 +329,18 @@ impl Resident {
             records.unmap();
             attrs.unmap();
             let visible = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("Mica visible records"),
+                label: Some("Vellum visible records"),
                 size: len * 4,
                 usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
             });
             let uniform = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                label: Some("Mica preview chunk"),
+                label: Some("Vellum preview chunk"),
                 contents: bytemuck::cast_slice(&[base as u32, 0, 0, 0]),
                 usage: wgpu::BufferUsages::UNIFORM,
             });
             let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("Mica preview chunk"),
+                label: Some("Vellum preview chunk"),
                 layout,
                 entries: &[
                     wgpu::BindGroupEntry {
@@ -484,7 +484,7 @@ impl PickReadback {
         let (x1, y1) = ((x + r + 1).min(size[0]), (y + r + 1).min(size[1]));
         let (width, rows) = (x1 - x0, y1 - y0);
         let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("Mica pick readback"),
+            label: Some("Vellum pick readback"),
             size: 256 * rows as u64,
             usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
             mapped_at_creation: false,

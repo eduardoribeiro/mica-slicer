@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica Slicer engine.
+//! Vellum engine.
 //!
 //! Takes meshes plus resolved settings and turns them into toolpaths, one layer at a time.
 //! It has no GUI and no knowledge of G-code dialects; see `vellum-gcode` for output.

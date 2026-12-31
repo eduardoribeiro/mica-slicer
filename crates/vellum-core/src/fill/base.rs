@@ -6,7 +6,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/Polygon.cpp :: remove_sticks, remove_small
 // Source: prusaslicer@b028299c77 src/libslic3r/ShortestPath.cpp :: chain_polylines
 // Changes: Rust port of the small helpers the fillers share. chain_polylines forwards to the full port in
-// Changes: shortest_path; greedy_chain keeps Mica's earlier nearest-end chaining for the callers that
+// Changes: shortest_path; greedy_chain keeps Vellum's earlier nearest-end chaining for the callers that
 // Changes: order lines before connect_infill or from a start point (the Orca path).
 
 //! Helpers shared by the fill patterns.

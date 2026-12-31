@@ -90,10 +90,7 @@ fn a_gcode_file_opens_read_only_over_the_plate_and_closes_back_to_it() {
     assert!(std::ptr::eq(f, &app.gcode.as_ref().unwrap().finished));
     assert_eq!(f.preview.layers.len(), 100);
     assert_eq!(app.view.high, 99);
-    assert_eq!(
-        app.window_title(),
-        "cube20_ps.gcode (read-only) — Mica Slicer"
-    );
+    assert_eq!(app.window_title(), "cube20_ps.gcode (read-only) — Vellum");
     assert_eq!(app.plates.current().objects, objects);
     // Nothing slices or edits: Slice, Delete, Undo and the editing menu items are refused.
     app.slice_current(&ctx);
@@ -398,7 +395,7 @@ fn the_files_printer_resolves_to_installed_presets() {
         Some("Prusa CORE One HF0.4 nozzle")
     );
     assert_eq!(r.model_name.as_deref(), Some("Prusa CORE One"));
-    // Only a model code and the nozzle check (Mica's text output, `M862`): the preset whose
+    // Only a model code and the nozzle check (Vellum's text output, `M862`): the preset whose
     // printer_model and variant match.
     let origin = super::Origin {
         vendor: Some("Prusa"),

@@ -5,7 +5,7 @@
 // Source: prusaslicer@b028299c77 tests/fff_print/test_seam_geometry.cpp :: Lists mapping, Vertex angle calculation counterclockwise, Vertex angle calculation clockwise
 // Source: prusaslicer@b028299c77 tests/fff_print/test_seam_scarf.cpp :: Ensure max distance, Lineary increase extrusion height, Lineary reduce extrusion amount
 // Source: prusaslicer@b028299c77 tests/fff_print/test_seam_perimeters.cpp :: Oversample painted
-// Changes: Mica data structures; additional integration regressions for visibility, clipping, painting, holes and batching.
+// Changes: Vellum data structures; additional integration regressions for visibility, clipping, painting, holes and batching.
 
 use super::*;
 use crate::geometry::{Polygon, polyline_length};

@@ -17,7 +17,7 @@ Orca's `precise_z_height` (off by default) is not ported.
 3MF: PrusaSlicer `Metadata/Slic3r_PE_layer_heights_profile.txt`, Orca
 `Metadata/layer_heights_profile.txt`, both `object_id=N|z;h;z;h…` with `%f` values, `N` the
 one-based model object (Prusa's resource order, Orca's build order, like the height ranges).
-Upstream rejects lists of four values or fewer on read; so does Mica.
+Upstream rejects lists of four values or fewer on read; so does Vellum.
 
 **GUI** (toolbar icon after the painting tools): the card shows the profile graph (Z up, layer
 height right, a colour strip in upstream's palette: green thin, white normal, red thick), band
@@ -30,12 +30,12 @@ drag and button is one undo step; the profile is saved with the project.
 ### PrusaSlicer comparison (2026-10-17)
 
 PrusaSlicer 2.9.6 (`--datadir out/ref/datadir --no-binary-gcode`), CORE One HF0.4 / 0.20mm SPEED,
-each sliced from the same 3MF as Mica. The `;{layer_z}` line of the before-layer-change template
+each sliced from the same 3MF as Vellum. The `;{layer_z}` line of the before-layer-change template
 is compared as text (full precision) with `out/scripts/zlist.py`:
 
 | Profile | Layer changes | Result |
 |---|---:|---|
-| Benchy, Adaptive 0.5 (`mica slice … --export-3mf --flavour prusa --adaptive-layers 0.5`) | 363 | identical |
+| Benchy, Adaptive 0.5 (`vellum slice … --export-3mf --flavour prusa --adaptive-layers 0.5`) | 363 | identical |
 | Benchy, Adaptive 0.2 + Smooth 5 | 508 | identical |
 | cube20, one GUI drag (`--object-tool layers --drag …` then `--save`) | 104 | identical |
 
@@ -69,7 +69,7 @@ the brim type while it is the automatic ears.
 OrcaSlicer 2.4.1, U1 0.20 Standard, Snapmaker PLA, High Temp Plate, `--slice 1` on the same
 3MF; `scripts/compare-adhesion.py`:
 
-| Case | Brim filament Orca / Mica | Loops | Max loop-bound error |
+| Case | Brim filament Orca / Vellum | Loops | Max loop-bound error |
 |---|---:|---:|---:|
 | cube20, 4 painted ears (5, 5, 5, 3 mm) | 10.80275 / 10.80378 mm | 14 / 14 | 0.009 mm |
 | hole_block, 2 outer + 1 hole ear | 11.52459 / 11.52495 mm | 14 / 14 | 0.015 mm |

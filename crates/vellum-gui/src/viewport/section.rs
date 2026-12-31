@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/MeshUtils.cpp :: MeshClipper::recalculate_triangles
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/Gizmos/GLGizmoPainterBase.cpp :: GLGizmoPainterBase::render_cursor
-// Changes: The clipping plane of PrusaSlicer's painting and cut gizmos made a view tool of its own: one plane per mode (Prepare cuts the objects and fills the cut faces, Preview cuts the toolpaths), positioned as a fraction across the scene along its normal; "Face camera" is upstream's "Reset direction". The cut is a fragment discard in Mica's shaders and the caps come from vellum_core::mesh_cut::section_cap per object (cached by object, transform and plane) instead of MeshClipper's GLU-tessellated slices; drag handles (arrow to move, ball to tilt), the card and its axis presets are original.
+// Changes: The clipping plane of PrusaSlicer's painting and cut gizmos made a view tool of its own: one plane per mode (Prepare cuts the objects and fills the cut faces, Preview cuts the toolpaths), positioned as a fraction across the scene along its normal; "Face camera" is upstream's "Reset direction". The cut is a fragment discard in Vellum's shaders and the caps come from vellum_core::mesh_cut::section_cap per object (cached by object, transform and plane) instead of MeshClipper's GLU-tessellated slices; drag handles (arrow to move, ball to tilt), the card and its axis presets are original.
 
 //! Section view: a clipping plane through the scene to look inside. In Prepare it cuts the
 //! objects and fills the cut faces; in Preview it cuts the toolpaths (the layer slider already

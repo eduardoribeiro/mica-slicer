@@ -4,7 +4,7 @@
 // Source: orca@8500fcdcca src/libslic3r/libslic3r.h :: MAX_LINE_WIDTH_MULTIPLIER
 // Source: orca@8500fcdcca src/libslic3r/Print.cpp :: Print::validate
 // Source: prusaslicer@b028299c77 src/libslic3r/Print.cpp :: Print::validate
-// Changes: Mica's own preparation checks; the extrusion-width upper bounds follow Orca's config validation (5× the nozzle for line widths including first layer and support, the nozzle for bridges) on resolved settings; the XY-compensation bed check is Mica's; absolute extrusion is refused (not implemented yet) ahead of the upstream "G92 E0" checks, which are ported with their messages (regex_g92e0 matched line by line; Orca's key names under Orca rules).
+// Changes: Vellum's own preparation checks; the extrusion-width upper bounds follow Orca's config validation (5× the nozzle for line widths including first layer and support, the nozzle for bridges) on resolved settings; the XY-compensation bed check is Vellum's; absolute extrusion is refused (not implemented yet) ahead of the upstream "G92 E0" checks, which are ported with their messages (regex_g92e0 matched line by line; Orca's key names under Orca rules).
 // Source: prusaslicer@b028299c77 src/libslic3r/BuildVolume.cpp :: BuildVolume::object_state
 // Source: orca@8500fcdcca src/slic3r/GUI/PartPlate.cpp :: PartPlate::check_outside
 // Changes: Placement tests the vertices against a round or polygonal bed; under Orca rules an object whose convex hull reaches into a bed exclusion area is refused.
@@ -53,10 +53,10 @@ pub fn mesh(mesh: &TriangleMesh) -> Result<(), String> {
     Ok(())
 }
 
-/// The thinnest layer Mica slices (mm).
+/// The thinnest layer Vellum slices (mm).
 pub const MIN_LAYER_HEIGHT: f64 = 0.01;
 
-/// Widest extrusion Mica slices, as a multiple of the nozzle diameter (OrcaSlicer's
+/// Widest extrusion Vellum slices, as a multiple of the nozzle diameter (OrcaSlicer's
 /// `MAX_LINE_WIDTH_MULTIPLIER`, libslic3r.h).
 pub const MAX_LINE_WIDTH_MULTIPLIER: f64 = 5.;
 
@@ -229,7 +229,7 @@ pub fn placement(mesh: &TriangleMesh, c: &Config) -> Result<Vec<String>, String>
     let y0 = bed.iter().map(|p| p.1).fold(f64::INFINITY, f64::min);
     let y1 = bed.iter().map(|p| p.1).fold(f64::NEG_INFINITY, f64::max);
     // The bed outline (a delta's circle, a polygon) as PrusaSlicer's object test
-    // (`BuildVolume::object_state`), with Mica's 0.02 mm tolerance: every vertex on the bed.
+    // (`BuildVolume::object_state`), with Vellum's 0.02 mm tolerance: every vertex on the bed.
     let volume = crate::build_volume::BuildVolume::from_config(c);
     let off_bed = match &volume {
         Some(v) if v.shape() != crate::build_volume::Shape::Rectangle => mesh
@@ -249,7 +249,7 @@ pub fn placement(mesh: &TriangleMesh, c: &Config) -> Result<Vec<String>, String>
         );
     }
     // Orca rules: an object reaching into a bed exclusion area is not printed
-    // (`PartPlate::check_outside`: its convex hull against each area); Mica refuses it.
+    // (`PartPlate::check_outside`: its convex hull against each area); Vellum refuses it.
     if let Some(v) = volume.as_ref().filter(|v| !v.zones.is_empty()) {
         let hull = crate::build_volume::convex_hull(
             mesh.vertices
@@ -348,12 +348,12 @@ pub fn placement(mesh: &TriangleMesh, c: &Config) -> Result<Vec<String>, String>
     Ok(warnings)
 }
 
-/// Why Mica refuses absolute extrusion (`use_relative_e_distances = 0`): the writer only
+/// Why Vellum refuses absolute extrusion (`use_relative_e_distances = 0`): the writer only
 /// writes relative E values.
 pub const ABSOLUTE_E_UNSUPPORTED: &str = "Absolute extrusion (M82) isn't supported yet; turn on \
      \"Use relative E distances\" in Printer settings";
 
-/// Whether Mica's writer supports absolute extrusion. Until it does, [`extrusion_mode_problem`]
+/// Whether Vellum's writer supports absolute extrusion. Until it does, [`extrusion_mode_problem`]
 /// refuses it before the upstream checks.
 const ABSOLUTE_E_SUPPORTED: bool = false;
 
@@ -387,7 +387,7 @@ fn resets_extruder(gcode: &str) -> bool {
     })
 }
 
-/// The extrusion mode check of both slicers' `Print::validate`, for absolute extrusion: Mica
+/// The extrusion mode check of both slicers' `Print::validate`, for absolute extrusion: Vellum
 /// does not write absolute E yet ([`ABSOLUTE_E_UNSUPPORTED`]); upstream refuses a "G92 E0" in
 /// the before-layer or layer-change G-code, which would reset the absolute position every
 /// layer. `None` for relative extrusion.
@@ -430,7 +430,7 @@ pub fn config_warnings(c: &Config) -> Vec<String> {
     warnings
 }
 
-/// Settings a profile or project turns on that Mica does not apply yet, one sentence each:
+/// Settings a profile or project turns on that Vellum does not apply yet, one sentence each:
 /// the slice goes on without them (the GUI hides them, `vellum-gui`'s `settings::unimplemented`).
 pub fn unsupported_settings(c: &Config) -> Vec<String> {
     let orca = crate::rules::Rules::of(c).is_orca();
@@ -451,7 +451,7 @@ pub fn unsupported_settings(c: &Config) -> Vec<String> {
         })
     };
     let mut out = Vec::new();
-    // A PrusaSlicer option: OrcaSlicer has none, so its rules ignore it as Mica does.
+    // A PrusaSlicer option: OrcaSlicer has none, so its rules ignore it as Vellum does.
     if !orca && any_text("gcode_substitutions") {
         out.push("G-code substitutions aren't applied yet; the G-code is saved as sliced".into());
     }

@@ -10,9 +10,9 @@
 //! `model` paths are files in this repository.
 //!
 //! Every `[[shot]]` is one run of the GUI's offscreen screenshot tool (`vellum-gui --screenshot`)
-//! with a fresh temporary `VELLUM_CONFIG_DIR`, so Mica's own settings folder is never touched.
+//! with a fresh temporary `VELLUM_CONFIG_DIR`, so Vellum's own settings folder is never touched.
 //! A shot can first start the loopback mock printers (`mock_printer`, for the Machine view)
-//! and run Mica MCP tool calls in the window (`mcp`). The raw PNG (window size × scale) goes to
+//! and run Vellum MCP tool calls in the window (`mcp`). The raw PNG (window size × scale) goes to
 //! `target/site-shots/`; the web files go to the website's `site/img/`: an AVIF per `widths` entry and a PNG
 //! fallback at `fallback_width`, plus `site/og-image.jpg` from the shot marked `og`.
 //!
@@ -103,7 +103,7 @@ struct Shot {
     /// Setting overrides, `key=value` (`--set`).
     #[serde(default)]
     set: Vec<String>,
-    /// Mica MCP tool calls run in the window (`--mcp`), a JSON array.
+    /// Vellum MCP tool calls run in the window (`--mcp`), a JSON array.
     mcp: Option<String>,
     /// Scripted edits (commands, painting, text, plates, library, printers): GUI flags.
     #[serde(default)]

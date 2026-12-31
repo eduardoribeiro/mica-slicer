@@ -17,7 +17,7 @@
 //!   their name or TXT hints at a printer, and only an API answer makes them one: smart plugs
 //!   named "PrusaXL-…" or "U1-Plug…" answering 401 or 404 are left out.
 //! * **Transport.** The query is sent from an ephemeral port, which makes it a "legacy
-//!   unicast" query (RFC 6762 §6.7): responders answer straight to that port, so Mica does not
+//!   unicast" query (RFC 6762 §6.7): responders answer straight to that port, so Vellum does not
 //!   join the multicast group or compete with the system's responder for port 5353.
 //!   Answers missing their SRV / TXT / address records get one follow-up query.
 //! * **Identification.** Every request is a GET of a status or version endpoint, sent without

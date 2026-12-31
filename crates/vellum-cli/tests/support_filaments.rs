@@ -101,7 +101,7 @@ const U1: &[&str] = &[
     "High Temp Plate",
 ];
 
-/// `mica slice` of `model`; `Ok(None)` when the profiles are not installed.
+/// `vellum slice` of `model`; `Ok(None)` when the profiles are not installed.
 fn slice(model: &Path, profile: &[&str], sets: &[&str]) -> Result<Option<String>, String> {
     let out = temp("gcode");
     let mut all: Vec<String> = vec!["slice".into(), model.to_string_lossy().into_owned()];

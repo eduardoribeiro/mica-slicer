@@ -10,7 +10,7 @@
 """python3 generate_orca_schema.py /path/to/upstream (standard library only).
 
 This is a deliberately pinned-source extractor, not a general C++ parser.
-The output records data only; Mica's runtime does not need either checkout.
+The output records data only; Vellum's runtime does not need either checkout.
 """
 import json
 import pathlib

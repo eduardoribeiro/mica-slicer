@@ -11,12 +11,12 @@
 //!    for its ICE candidates (up to 3 s) and answers `{"id":"rtc-…","type":"offer","sdp":…,
 //!    "keepAlive":true,"iceServers":[…]}` (an H.264 video track, payload type 102, and a
 //!    `keepalive` data channel).
-//! 2. `{"type":"answer","id":…,"sdp":…}` with Mica's answer (its one LAN address in it).
+//! 2. `{"type":"answer","id":…,"sdp":…}` with Vellum's answer (its one LAN address in it).
 //! 3. `{"type":"remote_candidate","id":…,"candidates":[{"candidate":…,"sdpMid":…}]}` with the
 //!    same address again, as browsers trickle it (camera-streamer ignores duplicates).
 //!
 //! Then camera-streamer sends H.264 over RTP (SRTP, after ICE and DTLS on one UDP port) from
-//! the next key frame, and `ping` on the data channel every second; Mica answers `pong`
+//! the next key frame, and `ping` on the data channel every second; Vellum answers `pong`
 //! (without one for 30 s camera-streamer closes the stream). str0m (sans-IO) does ICE, DTLS,
 //! SRTP, NACKs and the H.264 depacketisation (single NAL units, STAP-A, FU-A) into Annex B
 //! access units; the operating system decoder (`vellum-videodec`) decodes them. After a gap
@@ -55,7 +55,7 @@ const PLI_EVERY: Duration = Duration::from_secs(1);
 /// Signalling answers are small JSON; more is refused.
 const MAX_JSON: u64 = 256 * 1024;
 
-/// The JSON bodies Mica POSTs to camera-streamer, in order.
+/// The JSON bodies Vellum POSTs to camera-streamer, in order.
 pub mod signal {
     /// A JSON string literal.
     fn s(v: &str) -> String {
@@ -69,7 +69,7 @@ pub mod signal {
     pub fn answer(id: &str, sdp: &str) -> String {
         format!(r#"{{"type":"answer","id":{},"sdp":{}}}"#, s(id), s(sdp))
     }
-    /// 3. Mica's candidate for offer `id` (also in the answer's SDP).
+    /// 3. Vellum's candidate for offer `id` (also in the answer's SDP).
     pub fn candidate(id: &str, candidate: &str, mid: &str) -> String {
         format!(
             r#"{{"type":"remote_candidate","id":{},"candidates":[{{"candidate":{},"sdpMid":{},"sdpMLineIndex":0}}]}}"#,
@@ -159,7 +159,7 @@ fn on_lan(ip: IpAddr) -> bool {
     }
 }
 
-/// The offer's SDP with only the candidates Mica may contact: UDP host candidates of the
+/// The offer's SDP with only the candidates Vellum may contact: UDP host candidates of the
 /// camera's address family, the camera's own address if offered, else its LAN addresses
 /// (loopback only in a loopback-only run). Fails when none is left.
 pub(crate) fn usable_candidates(
@@ -270,7 +270,7 @@ pub fn run(ctx: &mut Ctx<'_>, url: &str, auth: Option<&Auth>) -> Result<(), Stri
         .clear_codecs()
         .enable_h264(true)
         // An incomplete frame waits for NACK recovery and a complete successor, then expires
-        // (str0m 0.25 replaced the fixed video reordering timeout Mica set to 250 ms).
+        // (str0m 0.25 replaced the fixed video reordering timeout Vellum set to 250 ms).
         .build(Instant::now());
     let candidate = Candidate::host(local, "udp")
         .map_err(|e| format!("cannot use this computer's address for WebRTC ({e})"))?;

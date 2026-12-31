@@ -101,7 +101,7 @@ impl Bed {
         }
     }
     /// The bed's centre; in XY exactly where the CLI places a model
-    /// (`vellum_core::input::bed_center`), so an opened STL lands where `mica slice` puts it.
+    /// (`vellum_core::input::bed_center`), so an opened STL lands where `vellum slice` puts it.
     pub fn center(&self) -> Vec3 {
         let [x, y] = self.placement;
         Vec3::new(x, y, (self.min.z + self.max.z) * 0.5)

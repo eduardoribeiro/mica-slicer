@@ -51,7 +51,7 @@ export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 cargo build --release --offline -p vellum-cli
 python3 tests/models/support_overhangs.py /tmp/mica-tree-oracle
 python3 tests/models/support_organic.py /tmp/mica-tree-oracle
-./target/release/mica slice /tmp/mica-tree-oracle/support_figurine.stl \
+./target/release/vellum slice /tmp/mica-tree-oracle/support_figurine.stl \
   -o /tmp/mica-tree-oracle/mica-figurine-organic.gcode \
   --set support_material=1 --set support_material_auto=1 \
   --set support_material_style=organic \
@@ -86,7 +86,7 @@ The comparison reuses `compare-supports.py` for positive support extrusion by ro
 including G2/G3 and E resets. It additionally rasterizes extrusion footprints at 0.08 mm pitch to count
 connected support components on the first two print layers. The first layer measures flanges, which
 may join several trunks; the second layer is a reproducible approximation of distinct bed trunks.
-Optional paired PNGs show reference left, Mica right, at the same scale (support green, interfaces cyan,
+Optional paired PNGs show reference left, Vellum right, at the same scale (support green, interfaces cyan,
 object gray). Per-layer counts and missing/extra Zs matter even when total filament is close.
 
 ## Validation and oracle results (2026-10-15)
@@ -101,7 +101,7 @@ The table reports positive **support-only filament in mm**, base plus interface,
 2.9.6 and the profile/flags above. All ten totals meet the initial ±15% target. Each CSV contains
 both roles separately at every physical Z; no run has a missing or extra support Z.
 
-| Model | Style | Reference mm | Mica mm | Total difference | Layers within ±10% | Bed trunks ref/Mica |
+| Model | Style | Reference mm | Vellum mm | Total difference | Layers within ±10% | Bed trunks ref/Vellum |
 |---|---|---:|---:|---:|---:|---:|
 | 12 mm T | tree | 211.871 | 219.772 | +3.73% | 22/49 | 2/2 |
 | 12 mm T | organic | 159.263 | 159.260 | 0.00% | 20/49 | 2/2 |
@@ -132,7 +132,7 @@ CLI organic previews were rendered and inspected for T layers 1, 3, 20, 44, 47, 
 were also inspected for classic T, organic figurine and Benchy. The previews show hollow organic
 trunks, narrowing branch tips, interfaces, and support around the chimney through Z=44.8 mm.
 Visual comparison still shows different branch placements and junction shapes. No physical print
-was performed. Reference/Mica G-code, logs, per-layer CSVs, and PNGs stay in a system temporary directory.
+was performed. Reference/Vellum G-code, logs, per-layer CSVs, and PNGs stay in a system temporary directory.
 
 ## Port boundaries and review
 
@@ -167,7 +167,7 @@ This is an adaptation, not a line-for-line translation of all 7.7k upstream line
   The shared backend's previously documented support-fill and contact-scheduling adaptations remain.
 
 The pinned `tests/fff_print/test_support_material.cpp` contains raft and layer-height cases, but no
-active tree-specific test cases. Mica extends those behaviors to both tree styles and adds deterministic
+active tree-specific test cases. Vellum extends those behaviors to both tree styles and adds deterministic
 geometry, merging, interfaces, disabled modes, exact gaps, object exclusion, model landings,
 build-plate-only shelf routing, double walls, invalid settings and manifold branch-mesh regressions.
 
@@ -181,9 +181,9 @@ remove the lower layer again, so steep enforced walls still receive tips.
 
 The bug was in the profile mapping: Orca's `support_type` and `support_style` were extras-only,
 so an Orca `tree(manual)` project or preset kept Prusa's defaults (`support_material_auto = 1`,
-grid) and Mica grew automatic grid support everywhere. They now map (orca `SupportParameters`):
+grid) and Vellum grew automatic grid support everywhere. They now map (orca `SupportParameters`):
 `*(auto)`/`*(manual)` set `support_material_auto`; tree types use organic for `default`,
-`organic`, `grid` and `snug`, and Mica's classic tree for Orca's `tree_slim`/`tree_strong`/
+`organic`, `grid` and `snug`, and Vellum's classic tree for Orca's `tree_slim`/`tree_strong`/
 `tree_hybrid`; normal types use grid, or snug. Orca's organic tree settings
 (`tree_support_branch_angle_organic`, `_angle_slow`, `_branch_diameter_organic`,
 `_branch_diameter_angle`, `_branch_distance_organic`, `_tip_diameter`, `_top_rate`) map to the
@@ -196,7 +196,7 @@ in [wipe-tower.md](wipe-tower.md#support-layers-2026-10-16)), against OrcaSlicer
 unchanged project. Support filament is positive XY extrusion in support roles; footprint is the
 union of all support extrusion projected onto XY, rasterized at 0.2 mm:
 
-| | Orca 2.4.1 | Mica before: unmapped, auto grid (with the tower fix; it was rejected off-bed) | Mica after |
+| | Orca 2.4.1 | Vellum before: unmapped, auto grid (with the tower fix; it was rejected off-bed) | Vellum after |
 | --- | ---: | ---: | ---: |
 | Support filament, mm (base + interface) | 1167.3 (875.9 + 291.4) | 2581.6 (2329.5 + 252.0) | 1219.9 (1159.8 + 60.1), +4.5% |
 | Support layers, Z range | 132, 0.25–26.45 | 167, 0.25–34.25 | 131, 0.25–26.25 |
@@ -204,7 +204,7 @@ union of all support extrusion projected onto XY, rasterized at 0.2 mm:
 | Projected footprint, mm² (components) | 763.7 (2) | 2847.3 (6) | 789.2 (2), +3.3% |
 | First-layer footprint, mm² (components) | 518.1 (2) | 2590.2 (7) | 516.8 (3) |
 
-Supports now appear only under the painted areas. The base/interface split (Orca 25 %, Mica 5 %
+Supports now appear only under the painted areas. The base/interface split (Orca 25 %, Vellum 5 %
 here) was closed later:
 upstream's smooth-support interface closing and Orca's interface count give 297.5 vs 291.4 mm. `crates/vellum-core/tests/painting.rs` checks, for tree, organic and snug, that enforcers
 only without paint gives no support, a painted half-roof gets support only under that half, an
@@ -278,7 +278,7 @@ vs 1888.5). The support ordering gap from this validation is addressed by the G-
 port below; support generation and material differences remain separate.
 
 Remaining material differences: figurine tips are 5-10 % lighter (fewer tip-region islands; tip
-sampling uses Mica's fill lines and object/bed coordinates, so grid phase differs), XL Benchy +8 %
+sampling uses Vellum's fill lines and object/bed coordinates, so grid phase differs), XL Benchy +8 %
 (PrusaSlicer itself varies about 1.5 % run to run on it: 1919.1 / 1949.9 mm).
 
 Wall time, best of three (load 10-27 on a 12-core Mac, legacy / tree3d): arms 0.8 / 0.8 s,
@@ -305,13 +305,13 @@ collections and first-layer sheath/fill collections through scheduling, adhesion
 and instance shifts. These collections can move as a whole but cannot be split or reversed.
 The existing fill `chain_polylines` and shortest-path implementations are reused.
 
-There is one deliberate adaptation to the pinned outer-chain call: Mica uses a
+There is one deliberate adaptation to the pinned outer-chain call: Vellum uses a
 start point at the preceding extrusion endpoint, which is carried across export batches.
 Pinned `get_support_extrusions` actually calls `chain_extrusion_references(entities)` with
 no `start_near`; its `previous_position` is passed to smoothing. Thus this is not a claim
 of byte parity with Prusa's support order. Normal support tours still differ substantially:
 for example at Z=1.7 in the grid case, Prusa starts at the outer edge (96.72,112.54), whereas
-the endpoint-seeded Mica chain starts near the model (129.54,110.18). A short first arrival
+the endpoint-seeded Vellum chain starts near the model (129.54,110.18). A short first arrival
 can leave a longer support-to-support tour. The overall travel figures are much closer.
 
 Baseline is commit `37b8e8c983b9`. Measurements reuse the tree validation scripts (the copied
@@ -352,7 +352,7 @@ boundaries and Prusa versus Orca don't-care tool selection.
 Validation: `cargo fmt --all --check`, workspace clippy with `-D warnings`, and provenance
 (541 files, 328 ported/adapted) pass. `VELLUM_PROFILE=fast cargo xtask corpus` passes all
 33 corpus cases and all 26 CLI/GUI parity tests. All 18 main comparison/hash outputs pass
-`mica validate` with zero errors. The two experiment-helper outputs are byte-identical
+`vellum validate` with zero errors. The two experiment-helper outputs are byte-identical
 to their already validated grid/snug counterparts.
 
 `cargo test --offline --workspace` and a complete `--no-fail-fast` sweep were run. Fresh
@@ -402,7 +402,7 @@ simplifications in those areas remain; this is not byte parity with the referenc
 Baseline: main `5ce8f4f4ca08`. References are unmodified PrusaSlicer 2.9.6 CLI outputs; the test
 model is the arm-out T (`support_arms.stl`). CORE One HF0.4 SPEED and
 XL 5T IS 0.4 SPEED use Prusament PLA and automatic supports, centered at 125,110 and
-180,180 respectively. Organic uses the same arm-out T. Every Mica launch has a temporary
+180,180 respectively. Organic uses the same arm-out T. Every Vellum launch has a temporary
 `VELLUM_CONFIG_DIR`. Support travel/retractions are same-layer support-to-support measures;
 support E is positive base + interface filament, excluding unretractions. Total travel
 is non-positive-E XY motion, including wipes. Values below are B/A/R (before / after /
@@ -432,7 +432,7 @@ flags.
 Validation: formatting, workspace clippy (`-D warnings`) and provenance pass
 (551 files, 329 ported/adapted). `VELLUM_PROFILE=fast cargo xtask corpus` passes all
 33 corpus cases and all 26 CLI/GUI parity tests. All 11 verification outputs pass
-`mica validate` with zero errors; the final binary produces byte-identical copies of
+`vellum validate` with zero errors; the final binary produces byte-identical copies of
 those validated outputs. The grid oracle regression and corrected connector/motion
 unit tests pass in fresh runs. Full workspace test details are recorded below.
 
@@ -462,7 +462,7 @@ sampling lines the wrong shape:
 1. `generate_support_infill_lines` (PrusaSlicer `TreeSupport.cpp`, identical in Orca
    `TreeSupport3D.cpp`) creates a filler without an object bounding box, so
    `Fill::_infill_direction` anchors the line grid at the centre of each ExPolygon's contour
-   bounding box. Mica filled all areas with one grid at the bed origin: moving the figurine by
+   bounding box. Vellum filled all areas with one grid at the bed origin: moving the figurine by
    0.3 mm changed its support filament by up to 9 % (664-722 mm). Each ExPolygon is now filled
    with its own anchor, and the `RichInterfacePlacer` tip hash is taken in object coordinates.
 2. `FillSupportBase::fill_surface` joins its scanlines with `Fill::connect_base_support`
@@ -505,7 +505,7 @@ dominated by machine load (45-80).
 
 ### Geometry kernel and nudge fixes (2026-10-20)
 
-The routing comparison (per-layer support filament, overlays of reference and Mica support
+The routing comparison (per-layer support filament, overlays of reference and Vellum support
 extrusion) showed tips matching but branches merging later or elsewhere a few layers below.
 Line-by-line audits of tips, volumes, pathing and drawing against the pins found the port's
 control flow faithful; the differences were in the geometry primitives and two small upstream
@@ -553,7 +553,7 @@ about 5 layers lower (7.4-9.8 mm, where the merged island crosses the 8 mm doubl
 threshold). On the arm-out T the left arm is identical to PrusaSlicer layer by layer while the
 right arm differs from the first base layer down. The remaining differences are no longer a bias
 but sensitivity to ties: the merge outcome depends on vertex order and start points of polygons
-(`move_inside` ties, Douglas-Peucker anchors, AABB partition ties of equal centroids), and Mica's
+(`move_inside` ties, Douglas-Peucker anchors, AABB partition ties of equal centroids), and Vellum's
 "Clipper 6.4" booleans are the workspace's Clipper2 engine with 6.4 intersection rounding, not a
 port of the 6.4 sweep, so output polygon order and start vertices can differ. The U1 figurine
 differs mostly under the hanging sphere (10-16 mm), where Orca's own overhang detection (not

@@ -1,6 +1,6 @@
 [package]
 name = "vellum-web"
-description = "Mica Slicer web dashboard: printers, cameras, uploads and the library in a browser"
+description = "Vellum web dashboard: printers, cameras, uploads and the library in a browser"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -19,7 +19,7 @@ vellum-printers = { path = "../vellum-printers" }
 vellum-printhost = { path = "../vellum-printhost" }
 vellum-camera = { path = "../vellum-camera" }
 vellum-library = { path = "../vellum-library" }
-# The HTTP request head parser (already in the tree); the server around it is Mica's own
+# The HTTP request head parser (already in the tree); the server around it is Vellum's own
 # (`src/http.rs`): one thread per connection, no async runtime, no web framework.
 httparse = "1.10.1"
 # Camera frames re-encoded as JPEG for the browser (already in the tree through vellum-camera).

@@ -223,7 +223,7 @@ fn custom_texture_image_travels_in_the_project() {
     };
     // ZIP entry names are stored as plain text.
     let bytes = std::fs::read(&project).unwrap();
-    let name = b"Metadata/Mica/textures/";
+    let name = b"Metadata/Vellum/textures/";
     assert!(
         bytes.windows(name.len()).any(|w| w == name),
         "the image is in the project"

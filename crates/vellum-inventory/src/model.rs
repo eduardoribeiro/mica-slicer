@@ -53,7 +53,7 @@ pub struct Cost {
 
 impl Cost {
     /// Price per kilogram of filament: from the spool's own price and the filament weight it
-    /// came with when both are known, else `None` (Mica does not guess).
+    /// came with when both are known, else `None` (Vellum does not guess).
     pub fn per_kg(&self, net_weight_g: Option<f64>) -> Option<f64> {
         let price = self.spool_price?;
         let net = net_weight_g.filter(|g| *g > 0.0)?;
@@ -154,7 +154,7 @@ pub struct Slot {
 /// slicer's filament `i` (starting at 0), or `None` when the printer has no slot left for it.
 pub type Mapping = Vec<Option<i64>>;
 
-/// The default assignment FilaMan uses and Mica mirrors: filament `i` goes to the `i`-th active
+/// The default assignment FilaMan uses and Vellum mirrors: filament `i` goes to the `i`-th active
 /// slot ordered by slot number.
 pub fn default_slot_map(slots: &[Slot], filaments: usize) -> Mapping {
     let mut active: Vec<i64> = slots
@@ -183,7 +183,7 @@ pub struct PrintJob {
     /// Name shown in the manager (the output file name, without folders and extension).
     pub name: String,
     pub printer: Option<PrinterRef>,
-    /// "Mica Slicer"
+    /// "Vellum"
     pub slicer: String,
     pub slicer_version: Option<String>,
     pub time_s: Option<u64>,

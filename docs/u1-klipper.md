@@ -1,6 +1,6 @@
 # Snapmaker U1: Orca profiles and Klipper output
 
-Mica supports the U1's four independent tools, separate objects/instances, object/part assignments,
+Vellum supports the U1's four independent tools, separate objects/instances, object/part assignments,
 profile toolchange templates and timed preheating. See [the multi-tool API, CLI and oracles](multitool.md).
 The U1 prime tower is implemented; see [tower scope and oracles](wipe-tower.md).
 Vendor presets are read from the user's installation, never bundled.
@@ -12,11 +12,11 @@ The explicit `--vendor` selects the profile format: `Prusa` (the existing defaul
 bundle; any other name selects that Orca vendor's JSON index. For example:
 
 ```sh
-mica profiles printer --vendor Snapmaker
-mica profiles print --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)'
-mica profiles filament --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)' \
+vellum profiles printer --vendor Snapmaker
+vellum profiles print --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)'
+vellum profiles filament --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)' \
   --print '0.20 Standard @Snapmaker U1 (0.4 nozzle)'
-mica slice tests/models/cube20.stl --vendor Snapmaker \
+vellum slice tests/models/cube20.stl --vendor Snapmaker \
   --printer 'Snapmaker U1 (0.4 nozzle)' \
   --print '0.20 Standard @Snapmaker U1 (0.4 nozzle)' \
   --filament 'Snapmaker PLA @U1' --bed 'High Temp Plate' -o /tmp/u1.gcode
@@ -27,7 +27,7 @@ filament has a nonzero temperature for the machine's default Textured PEI Plate.
 **Snapmaker PLA @U1**, which has 55°C in `hot_plate_temp` but **0°C in its textured-plate values**.
 Use `--bed 'High Temp Plate'` with that filament, matching the plate actually installed. The
 serialized enum is `High Temp Plate`; the filament's separate `bed_type` metadata says `Hot Plate`.
-`--bed` defaults to the machine's `default_bed_type`. Mica does not invent temperatures for a plate.
+`--bed` defaults to the machine's `default_bed_type`. Vellum does not invent temperatures for a plate.
 
 One selected filament fills all physical tool slots, so indexed machine and filament templates have
 four entries; `is_extruder_used` is `[true,false,false,false]`. `full_config[_with_project]` checks
@@ -182,10 +182,10 @@ preset name, Z20.05 final layer, first-layer timelapse/detection macros, adaptiv
 with zero skirts, and all four heads' start calibration macros in a T0-only job.
 
 Open work: real printer validation of the header/macros; exact
-Orca walls/infill, support footprints, wipe/spiral Z-hop and role cooling. Multi-tool/preheat scope is documented in [multitool.md](multitool.md), and prime towers in [wipe-tower.md](wipe-tower.md). The exporter retains Mica's toolpath planner; final time and M73 use the
+Orca walls/infill, support footprints, wipe/spiral Z-hop and role cooling. Multi-tool/preheat scope is documented in [multitool.md](multitool.md), and prime towers in [wipe-tower.md](wipe-tower.md). The exporter retains Vellum's toolpath planner; final time and M73 use the
 Prusa timing planner with Orca Klipper limit handling. The timing oracle on Orca's own U1 cube G-code
 is 911.694 seconds versus Orca 2.4.1's 908 seconds. After the role-parity changes,
-Mica's own cube is 15m 18s versus Orca's 15m 8s.
+Vellum's own cube is 15m 18s versus Orca's 15m 8s.
 See `crates/vellum-gcode/tests/fixtures/README.md` for the timing API, scope and other oracle results. Raw custom
 G-code moves are measured by the postprocessor but are not parsed back into the generator's motion state; templates can explicitly update writable state.
 Point-group options and all source-specific percentage fallback semantics are not a complete Orca

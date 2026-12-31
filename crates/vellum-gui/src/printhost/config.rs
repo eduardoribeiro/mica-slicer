@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! The physical printers Mica can talk to (`printers.toml`, see `vellum_printers::config`) and
-//! how well each fits a Mica printer profile.
+//! The physical printers Vellum can talk to (`printers.toml`, see `vellum_printers::config`) and
+//! how well each fits a Vellum printer profile.
 
 pub use vellum_printers::config::*;
 
 use std::collections::BTreeSet;
 
-/// How well a physical printer fits a Mica profile, best first.
+/// How well a physical printer fits a Vellum profile, best first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Fit {
     /// Explicitly linked to this profile.

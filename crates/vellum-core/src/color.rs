@@ -41,7 +41,7 @@ pub fn has_alpha(text: &str) -> bool {
     digits(text).is_some_and(|h| h.len() == 8)
 }
 
-/// The text a project keeps for a color: the 6-digit form as `#RRGGBB` (uppercase, as Mica
+/// The text a project keeps for a color: the 6-digit form as `#RRGGBB` (uppercase, as Vellum
 /// always wrote it), the 8-digit form exactly as written (trimmed), so a translucent filament's
 /// color survives import and save byte for byte, as in OrcaSlicer (which keeps the string).
 pub fn project_text(text: &str) -> Option<String> {

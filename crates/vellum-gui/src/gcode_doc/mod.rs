@@ -8,9 +8,9 @@
 //! sends its bytes as they are, Save copy… copies them.
 //!
 //! [`Origin`] is what the file says about the printer it was made for (PrusaSlicer's and
-//! Orca's configuration block, the binary file's printer metadata, `M862.3` checks, Mica's own
+//! Orca's configuration block, the binary file's printer metadata, `M862.3` checks, Vellum's own
 //! Snapmaker header); the Print dialog pre-selects a printer from it and warns when the chosen
-//! one is a different model. Mica's validator runs on the file after it opens ([`Check`]).
+//! one is a different model. Vellum's validator runs on the file after it opens ([`Check`]).
 
 pub(crate) mod app;
 pub mod parse;
@@ -45,7 +45,7 @@ pub fn is_gcode_path(path: &Path) -> bool {
 pub struct Origin {
     /// `PrusaSlicer 2.9.6 on 2026-10-15 at 19:30:58 UTC`, `Mica Slicer 0.1`.
     pub generator: Option<String>,
-    /// `Prusa` or `Snapmaker` (the printer host families Mica knows), when it can tell.
+    /// `Prusa` or `Snapmaker` (the printer host families Vellum knows), when it can tell.
     pub vendor: Option<&'static str>,
     /// `printer_settings_id`: the printer preset it was sliced with.
     pub preset: Option<String>,
@@ -70,7 +70,7 @@ impl Origin {
         let generator = scan.generator.clone();
         let preset = value("printer_settings_id");
         let mut model = value("printer_model").or_else(|| scan.printer_check.clone());
-        // Mica's U1 output carries Snapmaker's compatibility header and nothing else.
+        // Vellum's U1 output carries Snapmaker's compatibility header and nothing else.
         if model.is_none()
             && generator
                 .as_deref()
@@ -239,7 +239,7 @@ pub struct Doc {
     pub scan: Scan,
     pub origin: Origin,
     pub printer: Printer,
-    /// Tool colours: the file's, else Mica's defaults.
+    /// Tool colours: the file's, else Vellum's defaults.
     pub colours: Vec<[u8; 3]>,
     /// `filament_type` per tool, when the file says.
     pub materials: Vec<String>,
@@ -475,7 +475,7 @@ pub fn start(path: PathBuf, config: Config, wake: impl Fn() + Send + 'static) ->
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             load(&p, &config, &token, &report)
         }))
-        .unwrap_or_else(|_| Err("Mica could not read this file (an internal error)".into()));
+        .unwrap_or_else(|_| Err("Vellum could not read this file (an internal error)".into()));
         let _ = tx.send(Event::Done(Box::new(result)));
         wake();
     });
@@ -498,7 +498,7 @@ pub fn load(
 ) -> Result<Loaded, String> {
     let text = |e: Invalid| e.0;
     let mut file =
-        std::fs::File::open(path).map_err(|e| format!("Mica could not open the file: {e}"))?;
+        std::fs::File::open(path).map_err(|e| format!("Vellum could not open the file: {e}"))?;
     let size = file.metadata().map(|m| m.len()).unwrap_or(0);
     let mut magic = [0u8; 4];
     let got = file.read(&mut magic).unwrap_or(0);
@@ -513,7 +513,7 @@ pub fn load(
     }
     drop(file);
     let job = Arc::new(
-        TempJob::new().map_err(|e| format!("Mica could not make a temporary folder: {e}"))?,
+        TempJob::new().map_err(|e| format!("Vellum could not make a temporary folder: {e}"))?,
     );
     let (source, metadata, span) = if binary {
         report(0., "Unpacking");
@@ -533,7 +533,7 @@ pub fn load(
     let open = || {
         std::fs::File::open(&source)
             .map(|f| BufReader::with_capacity(1 << 20, f))
-            .map_err(|e| format!("Mica could not open the file: {e}"))
+            .map_err(|e| format!("Vellum could not open the file: {e}"))
     };
     let scan_share = 0.15;
     let mut scan = parse::scan(open()?, cancel, |read| {
@@ -560,7 +560,7 @@ pub fn load(
         layer_tags: scan.layer_tags > 0,
     };
     let start = span + (1. - span) * scan_share;
-    // The file's own estimate (footer, M73), else Mica's time estimator over it.
+    // The file's own estimate (footer, M73), else Vellum's time estimator over it.
     let time = scan.file_time_s().or_else(|| {
         report(start, "Estimating the print time");
         let mut reader = open().ok()?;
@@ -643,7 +643,7 @@ impl Loaded {
     }
 }
 
-/// Runs Mica's validator on the file with `profile` on a thread.
+/// Runs Vellum's validator on the file with `profile` on a thread.
 pub fn start_check(
     path: PathBuf,
     profile: Result<vellum_gcode::validate::Profile, String>,

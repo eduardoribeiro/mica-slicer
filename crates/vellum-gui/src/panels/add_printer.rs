@@ -830,7 +830,7 @@ impl App {
         ui.painter().text(
             Pos2::new(left, rect.top() + 52.),
             Align2::LEFT_TOP,
-            "Mica looked on your network. Pick a printer and it's ready in one click.",
+            "Vellum looked on your network. Pick a printer and it's ready in one click.",
             theme::sans(13.),
             p.muted_alt,
         );
@@ -2229,7 +2229,7 @@ impl App {
             );
             let mut job = egui::text::LayoutJob::simple(
                 format!(
-                    "Mica cannot send prints to {} printers yet. Add it to slice and save the G-code; \
+                    "Vellum cannot send prints to {} printers yet. Add it to slice and save the G-code; \
                      copy the file to the printer yourself.",
                     m.brand
                 ),
@@ -2483,10 +2483,10 @@ impl App {
                     _ => None,
                 });
             let text = match &reported {
-                None => "Mica looks for the printer's camera when you test the connection.".to_string(),
+                None => "Vellum looks for the printer's camera when you test the connection.".to_string(),
                 Some(c) if c.is_empty() => "The printer reports no camera. You can enter a camera URL later in My printers.".into(),
                 Some(c) => {
-                    // HLS and WebRTC other than camera-streamer's are not played (yet): Mica
+                    // HLS and WebRTC other than camera-streamer's are not played (yet): Vellum
                     // shows the camera's snapshots.
                     let played = matches!(
                         c[0].service,
@@ -2795,7 +2795,7 @@ fn segment(ui: &mut egui::Ui, r: Rect, id: egui::Id, label: &str, on: bool, enab
     resp.clicked()
 }
 
-/// Whether Mica can talk to this brand's printers: Bambu Lab's own protocol is not supported
+/// Whether Vellum can talk to this brand's printers: Bambu Lab's own protocol is not supported
 /// (their printers are listed for slicing only).
 pub fn connectable(m: &Model) -> bool {
     m.vendor != "BBL"

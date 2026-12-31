@@ -32,11 +32,11 @@ The existing CLI accepts these changes without new flags or dependencies:
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 cargo build --offline --release -p vellum-cli
 python3 scripts/prepare-wipe-tower-oracles.py --plate --output /tmp/mica-plate-inputs
-./target/release/mica slice /tmp/mica-plate-inputs/xl-cubes.3mf \
+./target/release/vellum slice /tmp/mica-plate-inputs/xl-cubes.3mf \
   --printer 'Original Prusa XL - 5T Input Shaper 0.4 nozzle' \
   --print '0.20mm SPEED @XLIS 0.4' --filament 'Prusament PLA @XLIS' \
   --set skirts=3 --set skirt_distance=3 --set brim_width=3 -o /tmp/xl-plate.gcode
-./target/release/mica slice /tmp/mica-plate-inputs/u1-cubes.3mf \
+./target/release/vellum slice /tmp/mica-plate-inputs/u1-cubes.3mf \
   --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)' \
   --print '0.20 Standard @Snapmaker U1 (0.4 nozzle)' \
   --filament 'Snapmaker PLA @U1' --bed 'High Temp Plate' \
@@ -58,7 +58,7 @@ during such moves; the different contour-ring implementation later in the source
 `#if 0`. The external route uses the existing visibility simplifier and mm/percent detour limit.
 
 The reported hole-block deficit was largely an infill path-topology difference. Upstream adds
-multi-sweep grid angles as `float` before double-precision rotation. Mica's exact double sums
+multi-sweep grid angles as `float` before double-precision rotation. Vellum's exact double sums
 changed rounded endpoints and the ordering of nearly equal boundary-connection arcs, joining
 lines that the reference leaves disconnected. Matching that float accumulation recovers much of
 the missing travel. Disconnected fill surfaces are also now chained from the current position;
@@ -79,9 +79,9 @@ from `compare-overhang-travel.py`, including retraction/wipe movements under its
 Only the two-object job meets ±10%. The earlier +0.09% Benchy result in `overhang-travel.md`
 predates the merged baseline, which started at +19.36%. On a representative hole-block
 middle layer, reference travel is 38.78 mm versus 23.60 mm before and 26.66 mm after the precision
-fix. Reference infill has two paths there; Mica still has one. Nearly equal connection-arc ordering
+fix. Reference infill has two paths there; Vellum still has one. Nearly equal connection-arc ordering
 and clipping/rounding need further work. Benchy's discrepancy also exists with avoidance disabled
-(reference 21361.32 mm, Mica 26308.22 mm before the surface-order fix), so it cannot be corrected
+(reference 21361.32 mm, Vellum 26308.22 mm before the surface-order fix), so it cannot be corrected
 solely in the travel router. Solid/bridge/sparse ordering and geometry remain relevant.
 
 The router still uses ordinary Clipper2 insets and a smaller-inset fallback. Upstream's variable
@@ -97,14 +97,14 @@ tools 1/3/5, three skirt loops at distance 3 mm, 3 mm object brim, default wipe 
 5×5 wiping matrix is supplied for safe CLI setup.
 
 - All 21 adhesion loops have identical bounds at the emitted 0.001 mm precision.
-- Adhesion filament: 94.64382 mm reference, 94.64603 mm Mica, **+0.00234%**.
+- Adhesion filament: 94.64382 mm reference, 94.64603 mm Vellum, **+0.00234%**.
 - All layer tool sequences and all 207 T commands match. The worst tower-layer filament
   difference is **0.0147%**; no tower layer is outside ±3%.
 
 Per-role filament is in mm; tool numbers in this table are one based. Model-role entries are
 identical across the three tools, so each of those rows applies separately to tools 1, 3 and 5.
 
-| Tool | Role | Reference | Mica | Difference |
+| Tool | Role | Reference | Vellum | Difference |
 | --- | --- | ---: | ---: | ---: |
 | 1 | Skirt/Brim | 71.630 | 71.632 | +0.003% |
 | 3 | Skirt/Brim | 11.561 | 11.562 | +0.009% |
@@ -126,8 +126,8 @@ and every hull point. Both print min=127.729,102.729 and max=247.571,156.004, an
 M555 X127.729 Y102.729 W119.842 H53.2756
 ```
 
-The convex-hull vertex lists are not identical: 27 reference vertices versus 28 Mica vertices.
-Maximum vertex-to-opposite-polygon distance is 0.0678 mm. Mica retains an extra round-offset
+The convex-hull vertex lists are not identical: 27 reference vertices versus 28 Vellum vertices.
+Maximum vertex-to-opposite-polygon distance is 0.0678 mm. Vellum retains an extra round-offset
 vertex near the tower's right-front corner. Clipper2's rounded offset differs from upstream
 Clipper; matching bounds and extrusion loop counts do not imply identical hull polygons.
 
@@ -145,7 +145,7 @@ it did not reach slicing or the ToolOrdering crash. The four explicit filament f
 insufficient. Missing vectors have been corrected in the input generator, but the run was not
 repeated. This exact job's reference role/tool totals and hull remain unverified.
 
-Mica exports the two-object job successfully with default U1 adhesion and a prime
+Vellum exports the two-object job successfully with default U1 adhesion and a prime
 tower at 15,220. Its mesh bounds are min=7.98174,108, max=192,231.802, bicubic 5×4.
 
 A supplemental comparison against the previously successful **four-tool** saved Orca reference

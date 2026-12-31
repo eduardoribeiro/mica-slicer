@@ -5,7 +5,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/PrintObjectSlice.cpp :: slices_to_regions, slice_support_volumes
 // Changes: Ordered polygon booleans and interned settings (layers in parallel, table filled in layer order); painted facet regions; no cached volume bounding boxes.
 // Source: prusaslicer@b028299c77 src/libslic3r/Feature/FullSpectrum/VirtualExtruder.cpp :: remap_virtual_region_slices_to_physical, remap_virtual_extruders_to_physical
-// Changes: Retain logical virtual regions through volume/modifier clipping, then intern physical targets per object-local layer before path generation; Mica's mix patterns resolve walls and inside separately there, and gradients over each mix's layer span in the object.
+// Changes: Retain logical virtual regions through volume/modifier clipping, then intern physical targets per object-local layer before path generation; Vellum's mix patterns resolve walls and inside separately there, and gradients over each mix's layer span in the object.
 // Upstream attribution (PrintApply.cpp):
 // Copyright (c) Prusa Research 2021 - 2023 Enrico Turri @enricoturri1966, Vojtěch Bubník @bubnikv, Pavel Mikuš @Godrak, Oleksandra Iushchenko @YuSanka, Lukáš Matěna @lukasmatena, Lukáš Hejl @hejllukas, Roman Beránek @zavorka
 // Source: prusaslicer@b028299c77 src/libslic3r/PrintObjectSlice.cpp :: slice_volumes

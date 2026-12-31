@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! `cargo xtask gen-prusa-options <defaults.ini>`: regenerates Mica's table of PrusaSlicer options.
+//! `cargo xtask gen-prusa-options <defaults.ini>`: regenerates Vellum's table of PrusaSlicer options.
 //!
 //! Inputs, all from the pinned `prusaslicer` checkout plus PrusaSlicer itself:
 //! - option names, types and nullability from `src/libslic3r/PrintConfig.cpp` (`this->add(...)`)
@@ -70,7 +70,7 @@ pub fn run(root: &Path, defaults_ini: Option<&str>) -> ExitCode {
     }
     // Object and region settings PrusaSlicer edits only per object and part (GUI_Factories'
     // "Wipe options"); OrcaSlicer keeps the same settings in the process preset
-    // (`flush_into_infill`, `flush_into_objects`), so Mica treats them as print settings.
+    // (`flush_into_infill`, `flush_into_objects`), so Vellum treats them as print settings.
     for key in ["wipe_into_infill", "wipe_into_objects"] {
         scopes.entry(key.to_string()).or_insert("print");
     }

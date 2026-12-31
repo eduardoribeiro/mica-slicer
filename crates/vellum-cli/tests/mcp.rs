@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! `mica mcp` end to end through rmcp's own client over an in-process duplex pipe: open the
+//! `vellum mcp` end to end through rmcp's own client over an in-process duplex pipe: open the
 //! Benchy for the U1, render, paint hull, cabin and chimney by pointing at pixels, check the
 //! area per tool, slice, save a 3MF and reopen it. Set `VELLUM_MCP_RENDER_DIR` to keep the
 //! before/after renders.
@@ -390,7 +390,7 @@ async fn ai_paints_the_benchy_for_the_u1() {
 
     let out = tmp.0.join("benchy-painted.3mf");
     assert!(err(&call(&client, "save_project", json!({"path": benchy})).await).contains("3mf"));
-    // Never into Mica's source folder (the test models live there).
+    // Never into Vellum's source folder (the test models live there).
     let in_repo = model("benchy-painted-by-a-test.3mf");
     assert!(
         err(&call(&client, "save_project", json!({"path": in_repo})).await)

@@ -33,7 +33,7 @@
 //!          [--color-by MODE] [--measure-on] [--measure X,Y[,shift]]... [--section NX,NY,NZ[,POS]]
 //!          [--zoom F] [--orbit YAW,PITCH] [--place X,Y] [--mcp CALLS]
 //! ```
-//! `--mcp CALLS` runs Mica MCP tool calls (a JSON array of `{"tool", "args"}`, inline or a
+//! `--mcp CALLS` runs Vellum MCP tool calls (a JSON array of `{"tool", "args"}`, inline or a
 //! file) in the window as live mode does, after the files load; the badge then says connected.
 //! `--layer-gcode 'color:5;pause:10:Insert magnets;custom:12:M117 hi\nG4 S1;tool:3:2;template:8'`
 //! puts per-layer custom G-code on the plate before `--preview` slices it; `--layer-menu`
@@ -424,7 +424,7 @@ struct Args {
     orbit: Option<[f32; 2]>,
     /// `--library` and its `--library-*` options (see `panels::library::screenshot_setup`).
     library: Vec<String>,
-    /// `--mcp CALLS`: Mica MCP tool calls the window runs as in live mode (see [`run_mcp`]).
+    /// `--mcp CALLS`: Vellum MCP tool calls the window runs as in live mode (see [`run_mcp`]).
     mcp: Option<String>,
 }
 
@@ -1037,7 +1037,7 @@ fn parse(args: &[String]) -> Result<Args, String> {
 pub fn run(args: &[String]) -> Result<(), String> {
     let a = parse(args)?;
     // Screenshots never see the user's own data (preferences, PrusaSlicer's last filament,
-    // OrcaSlicer user presets, Mica's settings folder) unless `--real-store` asks for it.
+    // OrcaSlicer user presets, Vellum's settings folder) unless `--real-store` asks for it.
     if !a.real_store {
         vellum_core::user_data::isolate();
     }
@@ -2266,9 +2266,9 @@ fn parse_layer_gcode(
     Ok(info)
 }
 
-/// `--mcp CALLS`: runs Mica MCP tool calls in the window exactly as live mode does when an AI
+/// `--mcp CALLS`: runs Vellum MCP tool calls in the window exactly as live mode does when an AI
 /// assistant is attached (the requests go through the window's own queue, as from the socket),
-/// so a shot shows what the AI made and the "Mica MCP connected" badge. CALLS is a JSON array
+/// so a shot shows what the AI made and the "Vellum MCP connected" badge. CALLS is a JSON array
 /// of `{"tool": "...", "args": {...}}`, inline or in a file; a failed call stops the shot.
 fn run_mcp(app: &mut App, ctx: &egui::Context, calls: &str) -> Result<(), String> {
     use vellum_cli::mcp::live::{PROTOCOL, Request};
@@ -2319,7 +2319,7 @@ fn run_mcp(app: &mut App, ctx: &egui::Context, calls: &str) -> Result<(), String
                 response.error.unwrap_or_default()
             ));
         }
-        eprintln!("Mica MCP: {tool} done");
+        eprintln!("Vellum MCP: {tool} done");
     }
     Ok(())
 }
@@ -2862,7 +2862,7 @@ async fn render(
         pixels_per_point: scale,
     };
     let texture = device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("Mica window screenshot"),
+        label: Some("Vellum window screenshot"),
         size: wgpu::Extent3d {
             width: pixels[0],
             height: pixels[1],
@@ -2976,7 +2976,7 @@ async fn render(
         let buffers = renderer.update_buffers(&device, &queue, &mut encoder, &clipped, &screen);
         {
             let pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("Mica egui pass"),
+                label: Some("Vellum egui pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &view,
                     depth_slice: None,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: ported
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/Gizmos/GLGizmoFlatten.cpp :: GLGizmoFlatten::update_planes
-// Changes: Rust port on f64 arrays; Mica's quickhull (orient.rs) instead of TriangleMesh::convex_hull_3d; the hull is built
+// Changes: Rust port on f64 arrays; Vellum's quickhull (orient.rs) instead of TriangleMesh::convex_hull_3d; the hull is built
 // Changes: from the scaled mesh only (rotation does not change which planes exist, so results are cached per mesh and scale);
 // Changes: planes are flattened onto an orthonormal in-plane basis instead of a two-vector quaternion, and hulled with a
 // Changes: monotone chain instead of the rescaled fixed-point Geometry::convex_hull; a queued facet is skipped once visited;

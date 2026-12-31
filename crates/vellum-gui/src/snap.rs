@@ -2,7 +2,7 @@
 // Provenance: original
 // Idea: OrcaSlicer's / Bambu Studio's Assemble tool, "Face and face assembly"
 // (orca src/slic3r/GUI/Gizmos/GLGizmoAssembly.cpp): pick two flat faces, the second piece moves
-// onto the first. No code is taken; the flat-region search and the placement are Mica's own.
+// onto the first. No code is taken; the flat-region search and the placement are Vellum's own.
 
 //! Snap to face: click a flat face of the piece to move, then the flat face it goes against;
 //! the piece turns so the two faces meet face to face, centred on each other. The piece is a

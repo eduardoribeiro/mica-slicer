@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! `inventory.toml` next to `printers.toml`: which filament manager Mica uses, where it is, and
-//! which of Mica's printers is which printer in the manager. Like `printers.toml` it never holds
-//! the API key: only a *reference* into Mica's secret store (`keychain`), or the name of an
+//! `inventory.toml` next to `printers.toml`: which filament manager Vellum uses, where it is, and
+//! which of Vellum's printers is which printer in the manager. Like `printers.toml` it never holds
+//! the API key: only a *reference* into Vellum's secret store (`keychain`), or the name of an
 //! environment variable for CLI setups (`api_key_env`).
 
 use serde::{Deserialize, Serialize};
@@ -27,7 +27,7 @@ impl Kind {
     }
 }
 
-/// A Mica printer (by its name in `printers.toml`) and the printer id the manager gave it.
+/// A Vellum printer (by its name in `printers.toml`) and the printer id the manager gave it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrinterLink {
     pub printer: String,
@@ -40,7 +40,7 @@ pub struct Settings {
     pub kind: Kind,
     /// Base address, `http://host:port` or `https://host`, no path.
     pub url: String,
-    /// Reference into Mica's secret store.
+    /// Reference into Vellum's secret store.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub keychain: Option<String>,
     /// CLI: environment variable holding the key.
@@ -78,7 +78,7 @@ struct File {
 }
 
 impl Settings {
-    /// The remote printer id linked to a Mica printer.
+    /// The remote printer id linked to a Vellum printer.
     pub fn remote_printer(&self, mica_printer: &str) -> Option<&str> {
         self.printers
             .iter()
@@ -184,7 +184,7 @@ pub fn parse(text: &str) -> Result<Option<Settings>, String> {
     };
     if settings.api_key.is_some() {
         return Err(format!(
-            "{FILE_NAME} has an inline api_key; Mica never keeps secrets in this file. Remove it and enter the key in Settings."
+            "{FILE_NAME} has an inline api_key; Vellum never keeps secrets in this file. Remove it and enter the key in Settings."
         ));
     }
     settings.validate()?;
@@ -196,8 +196,8 @@ pub fn to_toml(settings: &Settings) -> String {
         inventory: Some(settings.clone()),
     };
     format!(
-        "# Mica Slicer filament manager. The API key is NOT in this file: `keychain` names an item in\n\
-         # Mica's secret store, `api_key_env` an environment variable.\n\
+        "# Vellum filament manager. The API key is NOT in this file: `keychain` names an item in\n\
+         # Vellum's secret store, `api_key_env` an environment variable.\n\
          {}",
         toml::to_string(&file).expect("settings always serialize")
     )

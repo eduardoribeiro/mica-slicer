@@ -83,7 +83,7 @@ impl FieldContext<'_> {
     pub fn shown(&self, key: &str) -> bool {
         // A merged setting's PrusaSlicer counterpart never shows: the Orca key stands for it
         // (its edits change both).
-        // Settings Mica does not implement are hidden too (`settings::unimplemented`), and so
+        // Settings Vellum does not implement are hidden too (`settings::unimplemented`), and so
         // are the settings of a sparse infill pattern that is not selected (`settings::relevant`).
         !settings::merged_away(key)
             && ((settings::applies(key, vellum_core::rules::Rules::of(self.config))
@@ -228,8 +228,8 @@ pub fn disabled_reason(key: &str, c: &Config) -> Option<String> {
     Some(reason.to_string())
 }
 
-/// The choices a dropdown offers and the label of the current value: the choices Mica
-/// implements (`settings::unimplemented`). A current value Mica does not support keeps its
+/// The choices a dropdown offers and the label of the current value: the choices Vellum
+/// implements (`settings::unimplemented`). A current value Vellum does not support keeps its
 /// label (the row's hint says it is not supported), so nothing changes until the user picks
 /// another.
 pub fn enum_choices(
@@ -246,7 +246,7 @@ pub fn enum_choices(
     (choices, label)
 }
 
-/// Whether the current value of an enum setting is one Mica does not support.
+/// Whether the current value of an enum setting is one Vellum does not support.
 fn unsupported_choice(key: &str, c: &Config) -> bool {
     option_defs()
         .get(key)
@@ -541,7 +541,7 @@ pub fn row_indented(
     label_response.on_hover_ui(|ui| {
         ui.set_max_width(320.);
         ui.label(egui::RichText::new(&name).font(theme::semibold(13.)));
-        // Mica's help text (`settings/help_text.tsv`), also for the synthetic Essentials keys
+        // Vellum's help text (`settings/help_text.tsv`), also for the synthetic Essentials keys
         // and the brim ear extras.
         let help = settings::help(key);
         if !help.is_empty() {
@@ -1363,7 +1363,7 @@ mod tests {
         assert!(is_advanced("scarf_seam_length") && !is_advanced("layer_height"));
     }
 
-    /// Settings Mica does not implement show on no page and in no search, on Marlin and on
+    /// Settings Vellum does not implement show on no page and in no search, on Marlin and on
     /// Klipper printers, unless they carry an unsaved change (to be reset).
     #[test]
     fn unimplemented_settings_are_hidden_from_pages_and_search() {
@@ -1428,7 +1428,7 @@ mod tests {
     }
 
     /// An unsupported choice is not offered, but a selected one still shows with its label and
-    /// the "not supported by Mica" note, so the value never changes behind the user's back.
+    /// the "not supported by Vellum" note, so the value never changes behind the user's back.
     #[test]
     fn unsupported_choices_are_not_offered_but_still_display() {
         let mut c = Config::defaults();
@@ -1446,7 +1446,7 @@ mod tests {
         let (choices, label) = enum_choices("slicing_mode", "even_odd", full, &c);
         assert_eq!(label, "Even-odd");
         assert!(!choices.iter().any(|(v, _)| v == "even_odd"));
-        assert_eq!(hint("slicing_mode", &c), Some("not supported by Mica"));
+        assert_eq!(hint("slicing_mode", &c), Some("not supported by Vellum"));
         assert_eq!(c.string("slicing_mode"), Some("even_odd"));
         // Rule-dependent: machine limits are emitted on Marlin, not on Klipper.
         let limits = settings::text()["machine_limits_usage"].enums.clone();
@@ -1463,11 +1463,11 @@ mod tests {
         assert_eq!((choices.len(), label.as_str()), (2, "Write to G-code"));
         assert_eq!(
             hint("machine_limits_usage", &c),
-            Some("not supported by Mica")
+            Some("not supported by Vellum")
         );
         // A flavor the writer refuses.
         c.set_raw("gcode_flavor", "reprapfirmware").unwrap();
-        assert_eq!(hint("gcode_flavor", &c), Some("not supported by Mica"));
+        assert_eq!(hint("gcode_flavor", &c), Some("not supported by Vellum"));
     }
 
     #[test]

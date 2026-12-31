@@ -466,7 +466,7 @@ impl App {
         // An opened G-code file has no Prepare: closing it returns to the plate.
         let doc = self.viewing_gcode();
         let ctx = ui.ctx().clone();
-        // Jobs running on the printers Mica watches: a dot on the Machine tab.
+        // Jobs running on the printers Vellum watches: a dot on the Machine tab.
         let running: Vec<String> = self
             .printers
             .running()

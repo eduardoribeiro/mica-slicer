@@ -163,7 +163,7 @@ fn serve(
             ("GET", "/webcam/webrtc") => (
                 200,
                 "text/html",
-                b"<!doctype html><title>camera-streamer (Mica mock)</title>".to_vec(),
+                b"<!doctype html><title>camera-streamer (Vellum mock)</title>".to_vec(),
             ),
             ("POST", "/webcam/webrtc") if o.webrtc => {
                 let text = String::from_utf8_lossy(&body).into_owned();

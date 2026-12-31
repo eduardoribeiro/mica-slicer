@@ -9,7 +9,7 @@
 //! Wire contract: Moonraker's public External API, Printer Administration (objects list/query),
 //! File Management (upload/metadata) and Webcam Management (list):
 //! https://moonraker.readthedocs.io/en/latest/external_api/
-//! Mica estimates remaining seconds from elapsed time and SD progress; it does not treat
+//! Vellum estimates remaining seconds from elapsed time and SD progress; it does not treat
 //! Klipper's total_duration (which includes pauses) as a predicted job duration.
 
 use crate::{

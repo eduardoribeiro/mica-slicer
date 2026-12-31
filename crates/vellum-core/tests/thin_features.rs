@@ -153,7 +153,7 @@ fn benchy_first_layer_records_remaining_pipeline_difference() {
     // Benchy still differs with elephant-foot disabled: wall/gap-fill geometry uses Clipper2
     // rather than Prusa's modified Clipper, even after contour simplification. The slicer also
     // reports open contours on this mesh. Do not silently claim 2% parity on this model.
-    // Pin BOTH oracle and Mica measurements; the tight Mica bounds detect a compensation regression,
+    // Pin BOTH oracle and Vellum measurements; the tight Vellum bounds detect a compensation regression,
     // while the explicit discrepancy budgets document what remains to be fixed in the pipeline.
     let mesh = load_model("3DBenchy");
     for (compensation, rows) in [
@@ -186,7 +186,7 @@ fn benchy_first_layer_records_remaining_pipeline_difference() {
             let got = layer_filament(&layer, &settings, role);
             assert!(
                 close(got, mica, 0.01),
-                "Benchy {compensation} {role:?}: {got} vs recorded Mica {mica}"
+                "Benchy {compensation} {role:?}: {got} vs recorded Vellum {mica}"
             );
             assert!(
                 close(got, oracle, budget),

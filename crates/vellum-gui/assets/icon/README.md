@@ -1,7 +1,7 @@
-# Mica Slicer app icon
+# Vellum app icon
 
-Original artwork made for Mica, licensed with the project (AGPL-3.0-only).
-Three rounded layer bars in Mica's violet on near-black, each layer shifted a little to the
+Original artwork made for Vellum, licensed with the project (AGPL-3.0-only).
+Three rounded layer bars in Vellum's violet on near-black, each layer shifted a little to the
 right like a model building up layer by layer. Deliberately simple: no letters (an M was
 dropped because it read like the Gmail logo) and no 3D rendering.
 

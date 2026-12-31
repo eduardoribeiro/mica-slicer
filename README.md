@@ -3,26 +3,26 @@
 A 3D-printing slicer written in Rust. It slices with the same rules as PrusaSlicer and
 OrcaSlicer, so your existing printer, print and filament profiles give the prints you know.
 
-Mica works on one layer at a time and streams its output, so memory use stays low even for
+Vellum works on one layer at a time and streams its output, so memory use stays low even for
 large prints. It runs on macOS, Linux and Windows.
 
 > **Based on [Mica Slicer](https://github.com/steenfeldt/mica-slicer)** by steenfeldt and
 > contributors (AGPL-3.0). Vellum is a fork that moves forward as its own project, with the same
-> license, and it would not exist without Mica Slicer's work, or the PrusaSlicer, OrcaSlicer and
+> license, and it would not exist without Vellum's work, or the PrusaSlicer, OrcaSlicer and
 > other projects Mica Slicer builds on. See [Acknowledgements](#acknowledgements) and [`NOTICE`](NOTICE).
 
 ## Status: Alpha (pre-release)
 
-Mica is alpha (pre-release) software. It is tested against PrusaSlicer and OrcaSlicer and on
+Vellum is alpha (pre-release) software. It is tested against PrusaSlicer and OrcaSlicer and on
 real printers, but it can still produce G-code that fails a print or damages a printer:
 
 - Check the preview before printing, and watch the first layers.
 - Never leave a printer unattended.
-- Mica is provided as is, without warranty of any kind. See the [license](LICENSE)
+- Vellum is provided as is, without warranty of any kind. See the [license](LICENSE)
   (GNU AGPL-3.0, sections 15 and 16: disclaimer of warranty and limitation of liability).
 
-Mica slices STL and 3MF files (models and PrusaSlicer/OrcaSlicer projects) from the command
-line (`mica slice`) and from the desktop app. The CLI and the app write the same G-code byte
+Vellum slices STL and 3MF files (models and PrusaSlicer/OrcaSlicer projects) from the command
+line (`vellum slice`) and from the desktop app. The CLI and the app write the same G-code byte
 for byte.
 
 Tested printers, with output checked against the reference slicers:
@@ -43,12 +43,12 @@ have not been checked print by print. Which slicer's rules a printer follows is 
 Not supported yet:
 
 - **Absolute extrusion (M82).** Turn on *Use relative E distances* in Printer settings;
-  Mica refuses the slice otherwise.
+  Vellum refuses the slice otherwise.
 - **MMU** (single-extruder multi-material, e.g. the Prusa MMU3). Printers with one nozzle
   per tool (XL, U1) are supported.
 - G-code flavors other than Marlin 2 and Klipper.
 
-Settings Mica does not apply yet are hidden in the app's settings editor, and a profile that
+Settings Vellum does not apply yet are hidden in the app's settings editor, and a profile that
 uses one gets a notice instead of a silent difference.
 
 Tester packages (macOS `.dmg`, Windows installer, Linux AppImage) and the in-app updater:
@@ -65,17 +65,17 @@ cargo run -p vellum-gui --features openh264   # optional: OpenH264 for RTSP came
 
 Slicing needs the printer profiles. The app ships OrcaSlicer's profiles for Snapmaker, RatRig,
 Bambu Lab, Creality, Voron, Elegoo, Anycubic, QIDI and Sovol, plus its Prusa profiles for Orca rules. **Prusa printer profiles are
-downloaded from Prusa on first use** (once, checked by SHA-256; `mica profiles fetch` on the
-command line), since Mica may not redistribute them. An installed PrusaSlicer or OrcaSlicer is
+downloaded from Prusa on first use** (once, checked by SHA-256; `vellum profiles fetch` on the
+command line), since Vellum may not redistribute them. An installed PrusaSlicer or OrcaSlicer is
 used as a fallback; development builds read the pinned profile checkouts
 (`scripts/fetch-upstream.sh`, see below).
 
 ```sh
-mica slice model.stl                                   # Prusa CORE One, 0.20mm SPEED, Prusament PLA
-mica slice model.stl --printer 'Original Prusa XL - 5T Input Shaper 0.4 nozzle' \
+vellum slice model.stl                                   # Prusa CORE One, 0.20mm SPEED, Prusament PLA
+vellum slice model.stl --printer 'Original Prusa XL - 5T Input Shaper 0.4 nozzle' \
   --print '0.20mm SPEED @XLIS 0.4' --filament 'Prusament PLA @XLIS'
-mica slice project.3mf                                 # slices with the project's own settings
-mica slice model.stl --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)'
+vellum slice project.3mf                                 # slices with the project's own settings
+vellum slice model.stl --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)'
 ```
 
 ## Layout
@@ -86,7 +86,7 @@ mica slice model.stl --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)'
 | `crates/vellum-gcode` | Output: text G-code (Prusa/Marlin 2 and Klipper), Prusa binary G-code, thumbnails, time estimates, G-code validation |
 | `crates/vellum-profiles` | Profiles: PrusaSlicer INI bundles and OrcaSlicer JSON vendors, inheritance, user profiles |
 | `crates/vellum-template` | The G-code template language of custom G-code (PrusaSlicer's placeholder syntax) |
-| `crates/vellum-cli` | The `mica` command (slice, calibrate, validate, profiles, print, MCP server) |
+| `crates/vellum-cli` | The `vellum` command (slice, calibrate, validate, profiles, print, MCP server) |
 | `crates/vellum-gui` | The desktop app |
 | `crates/vellum-printhost` | Printer connections (PrusaLink, Prusa Connect, Moonraker) |
 | `crates/vellum-camera`, `crates/vellum-videodec` | Printer cameras and H.264 decoding with the system's decoder |
@@ -98,13 +98,11 @@ mica slice model.stl --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)'
 | `docs/` | Design notes per feature; start with [`docs/slicing-rules.md`](docs/slicing-rules.md) and [`docs/upstream-map.md`](docs/upstream-map.md) |
 | `upstream/` | Pinned upstream slicers and profiles used as reference (fetched, not committed) |
 
-The website (micaslicer.com) lives in a separate repository.
-
 What works today and what comes next: [`ROADMAP.md`](ROADMAP.md).
 
 ## Where the logic comes from
 
-Mica ports proven algorithms from OrcaSlicer, PrusaSlicer, Snapmaker's Orca fork and libbgcode.
+Vellum ports proven algorithms from OrcaSlicer, PrusaSlicer, Snapmaker's Orca fork and libbgcode.
 Every ported or adapted file says exactly where it came from, and CI enforces it.
 See [`PROVENANCE.md`](PROVENANCE.md).
 

@@ -407,7 +407,7 @@ fn source(
         let object = objects.into_iter().next().expect("one object");
         let name = object.name.clone();
         let prepared = object.into_prepared()?;
-        // As the plate scheduler: what Mica limited or widened in the object's textures.
+        // As the plate scheduler: what Vellum limited or widened in the object's textures.
         warnings.extend(prepared.texture_warnings());
         warnings.extend(prepared.brick_warnings());
         // As the plate scheduler (`PreparedPrint::new`): no object with an empty first layer.

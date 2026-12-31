@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica MCP live mode end to end in one process: a headless window (`App`) serving the live
-//! socket in a temporary folder, and `mica mcp`'s own server (`MicaMcp::call`, the code path
+//! Vellum MCP live mode end to end in one process: a headless window (`App`) serving the live
+//! socket in a temporary folder, and `vellum mcp`'s own server (`MicaMcp::call`, the code path
 //! the stdio server runs) talking to it on a client thread while the test pumps the window's
 //! frames. Never the user's settings folder or a real window.
 
@@ -45,7 +45,7 @@ impl Drop for Temp {
     }
 }
 
-/// A headless window on the XL with its live socket, and a `mica mcp` server for it.
+/// A headless window on the XL with its live socket, and a `vellum mcp` server for it.
 struct Live {
     app: App,
     ctx: egui::Context,
@@ -106,7 +106,7 @@ impl Live {
         self.dir.0.join("mcp.sock")
     }
 
-    /// One tool call through `mica mcp`'s server on a client thread, the window's frames
+    /// One tool call through `vellum mcp`'s server on a client thread, the window's frames
     /// pumped meanwhile.
     fn call(&mut self, tool: &str, args: Value) -> Result<Vec<Content>, String> {
         if let Some(tx) = &self.in_process {
@@ -244,7 +244,7 @@ fn live_paint_matches_headless_and_is_one_undo_step() {
         );
     }
     assert!(live_paint["area_painted_mm2"].as_f64().unwrap() > 100.);
-    // The window has it: painting on the object, one undo step named for Mica MCP.
+    // The window has it: painting on the object, one undo step named for Vellum MCP.
     let o = &live.app.plates.current().objects[0];
     assert!(!o.painting.material.is_empty());
     assert!(o.painting_edited);
@@ -404,12 +404,12 @@ fn without_a_window_auto_mode_works_headless_and_live_mode_says_why() {
     assert_eq!(info["printer"]["tools"], 5);
     let live = MicaMcp::with_mode(Mode::Live, socket.clone());
     let e = live.call("scene_info", Value::Null).unwrap_err();
-    assert!(e.contains("no Mica window answers"), "{e}");
+    assert!(e.contains("no Vellum window answers"), "{e}");
     // A stale socket file (a crashed window) is no window either.
     drop(std::os::unix::net::UnixListener::bind(&socket).unwrap());
     assert!(socket.exists());
     let e = live.call("scene_info", Value::Null).unwrap_err();
-    assert!(e.contains("no Mica window answers"), "{e}");
+    assert!(e.contains("no Vellum window answers"), "{e}");
     // A window starting later replaces the stale file and is used from then on.
     let ctx = egui::Context::default();
     let host = Host::start(&socket, &ctx).expect("replaces the stale socket");
@@ -564,7 +564,7 @@ fn live_add_shape_puts_shapes_in_the_window_as_undo_steps() {
         )
         .contains("does not exist")
     );
-    // Undo through Mica MCP takes them away again.
+    // Undo through Vellum MCP takes them away again.
     live.json("undo", Value::Null);
     live.json("undo", Value::Null);
     assert_eq!(live.app.plates.current().objects.len(), 1);
@@ -600,7 +600,7 @@ fn live_create_mix_is_one_undo_step_and_matches_gui_project_and_slice() {
             assert_eq!(created[key], headless_created[key], "{key}");
         }
         assert_eq!(live.app.mixes.list.len(), 1);
-        assert_eq!(live.app.undo.undo_label(), Some("Mica MCP: create mix"));
+        assert_eq!(live.app.undo.undo_label(), Some("Vellum MCP: create mix"));
         let label = live.app.undo.undo_label().unwrap().to_string();
         let duplicate = live.json("create_mix", args);
         assert_eq!(duplicate["existing"], true);

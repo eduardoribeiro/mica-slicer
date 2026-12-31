@@ -308,13 +308,13 @@ fn the_pinned_assets_and_hashes_are_well_formed() {
 fn each_package_finds_its_profiles_beside_the_executable() {
     let base = temp("layout").join("Zoë Ørsted's Apps");
     let layouts = [
-        // macOS: Mica Slicer.app/Contents/MacOS/vellum-gui, Contents/Resources/profiles
+        // macOS: Vellum.app/Contents/MacOS/vellum-gui, Contents/Resources/profiles
         (
-            "Mica Slicer.app/Contents/MacOS/vellum-gui",
-            "Mica Slicer.app/Contents/Resources/profiles",
+            "Vellum.app/Contents/MacOS/vellum-gui",
+            "Vellum.app/Contents/Resources/profiles",
         ),
         // Windows (NSIS): <install dir>\vellum-gui.exe, <install dir>\profiles
-        ("Mica Slicer/vellum-gui.exe", "Mica Slicer/profiles"),
+        ("Vellum/vellum-gui.exe", "Vellum/profiles"),
         // AppImage: usr/bin/vellum-gui, usr/share/mica-slicer/profiles
         (
             "squashfs-root/usr/bin/vellum-gui",
@@ -341,7 +341,7 @@ fn each_package_finds_its_profiles_beside_the_executable() {
 
 #[test]
 fn two_downloads_at_once_both_end_with_the_verified_files() {
-    // Two Mica processes (here: two downloads in one, which share even the process id)
+    // Two Vellum processes (here: two downloads in one, which share even the process id)
     // fetching into the same folder at the same time.
     let mut big = BUNDLE.to_vec();
     big.extend(std::iter::repeat_n(b'#', 4 << 20));

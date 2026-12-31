@@ -93,7 +93,7 @@ pub enum Pattern {
 }
 
 impl Pattern {
-    /// Parses a PrusaSlicer `fill_pattern` value; `None` for patterns Mica doesn't have yet.
+    /// Parses a PrusaSlicer `fill_pattern` value; `None` for patterns Vellum doesn't have yet.
     pub fn from_config_name(name: &str) -> Option<Self> {
         Some(match name {
             "rectilinear" => Pattern::Rectilinear,
@@ -418,7 +418,7 @@ fn clipped_connected(lines: Vec<Polyline>, ex: &ExPolygon, p: &FillParams) -> Ve
         // chain_or_connect_infill / dont_connect(): chain_polylines.
         return base::chain_polylines(lines);
     }
-    // Upstream connects the clipped lines unchained; Mica orders them first (kept: the U1
+    // Upstream connects the clipped lines unchained; Vellum orders them first (kept: the U1
     // crosshatch output depends on it).
     let lines = base::greedy_chain(lines, None);
     let boundary = crate::geometry::clip::to_polygons(std::slice::from_ref(ex));

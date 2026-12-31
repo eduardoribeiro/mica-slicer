@@ -167,7 +167,7 @@ impl Bundle {
         self.presets.insert((kind, name.to_string()), section);
     }
 
-    /// Removes a preset added by `add_user_preset` (Mica user profiles only: callers never
+    /// Removes a preset added by `add_user_preset` (Vellum user profiles only: callers never
     /// pass a vendor preset's name).
     pub fn remove_user_preset(&mut self, kind: Kind, name: &str) {
         self.presets.remove(&(kind, name.to_string()));

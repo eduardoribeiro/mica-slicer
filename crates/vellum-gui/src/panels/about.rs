@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! The About window (Mica › About Mica Slicer on the Mac, Help › About Mica Slicer
+//! The About window (Mica › About Vellum on the Mac, Help › About Vellum
 //! elsewhere): the app's icon, version, update check and links on the About tab, and on the
-//! Credits tab the projects Mica is built on or inspired by (`crate::credits`), grouped and
+//! Credits tab the projects Vellum is built on or inspired by (`crate::credits`), grouped and
 //! searchable. A quiet "Open-source licenses" link (on both tabs) opens the Licenses view in
 //! the same window: every Rust crate with its license and copyright, and the full text of
 //! each license.
@@ -100,7 +100,7 @@ impl App {
         let updates_busy = self.updater.working();
         let mut clicks: Vec<Click> = vec![];
         let height = (ctx.content_rect().height() - 120.).clamp(360., MAX_HEIGHT);
-        egui::Window::new("About Mica Slicer")
+        egui::Window::new("About Vellum")
             .id(egui::Id::unique("mica-about"))
             .open(&mut open)
             .default_pos(ctx.content_rect().center_top() + egui::vec2(-WINDOW_W / 2., 60.))
@@ -117,7 +117,7 @@ impl App {
                     IconTab {
                         key: "credits",
                         label: "Credits",
-                        hint: "The projects and people Mica is built on",
+                        hint: "The projects and people Vellum is built on",
                     },
                 ];
                 let at = AboutTab::ALL
@@ -222,7 +222,7 @@ fn about_tab(ui: &mut egui::Ui, updates_busy: bool, clicks: &mut Vec<Click>) {
         }
         ui.add_space(10.);
         ui.label(
-            RichText::new("Mica Slicer")
+            RichText::new("Vellum")
                 .font(theme::semibold(24.))
                 .color(p.text),
         );
@@ -318,7 +318,7 @@ fn about_tab(ui: &mut egui::Ui, updates_busy: bool, clicks: &mut Vec<Click>) {
         ui.set_max_width(500.);
         ui.label(
             RichText::new(
-                "Mica Slicer is free software: you can share and change it under the terms of \
+                "Vellum is free software: you can share and change it under the terms of \
                  the GNU Affero General Public License, version 3. It comes with no warranty.",
             )
             .font(theme::sans(12.5))
@@ -350,7 +350,7 @@ fn licenses_link(ui: &mut egui::Ui, text: &str, search: String, clicks: &mut Vec
                 .sense(Sense::click())
                 .selectable(false),
         )
-        .on_hover_text("Every Rust crate in Mica, with its license");
+        .on_hover_text("Every Rust crate in Vellum, with its license");
     if r.hovered() {
         ui.output_mut(|o| o.cursor_icon = egui::CursorIcon::PointingHand);
         ui.painter().hline(
@@ -378,7 +378,7 @@ fn credits_tab(ui: &mut egui::Ui, state: &mut About, brick_layers: bool, clicks:
     ui.add_space(4.);
     ui.label(
         RichText::new(
-            "Mica credits the originals, also when it only adopted an idea. Thank you to \
+            "Vellum credits the originals, also when it only adopted an idea. Thank you to \
              everyone below.",
         )
         .font(theme::sans(12.5))
@@ -439,7 +439,7 @@ fn credits_tab(ui: &mut egui::Ui, state: &mut About, brick_layers: bool, clicks:
         } else {
             licenses_link(
                 ui,
-                "Open-source licenses: every Rust crate in Mica",
+                "Open-source licenses: every Rust crate in Vellum",
                 String::new(),
                 clicks,
             );
@@ -448,7 +448,7 @@ fn credits_tab(ui: &mut egui::Ui, state: &mut About, brick_layers: bool, clicks:
     ui.add_space(8.);
 }
 
-/// One credit: the name (a link), its pin and license, who made it, what Mica took.
+/// One credit: the name (a link), its pin and license, who made it, what Vellum took.
 fn entry_row(ui: &mut egui::Ui, e: &Entry, clicks: &mut Vec<Click>) {
     let p = theme::of(ui);
     egui::Frame::new()
@@ -553,7 +553,7 @@ fn licenses_view(ui: &mut egui::Ui, height: f32, state: &mut About, clicks: &mut
     ui.add_space(4.);
     ui.label(
         RichText::new(format!(
-            "The {} Rust crates Mica's app and command line use on any platform, generated \
+            "The {} Rust crates Vellum's app and command line use on any platform, generated \
              from Cargo's dependency data. Click a license to read it.",
             crates.len()
         ))
@@ -723,7 +723,7 @@ mod tests {
         let t = frame(&ctx, &mut app);
         let version = format!("Version {}", env!("CARGO_PKG_VERSION"));
         for want in [
-            "About Mica Slicer",
+            "About Vellum",
             version.as_str(),
             "Check for updates",
             "micaslicer.com",
@@ -761,7 +761,7 @@ mod tests {
         let t = search(&mut app, "steve schoger");
         assert!(
             t.iter()
-                .any(|s| s == "Open-source licenses: every Rust crate in Mica")
+                .any(|s| s == "Open-source licenses: every Rust crate in Vellum")
         );
         // A crate that is not a credit points to the Licenses view instead of being listed.
         let t = search(&mut app, "smallvec");

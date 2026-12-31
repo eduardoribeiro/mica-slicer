@@ -4,7 +4,7 @@
 //! XL multi-tool temperature lines against PrusaSlicer 2.9.6 (fixture: lines extracted from its
 //! output for the same synthetic projects). PrusaSlicer's tool change preheat (`M104.1`) takes
 //! `temperature` for every tool change of a multi-layer print, first layer included: its
-//! post-processor reads the layer counter after the whole program was analyzed. Mica wrote
+//! post-processor reads the layer counter after the whole program was analyzed. Vellum wrote
 //! `first_layer_temperature` there (230 instead of 225 for Prusament PLA).
 
 use std::collections::{BTreeMap, BTreeSet};

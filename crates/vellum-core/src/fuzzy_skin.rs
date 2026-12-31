@@ -40,7 +40,7 @@ pub trait FuzzySkinPainting: Sync {
         true
     }
     fn settings_at(&self, point: Point, layer: usize) -> Option<FuzzySkinSettings>;
-    /// The object's texture skin (Mica's own wall texture), if it has one.
+    /// The object's texture skin (Vellum's own wall texture), if it has one.
     fn texture_skin(&self) -> Option<crate::texture_skin::Surface<'_>> {
         None
     }

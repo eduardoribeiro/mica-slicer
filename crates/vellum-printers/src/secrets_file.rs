@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Printer secrets in a file of Mica's settings folder, for Linux and other Unix systems
+//! Printer secrets in a file of Vellum's settings folder, for Linux and other Unix systems
 //! without the macOS Keychain (the AppImage, the Docker image whose settings folder is the
 //! mounted `/config`). `secrets.toml` sits next to `printers.toml` and maps each reference
 //! `printers.toml` stores to its secret, so a `printers.toml` copied to another machine works
 //! the same as with the Keychain: it just lacks the secrets.
 //!
-//! The file is only as private as its permissions, so Mica keeps them strict and checks them:
+//! The file is only as private as its permissions, so Vellum keeps them strict and checks them:
 //! - it is created with mode 0600 (a temporary file in the same folder, made 0600 before the
 //!   secret is written, then renamed over the old file, so a crash never leaves half a file);
-//! - a settings folder Mica has to create is created 0700 (an existing folder is left as is:
+//! - a settings folder Vellum has to create is created 0700 (an existing folder is left as is:
 //!   it also holds `mica.toml` and the user's profiles);
 //! - a file that other users can read or write, or that belongs to another user, is refused
-//!   with the `chmod` / `chown` that fixes it. Mica never repairs it silently: a secrets file
+//!   with the `chmod` / `chown` that fixes it. Vellum never repairs it silently: a secrets file
 //!   that was readable by others may have been read, and its owner should know.
 
 use crate::secrets::SecretStore;
@@ -31,8 +31,8 @@ use std::{
 
 pub const FILE_NAME: &str = "secrets.toml";
 
-const HEADER: &str = "# Mica Slicer printer secrets (API keys and passwords), keyed by the references in\n\
-# printers.toml. Only its owner may read this file (chmod 600); Mica refuses it otherwise.\n";
+const HEADER: &str = "# Vellum printer secrets (API keys and passwords), keyed by the references in\n\
+# printers.toml. Only its owner may read this file (chmod 600); Vellum refuses it otherwise.\n";
 
 #[derive(serde::Serialize, serde::Deserialize, Default)]
 struct File {
@@ -130,18 +130,18 @@ fn check(path: &Path, meta: &fs::Metadata, uid: u32) -> Result<(), String> {
     let shown = path.display();
     if !meta.is_file() {
         return Err(format!(
-            "{shown} is not a file; Mica keeps printer secrets there"
+            "{shown} is not a file; Vellum keeps printer secrets there"
         ));
     }
     if meta.uid() != uid {
         return Err(format!(
-            "{shown} belongs to another user, so Mica will not use its printer secrets. \
+            "{shown} belongs to another user, so Vellum will not use its printer secrets. \
              If it is yours, run: chown \"$(id -u)\" '{shown}' && chmod 600 '{shown}'"
         ));
     }
     if meta.mode() & 0o077 != 0 {
         return Err(format!(
-            "{shown} can be read or changed by other users, so Mica will not use its printer \
+            "{shown} can be read or changed by other users, so Vellum will not use its printer \
              secrets. Fix it with: chmod 600 '{shown}' (and consider changing the keys in it)"
         ));
     }
@@ -150,7 +150,7 @@ fn check(path: &Path, meta: &fs::Metadata, uid: u32) -> Result<(), String> {
 
 impl SecretStore for FileStore {
     fn label(&self) -> &'static str {
-        "secrets file in Mica's settings folder that only you can read"
+        "secrets file in Vellum's settings folder that only you can read"
     }
     fn short_label(&self) -> &'static str {
         "secrets file"
@@ -204,7 +204,7 @@ mod tests {
 
         store.set("a", "s3cret").unwrap();
         store.set("b", "with \"quotes\" and = signs").unwrap();
-        assert_eq!(mode(&dir), 0o700, "a folder Mica creates is private");
+        assert_eq!(mode(&dir), 0o700, "a folder Vellum creates is private");
         let file = dir.join(FILE_NAME);
         assert_eq!(mode(&file), 0o600);
         assert_eq!(store.get("a").unwrap().as_deref(), Some("s3cret"));
@@ -254,7 +254,7 @@ mod tests {
                 assert!(e.contains("chmod 600"), "{e}");
                 assert!(!e.contains("s3cret"), "{e}");
             }
-            assert_eq!(mode(&file), bits, "Mica does not repair it silently");
+            assert_eq!(mode(&file), bits, "Vellum does not repair it silently");
         }
         fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).unwrap();
         assert_eq!(store.get("a").unwrap().as_deref(), Some("s3cret"));

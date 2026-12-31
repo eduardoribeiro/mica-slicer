@@ -1,6 +1,6 @@
 # Keyboard shortcuts
 
-Mica uses OrcaSlicer's keys so the muscle memory carries over; PrusaSlicer's keys fill the gaps
+Vellum uses OrcaSlicer's keys so the muscle memory carries over; PrusaSlicer's keys fill the gaps
 where Orca has none. Everything is defined in one table, `crates/vellum-gui/src/keymap.rs`
 (`BINDINGS`). That table drives the key handling, the shortcut labels in the menus and the
 **Keyboard shortcuts** window (`?`, or Help › Keyboard shortcuts).
@@ -26,7 +26,7 @@ Ctrl+0–6, and plain digits set the filament.
   Settings is ⌘, on the Mac; elsewhere it is Ctrl+P (as in Orca) and Ctrl+, also works. In
   Settings, Ctrl+Tab and Ctrl+Shift+Tab (or ⌘] and ⌘[) switch tabs, and Esc closes it.
 - **Text fields own the keyboard.** While a text field, number field or search box has focus
-  (egui's `wants_keyboard_input`, plus Mica's inline number editors), no shortcut fires. That
+  (egui's `wants_keyboard_input`, plus Vellum's inline number editors), no shortcut fires. That
   includes Delete, Backspace, Esc, `+`/`−` and the letter keys. Esc in a field only closes the
   field: egui drops a field's focus on Esc before anything else runs, so the keymap also stays
   out of the way for one frame after a field loses focus.
@@ -36,7 +36,7 @@ Ctrl+0–6, and plain digits set the filament.
   object you paint on.
 - **Esc goes outwards.** It first cancels a drag. Then it closes the cut tool, painting, the
   measure tool (after first dropping its selected features), lay on face, or rotate or scale
-  (rotate and scale go back to move, Mica's default tool), then the section view. Then it drops
+  (rotate and scale go back to move, Vellum's default tool), then the section view. Then it drops
   a selected part, and finally clears the selection. In Preview it closes the section view.
 - **Painting shadows some tool keys, as in Orca.** In support and colour painting, F, S and C
   pick the fill, sphere and circle brushes. In seam painting only S and C do; there F is still
@@ -51,13 +51,13 @@ Ctrl+0–6, and plain digits set the filament.
 
 ## Comparison
 
-"—" means unbound. **Bold** in the last column marks a change from Mica's earlier key.
-"pending: X" means Orca has the key, but Mica doesn't have the feature X yet. The key is left
+"—" means unbound. **Bold** in the last column marks a change from Vellum's earlier key.
+"pending: X" means Orca has the key, but Vellum doesn't have the feature X yet. The key is left
 free for it.
 
 ### File and window
 
-| Key | OrcaSlicer | PrusaSlicer | Mica before | Mica after |
+| Key | OrcaSlicer | PrusaSlicer | Vellum before | Vellum after |
 |---|---|---|---|---|
 | ⌘N | New project | New project | New project | New project |
 | ⌘O | Open project | Open project | Open | Open |
@@ -90,7 +90,7 @@ free for it.
 
 ### Edit
 
-| Key | OrcaSlicer | PrusaSlicer | Mica before | Mica after |
+| Key | OrcaSlicer | PrusaSlicer | Vellum before | Vellum after |
 |---|---|---|---|---|
 | ⌘Z | Undo | Undo | Undo | Undo |
 | ⌘Y | Redo | Redo | Redo | Redo |
@@ -99,7 +99,7 @@ free for it.
 | ⌘C | Copy | Copy | Copy | Copy |
 | ⌘V | Paste | Paste | Paste | Paste (at the pointer over the bed) |
 | ⌘A | Select all on the plate | Select all | Select all | Select all on the plate |
-| ⌘⇧A | Select all (all plates) | — | — | **Select all on the plate** (Mica's selection is per plate) |
+| ⌘⇧A | Select all (all plates) | — | — | **Select all on the plate** (Vellum's selection is per plate) |
 | ⌘D | Delete all | — | Duplicate | **Delete all** on the plate (Orca's key; Duplicate moved to ⌘K) |
 | ⌘Del / ⌘⌫ | — | Delete all | — | **Delete all** |
 | ⌘K | Clone selected | — | — | **Duplicate** |
@@ -109,7 +109,7 @@ free for it.
 
 ### Objects and plates (Prepare)
 
-| Key | OrcaSlicer | PrusaSlicer | Mica before | Mica after |
+| Key | OrcaSlicer | PrusaSlicer | Vellum before | Vellum after |
 |---|---|---|---|---|
 | A | Arrange all objects (every plate) | Arrange | Arrange the current plate | **Arrange every plate** |
 | ⇧A | Arrange the current plate | Arrange selection | Arrange all plates | **Arrange the current plate** |
@@ -128,13 +128,13 @@ free for it.
 
 ### Tools (Orca's gizmo keys, Prepare)
 
-| Key | OrcaSlicer | PrusaSlicer | Mica before | Mica after |
+| Key | OrcaSlicer | PrusaSlicer | Vellum before | Vellum after |
 |---|---|---|---|---|
 | M | Move | Move | Move | Move, **toggles** |
 | R | Rotate | Rotate | Rotate | Rotate, **toggles** |
 | S | Scale | Scale | Scale | Scale, **toggles** |
 | F | Lay on face | Place on face | Lay on face | Lay on face |
-| J | — | — | — | **Snap to face** (Mica's own; J again leaves it) |
+| J | — | — | — | **Snap to face** (Vellum's own; J again leaves it) |
 | C | Cut (Preview: G-code window) | Cut | Cut | Cut (Preview: pending: G-code window) |
 | L | FDM support painting (Preview: one-layer mode) | SLA support points / FDM supports | — | **Support painting** (Preview: one-layer mode) |
 | P | Seam painting | Seam painting | Perspective camera | **Seam painting** (perspective moved to K) |
@@ -143,7 +143,7 @@ free for it.
 | B | Mesh boolean | Zoom to bed | — | **Mesh boolean** (Esc closes the card, then deselects) |
 | T | Text emboss | Text emboss | — | **Text / SVG tool**: a text on the selected (or only) model, or edits the selected text; Done again, Esc cancels (several models, none selected: a text object) |
 | E | Brim ears | Show/hide labels | — | **Brim ears tool** |
-| G | — | — (Variable layer height is a toolbar button) | — | **Layer heights tool** (Mica's own key) |
+| G | — | — (Variable layer height is a toolbar button) | — | **Layer heights tool** (Vellum's own key) |
 | U | Measure | — (⌘U / measure gizmo button) | — | **Measure tool** (Del restarts, Esc unselects then leaves) |
 | Y | Assembly | — | — | pending: assembly view |
 | Shift (move gizmo) | Snap by 1 mm | Snap by 1 mm | — | pending: snapping while dragging |
@@ -153,7 +153,7 @@ free for it.
 
 ### While painting
 
-| Key | OrcaSlicer | PrusaSlicer | Mica before | Mica after |
+| Key | OrcaSlicer | PrusaSlicer | Vellum before | Vellum after |
 |---|---|---|---|---|
 | C | Circle brush (supports, seam, colour) | — | (cut tool) | **Circle brush** |
 | S | Sphere brush (supports, seam, colour) | — | (scale tool) | **Sphere brush** |
@@ -165,7 +165,7 @@ free for it.
 
 ### Camera (Prepare and Preview)
 
-| Key | OrcaSlicer | PrusaSlicer | Mica before | Mica after |
+| Key | OrcaSlicer | PrusaSlicer | Vellum before | Vellum after |
 |---|---|---|---|---|
 | ⌘0 | Default view + zoom to plate | — | — | **Default view** |
 | ⌘1 … ⌘6 | Top, bottom, front, rear, left, right | Settings tabs / 3D / Preview | — | **Top, bottom, front, rear, left, right** |
@@ -178,7 +178,7 @@ free for it.
 
 ### Preview
 
-| Key | OrcaSlicer | PrusaSlicer | Mica before | Mica after |
+| Key | OrcaSlicer | PrusaSlicer | Vellum before | Vellum after |
 |---|---|---|---|---|
 | ↑ / ↓ | Layer slider up / down | Layer slider up / down | Only with the pointer on the slider | **Layer slider, anywhere in Preview** |
 | ← / → | Move slider (wraps to the next or previous layer) | Move slider | Only with the pointer on the slider | **Move slider, wrapping between layers** |
@@ -194,7 +194,7 @@ free for it.
 
 ### Mouse
 
-| Gesture | OrcaSlicer | PrusaSlicer | Mica |
+| Gesture | OrcaSlicer | PrusaSlicer | Vellum |
 |---|---|---|---|
 | Left drag | Rotate the view (configurable) | Rotate the view | Rotate the view; on an object, move it |
 | Right / middle drag | Pan (configurable) | Pan | Pan |

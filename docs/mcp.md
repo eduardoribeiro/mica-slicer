@@ -1,17 +1,17 @@
-# Mica MCP (`mica mcp`): color painting, in a file or in the open window
+# Vellum MCP (`vellum mcp`): color painting, in a file or in the open window
 
-Mica MCP (`mica mcp`) is a local [Model Context Protocol](https://modelcontextprotocol.io)
-server in the `mica` command-line binary, Mica's interface for AI assistants (Claude Code, Claude
+Vellum MCP (`vellum mcp`) is a local [Model Context Protocol](https://modelcontextprotocol.io)
+server in the `mica` command-line binary, Vellum's interface for AI assistants (Claude Code, Claude
 Desktop, any MCP client). It will grow beyond painting; its first capability is color painting:
 the assistant can open a model, look at rendered pictures of it, and color-paint it for a multi-tool printer by
 pointing at pixels: "paint the hull red, the cabin blue and the chimney black" becomes a few
-`render_view` → `paint_at` → `render_view` round trips. The result is a normal Mica project 3MF
-with Mica's (PrusaSlicer/Orca compatible) facet painting.
+`render_view` → `paint_at` → `render_view` round trips. The result is a normal Vellum project 3MF
+with Vellum's (PrusaSlicer/Orca compatible) facet painting.
 
-Two modes. **Live**: when a Mica window is open, the tools work on the window's
+Two modes. **Live**: when a Vellum window is open, the tools work on the window's
 project: the user watches every paint stroke, loaded model and slice appear, and undoes AI edits
 with Edit › Undo like their own. **Headless**: one scene of the server's own, opened
-from an STL or 3MF and saved to a new 3MF. By default `mica mcp` is live whenever a window answers
+from an STL or 3MF and saved to a new 3MF. By default `vellum mcp` is live whenever a window answers
 and headless otherwise; see [Live mode](#live-mode-the-open-mica-window).
 
 ## Setting it up
@@ -23,9 +23,9 @@ stdout; it opens no network port.
 **Claude Code**
 
 ```sh
-claude mcp add mica -- /path/to/mica mcp
+claude mcp add mica -- /path/to/vellum mcp
 # for all projects instead of the current one:
-claude mcp add --scope user mica -- /path/to/mica mcp
+claude mcp add --scope user mica -- /path/to/vellum mcp
 ```
 
 **Claude Desktop**: add an entry to `claude_desktop_config.json` (macOS:
@@ -43,9 +43,9 @@ claude mcp add --scope user mica -- /path/to/mica mcp
 }
 ```
 
-A model can be opened at start, with the same profile options as `mica slice`:
-`mica mcp ~/Models/boat.stl --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)'`.
-Normally the AI calls `open` itself. `mica mcp --help` prints the usage.
+A model can be opened at start, with the same profile options as `vellum slice`:
+`vellum mcp ~/Models/boat.stl --vendor Snapmaker --printer 'Snapmaker U1 (0.4 nozzle)'`.
+Normally the AI calls `open` itself. `vellum mcp --help` prints the usage.
 
 Then ask, for example: *"Open ~/Models/3DBenchy.stl for the U1 with white, red, blue and black
 loaded. Paint the hull red, the cabin blue and the chimney black, check it from a few sides,
@@ -61,8 +61,8 @@ that changes the scene is one undo step; a call that changed nothing leaves none
 
 | Tool | Arguments | What it does |
 |---|---|---|
-| `open` | `path`, `printer?` (`"U1"`, `"XL"`, `"CORE One"` or a preset name), `vendor?`, `print?`, `filament?`, `bed?`, `filament_colors?` (names or `#RRGGBB` per slot) | Loads an STL/3MF as `mica slice --export-3mf` does (STLs centred on the bed; 3MFs keep their printer, settings and painting). Replaces the current scene; returns `scene_info`. |
-| `scene_info` | – | Printer, tool count, filament per slot (`color` name plus `hex`, preset, type); per object and part: name, kind, size, bounding box, triangles, own tool, painted area per tool (mm² and %); undo steps; notes (single-tool printer, slots sharing one color, more filaments than tools). With more filaments than the printer has tools (a project from the Mica window), `filaments` lists them all and the tool numbers of every call are filament numbers; `printer.tools` is the printer's. |
+| `open` | `path`, `printer?` (`"U1"`, `"XL"`, `"CORE One"` or a preset name), `vendor?`, `print?`, `filament?`, `bed?`, `filament_colors?` (names or `#RRGGBB` per slot) | Loads an STL/3MF as `vellum slice --export-3mf` does (STLs centred on the bed; 3MFs keep their printer, settings and painting). Replaces the current scene; returns `scene_info`. |
+| `scene_info` | – | Printer, tool count, filament per slot (`color` name plus `hex`, preset, type); per object and part: name, kind, size, bounding box, triangles, own tool, painted area per tool (mm² and %); undo steps; notes (single-tool printer, slots sharing one color, more filaments than tools). With more filaments than the printer has tools (a project from the Vellum window), `filaments` lists them all and the tool numbers of every call are filament numbers; `printer.tools` is the printer's. |
 | `render_view` | `view?` (front, back, left, right, top, bottom, iso, iso_front_left, iso_back_left, iso_back_right), `azimuth?`, `elevation?`, `size?` (128–1024, default 768), `object?`, `zoom?`, `center?` [x,y,z], `highlight_paint?`, `grid?` | A PNG (MCP image content) and a `view_id`, plus per visible part its pixel count, `bbox_px` and `center_px`, the share of pixels per tool, mm per pixel and render time. |
 | `paint_at` | `view_id`, `x`, `y`, `tool`, `mode?` (`smart_fill` default, `connected`, `triangle`, `sphere`), `angle?` (smart fill, default 30°), `radius?` (sphere, default 3 mm), `max_distance?` (smart fill and connected: mm along the surface from the point; default 0 = no limit), `allow_large?` | Paints the surface under a pixel. Reports the object/part/facet hit, the 3D point, triangles and mm² painted and the object's area per tool. A background pixel within 6 px of the model snaps to it. A fill (tool 1 or more) that would cover more than 40% of the part is refused unless `allow_large: true`: the reply gives the share and area it would cover and the `max_distance` values that cover about 10, 20 and 30% (suggesting the 20% one). |
 | `pick` | `view_id`, `x`, `y` | What is under a pixel (object, part, facet, point, normal, tools on the facet), nothing painted. |
@@ -70,12 +70,12 @@ that changes the scene is one undo step; a call that changed nothing leaves none
 | `paint_by_direction` | `object?`, `part?`, `direction` (up, down, side, front, back, left, right or `"x,y,z"`), `max_angle?` (default 30°), `tool`, `z_min?`, `z_max?` | Every whole facet facing that way. |
 | `set_part_tool` | `object?`, `part?`, `tool` | The tool of the unpainted surface of an object or a part (the `extruder` setting); paint stays on top. |
 | `set_filament_colors` | `colors` (per slot; `""` keeps one) | Which colors are loaded; used for renders and saved in the project. |
-| `create_mix` | `target` (color name or RGB hex), `tools?` (allowed physical tool numbers, default all loaded), `max_components?` (2 default, maximum 3), `pattern?` (`layers` default, `outer_wall_first`, `gradient`), `name?` | Finds a ColorMix recipe for the target from loaded filaments. Returns its virtual `tool`, components and ratios, predicted color name plus machine-readable hex, CIEDE2000 `delta_e`, and `quality`. Use the tool number with any paint tool or `set_part_tool`. Requires ColorMix in Settings › Features. Identical recipes reuse the existing tool without an undo step. Live: one undo step `Mica MCP: create mix`. |
+| `create_mix` | `target` (color name or RGB hex), `tools?` (allowed physical tool numbers, default all loaded), `max_components?` (2 default, maximum 3), `pattern?` (`layers` default, `outer_wall_first`, `gradient`), `name?` | Finds a ColorMix recipe for the target from loaded filaments. Returns its virtual `tool`, components and ratios, predicted color name plus machine-readable hex, CIEDE2000 `delta_e`, and `quality`. Use the tool number with any paint tool or `set_part_tool`. Requires ColorMix in Settings › Features. Identical recipes reuse the existing tool without an undo step. Live: one undo step `Vellum MCP: create mix`. |
 | `clear_paint` | `object?`, `part?` | Removes color paint (default: everything). |
-| `remap_tool` | `from`, `to` (tools; filaments in a project with more filaments than tools), `swap?` | Moves what prints with tool `from` to `to` for the whole project (with `swap: true` the two trade): object and part tools, painted areas, mixed colors' components, layer tool and color changes, and the support and wipe tower tools. The slots' filaments stay, so the parts take the other slot's color. A move that would make a mixed color use one tool twice is refused. Live: the Filaments card's *Swap with* / *Move everything to* (`docs/gui-printers.md`), one undo step `Mica MCP: remap tool`. |
-| `add_shape` | `shape` (`benchy`, `cube`, `cylinder`, `cone`, `sphere`, `torus`, `pyramid`, `wedge`, `tube`, `disc`), `size?` (one number: the largest side; or `[x, y, z]` mm), `position?` `[x, y]` (new objects), `kind?` (`object` default, `part`, `modifier`, `negative_volume`, `support_enforcer`, `support_blocker`), `object?` | A built-in model (the original #3DBenchy or a generated shape, see "Add shape" in the app) as a new object (at `position`, else the bed's middle or beside the other objects) or as a part or volume of `object` (centred in it; a part stands beside it; a modifier starts at 100% infill). Saved as a plain mesh object named after the shape. Headless without an open model it starts a scene with the shape on the default printer. Live: on the window's current plate (a part joins the numbered object, else the selected one), one undo step `Mica MCP: add shape`. |
+| `remap_tool` | `from`, `to` (tools; filaments in a project with more filaments than tools), `swap?` | Moves what prints with tool `from` to `to` for the whole project (with `swap: true` the two trade): object and part tools, painted areas, mixed colors' components, layer tool and color changes, and the support and wipe tower tools. The slots' filaments stay, so the parts take the other slot's color. A move that would make a mixed color use one tool twice is refused. Live: the Filaments card's *Swap with* / *Move everything to* (`docs/gui-printers.md`), one undo step `Vellum MCP: remap tool`. |
+| `add_shape` | `shape` (`benchy`, `cube`, `cylinder`, `cone`, `sphere`, `torus`, `pyramid`, `wedge`, `tube`, `disc`), `size?` (one number: the largest side; or `[x, y, z]` mm), `position?` `[x, y]` (new objects), `kind?` (`object` default, `part`, `modifier`, `negative_volume`, `support_enforcer`, `support_blocker`), `object?` | A built-in model (the original #3DBenchy or a generated shape, see "Add shape" in the app) as a new object (at `position`, else the bed's middle or beside the other objects) or as a part or volume of `object` (centred in it; a part stands beside it; a modifier starts at 100% infill). Saved as a plain mesh object named after the shape. Headless without an open model it starts a scene with the shape on the default printer. Live: on the window's current plate (a part joins the numbered object, else the selected one), one undo step `Vellum MCP: add shape`. |
 | `undo` | – | Undoes the last change (up to 64 steps). |
-| `slice_summary` | – | Slices a temporary copy of the project with its settings, exactly as `mica slice project.3mf` would: layers, estimated time, filament per tool (m, g), total filament, tool changes, purge and tower filament (`purge_and_tower_filament_m/g`), warnings and the G-code check's findings. When the project uses several tools it also slices the same model in one color (no paint, everything on tool 1): `single_color` (time, filament), `color_cost` (extra time and %, extra filament, tool changes) and an `advice` line telling the AI to report the cost and offer cheaper alternatives. Lists `mixes_used` and notes their tool changes per layer and time cost (also in `color_cost`). Nothing is sent to a printer. |
+| `slice_summary` | – | Slices a temporary copy of the project with its settings, exactly as `vellum slice project.3mf` would: layers, estimated time, filament per tool (m, g), total filament, tool changes, purge and tower filament (`purge_and_tower_filament_m/g`), warnings and the G-code check's findings. When the project uses several tools it also slices the same model in one color (no paint, everything on tool 1): `single_color` (time, filament), `color_cost` (extra time and %, extra filament, tool changes) and an `advice` line telling the AI to report the cost and offer cheaper alternatives. Lists `mixes_used` and notes their tool changes per layer and time cost (also in `color_cost`). Nothing is sent to a printer. |
 | `save_project` | `path?`, `flavour?` (`orca` / `prusa`; default prusa for Prusa printers, orca otherwise), `overwrite?` | Writes a new 3MF with the painting, part tools, printer settings and slot colors. Without a path: a new name (`<model>-painted.3mf`, `-2`, …) on the Desktop (Documents without one, else the home folder). `~/` is the home folder; a relative path is taken from the server's working folder. Live: a copy of the window's project; its open file only with `overwrite` and `replace_open_project`. |
 | `status` | – | The mode (live or headless, and the requested one), the socket, and in live mode the window's project, unsaved state, printer, tools, filaments, plates, objects and last undo step. |
 
@@ -86,13 +86,13 @@ The server's `instructions` and each tool's description teach the workflow: open
 `render_view` again to verify → `undo` mistakes → `slice_summary` → `save_project`. Errors are
 tool results with a message that says what to do (no model open, unknown view, background pixel,
 tool out of range, single-tool printer, existing file, …); nothing in a tool call panics the
-server, and a panic in Mica code would come back as an "internal error" result with the session
+server, and a panic in Vellum code would come back as an "internal error" result with the session
 kept.
 
 ## How it works
 
 - **Scene**: the project the CLI's `--export-3mf` builds (`project_export::build`), with the
-  profiles resolved as `mica slice` resolves them. Each model part gets the engine's
+  profiles resolved as `vellum slice` resolves them. Each model part gets the engine's
   `painting::selector::TriangleSelector` (the GUI painting tools' selector) in the bed space of
   the object's first instance; after every edit the selector is serialised into the part's
   `painting.material`, the same `FacetStates` the 3MF writer and the slicer read. Smart fill is
@@ -119,7 +119,7 @@ kept.
   one-color comparison), about 4–6 s for Benchy on the U1. Text results are a few hundred bytes to 2 KB; no per-triangle data is ever
   sent.
 - **Slice summary**: the project is saved to a temporary folder, sliced through the CLI's own
-  `slice_job` (so the G-code is what `mica slice` makes of the saved project), read back with
+  `slice_job` (so the G-code is what `vellum slice` makes of the saved project), read back with
   the G-code validator for filament per tool and tool changes, and the folder is removed.
 
 ## Safety
@@ -136,13 +136,13 @@ kept.
 - Cost: the server instructions and tool descriptions tell the AI to keep color changes
   reasonable (whole parts, height bands, few fills), to report `slice_summary`'s `color_cost`
   and to offer cheaper alternatives.
-- Saving: projects never land in Mica's source checkout (a folder up the path with this
+- Saving: projects never land in Vellum's source checkout (a folder up the path with this
   workspace's Cargo.toml and a `.git`, or the checkout the binary was built from); such a path
   is refused with a message, and without a path the project goes to the Desktop.
 - The opened file is only read. `save_project` refuses the input's path, needs a `.3mf` path in an
   existing folder and `overwrite: true` to replace a file. Slicing works on a temporary copy that
   is deleted afterwards.
-- Mica's settings folder is read as the CLI reads it (user profiles); the server writes nothing
+- Vellum's settings folder is read as the CLI reads it (user profiles); the server writes nothing
   there.
 - Large models stay responsive: images are capped at 1024 px, results carry summaries only, and
   slow work runs off the protocol thread.
@@ -172,7 +172,7 @@ duplex pipe:
 - Live mode (`crates/vellum-gui/src/mcp_live_tests.rs`: a headless window serving the socket in a
   temporary folder, `MicaMcp::call` on a client thread while the test pumps frames): live and
   headless renders and `paint_at` results are identical on the same model, an AI edit is one
-  `Mica MCP: paint` undo step (Edit › Undo removes it; the `undo` tool undoes AI steps only), part
+  `Vellum MCP: paint` undo step (Edit › Undo removes it; the `undo` tool undoes AI steps only), part
   tools and slot colors reach the window, a user edit after a render invalidates the view and
   is never overwritten, `open` is refused with unsaved changes and `save_project` with the open
   file, a painted PrusaSlicer project maps both ways, the live slice summary equals the headless
@@ -185,31 +185,31 @@ Renders from the test (`benchy-before-iso.png`, `benchy-after-iso.png`,
 `benchy-after-back-highlight.png`, `benchy-reopened-iso.png`) show the red hull, blue cabin and
 black chimney; the reopened project renders identically.
 
-## Live mode: the open Mica window
+## Live mode: the open Vellum window
 
-Live mode lets the AI paint in the running Mica window, with every change visible at once and
+Live mode lets the AI paint in the running Vellum window, with every change visible at once and
 undoable there.
 
 **Trying it**
 
-1. Start Mica Slicer (the Mica MCP feature is on unless Settings › Features turned it off).
-   The window listens on `mcp.sock` in Mica's settings folder.
-2. Register `mica mcp` with the AI client as above (no extra flag: the default mode uses the
+1. Start Vellum (the Mica MCP feature is on unless Settings › Features turned it off).
+   The window listens on `mcp.sock` in Vellum's settings folder.
+2. Register `vellum mcp` with the AI client as above (no extra flag: the default mode uses the
    window when one answers).
-3. Open a model in Mica (or let the AI call `open`), then ask, e.g. *"Paint the top of the object
-   in Mica blue."* The AI calls `status` / `scene_info`, `render_view`, `paint_at`; the paint
+3. Open a model in Vellum (or let the AI call `open`), then ask, e.g. *"Paint the top of the object
+   in Vellum blue."* The AI calls `status` / `scene_info`, `render_view`, `paint_at`; the paint
    appears in the window, and the object list and 3D view update as for the user's own strokes.
-   The 3D view's lower left corner shows **Mica MCP connected** while the client is attached.
+   The 3D view's lower left corner shows **Vellum MCP connected** while the client is attached.
 4. Edit › Undo (Cmd+Z) takes back an AI edit: each tool call that changed something is one undo
-   step named `Mica MCP: paint` (`part tool`, `filament colors`, `clear paint`, `create mix`).
+   step named `Vellum MCP: paint` (`part tool`, `filament colors`, `clear paint`, `create mix`).
 
-**Modes** (`mica mcp --help`): the default is *auto*: live when a window answers, else headless; a
+**Modes** (`vellum mcp --help`): the default is *auto*: live when a window answers, else headless; a
 headless scene the AI opened is kept until its next `open`. `--live` always uses the window and
 fails clearly while none answers; `--headless` never uses it. The `status` tool reports the mode,
 the socket, and in live mode the window's project, unsaved state, printer and last undo step; the
 server instructions name the mode at start.
 
-**Transport and protocol** (`crates/vellum-cli/src/mcp/live.rs`): a Unix domain socket in Mica's
+**Transport and protocol** (`crates/vellum-cli/src/mcp/live.rs`): a Unix domain socket in Vellum's
 settings folder (`$VELLUM_CONFIG_DIR/mcp.sock` when set), mode 0600, created by the window at start
 and removed when it closes. A socket file nobody answers on (a crashed window) is replaced; one
 another window answers on is left alone (that window says so). No TCP, nothing reachable from the
@@ -217,14 +217,14 @@ network. One JSON object per line each way, versioned (`"v": 1`):
 `{"v":1,"id":7,"tool":"paint_at","args":{…}}` → `{"v":1,"id":7,"ok":true,"content":[{"type":"text","text":"…"},{"type":"image","data":"<base64>","mime":"image/png"}]}`
 or `{"v":1,"id":7,"ok":false,"error":"…"}`. `hello` (protocol version, app version, pid) is
 answered by the connection itself; a request of another protocol version gets an error. On
-Windows live mode is not supported yet: `mica mcp` stays headless (`--live` says why) and the
+Windows live mode is not supported yet: `vellum mcp` stays headless (`--live` says why) and the
 window opens no endpoint.
 
 **Same tools, same results** (`crates/vellum-cli/src/mcp/tools.rs`, `crates/vellum-gui/src/mcp_live.rs`):
 the painting, rendering and inspection tools are one set of functions over JSON arguments that
 both the headless server and the window call. The window runs them on a scene opened from its
 project exactly as File › Save writes it (`App::build_project`, written to a temporary 3MF and
-opened as `mica mcp` opens a 3MF), on a worker thread, so a live call returns what a headless call
+opened as `vellum mcp` opens a 3MF), on a worker thread, so a live call returns what a headless call
 returns on that saved project (the tests compare render and paint results on the same model). The
 scene is kept while the window's project is unchanged, so view ids stay valid; when the user
 edits, the next call syncs again and older view ids are refused (ids never repeat). Requests run
@@ -250,11 +250,11 @@ render again and retry.
   `overwrite: true` and `replace_open_project: true`, then as a normal save.
 - `slice_summary` runs the headless summary slice on the worker and also starts the window's
   own slice of the current plate, so the user sees the preview.
-- `undo` undoes the window's last step only when it is a Mica MCP step; the user's own steps are
+- `undo` undoes the window's last step only when it is a Vellum MCP step; the user's own steps are
   never undone (the AI is told to ask).
 
 **Errors** are tool errors for the AI and also show next to the indicator (hover for the whole
-text) for a few seconds; startup problems (another window serves Mica MCP, the folder is not
+text) for a few seconds; startup problems (another window serves Vellum MCP, the folder is not
 writable) appear as a notice.
 
 **Limitations**: the scene covers all plates (objects on other plates sit at their plate's grid

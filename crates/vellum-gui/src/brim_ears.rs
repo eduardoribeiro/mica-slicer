@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: orca@8500fcdcca src/slic3r/GUI/Gizmos/GLGizmoBrimEars.cpp :: GLGizmoBrimEars::gizmo_event, GLGizmoBrimEars::first_layer_slicer, GLGizmoBrimEars::auto_generate, GLGizmoBrimEars::find_single, GLGizmoBrimEars::get_brim_default_radius, GLGizmoBrimEars::add_point_to_cache
 // Source: orca@8500fcdcca src/slic3r/GUI/ConfigManipulation.cpp :: ConfigManipulation::toggle_print_fff_options
-// Changes: Click to add an ear, click an ear to remove it (no selection rectangle); ears live on the scene object (undo snapshots carry them); first layer sliced by Mica's slicer at 0.1 mm.
+// Changes: Click to add an ear, click an ear to remove it (no selection rectangle); ears live on the scene object (undo snapshots carry them); first layer sliced by Vellum's slicer at 0.1 mm.
 // Ear detection inherited from SuperSlicer (Remi Durand), as credited in Orca's Brim.cpp.
 // Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 

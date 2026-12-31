@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/GLCanvas3D.cpp :: GLCanvas3D::_set_warning_notification
 // Source: orca@8500fcdcca src/slic3r/GUI/GLCanvas3D.cpp :: GLCanvas3D::_set_warning_notification
-// Changes: Upstream warns about an object outside the print area before slicing and reports "a toolpath outside the print area" as a slicing error after; Mica checks the skirt and brim the same two ways (an estimate from each object's first-layer section before slicing, the generated adhesion paths after), names the object, the bed edge and the distance, and the move that fits it. Both measure extrusion centerlines, as upstream's toolpath test (`BuildVolume::all_paths_inside`) does.
+// Changes: Upstream warns about an object outside the print area before slicing and reports "a toolpath outside the print area" as a slicing error after; Vellum checks the skirt and brim the same two ways (an estimate from each object's first-layer section before slicing, the generated adhesion paths after), names the object, the bed edge and the distance, and the move that fits it. Both measure extrusion centerlines, as upstream's toolpath test (`BuildVolume::all_paths_inside`) does.
 
 //! Skirts and brims against the bed. Before slicing, [`preflight`] grows an object's
 //! first-layer section by its brim (and the skirt around it) and measures how far that passes

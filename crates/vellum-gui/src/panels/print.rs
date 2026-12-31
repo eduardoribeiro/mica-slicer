@@ -666,7 +666,7 @@ impl App {
                             "This file has {file_errors} G-code {}",
                             if file_errors == 1 { "error" } else { "errors" }
                         ),
-                        "Mica's check found problems that can spoil the print or harm the printer (the sidebar lists them). Send it anyway?",
+                        "Vellum's check found problems that can spoil the print or harm the printer (the sidebar lists them). Send it anyway?",
                     );
                     ui.horizontal(|ui| {
                         if widgets::button(ui, "Send anyway", true).clicked() {

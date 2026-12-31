@@ -163,7 +163,7 @@ impl NativeMenu {
     }
 
     /// After a click AppKit has flipped a check item itself: forget what every check item
-    /// shows so the next refresh puts Mica's state back.
+    /// shows so the next refresh puts Vellum's state back.
     fn invalidate_checks(&mut self) {
         for slot in &mut self.slots {
             if matches!(slot.widget, Widget::Check(_)) {
@@ -259,7 +259,7 @@ fn append_entries(
 fn predefined(n: Native) -> PredefinedMenuItem {
     match n {
         Native::Services => PredefinedMenuItem::services(None),
-        Native::Hide => PredefinedMenuItem::hide(Some("Hide Mica")),
+        Native::Hide => PredefinedMenuItem::hide(Some("Hide Vellum")),
         Native::HideOthers => PredefinedMenuItem::hide_others(None),
         Native::ShowAll => PredefinedMenuItem::show_all(None),
         Native::Minimize => PredefinedMenuItem::minimize(None),

@@ -2,7 +2,7 @@
 // Provenance: ported
 // Source: prusaslicer@b028299c77 src/libslic3r/QuadricEdgeCollapse.cpp :: its_quadric_edge_collapse, init, calculate_error, calculate_vertex, is_flipped, degenerate, create_no_volume, find_triangle_index1, reorder_edges, remove_triangle, change_neighbors, compact
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/Gizmos/GLGizmoSimplify.cpp :: GLGizmoSimplify::Configuration::fix_count_by_ratio, on_render_input_window
-// Changes: Rust port on Mica's f32 indexed mesh; serial instead of TBB loops; a binary indexed heap instead of the 32-ary mutable mini-heap (equal errors may pop in another order); an AtomicBool cancel flag instead of throw_on_cancel and no status callback; the gizmo's ratio → triangle count rule and its five detail levels (max error) as helpers.
+// Changes: Rust port on Vellum's f32 indexed mesh; serial instead of TBB loops; a binary indexed heap instead of the 32-ary mutable mini-heap (equal errors may pop in another order); an AtomicBool cancel flag instead of throw_on_cancel and no status callback; the gizmo's ratio → triangle count rule and its five detail levels (max error) as helpers.
 // Upstream attribution (QuadricEdgeCollapse.cpp):
 // Copyright (c) Prusa Research 2021 - 2022 Pavel Mikuš @Godrak, Filip Sykala @Jony01, Lukáš Hejl @hejllukas, Lukáš Matěna @lukasmatena
 //

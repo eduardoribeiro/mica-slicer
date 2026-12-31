@@ -6,7 +6,7 @@
 // Source: prusaslicer@b028299c77 src/libslic3r/Emboss.cpp :: align_shape
 // Source: prusaslicer@b028299c77 src/libslic3r/Emboss.cpp :: get_align_y_offset
 // Source: prusaslicer@b028299c77 src/libslic3r/Emboss.cpp :: Emboss::get_line_height
-// Changes: Glyph outlines come from skrifa and placement from harfrust shaping (kerning, ligatures, marks) instead of stb_truetype advances; curves are flattened adaptively to PrusaSlicer's 0.0125 mm resolution; char_gap / line_gap, boldness (outline offset), skew, the alignment offsets and the 1/3-ascent vertical centre follow upstream; a variable font's weight axis gives bold; '\t' is four spaces; letters the font lacks are reported. Coordinates are Mica's scaled millimetres (1e-6 mm).
+// Changes: Glyph outlines come from skrifa and placement from harfrust shaping (kerning, ligatures, marks) instead of stb_truetype advances; curves are flattened adaptively to PrusaSlicer's 0.0125 mm resolution; char_gap / line_gap, boldness (outline offset), skew, the alignment offsets and the 1/3-ascent vertical centre follow upstream; a variable font's weight axis gives bold; '\t' is four spaces; letters the font lacks are reported. Coordinates are Vellum's scaled millimetres (1e-6 mm).
 // Upstream attribution (Emboss.cpp):
 // Copyright (c) Prusa Research 2021 - 2023 Filip Sykala @Jony01, Lukáš Matěna @lukasmatena, Vojtěch Bubník @bubnikv
 //

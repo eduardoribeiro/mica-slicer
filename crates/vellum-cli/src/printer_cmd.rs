@@ -30,7 +30,7 @@ struct Entry {
     username: Option<String>,
     password_env: Option<String>,
     keychain: Option<String>,
-    /// Written by the GUI (the linked Mica profile and the model the printer reported); the
+    /// Written by the GUI (the linked Vellum profile and the model the printer reported); the
     /// CLI reads past them so one file serves both.
     #[allow(dead_code)]
     profile: Option<String>,
@@ -66,7 +66,7 @@ impl Entry {
         };
         if self.keychain.is_some() {
             return Err(
-                "this printer's secret was saved by Mica's My printers (in the macOS Keychain, or \
+                "this printer's secret was saved by Vellum's My printers (in the macOS Keychain, or \
                  secrets.toml on Linux); the CLI cannot read it yet, so add api_key_env or \
                  password_env for command-line use"
                     .into(),
@@ -180,7 +180,7 @@ pub(crate) fn printers(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 pub(crate) fn print(args: &[String]) -> Result<(), String> {
-    let usage = "usage: mica print <file.gcode|file.bgcode> --printer-host <name> [--upload-only | --queue]";
+    let usage = "usage: vellum print <file.gcode|file.bgcode> --printer-host <name> [--upload-only | --queue]";
     let Some(file) = args.first().filter(|a| !a.starts_with('-')) else {
         return Err(usage.into());
     };

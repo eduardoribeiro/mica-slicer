@@ -264,7 +264,7 @@ pub struct RegionTools {
 /// extrusions for the purge a single-extruder multi-material printer computes from its purging
 /// volumes. For independent tools PrusaSlicer's volume left after the minimal tower purge is
 /// zero (`extract_wipe_volumes` keeps only `filament_minimal_purge_on_wipe_tower`), and Orca's
-/// WipeTower2 calls it only for `purge_in_prime_tower` with SEMM. Mica refuses SEMM towers, so
+/// WipeTower2 calls it only for `purge_in_prime_tower` with SEMM. Vellum refuses SEMM towers, so
 /// on every printer it slices upstream marks nothing; what remains is `collect_extruders`
 /// (an overridable entity does not ask for its own tool), `ensure_perimeters_infills_order`
 /// on the tower layers and the "tool not on this layer: the layer's last tool" fallback.
@@ -617,7 +617,7 @@ mod tests {
     }
 
     /// OrcaSlicer passes `last || !has_extruder(sparse)` (0 or 1) as the second tool of
-    /// `is_extruder_order` and has no into-objects clause; Mica keeps that.
+    /// `is_extruder_order` and has no into-objects clause; Vellum keeps that.
     #[test]
     fn orca_keeps_its_is_extruder_order_argument() {
         let tools = RegionTools {

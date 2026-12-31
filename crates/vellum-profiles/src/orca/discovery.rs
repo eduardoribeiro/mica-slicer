@@ -10,13 +10,13 @@
 // Changes: The home folder comes from vellum_core::user_data (none in tests and test tools).
 // Changes: preset_vendors maps preset names to vendor indexes for importing user presets (original).
 // Changes: Checkout fallback via vellum_core::user_data::upstream_dir (not packaged; first in tests).
-// Changes: Checkout first, then the subset a packaged Mica ships, then installed OrcaSlicer.
+// Changes: Checkout first, then the subset a packaged Vellum ships, then installed OrcaSlicer.
 
 use std::path::{Path, PathBuf};
 
 use super::{Bundle, Dialect, Error, Kind};
 
-/// `Orca:Prusa` names OrcaSlicer's own vendor where Mica's plain name means another source
+/// `Orca:Prusa` names OrcaSlicer's own vendor where Vellum's plain name means another source
 /// (plain `Prusa` is PrusaSlicer's bundle).
 pub fn vendor_index(vendor: &str) -> &str {
     vendor.strip_prefix("Orca:").unwrap_or(vendor)
@@ -89,7 +89,7 @@ pub fn preset_vendors(root: &Path) -> std::collections::BTreeMap<(Kind, String),
 }
 
 /// A development checkout's pinned copy (never in a packaged build), then the profiles shipped
-/// with a packaged Mica (`vendor_profiles::bundled_orca`), then an installed OrcaSlicer.
+/// with a packaged Vellum (`vendor_profiles::bundled_orca`), then an installed OrcaSlicer.
 /// Portable installs can use an explicit root.
 pub fn find_profiles(explicit: Option<&Path>, vendor: &str) -> Result<PathBuf, Error> {
     let vendor = vendor_index(vendor);
@@ -110,7 +110,7 @@ pub fn find_profiles(explicit: Option<&Path>, vendor: &str) -> Result<PathBuf, E
     if let Some(upstream) = vellum_core::user_data::upstream_dir() {
         paths.push(upstream.join("orca/resources/profiles"));
     }
-    // The subset a packaged Mica ships (the same pinned OrcaSlicer profiles).
+    // The subset a packaged Vellum ships (the same pinned OrcaSlicer profiles).
     paths.extend(crate::vendor_profiles::bundled_orca());
     paths.push(PathBuf::from(
         "/Applications/OrcaSlicer.app/Contents/Resources/profiles",
@@ -169,7 +169,7 @@ pub fn find_profiles(explicit: Option<&Path>, vendor: &str) -> Result<PathBuf, E
         .find(|p| p.join(&index).is_file())
         .ok_or_else(|| {
             Error(format!(
-                "no Orca {vendor} profiles found: Mica ships only some vendors; install OrcaSlicer or pass --profiles-dir"
+                "no Orca {vendor} profiles found: Vellum ships only some vendors; install OrcaSlicer or pass --profiles-dir"
             ))
         })
 }

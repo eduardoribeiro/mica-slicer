@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica MCP live mode, the window's side: `mica mcp` connects to the open window over a Unix
-//! socket in Mica's settings folder (`vellum_cli::mcp::live`) and the AI works on the window's
+//! Vellum MCP live mode, the window's side: `vellum mcp` connects to the open window over a Unix
+//! socket in Vellum's settings folder (`vellum_cli::mcp::live`) and the AI works on the window's
 //! project, so the user watches every edit appear and can undo it with Edit › Undo.
 //!
-//! - **Socket**: opened at start when the Mica MCP feature is on (`[features] mcp` in
+//! - **Socket**: opened at start when the Vellum MCP feature is on (`[features] mcp` in
 //!   `mica.toml`), mode 0600, removed when the window closes; a stale file left by a crashed
 //!   window is replaced, one another window answers on is left alone.
 //! - **Threads**: one thread accepts, one per connection reads requests and waits for the
@@ -13,20 +13,20 @@
 //!   ([`App::poll_mcp`]), one at a time.
 //! - **Same tools**: the painting, rendering and inspection tools run the CLI's own
 //!   `mcp::tools::scene_tool` on a `Scene` opened from the project exactly as the window
-//!   saves it (`App::build_project` written to a temporary 3MF, opened as `mica mcp` opens a
+//!   saves it (`App::build_project` written to a temporary 3MF, opened as `vellum mcp` opens a
 //!   3MF), on a worker thread, so a live call gives the result a headless call gives on the
 //!   saved project. The scene is kept while the window's project is unchanged (views stay
 //!   valid) and synced again when the user edited it.
 //! - **Applying**: a call that changed the scene is applied back to the plates on the UI
-//!   thread as one undo step, `Mica MCP: paint`: color painting (the model parts' streams
+//!   thread as one undo step, `Vellum MCP: paint`: color painting (the model parts' streams
 //!   joined like the object's mesh), object and part tools, and the slot colors. If the user
 //!   changed the project while the call ran, nothing is applied and the AI is told to retry.
 //! - **Window-only tools**: `open` (a new project, refused while there are unsaved changes),
 //!   `save_project` (a copy; the open project's own file only with explicit confirmation),
 //!   `slice_summary` (the summary slice on the worker, plus the window's normal slice of the
-//!   plate so the user sees it), `undo` (the window's undo, only for a Mica MCP step) and
+//!   plate so the user sees it), `undo` (the window's undo, only for a Vellum MCP step) and
 //!   `status`; `add_shape` (a built-in model on the current plate, or as a part of an
-//!   object, one undo step `Mica MCP: add shape`).
+//!   object, one undo step `Vellum MCP: add shape`).
 
 use crate::app::App;
 use crate::save::DocState;
@@ -46,7 +46,7 @@ use vellum_core::painting::FacetStates;
 use vellum_core::threemf::{self, Flavour, PartKind, Project};
 
 /// Undo labels of live edits start with this.
-pub const UNDO_PREFIX: &str = "Mica MCP: ";
+pub const UNDO_PREFIX: &str = "Vellum MCP: ";
 
 /// A request from a connection thread with where its answer goes.
 pub(crate) struct Incoming {
@@ -164,7 +164,7 @@ impl Host {
     }
 
     /// Listens on `path` and serves connections until [`Host::shutdown`]. Errors (another
-    /// window serves Mica MCP, the folder is not writable, Windows) leave the host off.
+    /// window serves Vellum MCP, the folder is not writable, Windows) leave the host off.
     #[cfg(unix)]
     pub(crate) fn start(path: &std::path::Path, ctx: &egui::Context) -> Result<Self, String> {
         let listener = live::bind(path)?;
@@ -193,7 +193,7 @@ impl Host {
                             let busy = Response::new(
                                 0,
                                 Err(format!(
-                                    "the Mica window already serves {} connections; close one \
+                                    "the Vellum window already serves {} connections; close one \
                                      and retry",
                                     live::MAX_CONNECTIONS
                                 )),
@@ -212,7 +212,7 @@ impl Host {
                         }
                     }
                 })
-                .map_err(|e| format!("starting Mica MCP: {e}"))?;
+                .map_err(|e| format!("starting Vellum MCP: {e}"))?;
         }
         let mut host = Self::default();
         host.inbox = Some(rx);
@@ -224,7 +224,7 @@ impl Host {
 
     #[cfg(not(unix))]
     pub(crate) fn start(_path: &std::path::Path, _ctx: &egui::Context) -> Result<Self, String> {
-        Err("Mica MCP live mode is not supported on Windows yet".into())
+        Err("Vellum MCP live mode is not supported on Windows yet".into())
     }
 
     /// Stops listening and removes the socket (the window is closing).
@@ -237,7 +237,7 @@ impl Host {
             drop(l);
         }
         for i in self.queue.drain(..) {
-            i.answer(Err("the Mica window is closing".into()));
+            i.answer(Err("the Vellum window is closing".into()));
         }
     }
 
@@ -284,7 +284,7 @@ fn serve(
         let id = request.id;
         let (reply, answer) = mpsc::channel();
         if tx.send(Incoming { request, reply }).is_err() {
-            return Response::new(id, Err("the Mica window is closing".into()));
+            return Response::new(id, Err("the Vellum window is closing".into()));
         }
         ctx.request_repaint();
         match answer.recv_timeout(ANSWER_TIMEOUT) {
@@ -292,12 +292,12 @@ fn serve(
             Err(mpsc::RecvTimeoutError::Timeout) => Response::new(
                 id,
                 Err(format!(
-                    "the Mica window did not answer within {} minutes",
+                    "the Vellum window did not answer within {} minutes",
                     ANSWER_TIMEOUT.as_secs() / 60
                 )),
             ),
             Err(mpsc::RecvTimeoutError::Disconnected) => {
-                Response::new(id, Err("the Mica window is closing".into()))
+                Response::new(id, Err("the Vellum window is closing".into()))
             }
         }
     });
@@ -379,17 +379,17 @@ fn open_scene(input: SyncInput, next_view: u32, key: DocState) -> Result<Box<Syn
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let file = dir.join("project.3mf");
     let opened = threemf::write(&file, &input.project, input.flavour)
-        .map_err(|e| format!("writing the window's project for Mica MCP: {e}"))
+        .map_err(|e| format!("writing the window's project for Vellum MCP: {e}"))
         .and_then(|()| Profiles::default().open(&file));
     let _ = std::fs::remove_dir_all(&dir);
     let mut scene =
-        opened.map_err(|e| format!("Mica MCP could not read the window's project: {e}"))?;
+        opened.map_err(|e| format!("Vellum MCP could not read the window's project: {e}"))?;
     scene.source = input.source;
     scene.continue_view_ids(next_view);
     let mut targets = input.targets;
     if scene.project().objects.len() != targets.len() {
         return Err(format!(
-            "the window's project has {} objects but its saved copy {}; Mica MCP cannot map \
+            "the window's project has {} objects but its saved copy {}; Vellum MCP cannot map \
              them back",
             targets.len(),
             scene.project().objects.len()
@@ -405,7 +405,7 @@ fn open_scene(input: SyncInput, next_view: u32, key: DocState) -> Result<Box<Syn
         if ambiguous {
             t.unwritable = Some(
                 "it is a mirrored object from an Orca project without color painting yet; \
-                 paint it in Mica itself"
+                 paint it in Vellum itself"
                     .into(),
             );
         } else if straight.as_ref() == Some(window) {
@@ -587,7 +587,7 @@ impl App {
                 return;
             }
             other => Err(format!(
-                "unknown tool '{other}' (this Mica window supports {})",
+                "unknown tool '{other}' (this Vellum window supports {})",
                 tools::SCENE_TOOLS.join(", ")
             )),
         };
@@ -663,7 +663,7 @@ impl App {
                 let done = result.unwrap_or_else(|p| Done {
                     synced: None,
                     result: Err(format!(
-                        "internal error in Mica MCP ({}); the window's project is unchanged",
+                        "internal error in Vellum MCP ({}); the window's project is unchanged",
                         p.downcast_ref::<&str>()
                             .copied()
                             .or_else(|| p.downcast_ref::<String>().map(String::as_str))
@@ -674,7 +674,7 @@ impl App {
                 let _ = tx.send(done);
                 ctx.request_repaint();
             })
-            .map_err(|e| format!("starting Mica MCP's worker: {e}"))?;
+            .map_err(|e| format!("starting Vellum MCP's worker: {e}"))?;
         self.mcp.job = Some(Job::Scene {
             incoming,
             key: Box::new(key),
@@ -687,13 +687,13 @@ impl App {
     fn mcp_sync_input(&self) -> Result<SyncInput, String> {
         if self.plates.is_blank() {
             return Err(
-                "the Mica window has no objects; call open with a model, or ask the user to add \
+                "the Vellum window has no objects; call open with a model, or ask the user to add \
                  one"
                 .into(),
             );
         }
         if self.viewing_gcode() {
-            return Err("the Mica window shows a G-code file; ask the user to close it".into());
+            return Err("the Vellum window shows a G-code file; ask the user to close it".into());
         }
         let flavour = self.default_flavour();
         let project = self.build_project(flavour)?;
@@ -723,7 +723,7 @@ impl App {
             window_paint,
             flip_candidates,
             source: self.document.path.clone().unwrap_or_else(|| {
-                PathBuf::from(format!("{} (Mica window)", self.document_name()))
+                PathBuf::from(format!("{} (Vellum window)", self.document_name()))
             }),
         })
     }
@@ -745,7 +745,7 @@ impl App {
                 }
                 Err(mpsc::TryRecvError::Disconnected) => self.finish_mcp(
                     incoming,
-                    Err("Mica MCP's worker stopped; the window's project is unchanged".into()),
+                    Err("Vellum MCP's worker stopped; the window's project is unchanged".into()),
                 ),
                 Ok(done) => self.complete_scene_job(incoming, key, done),
             },
@@ -764,7 +764,7 @@ impl App {
                 }
                 if self.plates.is_blank() {
                     let e = format!(
-                        "Mica could not open {} (the window shows why)",
+                        "Vellum could not open {} (the window shows why)",
                         path.display()
                     );
                     self.finish_mcp(incoming, Err(e));
@@ -807,7 +807,7 @@ impl App {
                 self.finish_mcp(
                     incoming,
                     Err(
-                        "the project changed in the Mica window while this call ran, so nothing \
+                        "the project changed in the Vellum window while this call ran, so nothing \
                          was applied; call render_view again and retry"
                             .into(),
                     ),
@@ -846,7 +846,7 @@ impl App {
                 }
                 if tool == "scene_info" {
                     v["unsaved_changes"] = json!(unsaved);
-                    v["mode"] = json!("live: the project open in the Mica window");
+                    v["mode"] = json!("live: the project open in the Vellum window");
                 }
             });
         }
@@ -1032,7 +1032,7 @@ impl App {
         let a: tools::AddShapeArgs = tools::parse("add_shape", args)?;
         let (model, size, kind) = tools::shape_request(&a)?;
         if self.viewing_gcode() {
-            return Err("the Mica window shows a G-code file; ask the user to close it".into());
+            return Err("the Vellum window shows a G-code file; ask the user to close it".into());
         }
         let numbered = |app: &App| -> Vec<(usize, usize)> {
             app.plates
@@ -1107,7 +1107,7 @@ impl App {
         use crate::tool_remap::ToolRemap;
         let a: tools::RemapToolArgs = tools::parse("remap_tool", args)?;
         if self.viewing_gcode() {
-            return Err("the Mica window shows a G-code file; ask the user to close it".into());
+            return Err("the Vellum window shows a G-code file; ask the user to close it".into());
         }
         let tools = self.filament_count();
         let (from, to) = (a.from as usize, a.to as usize);
@@ -1132,13 +1132,13 @@ impl App {
         }))])
     }
 
-    /// `undo`: the window's last step, when it is a Mica MCP edit.
+    /// `undo`: the window's last step, when it is a Vellum MCP edit.
     fn mcp_undo(&mut self) -> Result<Vec<Content>, String> {
         let label = match self.undo.undo_label() {
-            None => return Err("nothing to undo in the Mica window".into()),
+            None => return Err("nothing to undo in the Vellum window".into()),
             Some(l) if !l.starts_with(UNDO_PREFIX) => {
                 return Err(format!(
-                    "the last step in the Mica window is the user's own ('{l}'), not a Mica MCP \
+                    "the last step in the Vellum window is the user's own ('{l}'), not a Vellum MCP \
                      edit; it was not undone. Ask the user if it should be."
                 ));
             }
@@ -1155,7 +1155,7 @@ impl App {
     fn mcp_save(&mut self, args: Value) -> Result<Vec<Content>, String> {
         let a: tools::SaveArgs = tools::parse("save_project", args)?;
         if self.plates.is_blank() {
-            return Err("the Mica window has nothing to save yet".into());
+            return Err("the Vellum window has nothing to save yet".into());
         }
         let flavour = tools::flavour(a.flavour.as_deref())?.unwrap_or(self.default_flavour());
         let path = session::resolve_save_path(a.path.as_deref(), &self.document_name())?;
@@ -1167,7 +1167,7 @@ impl App {
             .is_some_and(|d| Scene::same_file(&path, d));
         if is_open && !(overwrite && a.replace_open_project.unwrap_or(false)) {
             return Err(format!(
-                "{} is the project open in the Mica window; it is only replaced with overwrite: \
+                "{} is the project open in the Vellum window; it is only replaced with overwrite: \
                  true and replace_open_project: true, after the user said so. Otherwise save a \
                  copy under another name (or let the user press Cmd+S).",
                 path.display()
@@ -1211,19 +1211,19 @@ impl App {
             return Err("open expects an .stl or .3mf file".into());
         }
         if self.loading.is_some() {
-            return Err("the Mica window is loading a file; try again in a moment".into());
+            return Err("the Vellum window is loading a file; try again in a moment".into());
         }
         if self.mcp_unsaved() {
             return Err(format!(
-                "the Mica window has unsaved changes ('{}'); open would replace them, so nothing \
+                "the Vellum window has unsaved changes ('{}'); open would replace them, so nothing \
                  was opened. Work on the open project (scene_info), or ask the user to save or \
-                 discard their changes in Mica first.",
+                 discard their changes in Vellum first.",
                 self.document_name()
             ));
         }
         if a.bed.is_some() {
             return Err(
-                "live mode: choose the bed type in the Mica window; call open without bed".into(),
+                "live mode: choose the bed type in the Vellum window; call open without bed".into(),
             );
         }
         if let Some(printer) = &a.printer {
@@ -1235,7 +1235,7 @@ impl App {
                 .all_printers()
                 .into_iter()
                 .find(|(_, v, n)| *n == name && vendor.as_ref().is_none_or(|w| v == w))
-                .ok_or_else(|| format!("printer '{printer}' is not known to this Mica window"))?;
+                .ok_or_else(|| format!("printer '{printer}' is not known to this Vellum window"))?;
             self.switch_printer(vi, &name);
         }
         if let Some(print) = &a.print {
@@ -1270,7 +1270,7 @@ impl App {
         }))
     }
 
-    /// "Mica MCP connected" in the 3D view's corner while a client is attached, with the last
+    /// "Vellum MCP connected" in the 3D view's corner while a client is attached, with the last
     /// error the AI got (hover for the whole text).
     pub(crate) fn mcp_indicator(&mut self, ctx: &egui::Context) {
         let clients = self.mcp.clients();
@@ -1298,9 +1298,9 @@ impl App {
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
                             let (dot, text) = if clients > 0 {
-                                (p.accent, "Mica MCP connected".to_string())
+                                (p.accent, "Vellum MCP connected".to_string())
                             } else {
-                                (p.muted, "Mica MCP".to_string())
+                                (p.muted, "Vellum MCP".to_string())
                             };
                             let (r, _) =
                                 ui.allocate_exact_size(egui::vec2(8., 8.), egui::Sense::hover());
@@ -1318,7 +1318,7 @@ impl App {
                             let label = match &self.mcp.last_call {
                                 Some(c) => label.on_hover_text(format!(
                                     "An AI assistant works on this project. Last call: {c}. Its \
-                                     edits are undo steps named \"Mica MCP: …\"."
+                                     edits are undo steps named \"Vellum MCP: …\"."
                                 )),
                                 None => label,
                             };

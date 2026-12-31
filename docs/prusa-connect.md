@@ -5,7 +5,7 @@ Provenance: original
 
 # Send via Prusa Connect (per-printer API key)
 
-Mica supports the API-key uploader from pinned PrusaSlicer 2.9.6,
+Vellum supports the API-key uploader from pinned PrusaSlicer 2.9.6,
 `prusaslicer@b028299c77`. The relevant class is **PrusaConnect in
 `src/slic3r/Utils/OctoPrint.hpp/.cpp`**, not `PrusaConnectNew` in
 `PrusaConnect.hpp/.cpp` (which uses Prusa Account OAuth).
@@ -48,9 +48,9 @@ connect_printer_id = "printer-id-from-browser-url" # optional, not a credential
 ```
 
 ```sh
-mica print job.bgcode --printer-host cloud-xl                 # print requested
-mica print job.bgcode --printer-host cloud-xl --upload-only
-mica print job.bgcode --printer-host cloud-xl --queue
+vellum print job.bgcode --printer-host cloud-xl                 # print requested
+vellum print job.bgcode --printer-host cloud-xl --upload-only
+vellum print job.bgcode --printer-host cloud-xl --queue
 ```
 
 The two optional flags are mutually exclusive. The CLI keeps its existing
@@ -77,7 +77,7 @@ User-Agent: ureq/3.4.2
 Content-Length: 0
 ```
 
-The body has zero bytes. As upstream does, Mica requires the JSON `api` field (a string) and
+The body has zero bytes. As upstream does, Vellum requires the JSON `api` field (a string) and
 `text` beginning with `PrusaLink` or `OctoPrint`. An absent/false
 `capabilities.upload-by-put` selects POST. Invalid responses or non-2xx statuses
 stop the send before uploading.
@@ -95,7 +95,7 @@ Content-Type: multipart/form-data; boundary=<B>
 Content-Length: <exact framing bytes plus file byte length>
 ```
 
-`B` is Mica's existing Moonraker multipart boundary generator (`mica-<pid hex>-<sequence
+`B` is Vellum's existing Moonraker multipart boundary generator (`mica-<pid hex>-<sequence
 hex>`), checked against file contents to avoid collisions, with bounded memory.
 Each line ending below is CRLF except the file bytes, which are streamed unchanged.
 For remote name `folder/test name.bgcode` the complete multipart body is:
@@ -168,14 +168,14 @@ Ported/adapted: `PrusaConnect::set_http_post_header_args`, action choices from
 and `put_inner`, including empty parent paths, filename versus URL path encoding,
 202 warning distinction and PUT's header-presence semantics.
 
-Mica uses its existing streamed Rust HTTP transport, timeout/error types, progress
+Vellum uses its existing streamed Rust HTTP transport, timeout/error types, progress
 callback, secret store, configuration and GUI worker threads. Successful
 response text (including plain text, not only JSON) is shown after stripping control
 characters, redacting the key, and limiting display to 2,048 characters; the
 response read is bounded at 2 MiB. Empty 202 bodies get a clear fallback warning.
 401/403 are credential failures, 409/423/429 are busy/conflict, and network failure
 uses the existing unreachable/timeout error. Error bodies are not echoed, preserving
-Mica's existing secret-free diagnostics. After an ambiguous failure, the UI advises
+Vellum's existing secret-free diagnostics. After an ambiguous failure, the UI advises
 checking Connect before retrying to avoid duplicate jobs.
 
 Simplified/left out: translated Accept-Language (fixed English), custom CA and Windows
@@ -212,5 +212,5 @@ credential-store tests use MemoryStore. No real service or printer was contacted
   the focused GUI Connect tests and the CLI Connect config/flags test pass.
 - `cargo xtask corpus --quick`: 14 cases pass, zero validation errors.
 - cube20 and 3DBenchy for CORE One, XL and U1 are byte-identical before and after the
-  implementation; `mica validate --json` reports zero errors for all six.
+  implementation; `vellum validate --json` reports zero errors for all six.
 - No real service, printer, Keychain or secrets file is accessed by the tests.

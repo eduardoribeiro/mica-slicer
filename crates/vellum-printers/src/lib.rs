@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! The physical printers Mica knows, shared by the window and the web dashboard: the
+//! The physical printers Vellum knows, shared by the window and the web dashboard: the
 //! `printers.toml` list ([`config`]), where their secrets live ([`secrets`]), which camera of
 //! a printer to play ([`camera`]) and how often a printer is asked for its status
 //! ([`poll`]). Talking to a printer is `vellum-printhost`'s job, playing a camera

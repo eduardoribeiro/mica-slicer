@@ -4,7 +4,7 @@ Part 2 (theme, bed and plates, lighting, gizmos, camera, preview overlays) is de
 [gui-viewport.md](gui-viewport.md); the screenshot command there supersedes the one below.
 
 The native `vellum-gui` binary uses eframe 0.37 with the wgpu backend (no glow).
-All new GUI code is original. It reuses Mica's existing geometry, profile, slicing,
+All new GUI code is original. It reuses Vellum's existing geometry, profile, slicing,
 tower, G-code, PNG and binary G-code implementations.
 Dependency license expressions were checked in the fetched crate manifests and recorded
 in `THIRD_PARTY.md` (rfd is MIT; bytemuck also offers Zlib). The transitive
@@ -22,7 +22,7 @@ Profiles come from a development checkout's pinned `upstream/` first, then (pack
 OrcaSlicer subset shipped in the app and the Prusa bundle downloaded from Prusa once
 (`vellum_profiles::vendor_profiles`, `prusa_download.rs`), then installed PrusaSlicer / OrcaSlicer.
 Override locations with `VELLUM_PRUSA_BUNDLE=/path/PrusaResearch.ini` or
-`VELLUM_ORCA_PROFILES=/path/to/profiles`. Prusa's Mica user profiles are registered from
+`VELLUM_ORCA_PROFILES=/path/to/profiles`. Prusa's Vellum user profiles are registered from
 `vellum_profiles::user::Store::default_root()`; Orca native user presets are loaded from
 its macOS/Linux `user/default` directories. Printer compatibility filters print and
 filament choices. Each nozzle gets its own filament selection. Snapmaker exposes
@@ -106,15 +106,15 @@ indexed GPU geometry is approximately 65 MiB; that is a size calculation, not an
 allocation.
 
 The reference PrusaSlicer 2.9.6 sliced Benchy with the CORE One HF0.4,
-0.20mm SPEED and Prusament PLA profiles. Mica CLI still produces 240 layers and the
+0.20mm SPEED and Prusament PLA profiles. Vellum CLI still produces 240 layers and the
 same totals as the GUI worker (rounded console display):
 
 | CORE One Benchy | Filament | Normal time |
 |---|---:|---:|
 | PrusaSlicer 2.9.6 | 3,865.84 mm | 38m 28s |
-| Mica CLI / GUI pipeline | 3,851.75 mm | 38m 29s |
+| Vellum CLI / GUI pipeline | 3,851.75 mm | 38m 29s |
 
-Filament differs by −0.36%; time differs by +1 second. Reference and Mica outputs
+Filament differs by −0.36%; time differs by +1 second. Reference and Vellum outputs
 were written under `/tmp`, not checked in. No Orca multi-tool oracle was launched.
 This GUI change does not alter slicing algorithms.
 
@@ -175,18 +175,18 @@ and heights come from `;WIDTH:` / `;HEIGHT:`, else from the extruded volume and 
 (`G2`/`G3` with `I`/`J`) are cut into chords as Marlin does. Tools follow `T<n>`, fan `M106`/`M107`
 (part fan only), temperatures `M104`/`M109`, accelerations `M204` / `SET_VELOCITY_LIMIT`; actual
 speeds are planned per layer as for slices. The print time is the file's own (footer or `M73`), else
-Mica's time estimator over the file; per-tool filament and weight come from the footer, else the
-moves. Tool colours are `extruder_colour`, else `filament_colour`, else Mica's defaults.
+Vellum's time estimator over the file; per-tool filament and weight come from the footer, else the
+moves. Tool colours are `extruder_colour`, else `filament_colour`, else Vellum's defaults.
 
 The printer the file was made for comes from `printer_settings_id` / `printer_model` (configuration
-block or binary printer metadata), `M862.3`, or Mica's own Snapmaker header; it resolves to an
+block or binary printer metadata), `M862.3`, or Vellum's own Snapmaker header; it resolves to an
 installed preset (by name, by model code and nozzle variant, or by model name), whose bed the file is
 shown on. Print… pre-selects the configured printer that fits (linked, same model, same family) and
 warns, without blocking, when the chosen printer is set up as or reports another model. The file's
 own bytes are uploaded (PrusaLink, Moonraker, the U1 with its slot map for the tools the file
-uses); Export becomes Save copy…, a plain byte copy that refuses the opened file itself. Mica's
+uses); Export becomes Save copy…, a plain byte copy that refuses the opened file itself. Vellum's
 validator runs on the file after it opens, against the selected printer's settings when the file is
-for it, else the file's printer with Mica's default print and filament profiles; the sidebar card
+for it, else the file's printer with Vellum's default print and filament profiles; the sidebar card
 shows the errors and warnings with the first findings. Warnings never block sending; errors ask
 before sending. A file that is not G-code (binary data, prose, no moves, a damaged `.bgcode`) is a
 notification with the reason; the file is never written.

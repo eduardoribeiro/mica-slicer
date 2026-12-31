@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use vellum_core::calib::{Kind, Parameters};
 
 pub const USAGE: &str = "\
-Usage: mica calibrate <kind> [options] -o out.gcode [profile options]
+Usage: vellum calibrate <kind> [options] -o out.gcode [profile options]
 Kinds: flow, pa-line, pa-pattern, pa-tower, temperature, retraction, max-volumetric-speed
 Options:
   --start N --end N --step N  range (temperature descends in 5°C steps; others ascend)

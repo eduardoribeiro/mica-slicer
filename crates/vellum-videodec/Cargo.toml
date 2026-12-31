@@ -1,6 +1,6 @@
 [package]
 name = "vellum-videodec"
-description = "H.264 decoding with the operating system's decoder (VideoToolbox, Media Foundation, GStreamer) for Mica Slicer"
+description = "H.264 decoding with the operating system's decoder (VideoToolbox, Media Foundation, GStreamer) for Vellum"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

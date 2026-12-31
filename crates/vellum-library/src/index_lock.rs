@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Opens the index so another Mica process can still read it on Windows.
+//! Opens the index so another Vellum process can still read it on Windows.
 //!
 //! redb's default (exclusive-writer) open locks the file from byte 0 up to its lock bytes at
 //! 2^62. On Windows byte-range locks are mandatory: every other handle's `ReadFile` in that
-//! range fails (ERROR_LOCK_VIOLATION), so a second Mica window could not copy the index to
+//! range fails (ERROR_LOCK_VIOLATION), so a second Vellum window could not copy the index to
 //! browse it read-only ([`crate::store::Store::read_snapshot`]). There the index is opened
 //! through [`DataUnlocked`], which moves the part of a lock that covers the data onto one
 //! proxy byte just below redb's lock bytes. Opens still exclude each other exactly as before

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/libslic3r/PlaceholderParser.cpp :: client::macro_processor
-// Changes: Tests written for Mica that pin down PrusaSlicer behaviour read from the C++ grammar and
+// Changes: Tests written for Vellum that pin down PrusaSlicer behaviour read from the C++ grammar and
 // Changes: semantic actions (type promotion, conversions, scopes, error cases and parse quirks).
 
 use vellum_template::{Context, RandomSource, Value, ValueType, Var, evaluate_boolean, process};

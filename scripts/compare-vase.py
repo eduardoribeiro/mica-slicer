@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Provenance: original
-"""Compare two spiral vase G-code files (a reference slicer's and Mica's).
+"""Compare two spiral vase G-code files (a reference slicer's and Vellum's).
 
 For every layer: the extruded XY length, the filament, the Z range of its extrusions and how far
 each extrusion's Z is from a straight ramp over the layer (Z per segment along the spiral). Prints

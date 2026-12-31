@@ -13,7 +13,7 @@
 //!
 //! Images: PrusaSlicer's bundle names a `thumbnail` per `[printer_model]`; Orca bundles ship
 //! `<model name>_cover.png`. Both are looked up at runtime (`scene::bed_assets::asset_roots`):
-//! the pinned upstream checkouts, the Orca subset a packaged Mica ships, the Prusa assets it
+//! the pinned upstream checkouts, the Orca subset a packaged Vellum ships, the Prusa assets it
 //! downloaded, and installed slicers.
 
 use crate::panels::profiles::{Profiles, Vendor};
@@ -494,7 +494,7 @@ pub const POPULAR: [&str; 6] = [
     "Voron",
 ];
 
-/// Orca vendor indexes the gallery leaves out: Orca's copy of the Prusa profiles (Mica has
+/// Orca vendor indexes the gallery leaves out: Orca's copy of the Prusa profiles (Vellum has
 /// PrusaSlicer's own) and Orca's test printer.
 const SKIPPED_VENDORS: [&str; 2] = ["Prusa", "OrcaArena"];
 
@@ -762,7 +762,7 @@ fn group(key: &str, brand: &str, asset_dir: &str, variants: Vec<(String, Variant
 
 /// The gallery's list of every vendor that is not loaded yet: their printers read from the
 /// vendor indexes and machine files only (`orca::Bundle::load_vendor_machines`), off the UI
-/// thread, and kept in a cache file next to Mica's settings until the profiles change.
+/// thread, and kept in a cache file next to Vellum's settings until the profiles change.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct GalleryIndex {
     pub models: Vec<Model>,
@@ -852,7 +852,7 @@ impl GalleryIndex {
                 stamp: now,
                 index,
             };
-            // Another Mica process may write the same cache: each writes its own temporary file.
+            // Another Vellum process may write the same cache: each writes its own temporary file.
             if let Ok(text) = serde_json::to_string(&file) {
                 let _ = vellum_core::shared_file::write(path, text.as_bytes());
             }

@@ -5,7 +5,7 @@
 //! textures on all surfaces with per-slot depth and "Bake texture into mesh", ColorMix mixes
 //! (the editor's add / delete / move, object tools on mixes), Brick layers unlocked by hand,
 //! profile import from a fake home with OrcaSlicer, Snapmaker Orca and PrusaSlicer presets
-//! (odd and broken ones too), and Mica MCP live calls (`create_mix`, painting, `add_shape`,
+//! (odd and broken ones too), and Vellum MCP live calls (`create_mix`, painting, `add_shape`,
 //! `undo`, …) sent while the user keeps editing: the answer of a call must come within
 //! [`MCP_TIMEOUT`], whatever happened in the window meanwhile.
 
@@ -24,7 +24,7 @@ use vellum_core::builtin_models::BuiltinModel;
 /// A live call must be answered within this long (slices for `slice_summary` included).
 pub(super) const MCP_TIMEOUT: Duration = Duration::from_secs(120);
 
-/// A Mica MCP call sent to the window and not answered yet.
+/// A Vellum MCP call sent to the window and not answered yet.
 pub(super) struct Pending {
     pub sent: Instant,
     pub step: usize,
@@ -32,7 +32,7 @@ pub(super) struct Pending {
     pub answer: mpsc::Receiver<Response>,
 }
 
-/// Mica MCP live mode in process (the window's request queue without a socket).
+/// Vellum MCP live mode in process (the window's request queue without a socket).
 #[derive(Default)]
 pub(super) struct Mcp {
     pub tx: Option<mpsc::Sender<Incoming>>,
@@ -589,7 +589,7 @@ impl Monkey {
         }
     }
 
-    /// One Mica MCP live call. Most are not waited for: the window keeps being edited while
+    /// One Vellum MCP live call. Most are not waited for: the window keeps being edited while
     /// it runs (the call must notice and answer anyway); some are waited for.
     pub(super) fn mcp_call(&mut self) {
         let Some(tx) = self.mcp.tx.clone() else {
@@ -755,7 +755,7 @@ impl Monkey {
                 Err(mpsc::TryRecvError::Empty) => {
                     if p.sent.elapsed() > MCP_TIMEOUT {
                         self.problems.push(format!(
-                            "Mica MCP call {} sent at step {} still running after {:.0} s",
+                            "Vellum MCP call {} sent at step {} still running after {:.0} s",
                             p.tool,
                             p.step,
                             p.sent.elapsed().as_secs_f64()
@@ -766,7 +766,7 @@ impl Monkey {
                 }
                 Err(mpsc::TryRecvError::Disconnected) => {
                     self.problems.push(format!(
-                        "Mica MCP call {} sent at step {} was dropped without an answer",
+                        "Vellum MCP call {} sent at step {} was dropped without an answer",
                         p.tool, p.step
                     ));
                 }

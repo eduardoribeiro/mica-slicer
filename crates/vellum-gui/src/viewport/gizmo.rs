@@ -22,12 +22,12 @@
 //   pick target there) and snapped on the absolute angle in the ring's frame: the X / Y handles
 //   rest at 0 (PrusaSlicer resets the gizmo angle per drag), the Z handle at the object's yaw.
 //   Snap zones by pointer distance as upstream (R/3..2R/3 → 45° with eight spokes; the tick band →
-//   5°; elsewhere free) but with Mica's band 0.88R..1.13R so the handle on the ring snaps to 5°,
+//   5°; elsewhere free) but with Vellum's band 0.88R..1.13R so the handle on the ring snaps to 5°,
 //   plus Shift = 1°. Exactly edge-on, or with the plane behind the camera, the ray point nearest
 //   the ring centre is used (PrusaSlicer: the near / far end of the mouse ray). While dragging,
 //   the other rings are hidden (GLGizmoRotate3D::on_render), and the dragged one shows ticks,
 //   spokes, the reference radius, the radius to the handle and the swept arc. Hit testing,
-//   handle glyphs, labels, the back-half dimming and all drawing are Mica's own.
+//   handle glyphs, labels, the back-half dimming and all drawing are Vellum's own.
 
 //! Move / rotate / scale gizmos. The math (hit testing against world rays, drag deltas,
 //! snapping) is independent of egui; drawing projects the 3D handles with the camera.
@@ -243,7 +243,7 @@ pub struct Layout {
     /// Radius of the X / Y rings around the pivot, outside the bounding sphere.
     pub tilt_radius: f32,
     /// Orientation of the rings' frame: identity for world axes (PrusaSlicer's default World
-    /// coordinates, and Mica's only one), an object's rotation for its local axes.
+    /// coordinates, and Vellum's only one), an object's rotation for its local axes.
     pub frame: Quat,
     /// Only the bed ring (PrusaSlicer disables the X / Y grabbers for the wipe tower).
     pub z_only: bool,
@@ -1296,7 +1296,7 @@ mod tests {
     }
     #[test]
     fn grabbing_the_ring_away_from_the_handle_does_not_jump() {
-        // Mica measures the sweep from where the ring was pressed (any point on it can be
+        // Vellum measures the sweep from where the ring was pressed (any point on it can be
         // grabbed; upstream only the handle), so pressing does not turn anything.
         let l = ring(0.);
         let r = l.ring(1);

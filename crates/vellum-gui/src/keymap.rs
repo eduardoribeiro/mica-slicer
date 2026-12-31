@@ -14,7 +14,7 @@
 // K, Cmd+Delete); one table drives the key handling, the menus' shortcut labels and the
 // shortcuts window. Single-letter keys never fire while a text field has focus; digits pick a
 // filament only with a selection on a multi-tool printer and otherwise the camera views (as in
-// PrusaSlicer); one-layer mode and the move slider follow Orca's rules on Mica's `View`.
+// PrusaSlicer); one-layer mode and the move slider follow Orca's rules on Vellum's `View`.
 // Written from scratch for egui.
 
 //! Every keyboard shortcut in one place. [`BINDINGS`] maps a key chord in a scope (anywhere,

@@ -1,6 +1,6 @@
 # GUI: the prime tower on the bed
 
-In OrcaSlicer the prime tower is an object you can move around on the bed. In Mica it is one too. On a multi-tool printer with the tower enabled, every
+In OrcaSlicer the prime tower is an object you can move around on the bed. In Vellum it is one too. On a multi-tool printer with the tower enabled, every
 plate that uses more than one tool shows its prime tower (Snapmaker / Orca naming) or wipe tower
 (Prusa naming) as a translucent box of its real footprint and height, with the brim, cone and
 U1 ribs as a flat slab under it. The box is selected, dragged, nudged and turned like an object,
@@ -18,7 +18,7 @@ sidebar scope), and the viewport / object list / arrange hooks.
   the slice the box is the sliced job's **exact** plan (`Finished.tower`,
   `TowerPlan::shape(true)`); a change drops the slice and the box goes back to the estimate.
   The label under the box says `Wipe tower · 60.0 × 13.2 mm · 48.0 mm tall · estimated`.
-  Orca's own GUI uses a volume / area formula (`PartPlate::estimate_wipe_tower_size`); Mica's
+  Orca's own GUI uses a volume / area formula (`PartPlate::estimate_wipe_tower_size`); Vellum's
   estimate is within 15 % of the exact tower on the XL and U1 cases and equal in width.
 - **Select and move.** Click the box or its brim to select it (accent outline, tool card, the
   tower row in the object list). Drag it on the bed (Shift snaps to whole millimetres), use
@@ -26,7 +26,7 @@ sidebar scope), and the viewport / object list / arrange hooks.
   same way), or type X / Y in the card. The Rotate ring turns it about its centre
   (`wipe_tower_rotation_angle`); double-click the handle to type an angle. Prusa towers and
   Orca's `WipeTower2` (every non-Bambu printer, the U1 included) turn; a Bambu type1 tower would
-  not, but Mica does not plan those anyway. Scale does nothing to a tower.
+  not, but Vellum does not plan those anyway. Scale does nothing to a tower.
 - **Stays on the bed.** Every move is clamped so the complete footprint (brim included) stays
   inside the printable area and is pushed out of exclusion zones by the shortest axis move
   (`tower::clamp_shift`). A tower that is wider than the bed in an axis is left alone and
@@ -35,7 +35,7 @@ sidebar scope), and the viewport / object list / arrange hooks.
   object's footprint hull (`arrange::polygons_overlap`): the box turns amber, a floating
   `! Overlaps CAT` label appears, the object list lists `Prime tower overlaps cat`, the card
   says slicing is blocked, and Slice refuses with `Prime tower overlaps cat: move it before
-  slicing`. OrcaSlicer refuses to slice too; Mica says why and offers the fix.
+  slicing`. OrcaSlicer refuses to slice too; Vellum says why and offers the fix.
 - **Free spot.** The card's *Free spot* (also in the right-click menu and `--command
   tower-free`) puts the tower in a bed corner, else along an edge, else on a 10 mm grid, 2 mm
   from the edge and the arrange spacing from every object, preferring the spot nearest to
@@ -49,7 +49,7 @@ sidebar scope), and the viewport / object list / arrange hooks.
   plate's placement and drops it, so the plates govern from then on
   (`App::set_tower_placement`). `File › Save` writes the placement per plate in both flavours
   (Orca `wipe_tower_x/y` vectors, Prusa `Prusa_Slicer_wipe_tower_information.xml`); reopening
-  in Mica, Orca or PrusaSlicer keeps it.
+  in Vellum, Orca or PrusaSlicer keeps it.
 - **Undo.** One drag, one nudge, one typed value or one turn is one undo entry (`Move prime
   tower`, `Turn prime tower`); *Free spot* and *Disable* are entries too.
 - **Settings.** The card's `Prime tower settings…` (also the list row's menu, or

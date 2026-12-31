@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica's own features that Settings › Features can turn off: the `[features]` table of
-//! `mica.toml` in Mica's settings folder. The GUI and the CLI read the same table, so the same
+//! Vellum's own features that Settings › Features can turn off: the `[features]` table of
+//! `mica.toml` in Vellum's settings folder. The GUI and the CLI read the same table, so the same
 //! settings folder gives the same G-code from both.
 //!
 //! Off hides the feature's controls. A project that uses a feature that is off keeps its data
@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 /// The settings file that holds the `[features]` table (the GUI's preferences file).
 pub const FILE_NAME: &str = "mica.toml";
 
-/// One of Mica's own features with a switch in Settings › Features.
+/// One of Vellum's own features with a switch in Settings › Features.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Feature {
     Textures,
@@ -41,7 +41,7 @@ impl Feature {
         match self {
             Self::Textures => "Surface textures",
             Self::ColorMix => "ColorMix",
-            Self::Mcp => "Mica MCP",
+            Self::Mcp => "Vellum MCP",
             Self::BrickLayers => "Brick layers",
         }
     }
@@ -60,8 +60,8 @@ impl Feature {
                  Inspired by Prusa ColorMix and prusa-fdm-mixer (MIT)."
             }
             Self::Mcp => {
-                "Lets AI assistants open, slice and inspect models through `mica mcp`. Off: \
-                 `mica mcp` refuses to start."
+                "Lets AI assistants open, slice and inspect models through `vellum mcp`. Off: \
+                 `vellum mcp` refuses to start."
             }
             Self::BrickLayers => {
                 "Every other inner wall prints half a layer higher, so the walls' layer lines \
@@ -84,7 +84,7 @@ impl Feature {
     }
 }
 
-/// The switches of [`Feature`]. Textures, ColorMix and Mica MCP are on unless turned off;
+/// The switches of [`Feature`]. Textures, ColorMix and Vellum MCP are on unless turned off;
 /// Brick layers is off unless turned on.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -125,7 +125,7 @@ impl Features {
         }
     }
 
-    /// `mica mcp` may start.
+    /// `vellum mcp` may start.
     pub fn mcp_enabled(&self) -> bool {
         self.mcp
     }
@@ -135,7 +135,7 @@ impl Features {
         self.brick_layers
     }
 
-    /// `mica.toml` in Mica's settings folder (`VELLUM_CONFIG_DIR`, else the platform's).
+    /// `mica.toml` in Vellum's settings folder (`VELLUM_CONFIG_DIR`, else the platform's).
     pub fn default_path() -> PathBuf {
         vellum_core::user_data::config_dir().join(FILE_NAME)
     }
@@ -178,13 +178,13 @@ impl Features {
         }
     }
 
-    /// The switches of Mica's settings folder ([`Self::default_path`]).
+    /// The switches of Vellum's settings folder ([`Self::default_path`]).
     pub fn load() -> (Self, Option<String>) {
         Self::load_from(&Self::default_path())
     }
 }
 
-/// Whether `mica mcp` may start with these switches.
+/// Whether `vellum mcp` may start with these switches.
 pub fn mcp_enabled(features: &Features) -> bool {
     features.mcp_enabled()
 }
@@ -194,10 +194,10 @@ pub fn brick_layers_enabled(features: &Features) -> bool {
     features.brick_layers_enabled()
 }
 
-/// What `mica mcp` says when Mica MCP is off.
+/// What `vellum mcp` says when Vellum MCP is off.
 pub fn mcp_off_message(path: &Path) -> String {
     format!(
-        "Mica MCP is turned off in Settings › Features. Turn it on there, or set \
+        "Vellum MCP is turned off in Settings › Features. Turn it on there, or set \
          `mcp = true` under [features] in {}",
         path.display()
     )

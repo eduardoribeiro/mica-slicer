@@ -4,7 +4,7 @@
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/Jobs/EmbossJob.cpp :: create_volume
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/Jobs/EmbossJob.cpp :: try_create_mesh
 // Source: orca@8500fcdcca src/slic3r/GUI/Gizmos/GLGizmoEmboss.cpp :: GLGizmoEmboss::on_shortcut_key
-// Changes: Mesh rebuilds run from the stored config, at once for flat text and on one background thread for text wrapped onto a surface (no job queue); the four kinds (raised part, engraved negative volume, modifier, separate object) map onto Mica volumes / objects; the text frame is kept relative to the volume's mesh so gizmo moves and 3MF re-imports keep it; an imported part's `<slic3rpe:shape transform>` restores the frame.
+// Changes: Mesh rebuilds run from the stored config, at once for flat text and on one background thread for text wrapped onto a surface (no job queue); the four kinds (raised part, engraved negative volume, modifier, separate object) map onto Vellum volumes / objects; the text frame is kept relative to the volume's mesh so gizmo moves and 3MF re-imports keep it; an imported part's `<slic3rpe:shape transform>` restores the frame.
 // Upstream attribution (GLGizmoEmboss.cpp, EmbossJob.cpp):
 // Copyright (c) Prusa Research 2021 - 2023 Filip Sykala @Jony01, Oleksandra Iushchenko @YuSanka, Lukáš Matěna @lukasmatena, Vojtěch Bubník @bubnikv, Enrico Turri @enricoturri1966
 //
@@ -457,7 +457,7 @@ mod tests {
     fn text_mesh_is_watertight_in_every_kind_and_on_a_surface() {
         let mut config = default_text();
         if let EmbossSource::Text(t) = &mut config.source {
-            t.text = "Mica 3D\nÅgé%&@".into();
+            t.text = "Vellum 3D\nÅgé%&@".into();
         }
         for kind in [Kind::Raised, Kind::Engraved, Kind::Modifier, Kind::Object] {
             let (mesh, warnings) = build(&config, kind, &[]).unwrap();

@@ -5,7 +5,7 @@
 //! two and all of its tools in use, as they do in PrusaSlicer 2.9.6. The XL 2T's start
 //! G-code guards its third to fifth tool purges with `is_extruder_used[2..4]`; PrusaSlicer
 //! pads that vector to 255 entries, so those reads are false instead of falling back to
-//! element 0 (which made Mica run `e_retracted[2] = …` on a two-tool printer).
+//! element 0 (which made Vellum run `e_retracted[2] = …` on a two-tool printer).
 //!
 //! Printers whose start, end and tool change templates and tool count are identical are
 //! sliced once, with their default (or first compatible) print and filament presets. The
@@ -110,7 +110,7 @@ fn cases(bundle: &Bundle) -> Vec<Case> {
             continue;
         }
         let get = |k: &str| flat.get(k).map_or("", String::as_str);
-        // Mica writes Marlin 2 and Klipper only, and single-extruder MMU prints are not
+        // Vellum writes Marlin 2 and Klipper only, and single-extruder MMU prints are not
         // supported yet (the CLI says so); those printers are not template failures.
         if !matches!(get("gcode_flavor"), "marlin2" | "klipper") {
             continue;

@@ -19,7 +19,7 @@ pub struct PrusaSlicerState {
     pub filament: String,
 }
 
-/// Parses `PrusaSlicer.ini`. Only the sections Mica cares about are read.
+/// Parses `PrusaSlicer.ini`. Only the sections Vellum cares about are read.
 pub fn parse_prusaslicer_ini(text: &str) -> PrusaSlicerState {
     let mut state = PrusaSlicerState::default();
     let mut section = String::new();
@@ -114,7 +114,7 @@ mod tests {
     use super::*;
 
     /// Tests never read the user's PrusaSlicer or OrcaSlicer settings (their last filament,
-    /// user presets) or Mica's own settings folder (`vellum_core::user_data`): an editor test
+    /// user presets) or Vellum's own settings folder (`vellum_core::user_data`): an editor test
     /// once imported the real last PrusaSlicer filament, which the CLI it compared with (on
     /// an empty settings folder) did not know.
     #[test]

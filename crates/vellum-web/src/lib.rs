@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica's web dashboard: a small companion page for running Mica on a home server. It lists
-//! the printers Mica knows (`printers.toml`, shared with the window) with their live status,
+//! Vellum's web dashboard: a small companion page for running Vellum on a home server. It lists
+//! the printers Vellum knows (`printers.toml`, shared with the window) with their live status,
 //! streams their cameras, takes G-code uploads, and browses the model library. All logic is
-//! in Mica's crates; the page (`page/`, embedded) only draws the JSON it gets.
+//! in Vellum's crates; the page (`page/`, embedded) only draws the JSON it gets.
 //!
 //! There is no login: the server listens on 127.0.0.1 unless told otherwise and is meant to
 //! sit behind a private network (Tailscale). Secrets and camera addresses stay on the server.
@@ -34,7 +34,7 @@ const MAX_JSON: u64 = 64 * 1024;
 /// The header every state-changing request carries: a plain HTML form on another site
 /// cannot send it, and a script there cannot either without this server's consent (which it
 /// never gives).
-pub const ACTION_HEADER: &str = "X-Mica-Dashboard";
+pub const ACTION_HEADER: &str = "X-Vellum-Dashboard";
 
 const INDEX_HTML: &str = include_str!("page/index.html");
 const APP_JS: &str = include_str!("page/app.js");
@@ -47,7 +47,7 @@ pub struct Options {
     /// The library's data folder (its index and thumbnails).
     pub library: PathBuf,
     pub secrets: Arc<dyn SecretStore>,
-    /// Where "Open in Mica" goes (the streamed Mica window), if anywhere. `{host}` stands for
+    /// Where "Open in Vellum" goes (the streamed Vellum window), if anywhere. `{host}` stands for
     /// the host name the page was opened with (`https://{host}:3001/` in the Docker image).
     pub open_url: Option<String>,
     /// Refuse printers and cameras that are not on this computer (tests).
@@ -166,7 +166,7 @@ fn trusted_name(host: &str) -> bool {
             || name.to_ascii_lowercase().ends_with(".local"))
 }
 
-/// The "Open in Mica" link for a page opened as `host`: `{host}` in `url` becomes its name.
+/// The "Open in Vellum" link for a page opened as `host`: `{host}` in `url` becomes its name.
 fn open_url(url: &str, host: Option<&str>) -> Option<String> {
     if !url.contains("{host}") {
         return Some(url.to_string());
@@ -342,7 +342,7 @@ impl App {
         if !model.kind.is_gcode() {
             return Response::error(
                 400,
-                "Only G-code can be sent to a printer; slice the model in Mica first.",
+                "Only G-code can be sent to a printer; slice the model in Vellum first.",
             );
         }
         let Some(location) = model

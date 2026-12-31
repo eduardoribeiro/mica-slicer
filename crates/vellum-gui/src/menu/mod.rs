@@ -55,7 +55,7 @@ pub enum Action {
     ClearRecent,
     /// Quit through the normal close path (unsaved-changes prompt).
     Quit,
-    /// Ask the update server for a newer Mica (`updater.rs`).
+    /// Ask the update server for a newer Vellum (`updater.rs`).
     CheckForUpdates,
     /// The About window (version, links, credits).
     About,
@@ -114,7 +114,7 @@ pub struct Item {
     pub disabled_hint: &'static str,
 }
 
-/// macOS items with no Mica action: AppKit carries them out.
+/// macOS items with no Vellum action: AppKit carries them out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Native {
     Services,
@@ -167,7 +167,7 @@ pub fn flat(entries: &[Entry]) -> Vec<&Entry> {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Role {
-    /// The Mac application menu ("Mica").
+    /// The Mac application menu ("Vellum").
     App,
     Normal,
     /// The Mac Window menu (the system adds the window list).
@@ -290,11 +290,11 @@ pub fn menus(mac: bool) -> Vec<Menu> {
     let mut out = vec![];
     if mac {
         out.push(Menu {
-            title: "Mica",
+            title: "Vellum",
             role: Role::App,
             width: 200.,
             entries: vec![
-                item("About Mica Slicer", A::About),
+                item("About Vellum", A::About),
                 item("Check for updates…", A::CheckForUpdates),
                 Sep,
                 item("Settings…", A::Act(Act::Preferences)),
@@ -305,7 +305,7 @@ pub fn menus(mac: bool) -> Vec<Menu> {
                 Entry::Native(Native::HideOthers),
                 Entry::Native(Native::ShowAll),
                 Sep,
-                item("Quit Mica", A::Quit),
+                item("Quit Vellum", A::Quit),
             ],
         });
     }
@@ -482,7 +482,7 @@ pub fn menus(mac: bool) -> Vec<Menu> {
             vec![
                 item("Keyboard shortcuts", A::Act(Act::ShowShortcuts)),
                 Sep,
-                item("Welcome to Mica…", A::Welcome),
+                item("Welcome to Vellum…", A::Welcome),
                 item("Show quick tour", A::Tour),
                 item("What's new…", A::WhatsNew),
             ]
@@ -491,12 +491,12 @@ pub fn menus(mac: bool) -> Vec<Menu> {
             vec![
                 item("Keyboard shortcuts", A::Act(Act::ShowShortcuts)),
                 Sep,
-                item("Welcome to Mica…", A::Welcome),
+                item("Welcome to Vellum…", A::Welcome),
                 item("Show quick tour", A::Tour),
                 item("What's new…", A::WhatsNew),
                 Sep,
                 item("Check for updates…", A::CheckForUpdates),
-                item("About Mica Slicer", A::About),
+                item("About Vellum", A::About),
             ]
         },
     });
@@ -1025,7 +1025,7 @@ mod tests {
         // The Mac layout puts the app's own items in the application menu.
         let mac = menus(true);
         assert_eq!(mac.first().map(|m| m.role), Some(Role::App));
-        assert!(items(&mac[..1], false).contains(&("Quit Mica".into(), Action::Quit)));
+        assert!(items(&mac[..1], false).contains(&("Quit Vellum".into(), Action::Quit)));
         assert!(
             !menus(false)
                 .iter()
@@ -1045,7 +1045,7 @@ mod tests {
         let app = items(&menus(true)[..1], false);
         assert!(app.contains(&("Settings…".into(), Action::Act(Act::Preferences))));
         assert!(app.contains(&("Check for updates…".into(), Action::CheckForUpdates)));
-        assert!(app.contains(&("About Mica Slicer".into(), Action::About)));
+        assert!(app.contains(&("About Vellum".into(), Action::About)));
         let moved = [
             Action::About,
             Action::CheckForUpdates,
@@ -1054,7 +1054,7 @@ mod tests {
         mac.retain(|a| !moved.contains(a));
         let mut other = other;
         other.retain(|a| !moved.contains(a));
-        assert!(items(&menus(false), false).contains(&("About Mica Slicer".into(), Action::About)));
+        assert!(items(&menus(false), false).contains(&("About Vellum".into(), Action::About)));
         assert_eq!(other, mac);
         assert!(
             items(&menus(false), false)

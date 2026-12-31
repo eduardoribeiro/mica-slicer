@@ -7,7 +7,7 @@
 // Changes: but the pieces go to their assembly-view placement (`<assemble_item>`) instead of
 // Changes: staying where they lie on the plates, so a project split for gluing is put together
 // Changes: in one step. Which pieces belong together (touching in the assembly, across plates)
-// Changes: and where the result goes (the place of its biggest piece) are Mica's own. Original Rust.
+// Changes: and where the result goes (the place of its biggest piece) are Vellum's own. Original Rust.
 
 //! Assemble: the pieces of a Bambu Studio / OrcaSlicer project, put together where the
 //! project's assembly view has them, as one object with a part per piece (each keeping its

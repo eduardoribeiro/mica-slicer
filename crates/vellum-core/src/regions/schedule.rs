@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/libslic3r/Slicing.cpp :: layer_height_profile_from_ranges, generate_object_layers
-// Changes: Piecewise constant range heights; preserve Mica's existing constant-height schedule without overrides; a variable layer height profile goes through layer_profile::tops; no Z shrinkage.
+// Changes: Piecewise constant range heights; preserve Vellum's existing constant-height schedule without overrides; a variable layer height profile goes through layer_profile::tops; no Z shrinkage.
 // Upstream attribution (Slicing.cpp):
 // Copyright (c) Prusa Research 2016 - 2023 Vojtěch Bubník @bubnikv, Enrico Turri @enricoturri1966, David Kocík @kocikdav, Lukáš Matěna @lukasmatena, Oleksandra Iushchenko @YuSanka
 //

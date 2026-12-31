@@ -296,7 +296,7 @@ impl PrintSettings {
         };
 
         let default_acceleration = float(c, "default_acceleration")?;
-        // 0 means "leave the printer's acceleration alone"; Mica then uses the default acceleration.
+        // 0 means "leave the printer's acceleration alone"; Vellum then uses the default acceleration.
         let accel = |key: &str| -> Result<f64, ResolveError> {
             let a = float(c, key)?;
             Ok(if a > 0.0 { a } else { default_acceleration })

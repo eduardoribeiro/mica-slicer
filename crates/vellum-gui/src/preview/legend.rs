@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/slic3r/GUI/GCodeViewer.cpp :: GCodeViewer::render_legend
 // Source: prusaslicer@b028299c77 src/libvgcode/include/Types.hpp :: EViewType
-// Changes: The feature table's columns (time, share, used filament, click to hide) and the gradient legend with linear / logarithmic layer-time ticks follow render_legend, the scheme menu follows EViewType's order (acceleration added after flow); filament per feature is the export's total split by extruded volume; the rows, ticks and colour print rows are drawn with egui in Mica's own layout inside the Preview sidebar; linear scales get round interior ticks and a mode with one value over the whole print shows a single swatch instead of a range.
+// Changes: The feature table's columns (time, share, used filament, click to hide) and the gradient legend with linear / logarithmic layer-time ticks follow render_legend, the scheme menu follows EViewType's order (acceleration added after flow); filament per feature is the export's total split by extruded volume; the rows, ticks and colour print rows are drawn with egui in Vellum's own layout inside the Preview sidebar; linear scales get round interior ticks and a mode with one value over the whole print shows a single swatch instead of a range.
 
 //! Preview legend, drawn in the Preview sidebar (`panels/preview_side.rs`): the "Color by"
 //! combo, one row per feature with its time, share and filament (click to hide), and for the

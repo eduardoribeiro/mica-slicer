@@ -819,7 +819,7 @@ impl App {
         let mut n = Notification::new(
             Level::Info,
             title,
-            format!("{phrase}. Mica copies nothing until you choose what to import."),
+            format!("{phrase}. Vellum copies nothing until you choose what to import."),
         )
         .action("Review and import…", Action::ReviewImports)
         .action("Not now", Action::DismissImports);
@@ -863,7 +863,7 @@ impl App {
                 let p = theme::of(ui);
                 ui.label(
                     egui::RichText::new(
-                        "Checked profiles are copied into Mica. Profiles for your printers are \
+                        "Checked profiles are copied into Vellum. Profiles for your printers are \
                          checked. The other slicers' files are never changed.",
                     )
                     .font(theme::sans(12.))
@@ -916,7 +916,7 @@ impl App {
                                             format!("Don't ask again for {}", source.app_name()),
                                         )
                                         .on_hover_text(
-                                            "Mica won't mention new profiles from this slicer at \
+                                            "Vellum won't mention new profiles from this slicer at \
                                              start. Settings › Profiles imports at any time.",
                                         )
                                         .changed()
@@ -1033,7 +1033,7 @@ impl App {
         item(
             ui,
             "Import profiles from other slicers",
-            "Mica looks for your own printer, filament and print profiles in OrcaSlicer, \
+            "Vellum looks for your own printer, filament and print profiles in OrcaSlicer, \
              Snapmaker Orca and PrusaSlicer and lets you choose which to copy. Their files are \
              never changed.",
             |ui| {
@@ -1048,7 +1048,7 @@ impl App {
             item(
                 ui,
                 "Ask about new profiles",
-                "At start, Mica mentions profiles that appeared in these slicers since it last \
+                "At start, Vellum mentions profiles that appeared in these slicers since it last \
                  asked.",
                 |ui| {
                     for &source in &sources {
@@ -1098,7 +1098,7 @@ impl App {
             }
             let count = |k: Kind| mine.iter().filter(|u| u.kind == k).count();
             let text = format!(
-                "{}. Removing moves Mica's copies to its trash folder; {} keeps its own.",
+                "{}. Removing moves Vellum's copies to its trash folder; {} keeps its own.",
                 vellum_profiles::import::count_phrase(
                     count(Kind::Printer),
                     count(Kind::Filament),
@@ -1157,15 +1157,15 @@ impl App {
         for s in &stale {
             let app = s.source.app_name();
             let text = if !s.exists {
-                format!("No longer in {app}. Mica's copy still works.")
+                format!("No longer in {app}. Vellum's copy still works.")
             } else if s.conflicts.is_empty() {
                 format!(
                     "Changed in {app} since it was imported. Re-importing keeps your changes \
-                     made in Mica on top."
+                     made in Vellum on top."
                 )
             } else {
                 format!(
-                    "Changed in {app} and in Mica: {}. Keep your values for these or take \
+                    "Changed in {app} and in Vellum: {}. Keep your values for these or take \
                      {app}'s; your other changes stay.",
                     conflict_names(&s.conflicts)
                 )
@@ -1179,7 +1179,7 @@ impl App {
                     ui.horizontal(|ui| {
                         if widgets::button(ui, "Keep mine", true)
                             .on_hover_text(
-                                "Re-import with Mica's values for the settings both changed",
+                                "Re-import with Vellum's values for the settings both changed",
                             )
                             .clicked()
                         {
@@ -1207,7 +1207,7 @@ impl App {
                         if widgets::icon_button(
                             ui,
                             widgets::Glyph::Close,
-                            "Remove (Mica's copy only)",
+                            "Remove (Vellum's copy only)",
                             true,
                         )
                         .clicked()
@@ -1278,7 +1278,7 @@ fn capitalized(s: &str) -> String {
         .unwrap_or_default()
 }
 
-/// One preset of the review list: checkbox, name, what Mica knows about it.
+/// One preset of the review list: checkbox, name, what Vellum knows about it.
 fn review_row(ui: &mut egui::Ui, r: &mut Candidate, label: &Label) {
     let p = theme::of(ui);
     ui.horizontal_wrapped(|ui| {
@@ -1318,20 +1318,22 @@ fn review_row(ui: &mut egui::Ui, r: &mut Candidate, label: &Label) {
                         "Identical settings: importing it too would add a duplicate.".to_string(),
                     )),
                 ),
-                Status::Imported(n) if *n == r.found.name => ("Already in Mica".to_string(), None),
+                Status::Imported(n) if *n == r.found.name => {
+                    ("Already in Vellum".to_string(), None)
+                }
                 Status::Imported(n) => (
-                    format!("Already in Mica as “{}”", preset_names::display_name(n)),
+                    format!("Already in Vellum as “{}”", preset_names::display_name(n)),
                     None,
                 ),
                 Status::Changed(_) if !r.conflicts.is_empty() => (
-                    format!("Changed in {} and in Mica", r.found.source.app_name()),
+                    format!("Changed in {} and in Vellum", r.found.source.app_name()),
                     Some((theme::WARNING, conflict_text(r.found.source, &r.conflicts))),
                 ),
                 Status::Changed(_) => (
                     "Changed since it was imported".to_string(),
                     Some((
                         p.accent_bright,
-                        "Checking it re-imports the current file. Your changes made in Mica are \
+                        "Checking it re-imports the current file. Your changes made in Vellum are \
                          kept on top."
                             .to_string(),
                     )),
@@ -1367,8 +1369,8 @@ fn review_row(ui: &mut egui::Ui, r: &mut Candidate, label: &Label) {
 /// What a re-import does with the settings changed on both sides, for a tooltip.
 fn conflict_text(source: Source, keys: &[String]) -> String {
     format!(
-        "Both {} and Mica changed {}.\nKeep mine re-imports it with Mica's values for these; \
-         Take theirs uses {}'s. Your other changes made in Mica are kept either way.",
+        "Both {} and Vellum changed {}.\nKeep mine re-imports it with Vellum's values for these; \
+         Take theirs uses {}'s. Your other changes made in Vellum are kept either way.",
         source.app_name(),
         conflict_names(keys),
         source.app_name()

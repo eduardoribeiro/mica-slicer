@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 resources/shaders/110/gouraud_light.vs :: main
-// Changes: Only the two-light diffuse/specular weights (as in Mica's thumbnail renderer, vellum-core thumbnail.rs); the rest is original: a CPU z-buffer rasterizer for `mica mcp` with an orbit/orthographic camera, painted leaves coloured by filament, a facet-ID buffer for picking, 2x supersampling, silhouette/crease/paint-boundary lines and a labelled pixel grid.
+// Changes: Only the two-light diffuse/specular weights (as in Vellum's thumbnail renderer, vellum-core thumbnail.rs); the rest is original: a CPU z-buffer rasterizer for `vellum mcp` with an orbit/orthographic camera, painted leaves coloured by filament, a facet-ID buffer for picking, 2x supersampling, silhouette/crease/paint-boundary lines and a labelled pixel grid.
 
-//! Offscreen views of the scene for `mica mcp`: what the AI looks at before it paints. The
+//! Offscreen views of the scene for `vellum mcp`: what the AI looks at before it paints. The
 //! renderer runs on the CPU (no GPU, window or display needed, so it works over SSH and in
 //! tests) and keeps, next to the picture, the original facet under every pixel, so a pixel
 //! the AI points at maps back to (object, part, facet) exactly.
@@ -206,7 +206,7 @@ pub fn render(
     let mut bases = Vec::with_capacity(parts.len());
     let mut base = 0u32;
     // Light from the upper left of the viewer, plus a fill light (the weights of PrusaSlicer's
-    // gouraud_light shader, as Mica's thumbnails use them).
+    // gouraud_light shader, as Vellum's thumbnails use them).
     let key = normalize(std::array::from_fn(|i| {
         -camera.forward[i] * 0.76 + camera.up[i] * 0.46 - camera.right[i] * 0.46
     }));

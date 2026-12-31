@@ -1,6 +1,6 @@
 # Snapmaker U1 profile formats
 
-Mica reads two pinned Snapmaker profile sets with the same importer
+Vellum reads two pinned Snapmaker profile sets with the same importer
 (`crates/vellum-profiles/src/orca.rs`). Both use the Orca vendor layout
 (`Snapmaker.json` index → `machine/`, `process/`, `filament/` JSON, single-name `inherits`
 chains, `instantiation`, `compatible_printers` / `compatible_prints` lists and
@@ -37,23 +37,23 @@ Snapmaker's fork splits presets by nozzle and by **flow variant**:
   G-code variable: strong chamber cooling for a softening temperature ≤ 50 °C, weak ≤ 70 °C,
   else keep warm; high-temperature filaments keep warm).
 
-## What Mica does
+## What Vellum does
 
 - `discovery::load_installed` picks the dialect from the files: a set whose presets use any
   `*_flow_support` key loads as `Dialect::Snapmaker240`, otherwise `Orca242`. So
   `--profiles-dir "/Applications/Snapmaker Orca.app/Contents/Resources/profiles"` (or the pinned
-  fork) works with `mica profiles`, `slice` and `validate`; the GUI loads through the same path.
+  fork) works with `vellum profiles`, `slice` and `validate`; the GUI loads through the same path.
 - Composition reduces each flow-variant option to the tool's selected segment and records the
   selected variant in `filament_flow_support` (step size 1), so later readers see one value per
   tool. Process variants follow the machine's `nozzle_volume_type` (see `orca/README.md`).
-- Lists (`mica profiles filament --printer … --print …`, the GUI) filter by
+- Lists (`vellum profiles filament --printer … --print …`, the GUI) filter by
   `compatible_printers`/`compatible_prints` and the conditions, as Orca does.
 - Integer options keep the leading digits of a fractional value, like Orca's `istream >> int`:
   Polymaker's `temperature_vitrification = "59.8"` is 59.
 - G-code: `chamber_cooling_mode` is set for the fork's start G-code, and filaments with
   `activate_air_filtration` turn the exhaust fan on (`M106 P3`) after the start and end G-code
   (OrcaSlicer additionally gates this on `support_air_filtration` and the per-phase switches).
-- Options this Orca version does not define never fail a preset: Orca drops them on load, Mica
+- Options this Orca version does not define never fail a preset: Orca drops them on load, Vellum
   keeps them as extras (one value per tool) that no G-code reads.
 
 ## Not implemented (affect G-code)

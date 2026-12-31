@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Files in Mica's settings folder that more than one Mica process (or window) may write.
+//! Files in Vellum's settings folder that more than one Vellum process (or window) may write.
 //!
 //! - [`write`] puts a file in place atomically: a uniquely named temporary file next to it
 //!   (process id and a per-process counter, so neither two processes nor two threads share

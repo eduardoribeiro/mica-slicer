@@ -3,7 +3,7 @@
 // Source: snapmaker-orca@b1831e5dcb src/libslic3r/PrintConfig.cpp :: process_flow_variant_options, get_config_idx, flow_variant_index
 // Source: snapmaker-orca@b1831e5dcb src/libslic3r/PrintConfig.hpp :: get_value_at
 // Source: orca@8500fcdcca src/libslic3r/Config.hpp :: ConfigOptionBool::deserialize
-// Changes: Snapmaker Orca reads a flow-variant vector per extruder at print time; Mica's options of
+// Changes: Snapmaker Orca reads a flow-variant vector per extruder at print time; Vellum's options of
 // Changes: this kind are single values, so the vector becomes the element every filament reads, and
 // Changes: the standard (first) element with a note when filaments would read different elements.
 
@@ -14,9 +14,9 @@
 //! is not declared (`get_config_idx`, Process domain). OrcaSlicer 2.4.2 defines the same
 //! options as single values and reads the first element of such a list
 //! (`ConfigOptionBool::deserialize`: "take the first value if input is an array"; the numeric
-//! options read the leading number). Mica's options are single values too, so a list becomes
+//! options read the leading number). Vellum's options are single values too, so a list becomes
 //! the one element the filaments read; filaments of different flow types reading different
-//! values is a per-tool setting Mica cannot hold: the standard value is used and a note says so.
+//! values is a per-tool setting Vellum cannot hold: the standard value is used and a note says so.
 
 use serde_json::Value;
 
@@ -156,7 +156,7 @@ pub(super) fn resolved(raw: &RawConfig, dialect: Dialect) -> (RawConfig, Vec<Str
                 if seen.len() > 1 {
                     notes.push(format!(
                         "{key}: Snapmaker Orca uses a different value for each filament flow type \
-                         ({}); Mica has one value for all filaments and uses the standard one, {first}",
+                         ({}); Vellum has one value for all filaments and uses the standard one, {first}",
                         seen.join(", ")
                     ));
                 }

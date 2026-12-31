@@ -58,7 +58,7 @@ pub(crate) fn apply(c: &mut Config, key: &str, raw: &str) -> Result<(), String> 
     {
         c.set_raw(canonical, raw).map_err(|e| e.to_string())?;
     }
-    // Orca's support type and style together select Mica's automatic mode and style.
+    // Orca's support type and style together select Vellum's automatic mode and style.
     if matches!(key, "support_type" | "support_style") {
         let text = |k: &str| c.extra(k).map(str::to_string).or_else(|| c.raw(k));
         let kind = text("support_type").unwrap_or_default();

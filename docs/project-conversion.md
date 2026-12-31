@@ -50,7 +50,7 @@ printer is used as today, unchanged.
 | Project made for | Decision | Card |
 |---|---|---|
 | the selected printer (same preset, a copy, same model and nozzle) | `Use` (today) | "Using this project's settings … [Revert] [OK]" |
-| another printer, or one Mica does not know | `Convert` (new; was `Ask`) | "Made for Bambu Lab H2D … [Convert to Snapmaker U1] [Keep mine]" |
+| another printer, or one Vellum does not know | `Convert` (new; was `Ask`) | "Made for Bambu Lab H2D … [Convert to Snapmaker U1] [Keep mine]" |
 
 The same model with another nozzle diameter is another printer: line widths and layer heights
 depend on the nozzle.
@@ -65,7 +65,7 @@ whole embedded configuration:
 1. Orca/Bambu projects list them: `different_settings_to_system` (process; one entry per
    filament; printer).
 2. A project without the list (PrusaSlicer, older Orca) is compared with the system preset it
-   names (`print_settings_id`), when Mica has it. Mica ships the Orca bundles, Bambu's
+   names (`print_settings_id`), when Vellum has it. Vellum ships the Orca bundles, Bambu's
    included, and the Prusa bundle; so this covers nearly every file.
 3. Neither: nothing but the layer height carries (see below), and the report says so.
 
@@ -133,7 +133,7 @@ prints with tool 4 without a word (the worker clamps). The model becomes:
 - **Each plate maps its filaments to tools.** Only the filaments the plate uses need a tool;
   a plate is one print job. Automatic by default (filament n on tool n when free, else the
   first free tool; later: the tool holding the same colour and type on the linked printer),
-  with per-plate choices saved in the project (Mica's own plate key; Orca's `filament_maps`
+  with per-plate choices saved in the project (Vellum's own plate key; Orca's `filament_maps`
   means filament → nozzle on the H2D, not this).
 - **The slicer only sees tools.** At the slice boundary the plate is translated: its
   objects, paint, mixes and layer changes go from filaments to tools (the renumbering behind
@@ -151,7 +151,7 @@ Phases, each gated and merged on its own:
    change for projects that fit.
 2. The Filaments card: rows per filament with the tool it is on for this plate, add a
    filament, change a plate's map; Filament sync maps to what the printer has loaded; the
-   Mica MCP reports filaments and tools.
+   Vellum MCP reports filaments and tools.
 3. Sending: compare the plate's map with what is loaded, offer "Re-map to loaded filaments"
    (slice again, then send). Then conversion on top, and later planned spool swaps (a pause
    at a layer: "Load F6 into T3") for a plate with more colours than tools over its height.
@@ -181,7 +181,7 @@ by a U1 one unless chosen.
 - CLI: `--project-settings convert`, the default when the project's printer is not the
   selected one (today the default ignores the project's settings then). The report prints as
   notes; `use` and `update` stay.
-- Mica MCP: `open` reports the conversion (kept, dropped, tool map) in its result, so an
+- Vellum MCP: `open` reports the conversion (kept, dropped, tool map) in its result, so an
   assistant can tell the user.
 
 ## Building it
@@ -190,7 +190,7 @@ by a U1 one unless chosen.
   filtered by a `portability(key) -> Portable | NozzleBound | Machine` table generated with the
   page table (xtask) plus the exceptions; returns the layer and a `ConversionReport`.
 - Changed settings for unlisted projects: `ProjectSettings` diff against the named system
-  preset composed by Mica.
+  preset composed by Vellum.
 - `selection.rs`: `Decision::Convert`, process choice by layer height and quality word.
 - GUI: the card states; the tool map (reuses `renumber_tools`); plate re-fit (plates, arrange);
   Save As prompt.

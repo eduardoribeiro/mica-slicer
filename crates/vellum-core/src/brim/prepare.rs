@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/libslic3r/Print.cpp :: Print::_make_skirt, Print::first_layer_islands
-// Changes: Adapter for Mica's single-object schedule; retained plan also accepts plate-level inputs.
+// Changes: Adapter for Vellum's single-object schedule; retained plan also accepts plate-level inputs.
 
 use super::*;
 use crate::{

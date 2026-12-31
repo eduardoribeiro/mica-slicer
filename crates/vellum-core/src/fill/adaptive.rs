@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: prusaslicer@b028299c77 src/libslic3r/Fill/FillAdaptive.cpp :: build_octree, Octree::insert_triangle, generate_infill_lines_recursive, make_cubes_properties
 // Changes: Indexed arena instead of a pointer pool; SAT axis loops; immutable per-object octree.
-// Changes: Boundary anchoring reuses Mica's graph; internal T-joint hook generation is not yet ported.
+// Changes: Boundary anchoring reuses Vellum's graph; internal T-joint hook generation is not yet ported.
 // Copyright (c) Prusa Research 2020 - 2022 Vojtěch Bubník, Lukáš Matěna, Lukáš Hejl.
 // Adaptive cubic inspired upstream by mboerwinkle's Cura SubDivCube.
 

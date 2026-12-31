@@ -67,7 +67,7 @@ pub fn name_for(kind: TowerKind) -> &'static str {
 
 /// Whether the printer's tower can be turned (`wipe_tower_rotation_angle`): Prusa towers
 /// and Orca's `WipeTower2` (every non-Bambu printer, the U1 included) can; Bambu's type1
-/// tower, which Mica does not plan, cannot.
+/// tower, which Vellum does not plan, cannot.
 pub fn rotation_supported(c: &Config) -> bool {
     let kind = c
         .string("wipe_tower_type")

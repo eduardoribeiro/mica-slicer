@@ -25,7 +25,7 @@ use str0m::crypto::{
     SupportedAeadAes128Gcm, SupportedAeadAes256Gcm, SupportedAes128CmSha1_80,
 };
 
-/// The provider every Mica WebRTC connection uses.
+/// The provider every Vellum WebRTC connection uses.
 pub fn provider() -> Arc<CryptoProvider> {
     static SRTP: Srtp = Srtp;
     static HMAC: HmacSha1 = HmacSha1;
@@ -313,7 +313,7 @@ fn certificate() -> Result<DtlsCert, rcgen::Error> {
     let mut params = rcgen::CertificateParams::new(Vec::<String>::new())?;
     params
         .distinguished_name
-        .push(rcgen::DnType::CommonName, "Mica Slicer");
+        .push(rcgen::DnType::CommonName, "Vellum");
     let now = time::OffsetDateTime::now_utc();
     params.not_before = now - time::Duration::days(1);
     params.not_after = now + time::Duration::days(365);

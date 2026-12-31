@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! Absolute extrusion (`use_relative_e_distances = 0`) is refused with one message on every
-//! export path, before any slicing: Mica's writer only writes relative E values, and an
+//! export path, before any slicing: Vellum's writer only writes relative E values, and an
 //! absolute program from them would extrude almost nothing (review of 2026-10-21: the single
 //! object path wrote `M82` and per-move deltas; several stock Orca printers ship absolute E).
 use std::path::{Path, PathBuf};

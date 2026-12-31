@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Settings Mica shows once although PrusaSlicer and OrcaSlicer name them differently
+//! Settings Vellum shows once although PrusaSlicer and OrcaSlicer name them differently
 //! (`vellum_core::merged`, docs/setting-names.md): wall order, scarf seams, object labels.
 //!
 //! - The Orca key and its PrusaSlicer counterpart slice the same, under both rules, through
 //!   PrusaSlicer's scarf code under PrusaSlicer rules and Orca's under Orca rules.
-//! - Round trips: a PrusaSlicer user preset (INI) and Mica's own preset (TOML), a PrusaSlicer
+//! - Round trips: a PrusaSlicer user preset (INI) and Vellum's own preset (TOML), a PrusaSlicer
 //!   3MF and an Orca 3MF, each edited through the merged settings, saved, reloaded: same
 //!   values and the same G-code. A PrusaSlicer edit of the counterpart wins on reload.
 
@@ -301,11 +301,11 @@ fn prusaslicer_project_round_trip_writes_both_spellings() {
     assert_eq!(s["scarf_seam_max_segment_length"], "2.5");
     assert_eq!(s["scarf_seam_on_inner_perimeters"], "1");
     assert_eq!(s["gcode_label_objects"], "firmware");
-    // ...and what Mica reads back (PrusaSlicer ignores it).
+    // ...and what Vellum reads back (PrusaSlicer ignores it).
     assert_eq!(s["wall_sequence"], "inner-outer-inner wall");
     assert_eq!(s["seam_slope_steps"], "8");
 
-    // PrusaSlicer edits the counterpart and keeps Mica's stale key: the counterpart wins.
+    // PrusaSlicer edits the counterpart and keeps Vellum's stale key: the counterpart wins.
     let edited_in_prusa = temp("3mf");
     let mut project = vellum_core::threemf::load_3mf(&first).unwrap();
     let raw = project.config.as_mut().unwrap();
@@ -381,7 +381,7 @@ fn a_prusaslicer_printer_saved_as_orca_project_translates_the_counterparts() {
 }
 
 /// A PrusaSlicer user preset (INI) imported, edited through the merged settings, saved as a
-/// Mica profile (TOML) and exported back to PrusaSlicer's format, then imported again.
+/// Vellum profile (TOML) and exported back to PrusaSlicer's format, then imported again.
 #[test]
 fn prusaslicer_and_mica_user_presets_round_trip() {
     if !vellum_testkit::require_prusa_profiles() {
@@ -439,7 +439,7 @@ fn prusaslicer_and_mica_user_presets_round_trip() {
         }
     }
     let edited = full(&profile);
-    // Mica's own preset file.
+    // Vellum's own preset file.
     let toml = UserProfile::from_toml(&profile.to_toml()).unwrap();
     assert_eq!(toml, profile);
     // Back to PrusaSlicer, and in again.
@@ -481,7 +481,7 @@ fn prusaslicer_and_mica_user_presets_round_trip() {
             .iter()
             .all(|(k, v)| profile.settings.get(k) == Some(v))
     );
-    // PrusaSlicer re-saves the preset without Mica's keys and with its own change.
+    // PrusaSlicer re-saves the preset without Vellum's keys and with its own change.
     std::fs::write(
         &out,
         text.lines()

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! The reference hashes: `mica slice` of cube20 and 3DBenchy on the CORE One (the default
+//! The reference hashes: `vellum slice` of cube20 and 3DBenchy on the CORE One (the default
 //! printer), XL 5T, Snapmaker U1, MINI IS and MK3.5, with the merge gate's exact presets and a
 //! fixed clock (`SOURCE_DATE_EPOCH=0`), must produce G-code whose sha256 starts with the
 //! recorded prefix. Any change to the G-code of these ten slices fails here; a change that is
@@ -65,7 +65,7 @@ impl Drop for Temp {
     }
 }
 
-/// `mica slice tests/models/<model>.stl <profile> -o …` from the repository root (as the gate
+/// `vellum slice tests/models/<model>.stl <profile> -o …` from the repository root (as the gate
 /// runs it) and the sha256 of the G-code, as lowercase hex.
 fn slice_hash(model: &str, profile: &[&str]) -> Option<String> {
     if !vellum_testkit::require_profiles_for(profile) {
@@ -96,7 +96,7 @@ fn slice_hash(model: &str, profile: &[&str]) -> Option<String> {
         .unwrap();
     assert!(
         result.status.success(),
-        "mica slice {model} {profile:?}: {}",
+        "vellum slice {model} {profile:?}: {}",
         String::from_utf8_lossy(&result.stderr)
     );
     let digest = Sha256::digest(vellum_testkit::reference_gcode(

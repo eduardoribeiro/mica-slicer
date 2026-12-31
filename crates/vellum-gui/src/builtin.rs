@@ -95,7 +95,7 @@ pub fn undo_label(model: BuiltinModel, add_as: AddAs) -> String {
     }
 }
 
-/// Where and how big (both optional: the gallery uses the defaults; Mica MCP may set them).
+/// Where and how big (both optional: the gallery uses the defaults; Vellum MCP may set them).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Placement {
     /// Bounding box size, mm.
@@ -231,7 +231,7 @@ impl App {
 
 /// Rendered size (shown at about half for sharp edges on high-density screens).
 const THUMB_PX: u16 = 112;
-/// Mica's violet, as the library's thumbnails.
+/// Vellum's violet, as the library's thumbnails.
 const THUMB_COLOR: [u8; 3] = [0x8b, 0x7c, 0xf6];
 
 #[derive(Default)]

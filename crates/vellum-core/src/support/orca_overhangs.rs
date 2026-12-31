@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: adapted
 // Source: orca@8500fcdcca src/libslic3r/Support/SupportMaterial.cpp :: detect_overhangs, PrintObjectSupportMaterial::top_contact_layers, OverhangCluster, add_overhang
-// Changes: Operates on Mica's per-layer automatic overhangs (after bridge/blocker masks) for normal
+// Changes: Operates on Vellum's per-layer automatic overhangs (after bridge/blocker masks) for normal
 // Changes: supports only; object outlines stand in for lslices/raw_slices; one region per layer;
 // Changes: polygon-intersection overlap tests; point-to-edge distances replace Polygon::distance_to.
 // Copyright (c) Prusa Research 2016 - 2023 Vojtěch Bubník @bubnikv and others; Bambu Lab and

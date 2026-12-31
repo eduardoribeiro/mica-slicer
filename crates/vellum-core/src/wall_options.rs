@@ -2,7 +2,7 @@
 // Provenance: adapted
 // Source: orca@8500fcdcca src/libslic3r/PerimeterGenerator.cpp :: detect_steep_overhang, reorient_perimeters, PerimeterGenerator::process_classic, PerimeterGenerator::process_arachne
 // Source: orca@8500fcdcca src/libslic3r/LayerRegion.cpp :: LayerRegion::bridging_flow
-// Changes: Resolve optional controls once (incl. bridge_line_width for classic overhang flow); classify closed wall runs against a borrowed lower layer, with separate contour/hole flags; preserve Mica seam placement.
+// Changes: Resolve optional controls once (incl. bridge_line_width for classic overhang flow); classify closed wall runs against a borrowed lower layer, with separate contour/hole flags; preserve Vellum seam placement.
 // Changes: Engine choices read mica_slicing_rules (vellum_core::rules), not gcode_flavor or the presence of Orca keys (docs/slicing-rules.md).
 
 use crate::{

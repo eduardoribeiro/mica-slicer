@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Filament colours for `mica mcp`: `#RRGGBB` text to RGB, the nearest plain colour name (an
+//! Filament colours for `vellum mcp`: `#RRGGBB` text to RGB, the nearest plain colour name (an
 //! AI reasons better with "red" than with "#D32F2F"), and names back to hex.
 
 /// Plain colour names with a typical filament shade each. The first match of a name wins

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica's own user profiles: one TOML file per profile, storing only what differs from the
+//! Vellum's own user profiles: one TOML file per profile, storing only what differs from the
 //! profile it inherits from.
 //!
 //! ```toml
-//! # Mica Slicer profile
+//! # Vellum profile
 //! format = 1
 //! kind = "filament"
 //! name = "Extrudr GreenTEC Pro @COREONE HF0.4 Tweaked"
@@ -28,7 +28,7 @@
 //! Setting values are kept in PrusaSlicer's text form, exactly as PrusaSlicer would write them.
 //! A profile imported from OrcaSlicer or Snapmaker Orca also keeps the preset's own JSON values
 //! in an `[orca]` table (strings and arrays of strings, as Orca writes them); it is registered in
-//! the Orca bundle as the user preset it was, and `[settings]` holds Mica's changes on top.
+//! the Orca bundle as the user preset it was, and `[settings]` holds Vellum's changes on top.
 //! `[import]` records where an imported profile came from (see `crate::import`).
 
 use std::collections::BTreeMap;
@@ -117,14 +117,14 @@ pub struct ImportInfo {
     pub source: Source,
     /// The preset file in the other slicer's settings folder.
     pub path: PathBuf,
-    /// The preset's name there (Mica may have renamed it to avoid a clash).
+    /// The preset's name there (Vellum may have renamed it to avoid a clash).
     pub original_name: String,
     /// When it was imported (seconds since 1970).
     pub date: u64,
     /// `crate::import::hash` of the file's bytes at import, to notice later changes.
     pub hash: String,
     /// A PrusaSlicer import's `settings` as they came from the file, so a re-import can tell
-    /// Mica's own changes (kept) from the source's (`crate::import::carry_edits`). Orca imports
+    /// Vellum's own changes (kept) from the source's (`crate::import::carry_edits`). Orca imports
     /// keep the source's values in `UserProfile::orca` instead.
     pub settings: Option<BTreeMap<String, String>>,
 }
@@ -198,7 +198,7 @@ impl UserProfile {
             .collect();
         doc.insert("settings".into(), settings.into());
         format!(
-            "# Mica Slicer profile\n{}",
+            "# Vellum profile\n{}",
             toml::to_string(&doc).expect("a TOML table always serializes")
         )
     }
@@ -274,7 +274,7 @@ impl UserProfile {
     }
 
     /// The slicer an imported profile came from: the `[import]` record, or (profiles imported
-    /// before it existed) the `imported_from` note. `None` for Mica's own profiles.
+    /// before it existed) the `imported_from` note. `None` for Vellum's own profiles.
     pub fn source(&self) -> Option<Source> {
         self.import
             .as_ref()
@@ -362,7 +362,7 @@ pub fn register_orca<'a>(
 
 /// Whether `p` is a filament built directly on one of Orca's shared library filaments
 /// (`Generic PLA @System`, …; `bundle` is any Orca vendor's, which all carry the library).
-/// OrcaSlicer lists such filaments for every printer, so Mica does too, whichever vendor the
+/// OrcaSlicer lists such filaments for every printer, so Vellum does too, whichever vendor the
 /// profile was made on.
 pub fn is_library_filament(p: &UserProfile, bundle: &orca::Bundle) -> bool {
     p.kind == Kind::Filament
@@ -379,7 +379,7 @@ pub fn on_orca_vendor(p: &UserProfile, key: &str, bundle: &orca::Bundle) -> bool
     p.inherits_source == key || is_library_filament(p, bundle)
 }
 
-/// The Orca preset kind of a Mica profile kind.
+/// The Orca preset kind of a Vellum profile kind.
 pub fn orca_kind(kind: Kind) -> orca::Kind {
     match kind {
         Kind::Printer => orca::Kind::Machine,
@@ -388,7 +388,7 @@ pub fn orca_kind(kind: Kind) -> orca::Kind {
     }
 }
 
-/// The configuration of an Orca selection whose printer, process and filament may be Mica user
+/// The configuration of an Orca selection whose printer, process and filament may be Vellum user
 /// profiles: the bundle composes each one's base (`UserProfile::orca_base`), then each
 /// profile's own `settings` go on top. The GUI and the CLI both compose this way, so they slice
 /// alike.
@@ -415,7 +415,7 @@ pub fn orca_config(
     Ok(c)
 }
 
-/// Normalises a raw value through Mica's typed config so formatting differences ("0.20" vs "0.2")
+/// Normalises a raw value through Vellum's typed config so formatting differences ("0.20" vs "0.2")
 /// don't count as changes. Unknown keys compare verbatim.
 fn normalized(key: &str, raw: &str) -> String {
     let mut c = Config::new();
@@ -464,7 +464,7 @@ pub fn import_prusa_user_preset(
         .into_iter()
         .flat_map(|s| s.entries)
         .collect();
-    // A merged setting's Orca key (which Mica writes next to the PrusaSlicer one) that
+    // A merged setting's Orca key (which Vellum writes next to the PrusaSlicer one) that
     // disagrees with its counterpart was left behind by an edit in PrusaSlicer.
     vellum_core::merged::reconcile_prusa_layer(&mut full, &vellum_core::config::Config::defaults());
     let name = path
@@ -497,7 +497,7 @@ pub fn import_prusa_user_preset(
 /// A user profile as a PrusaSlicer user preset file (`<datadir>/{print,filament,printer}/<name>.ini`):
 /// the parent's flattened settings with the profile's overrides on top, plus `inherits`, as
 /// PrusaSlicer saves one. A merged setting's PrusaSlicer counterpart follows its Orca key
-/// (`vellum_core::merged`); the Orca key stays (PrusaSlicer ignores it, Mica reads it back).
+/// (`vellum_core::merged`); the Orca key stays (PrusaSlicer ignores it, Vellum reads it back).
 pub fn export_prusa_user_preset(
     profile: &UserProfile,
     bundle: &Bundle,
@@ -696,7 +696,7 @@ compatible_printers_condition = printer_model==\"X\"
             .collect(),
         };
         let text = p.to_toml();
-        assert!(text.starts_with("# Mica Slicer profile\n"));
+        assert!(text.starts_with("# Vellum profile\n"));
         assert_eq!(UserProfile::from_toml(&text).unwrap(), p);
     }
 
@@ -743,8 +743,8 @@ compatible_printers_condition = printer_model==\"X\"
         assert!(store.list(Kind::Filament).unwrap().is_empty());
     }
 
-    /// An Orca user preset imported into Mica resolves exactly as OrcaSlicer's own loading of
-    /// its `user/` folder does (what Mica did before imports were asked for), survives the
+    /// An Orca user preset imported into Vellum resolves exactly as OrcaSlicer's own loading of
+    /// its `user/` folder does (what Vellum did before imports were asked for), survives the
     /// profile file and is left out of the PrusaSlicer bundle.
     #[test]
     fn imported_orca_preset_resolves_like_orcas_user_folder() {

@@ -11,7 +11,7 @@
 // Source: orca@8500fcdcca src/libslic3r/Preset.cpp :: Preset::get_default_bed_type
 // Changes: a numeric default_bed_type names Orca's BedType plate.
 // Changes: machine-only vendor loading for the printer gallery; compatibility lists flatten
-// Changes: and map the printer / process once (original Mica code).
+// Changes: and map the printer / process once (original Vellum code).
 
 //! Orca vendor/user JSON profiles. See `orca/README.md` for source evidence and limits.
 
@@ -317,7 +317,7 @@ impl Bundle {
         Ok(())
     }
 
-    /// Adds one user preset (a Mica profile imported from Orca's `user/` folder): `values` are
+    /// Adds one user preset (a Vellum profile imported from Orca's `user/` folder): `values` are
     /// the preset file's own keys, on top of `inherits`. Replaces a user preset of the same name;
     /// a system preset of that name, a missing parent or a bad value is refused and nothing
     /// changes.
@@ -804,7 +804,7 @@ impl Bundle {
             if vector {
                 let mut a = Vec::new();
                 // Options this Orca version does not define never reach its G-code (Orca drops
-                // them on load); Mica keeps them as extras, one element per tool, and an absent
+                // them on load); Vellum keeps them as extras, one element per tool, and an absent
                 // one is empty, so they cannot fail the composition.
                 let empty = Value::String(String::new());
                 for (i, f) in fs.iter().enumerate() {

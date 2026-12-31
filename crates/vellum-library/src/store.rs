@@ -66,9 +66,9 @@ pub struct Store {
     db: Database,
 }
 
-/// What another Mica process holding the index means to the user: shown as an error only if
+/// What another Vellum process holding the index means to the user: shown as an error only if
 /// even a read-only view is impossible.
-pub const IN_USE: &str = "The library is open in another Mica window";
+pub const IN_USE: &str = "The library is open in another Vellum window";
 
 /// Why [`Store::open`] failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -465,7 +465,7 @@ mod tests {
                 ..Default::default()
             })
             .unwrap();
-        // Verify redb's same-process locking behaves like a second Mica process.
+        // Verify redb's same-process locking behaves like a second Vellum process.
         assert!(matches!(
             Database::create(&path),
             Err(DatabaseError::DatabaseAlreadyOpen)
@@ -476,7 +476,7 @@ mod tests {
             assert_eq!(error, OpenError::InUse);
             assert_eq!(
                 error.to_string(),
-                "The library is open in another Mica window"
+                "The library is open in another Vellum window"
             );
             assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
             assert_eq!(std::fs::read(&path).unwrap(), before);

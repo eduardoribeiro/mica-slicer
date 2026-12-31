@@ -20,13 +20,13 @@ CARGO_NET_OFFLINE=true cargo xtask gen-option-text \
 Use the existing CLI `--set key=value` interface; no separate subcommand is needed:
 
 ```sh
-mica slice model.stl -o walls.gcode --set perimeters=3 \
+vellum slice model.stl -o walls.gcode --set perimeters=3 \
   --set 'wall_sequence=inner-outer-inner wall'
-mica slice model.stl -o reverse.gcode --set overhang_reverse=1 \
+vellum slice model.stl -o reverse.gcode --set overhang_reverse=1 \
   --set overhang_reverse_internal_only=1 --set overhang_reverse_threshold=50%
-mica slice model.stl -o bridges.gcode --set enable_extra_bridge_layer=apply_to_all \
+vellum slice model.stl -o bridges.gcode --set enable_extra_bridge_layer=apply_to_all \
   --set internal_bridge_angle=30 --set bridge_density=80% --set internal_bridge_density=85%
-mica slice model.stl -o scarf.gcode --set seam_slope_type=external \
+vellum slice model.stl -o scarf.gcode --set seam_slope_type=external \
   --set seam_slope_conditional=1 --set scarf_angle_threshold=155 \
   --set scarf_overhang_threshold=40% --set seam_slope_min_length=10 \
   --set scarf_joint_speed=50% --set scarf_joint_flow_ratio=0.9
@@ -61,13 +61,13 @@ All paths below are relative to `orca@8500fcdcca`.
 ## Adaptation boundaries to review
 
 The existing Prusa seam-placement and ramp generator remain in place. Orca's geometry tests,
-start-height interpretation, speed and flow controls extend them. Segment subdivision uses Mica's
-equal subdivisions rather than Orca's recursive bisection, and seam-gap clipping retains Mica's
+start-height interpretation, speed and flow controls extend them. Segment subdivision uses Vellum's
+equal subdivisions rather than Orca's recursive bisection, and seam-gap clipping retains Vellum's
 ramp interpolation. Cylinder ramp segmentation and precise vertex Z positions can therefore differ.
 Mixed-width Arachne scarves project ramp edges onto existing flow runs; width/bridge roles survive
 reversal and subdivision. This geometric ownership uses linear searches only while scarves are on.
 
-Sandwich ordering reuses Mica's classic containment families and Arachne adjacency/ownership groups.
+Sandwich ordering reuses Vellum's classic containment families and Arachne adjacency/ownership groups.
 It does **not** port Orca's additional proximity re-clustering of disconnected Arachne fragments.
 Full Benchy path order consequently needs close review; a passing three-wall cube is insufficient
 proof of equivalence on every thin or merging wall family. Relative/model-aligned internal bridge
@@ -89,10 +89,10 @@ The script creates the staircase, bridge fixtures and a closed 128-sided cylinde
 temporary directory. Wall cases use three walls on cube20 and Benchy, with both classic and Arachne;
 reversal cases use the staircase; bridge cases use pillars, a cavity and an internal roof; scarf
 cases use the cylinder with conditional placement both off and on. Every case writes flattened
-installed U1 machine/process/material inputs, `commands.sh`, reference/Mica G-code, validator JSON,
+installed U1 machine/process/material inputs, `commands.sh`, reference/Vellum G-code, validator JSON,
 per-layer structural diagnostics and a numeric summary. Four explicit filament slots are always
 passed to Orca. The script stops all further Orca launches on the first failure. It exits nonzero
-when a role, structural or validation gate fails; `--reuse-references` reruns Mica against saved successful
+when a role, structural or validation gate fails; `--reuse-references` reruns Vellum against saved successful
 references. Reference outputs are never stored in the repository.
 
 The exact reference command for each case has this form (absolute paths and working directory are
@@ -115,12 +115,12 @@ Outputs stay in the system temporary directory; the pinned checkouts are read-on
 ## Results
 
 **Superseded 2026-10-17:** all twelve cases now meet ±3 % for every role ≥ 1 mm. The oracle now passes
-`--allow-rotations=0` to Orca and slices Mica at Orca's object centre; the original run below
-compared Orca's rotated arrangement with unrotated Mica slices. The original results follow.
+`--allow-rotations=0` to Orca and slices Vellum at Orca's object centre; the original run below
+compared Orca's rotated arrangement with unrotated Vellum slices. The original results follow.
 
 The strict Orca acceptance gate was **not fully met**. Six of twelve cases met ±3% for every
 material role of at least 1 mm (after combining Orca bottom surface with internal solid infill).
-All 24 reference/Mica files validate with **0 errors**. Full per-role filament totals, percentages
+All 24 reference/Vellum files validate with **0 errors**. Full per-role filament totals, percentages
 and structural measurements are in [the numeric results](orca-options-b-results.json). The script
 returns exit 1 for the remaining role failures.
 
@@ -136,7 +136,7 @@ returns exit 1 for the remaining role failures.
 | Extra external bridge, cavity | Pass | External bridge layers 60/61 match; internal bridges 5 and 65 match |
 | Extra internal bridge, internal roof | Pass | Internal bridge layers 55/56 match; explicit 30°/120° checked in engine tests |
 | Extra bridge, apply-to-all, internal roof | Pass | Internal bridge layers 55/56 match |
-| Cylinder scarf, unconditional | Pass | 14 rising segments at 100 mm/s in both; measured rising XY length 9.920 mm Orca / 9.997 mm Mica for configured 10 mm |
+| Cylinder scarf, unconditional | Pass | 14 rising segments at 100 mm/s in both; measured rising XY length 9.920 mm Orca / 9.997 mm Vellum for configured 10 mm |
 | Cylinder scarf, conditional | Pass | Same ramp count, speed and lengths as unconditional cylinder |
 
 Classic Benchy's failing roles are gap infill −34.65%, inner wall +8.35%, internal bridges

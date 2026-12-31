@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica MCP live mode: the link between `mica mcp` and an open Mica window, so the AI works
+//! Vellum MCP live mode: the link between `vellum mcp` and an open Vellum window, so the AI works
 //! on the window's project and the user watches every edit appear (and can undo it there).
 //!
-//! **Transport**: a Unix domain socket in Mica's settings folder (`mcp.sock`, mode 0600),
-//! created by the window when the Mica MCP feature is on and removed when it closes. Nothing
-//! listens on the network. On Windows live mode is not supported yet: `mica mcp` stays
+//! **Transport**: a Unix domain socket in Vellum's settings folder (`mcp.sock`, mode 0600),
+//! created by the window when the Vellum MCP feature is on and removed when it closes. Nothing
+//! listens on the network. On Windows live mode is not supported yet: `vellum mcp` stays
 //! headless there.
 //!
 //! **Protocol** (version [`PROTOCOL`]): one JSON object per line each way. The client sends
@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 
 /// The protocol version both sides speak.
 pub const PROTOCOL: u32 = 1;
-/// The socket's file name in Mica's settings folder.
+/// The socket's file name in Vellum's settings folder.
 pub const SOCKET_NAME: &str = "mcp.sock";
 
 /// The longest request line the window reads (real requests are a few kilobytes); a longer
@@ -33,7 +33,7 @@ pub const MAX_REQUEST: usize = 4 << 20;
 /// most one request waiting, so this also bounds the window's queue.
 pub const MAX_CONNECTIONS: usize = 8;
 
-/// Mica's settings folder (`VELLUM_CONFIG_DIR` when set).
+/// Vellum's settings folder (`VELLUM_CONFIG_DIR` when set).
 pub fn config_dir() -> PathBuf {
     vellum_core::user_data::config_dir()
 }
@@ -112,7 +112,7 @@ impl Response {
         } else {
             Err(self
                 .error
-                .unwrap_or_else(|| "the Mica window reported an error without a message".into()))
+                .unwrap_or_else(|| "the Vellum window reported an error without a message".into()))
         }
     }
 }
@@ -130,7 +130,7 @@ pub fn encode<T: Serialize>(message: &T) -> String {
 pub fn hello(pid: u32) -> Value {
     serde_json::json!({
         "protocol": PROTOCOL,
-        "app": "Mica Slicer",
+        "app": "Vellum",
         "version": vellum_core::VERSION,
         "pid": pid,
     })
@@ -139,9 +139,9 @@ pub fn hello(pid: u32) -> Value {
 /// Why no window could be reached.
 #[derive(Debug)]
 pub enum ConnectError {
-    /// No socket, or a stale one nobody listens on: no Mica window serves Mica MCP.
+    /// No socket, or a stale one nobody listens on: no Vellum window serves Vellum MCP.
     NoWindow(String),
-    /// Something answered but not as a Mica window of this protocol version.
+    /// Something answered but not as a Vellum window of this protocol version.
     Incompatible(String),
     /// Live mode does not exist on this platform yet.
     Unsupported,
@@ -152,7 +152,7 @@ impl std::fmt::Display for ConnectError {
         match self {
             Self::NoWindow(m) | Self::Incompatible(m) => f.write_str(m),
             Self::Unsupported => {
-                f.write_str("live mode (the open Mica window) is not supported on Windows yet")
+                f.write_str("live mode (the open Vellum window) is not supported on Windows yet")
             }
         }
     }
@@ -185,7 +185,7 @@ mod unix {
         pub fn connect(path: &Path) -> Result<Self, ConnectError> {
             let no_window = |why: String| {
                 ConnectError::NoWindow(format!(
-                    "no Mica window answers on {} ({why}); start Mica Slicer with the Mica MCP \
+                    "no Vellum window answers on {} ({why}); start Vellum with the Vellum MCP \
                      feature on (Settings › Features)",
                     path.display()
                 ))
@@ -214,7 +214,7 @@ mod unix {
             };
             if hello.get("protocol").and_then(Value::as_u64) != Some(u64::from(PROTOCOL)) {
                 return Err(ConnectError::Incompatible(format!(
-                    "the Mica window on {} speaks another live protocol ({hello}); update Mica \
+                    "the Vellum window on {} speaks another live protocol ({hello}); update Vellum \
                      and the mica command to the same version",
                     path.display()
                 )));
@@ -242,20 +242,20 @@ mod unix {
             self.writer
                 .write_all(encode(&request).as_bytes())
                 .and_then(|()| self.writer.flush())
-                .map_err(|e| format!("sending to the Mica window: {e}"))?;
+                .map_err(|e| format!("sending to the Vellum window: {e}"))?;
             let mut line = String::new();
             let n = self
                 .reader
                 .read_line(&mut line)
-                .map_err(|e| format!("reading from the Mica window: {e}"))?;
+                .map_err(|e| format!("reading from the Vellum window: {e}"))?;
             if n == 0 {
-                return Err("the Mica window closed the connection".into());
+                return Err("the Vellum window closed the connection".into());
             }
             let response: Response = serde_json::from_str(line.trim_end())
-                .map_err(|e| format!("the Mica window sent an unreadable answer: {e}"))?;
+                .map_err(|e| format!("the Vellum window sent an unreadable answer: {e}"))?;
             if response.id != id {
                 return Err(format!(
-                    "the Mica window answered request {} instead of {id}",
+                    "the Vellum window answered request {} instead of {id}",
                     response.id
                 ));
             }
@@ -287,13 +287,13 @@ mod unix {
         if let Ok(meta) = std::fs::symlink_metadata(path) {
             if !meta.file_type().is_socket() {
                 return Err(format!(
-                    "{} exists and is not a socket; Mica MCP live mode is off",
+                    "{} exists and is not a socket; Vellum MCP live mode is off",
                     path.display()
                 ));
             }
             if UnixStream::connect(path).is_ok() {
                 return Err(format!(
-                    "another Mica window already serves Mica MCP on {}",
+                    "another Vellum window already serves Vellum MCP on {}",
                     path.display()
                 ));
             }
@@ -359,8 +359,8 @@ mod unix {
                 Ok(r) if r.v != PROTOCOL => Response::new(
                     r.id,
                     Err(format!(
-                        "this Mica window speaks live protocol {PROTOCOL}, the request {}; \
-                         update Mica and the mica command to the same version",
+                        "this Vellum window speaks live protocol {PROTOCOL}, the request {}; \
+                         update Vellum and the mica command to the same version",
                         r.v
                     )),
                 ),

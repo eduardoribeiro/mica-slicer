@@ -36,7 +36,7 @@ Prusa keeps its existing custom-start target tracking.
 Fresh native OrcaSlicer **2.4.1** CLI runs succeeded for both STLs. Inputs were made by
 `scripts/prepare-u1-oracle.py` from installed profiles, with four explicit copies of the
 filament JSON, `--slice 0 --arrange 1`, fresh data directories and no extra setting edits.
-Mica uses the U1 arguments in [u1-klipper.md](u1-klipper.md), with a temporary
+Vellum uses the U1 arguments in [u1-klipper.md](u1-klipper.md), with a temporary
 `VELLUM_CONFIG_DIR`.
 
 The counts below strip semicolon comments, trim whitespace and discard blank lines.
@@ -51,7 +51,7 @@ No M73, object-label, coordinate, orientation or speed normalization is applied.
 | 3DBenchy | 199,668 → 198,209 | 14,616 → 14,100 | 12,023 → 11,787 |
 
 These are improvements, **not whole-job move-for-move parity**. Native Orca arranges
-Benchy with a 90-degree rotation; Mica's CLI command retains the source
+Benchy with a 90-degree rotation; Vellum's CLI command retains the source
 orientation. Existing geometry,
 ordering, segment speeds and wipe paths still differ, even on the cube. The exact
 native-path regression verifies the split and endpoint behavior independently of those

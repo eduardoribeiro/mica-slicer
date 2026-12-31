@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! `mica mcp`, Mica MCP: a local Model Context Protocol server over stdio for AI assistants
+//! `vellum mcp`, Vellum MCP: a local Model Context Protocol server over stdio for AI assistants
 //! (Claude Code, Claude Desktop, …). Its first capability: look at a model and colour-paint it
 //! for multi-tool printing.
 //! It renders views with a facet buffer behind every pixel, paints where the AI points (smart
 //! fill, connected surface, single facet, sphere brush), by height band or by facing
-//! direction, assigns part tools, undoes, slices for a summary and saves a 3MF with Mica's own
+//! direction, assigns part tools, undoes, slices for a summary and saves a 3MF with Vellum's own
 //! painting format. No network listener; an opened input file is never written. See
 //! docs/mcp.md.
 //!
 //! Two modes: **headless**, one scene of the server's own (opened from a file, saved to a new
-//! 3MF), and **live**, the project of the open Mica window, reached over a local socket
+//! 3MF), and **live**, the project of the open Vellum window, reached over a local socket
 //! ([`live`]): the window runs the same tools ([`tools`]) on its project, so the user watches
 //! every edit and can undo it there. By default the server uses the window when one answers.
 
@@ -37,22 +37,22 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 pub const USAGE: &str = "\
-Usage: mica mcp [--live | --headless] [<model.stl|model.3mf> [slice profile options]]
+Usage: vellum mcp [--live | --headless] [<model.stl|model.3mf> [slice profile options]]
 
-Runs Mica MCP, Mica's MCP server, on stdin/stdout for an AI assistant (Claude Code, Claude
+Runs Vellum MCP, Vellum's MCP server, on stdin/stdout for an AI assistant (Claude Code, Claude
 Desktop). Its first capability: render and color-paint a model.
-  (default)   live when a Mica window answers on its local socket (the window's project,
+  (default)   live when a Vellum window answers on its local socket (the window's project,
               every edit visible there and undoable with Edit › Undo), else headless
-  --live      always the open Mica window; calls fail while none answers
+  --live      always the open Vellum window; calls fail while none answers
   --headless  never the window: one scene of its own, opened from a file and saved to a new
               3MF
 A model on the command line opens a headless scene at start, with the profile options `mica
 slice` takes (--vendor, --printer, --print, --filament, --bed). Local only: stdio and a Unix
-socket in Mica's settings folder, no network. Register it with:
-claude mcp add mica -- /path/to/mica mcp";
+socket in Vellum's settings folder, no network. Register it with:
+claude mcp add mica -- /path/to/vellum mcp";
 
 const INSTRUCTIONS: &str = "\
-Mica MCP: Mica Slicer's tools for AI assistants. Its first capability: look at a 3D model and
+Vellum MCP: Vellum's tools for AI assistants. Its first capability: look at a 3D model and
 color-paint it for a multi-tool printer.
 Workflow: open the model (printer \"U1\" for a 4-tool Snapmaker U1, \"XL\" for a 5-tool Prusa XL)
 -> scene_info (parts, sizes, tools and filament colors; set_filament_colors to the colors actually
@@ -77,9 +77,9 @@ filament, the prime tower). Keep colors reasonable: prefer whole parts (set_part
 bands that change color once and a few large fills over many small spots. After slice_summary,
 tell the user the tool changes, the extra time and filament against one color (color_cost), and
 offer cheaper alternatives when the cost is high.
-Modes (see the status tool): in live mode the tools work on the project open in the user's Mica
+Modes (see the status tool): in live mode the tools work on the project open in the user's Vellum
 window: the user sees every edit at once and can undo it there (each edit is one undo step named
-\"Mica MCP: ...\"). The window's project may already hold objects: call scene_info first instead of
+\"Vellum MCP: ...\"). The window's project may already hold objects: call scene_info first instead of
 open. open only works when the window has no unsaved changes; save_project never replaces the
 user's open project file unless asked (overwrite and replace_open_project). In headless mode the
 server has a scene of its own, opened from a file.";
@@ -87,9 +87,9 @@ server has a scene of its own, opened from a file.";
 /// Which project the tools work on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
-    /// The open Mica window when one answers, else headless.
+    /// The open Vellum window when one answers, else headless.
     Auto,
-    /// Always the open Mica window.
+    /// Always the open Vellum window.
     Live,
     /// A scene of the server's own.
     Headless,
@@ -160,7 +160,7 @@ impl MicaMcp {
         }
     }
 
-    /// A headless server with a model already open (`mica mcp model.stl …`).
+    /// A headless server with a model already open (`vellum mcp model.stl …`).
     pub fn with_scene(scene: Scene) -> Self {
         let s = Self::new();
         lock(&s.backend.session).scene = Some(scene);
@@ -175,7 +175,7 @@ impl MicaMcp {
             Ok(Ok(content)) => CallToolResult::success(content.into_iter().map(block).collect()),
             Ok(Err(message)) => CallToolResult::error(vec![ContentBlock::text(message)]),
             Err(e) => CallToolResult::error(vec![ContentBlock::text(format!(
-                "internal error in Mica (the session is kept; undo may help): {e}"
+                "internal error in Vellum (the session is kept; undo may help): {e}"
             ))]),
         })
     }
@@ -232,15 +232,15 @@ impl MicaMcp {
         let mut guard = lock(&b.client);
         let client = guard
             .as_mut()
-            .ok_or("not connected to a Mica window; try again")?;
+            .ok_or("not connected to a Vellum window; try again")?;
         match client.call(tool, args) {
             Ok(result) => result,
             Err(e) => {
                 *guard = None;
                 Err(format!(
-                    "{e}. The Mica window is gone (closed?); nothing more was changed. {}",
+                    "{e}. The Vellum window is gone (closed?); nothing more was changed. {}",
                     match b.mode {
-                        Mode::Live => "Start Mica again; the next call reconnects.",
+                        Mode::Live => "Start Vellum again; the next call reconnects.",
                         _ => "The next call reconnects, or works headless when no window answers.",
                     }
                 ))
@@ -270,8 +270,8 @@ impl MicaMcp {
                 out["window_app"] = c.hello.clone();
             }
             out["note"] = json!(
-                "Tools work on the project open in the Mica window; every edit is one undo step \
-                 there (\"Mica MCP: ...\")."
+                "Tools work on the project open in the Vellum window; every edit is one undo step \
+                 there (\"Vellum MCP: ...\")."
             );
         } else {
             let scene = lock(&b.session)
@@ -286,7 +286,7 @@ impl MicaMcp {
                 Mode::Headless =>
                     "Started with --headless: the server's own scene, never the window.",
                 _ =>
-                    "No Mica window was used: the server's own scene. Calls switch to the window \
+                    "No Vellum window was used: the server's own scene. Calls switch to the window \
                      when one answers and no headless scene is open (or on the next open).",
             });
         }
@@ -385,14 +385,14 @@ impl MicaMcp {
         let now = match b.mode {
             Mode::Headless => "Mode now: headless (started with --headless).".to_string(),
             Mode::Live => format!(
-                "Mode now: live (started with --live): the open Mica window on {}.",
+                "Mode now: live (started with --live): the open Vellum window on {}.",
                 b.socket.display()
             ),
             Mode::Auto => {
                 if self.connect().is_ok() {
-                    "Mode now: live, connected to the open Mica window.".to_string()
+                    "Mode now: live, connected to the open Vellum window.".to_string()
                 } else {
-                    "Mode now: headless (no Mica window answers); calls use the window as soon \
+                    "Mode now: headless (no Vellum window answers); calls use the window as soon \
                      as one answers."
                         .to_string()
                 }
@@ -437,7 +437,7 @@ fn shape_scene(
 #[tool_router]
 impl MicaMcp {
     #[tool(
-        description = "Open an .stl or .3mf model for painting (the file is only read). Pick a multi-tool printer to paint colors: printer \"U1\" (Snapmaker U1, 4 tools) or \"XL\" (Prusa XL, 5 tools). A 3MF keeps its own printer and painting. Headless: replaces the server's scene. Live (the Mica window): opens it in the window as a new project, refused while the window has unsaved changes. Returns the scene_info summary. Next: render_view."
+        description = "Open an .stl or .3mf model for painting (the file is only read). Pick a multi-tool printer to paint colors: printer \"U1\" (Snapmaker U1, 4 tools) or \"XL\" (Prusa XL, 5 tools). A 3MF keeps its own printer and painting. Headless: replaces the server's scene. Live (the Vellum window): opens it in the window as a new project, refused while the window has unsaved changes. Returns the scene_info summary. Next: render_view."
     )]
     async fn open(&self, Parameters(a): Parameters<OpenArgs>) -> Result<CallToolResult, McpError> {
         self.run("open", to_args(&a)).await
@@ -461,7 +461,7 @@ impl MicaMcp {
     }
 
     #[tool(
-        description = "Paint where you point: the surface under pixel (x, y) of a rendered view gets `tool`. Modes: smart_fill (default; spreads over the surface until edges sharper than `angle` degrees, default 30, like Mica's Fill brush), connected (the whole connected shell), triangle (one facet), sphere (within `radius` mm). smart_fill and connected take max_distance (mm along the surface from the point; 0 = no limit): on smooth surfaces a fill only stops at sharp edges, so limit it. A fill that would cover more than 40% of the part is refused (nothing painted) with its area and a suggested max_distance; pass allow_large: true only when the whole region is meant. Returns the object/part hit, the point in mm and the area painted. One call is one undo step. Re-render to check; a fill that spread too far: undo, then retry with max_distance, a smaller angle, a height band or sphere mode. Each extra color region costs tool changes: prefer few, large regions."
+        description = "Paint where you point: the surface under pixel (x, y) of a rendered view gets `tool`. Modes: smart_fill (default; spreads over the surface until edges sharper than `angle` degrees, default 30, like Vellum's Fill brush), connected (the whole connected shell), triangle (one facet), sphere (within `radius` mm). smart_fill and connected take max_distance (mm along the surface from the point; 0 = no limit): on smooth surfaces a fill only stops at sharp edges, so limit it. A fill that would cover more than 40% of the part is refused (nothing painted) with its area and a suggested max_distance; pass allow_large: true only when the whole region is meant. Returns the object/part hit, the point in mm and the area painted. One call is one undo step. Re-render to check; a fill that spread too far: undo, then retry with max_distance, a smaller angle, a height band or sphere mode. Each extra color region costs tool changes: prefer few, large regions."
     )]
     async fn paint_at(
         &self,
@@ -518,7 +518,7 @@ impl MicaMcp {
     }
 
     #[tool(
-        description = "Tell Mica which filament colors are loaded, per tool in slot order (names like \"red\" or \"#RRGGBB\"; \"\" keeps a slot). Renders and the saved project use them. One undo step."
+        description = "Tell Vellum which filament colors are loaded, per tool in slot order (names like \"red\" or \"#RRGGBB\"; \"\" keeps a slot). Renders and the saved project use them. One undo step."
     )]
     async fn set_filament_colors(
         &self,
@@ -528,7 +528,7 @@ impl MicaMcp {
     }
 
     #[tool(
-        description = "Create a ColorMix mixed color closest to target (color name or RGB hex) using loaded physical tools and up to 2 (default) or 3 components. Searches printable ratios with the Prusa color predictor and CIEDE2000. Returns a virtual tool number usable with all paint tools and set_part_tool, components/ratios, predicted color name plus machine-readable hex, delta_e and quality. Same recipe/pattern returns the existing mix without an undo step. Requires ColorMix in Settings › Features. Patterns: layers (default), outer_wall_first, gradient (target at bottom, reversed shares at top), dual_wall (the outer wall alternates in short steps so layer lines hardly show and the wall behind makes up the rest; best with translucent filament). Mixed colors alternate tools per layer and cost time: report slice_summary color_cost. One undo step, including live: Mica MCP: create mix."
+        description = "Create a ColorMix mixed color closest to target (color name or RGB hex) using loaded physical tools and up to 2 (default) or 3 components. Searches printable ratios with the Prusa color predictor and CIEDE2000. Returns a virtual tool number usable with all paint tools and set_part_tool, components/ratios, predicted color name plus machine-readable hex, delta_e and quality. Same recipe/pattern returns the existing mix without an undo step. Requires ColorMix in Settings › Features. Patterns: layers (default), outer_wall_first, gradient (target at bottom, reversed shares at top), dual_wall (the outer wall alternates in short steps so layer lines hardly show and the wall behind makes up the rest; best with translucent filament). Mixed colors alternate tools per layer and cost time: report slice_summary color_cost. One undo step, including live: Vellum MCP: create mix."
     )]
     async fn create_mix(
         &self,
@@ -548,7 +548,7 @@ impl MicaMcp {
     }
 
     #[tool(
-        description = "Undo the last painting, tool or color change (one tool call per step). Live: undoes the window's last step when it is a Mica MCP edit (the user's own edits are never undone)."
+        description = "Undo the last painting, tool or color change (one tool call per step). Live: undoes the window's last step when it is a Vellum MCP edit (the user's own edits are never undone)."
     )]
     async fn undo(&self) -> Result<CallToolResult, McpError> {
         self.run("undo", Value::Null).await
@@ -562,7 +562,7 @@ impl MicaMcp {
     }
 
     #[tool(
-        description = "Save the painted project as a new .3mf (painting, part tools, printer settings and filament colors included); it opens in Mica, and in OrcaSlicer (flavour orca) or PrusaSlicer (flavour prusa) with the painting intact. Without a path it saves a new file on the user's Desktop (Documents without one) and returns where. Refuses the opened input file and paths inside Mica's source folder; an existing file needs overwrite: true. Live: the window saves its whole project there and it becomes the window's document; the project file already open in the window is only replaced with overwrite: true and replace_open_project: true, which needs the user's explicit go-ahead. Tell the user where it was saved."
+        description = "Save the painted project as a new .3mf (painting, part tools, printer settings and filament colors included); it opens in Vellum, and in OrcaSlicer (flavour orca) or PrusaSlicer (flavour prusa) with the painting intact. Without a path it saves a new file on the user's Desktop (Documents without one) and returns where. Refuses the opened input file and paths inside Vellum's source folder; an existing file needs overwrite: true. Live: the window saves its whole project there and it becomes the window's document; the project file already open in the window is only replaced with overwrite: true and replace_open_project: true, which needs the user's explicit go-ahead. Tell the user where it was saved."
     )]
     async fn save_project(
         &self,
@@ -582,7 +582,7 @@ impl MicaMcp {
     }
 
     #[tool(
-        description = "Which mode this server is in: live (the project open in the user's Mica window: edits show there at once and are undoable there) or headless (a scene of the server's own), with the window's project, unsaved changes and printer in live mode."
+        description = "Which mode this server is in: live (the project open in the user's Vellum window: edits show there at once and are undoable there) or headless (a scene of the server's own), with the window's project, unsaved changes and printer in live mode."
     )]
     async fn status(&self) -> Result<CallToolResult, McpError> {
         self.run("status", Value::Null).await
@@ -598,7 +598,7 @@ impl ServerHandler for MicaMcp {
     }
 }
 
-/// `mica mcp [--live|--headless] [model] [profile options]`: serves on stdin/stdout until the
+/// `vellum mcp [--live|--headless] [model] [profile options]`: serves on stdin/stdout until the
 /// client closes it.
 pub fn run(args: &[String]) -> Result<(), String> {
     if args.iter().any(|a| a == "--help" || a == "-h") {
@@ -608,7 +608,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let live = args.iter().any(|a| a == "--live");
     let headless = args.iter().any(|a| a == "--headless");
     let mode = match (live, headless) {
-        (true, true) => return Err("mica mcp: --live and --headless exclude each other".into()),
+        (true, true) => return Err("vellum mcp: --live and --headless exclude each other".into()),
         (true, false) => Mode::Live,
         (false, true) => Mode::Headless,
         (false, false) => Mode::Auto,
@@ -622,7 +622,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         MicaMcp::with_mode(mode, live::socket_path())
     } else if mode == Mode::Live {
         return Err(
-            "mica mcp --live works on the Mica window's project; leave out the model and let \
+            "vellum mcp --live works on the Vellum window's project; leave out the model and let \
              the AI call open (or use --headless with a model)"
                 .into(),
         );

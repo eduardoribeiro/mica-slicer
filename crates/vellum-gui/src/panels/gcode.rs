@@ -3,7 +3,7 @@
 
 //! What an opened G-code file adds to the window: the "Viewing G-code file" chip over the 3D
 //! view (with Close), the file card on top of the Preview sidebar (what made it, which printer
-//! it is for, Mica's check with its findings, Print… / Save copy… / Close) and the opening
+//! it is for, Vellum's check with its findings, Print… / Save copy… / Close) and the opening
 //! progress in the header.
 
 use super::{
@@ -146,7 +146,7 @@ impl App {
             ui.add_space(6.);
             note(
                 ui,
-                "Read-only: Mica shows and sends this file exactly as it is. Slicing and editing come back when you close it.",
+                "Read-only: Vellum shows and sends this file exactly as it is. Slicing and editing come back when you close it.",
             );
             ui.add_space(8.);
             check_card(ui, &check);
@@ -222,7 +222,7 @@ impl App {
     }
 }
 
-/// Mica's check of the file: running, clean, or its errors and warnings with the first
+/// Vellum's check of the file: running, clean, or its errors and warnings with the first
 /// findings (errors first).
 fn check_card(ui: &mut egui::Ui, check: &Check) {
     let p = theme::of(ui);
@@ -247,7 +247,7 @@ fn check_card(ui: &mut egui::Ui, check: &Check) {
             against,
         } => {
             let (headline, colour) = match (*errors, *warnings) {
-                (0, 0) => ("Mica's check found no problems".to_string(), p.success),
+                (0, 0) => ("Vellum's check found no problems".to_string(), p.success),
                 (0, w) => (format!("{w} {}", plural(w, "warning")), p.warn_text),
                 (e, 0) => (format!("{e} {}", plural(e, "error")), theme::DANGER),
                 (e, w) => (

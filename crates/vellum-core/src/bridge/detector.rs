@@ -189,7 +189,7 @@ pub struct BridgeDetector {
     pub angle: Option<f64>,
 }
 impl BridgeDetector {
-    /// `spacing` in millimetres; angles in radians. Geometry uses Mica's scaled coordinates.
+    /// `spacing` in millimetres; angles in radians. Geometry uses Vellum's scaled coordinates.
     pub fn new(area: &[ExPolygon], lower: &[ExPolygon], spacing: f64) -> Self {
         assert!(spacing.is_finite() && spacing > 0.0);
         let grown = offset(area, spacing * SCALE);

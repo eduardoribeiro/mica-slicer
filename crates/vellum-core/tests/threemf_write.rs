@@ -260,7 +260,7 @@ fn per_layer_custom_gcode_roundtrips_in_both_dialects() {
         z.by_name(file).unwrap().read_to_string(&mut text).unwrap();
         assert!(text.contains("extra=\"M117 one&#10;M117 two\""), "{text}");
         assert!(z.by_name(other).is_err());
-        // Read without Mica's sidecar, as another slicer would leave it.
+        // Read without Vellum's sidecar, as another slicer would leave it.
         rewrite(&temp.0, |name, _| name != "Metadata/mica.json");
         let again = load_3mf(&temp.0).unwrap();
         assert_eq!(again.custom_gcodes, p.custom_gcodes);
@@ -354,7 +354,7 @@ fn native_content_works_without_marker_and_stale_marker_does_not_override_edits(
         for (a, b) in p.objects[0].parts.iter().zip(&native.objects[0].parts) {
             assert_eq!(a.kind, b.kind);
             assert_eq!(triangles(a), triangles(b));
-            // Texture paint is Mica's own and lives only in the sidecar this test removed.
+            // Texture paint is Vellum's own and lives only in the sidecar this test removed.
             assert!(b.painting.texture.is_empty());
             for k in PaintKind::ALL
                 .into_iter()
@@ -496,7 +496,7 @@ fn orca_source_vertices_and_component_build_matrices_keep_all_bits() {
                 assert_eq!(matrix.trim(), matrix);
                 assert_eq!(matrix.split(' ').count(), 12);
             }
-            // Native data, without Mica's metadata, must also retain the exact matrices.
+            // Native data, without Vellum's metadata, must also retain the exact matrices.
             let native = Temp::new();
             std::fs::copy(&temp.0, &native.0).unwrap();
             rewrite(&native.0, |name, _| name != "Metadata/mica.json");

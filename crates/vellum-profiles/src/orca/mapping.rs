@@ -8,7 +8,7 @@
 // Source: orca@8500fcdcca src/libslic3r/Support/TreeSupportCommon.hpp :: TreeSupportMeshGroupSettings::TreeSupportMeshGroupSettings
 // Changes: Explicit conservative mapping table, base/unit/enum conversions, lossless raw values,
 // Changes: one disposition per input key, strict invalid-value diagnostics instead of substitution.
-// Changes: map_sparse maps without Mica defaults (a project's own values, compared to its presets).
+// Changes: map_sparse maps without Vellum defaults (a project's own values, compared to its presets).
 // Changes: Merged settings (vellum_core::merged): Label objects + Exclude objects become gcode_label_objects; the PrusaSlicer counterparts of Orca's wall sequence and scarf keys follow them.
 // Changes: support_type/support_style resolve to support_material_auto and the effective style;
 // Changes: organic or (for classic tree styles) classic tree settings and the tree wall count map
@@ -45,7 +45,7 @@ pub struct MappingEntry {
 #[derive(Clone, Debug, Default)]
 pub struct MappingReport {
     pub entries: Vec<MappingEntry>,
-    /// What the user should know about values that were read in a way of Mica's own (a
+    /// What the user should know about values that were read in a way of Vellum's own (a
     /// Snapmaker Orca flow-variant list whose filaments would read different values).
     pub notes: Vec<String>,
 }
@@ -275,10 +275,10 @@ fn enum_value(key: &str, s: &str) -> Option<&'static str> {
         _ => None,
     }
 }
-/// Orca `support_type` (`normal|tree` + `(auto)|(manual)`) and `support_style` as Mica's
+/// Orca `support_type` (`normal|tree` + `(auto)|(manual)`) and `support_style` as Vellum's
 /// `support_material_auto` and effective `support_material_style` (Orca `SupportParameters`):
 /// manual types support only enforcers, tree types default to organic, Orca's classic tree styles
-/// become Mica's tree, normal types default to grid. `None` for an unknown support type.
+/// become Vellum's tree, normal types default to grid. `None` for an unknown support type.
 pub fn support_mode(support_type: &str, style: &str) -> Option<(bool, &'static str)> {
     let (tree, auto) = match support_type {
         "normal(auto)" => (false, true),
@@ -309,8 +309,8 @@ fn bed_prefix(raw: &RawConfig) -> Option<&'static str> {
 }
 
 /// Convert without silently dropping input. Every key gets exactly one report entry. Values absent
-/// from the source use Mica defaults; unsupported modes remain visible in the report and raw map.
-/// A full Orca profile slices with OrcaSlicer's rules unless it records Mica's
+/// from the source use Vellum defaults; unsupported modes remain visible in the report and raw map.
+/// A full Orca profile slices with OrcaSlicer's rules unless it records Vellum's
 /// `mica_slicing_rules` itself.
 pub fn map_config(raw: &RawConfig, dialect: Dialect) -> MappingResult {
     let (raw, notes) = super::flow_variant::resolved(raw, dialect);
@@ -334,7 +334,7 @@ pub fn explicit_rules(raw: &RawConfig) -> Option<vellum_core::rules::Rules> {
         .and_then(vellum_core::rules::Rules::parse)
 }
 
-/// Map a configuration without filling in Mica's defaults: the result holds only what `raw`
+/// Map a configuration without filling in Vellum's defaults: the result holds only what `raw`
 /// sets (a project's embedded settings, compared against the presets they are based on).
 pub fn map_sparse(raw: &RawConfig, dialect: Dialect) -> MappingResult {
     let (raw, notes) = super::flow_variant::resolved(raw, dialect);
@@ -409,7 +409,7 @@ fn map_into(raw: &RawConfig, dialect: Dialect, mut config: Config) -> MappingRes
             schema::option_text(value, ty).map(|_| value.clone())
         };
         let result = normalized.and_then(|v| {
-            // Mica's own options mean the same in both dialects. Without this an Orca project's
+            // Vellum's own options mean the same in both dialects. Without this an Orca project's
             // object and part values (`mica_texture_paint_slots`, textures, brick layers) were
             // dropped as "no canonical equivalent" when it was opened, and texture paint lost
             // its slots.
@@ -586,7 +586,7 @@ fn convert(
             };
             let style = style.unwrap_or_else(|| "default".into());
             let Some((auto, effective)) = support_mode(&kind, &style) else {
-                // A sparse style without its type: only an explicit Mica style is unambiguous.
+                // A sparse style without its type: only an explicit Vellum style is unambiguous.
                 return Ok(match (key, style.as_str()) {
                     ("support_style", "grid" | "snug") => {
                         config.set_raw(target, &style).map_err(|e| e.to_string())?;
@@ -618,7 +618,7 @@ fn convert(
         }
         "tree_classic" | "tree_organic" => {
             // Orca keeps separate organic and classic (tree_slim/strong/hybrid) branch settings;
-            // Mica's tree and organic styles share support_tree_*. Apply the set the effective
+            // Vellum's tree and organic styles share support_tree_*. Apply the set the effective
             // style uses; a sparse key without support_type keeps the organic default.
             let text = |v: Option<&Value>| v.and_then(|v| one(v).ok()).map(str::to_string);
             let classic = text(raw.get("support_type")).and_then(|kind| {
@@ -664,7 +664,7 @@ fn convert(
             )
         }
         "bed" => {
-            // Without a plate type (a printer Orca has none for), Mica writes the smooth PEI
+            // Without a plate type (a printer Orca has none for), Vellum writes the smooth PEI
             // plate's temperatures.
             let prefix = if raw.contains_key("curr_bed_type") {
                 bed_prefix(raw)
@@ -730,7 +730,7 @@ fn convert(
     }
     let text = schema::serialize_normalized(&value, target_ty)?;
     let parsed = parse_value(def.ty, &text)?;
-    // Mica's general integer parser rounds; imports reject fractional values instead.
+    // Vellum's general integer parser rounds; imports reject fractional values instead.
     if matches!(def.ty, OptType::Int | OptType::Ints) {
         for s in elements(&value)? {
             if schema::finite_number(&s)?.fract() != 0.0 {
@@ -780,7 +780,7 @@ mod region_tests {
         assert_eq!(result.report.count(Disposition::Rejected), 0);
     }
 
-    /// What Mica wrote for a PrusaSlicer printer before it wrote Orca's values (overnight
+    /// What Vellum wrote for a PrusaSlicer printer before it wrote Orca's values (overnight
     /// stability campaign) reads as meant, OrcaSlicer's own values and legacy too; an old
     /// percentage speed or XY distance is dropped, as OrcaSlicer's handle_legacy drops it.
     #[test]
@@ -881,7 +881,7 @@ mod region_tests {
         }
         assert_eq!(support_mode("hybrid", "default"), None);
         // Sparse object settings: a type alone uses Orca's default style; an Orca style alone
-        // is only applied when it names one Mica style unambiguously.
+        // is only applied when it names one Vellum style unambiguously.
         let only_type = BTreeMap::from([("support_type".into(), "tree(manual)".into())]);
         let r = map_metadata(&only_type, Dialect::Orca242);
         assert_eq!(r.config.bool("support_material_auto"), Some(false));

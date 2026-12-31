@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
-// Source (original): Mica GUI and CLI project printer selection.
+// Source (original): Vellum GUI and CLI project printer selection.
 // Changes: Match model/variant first, then inherited presets and copy-stripped settings IDs.
 
 use super::ProjectSettings;
@@ -34,7 +34,7 @@ pub enum Decision {
     /// The project was made for the selected printer: use its settings right away (the card
     /// says so and offers a revert).
     Use,
-    /// Another printer, or one Mica does not have: ask.
+    /// Another printer, or one Vellum does not have: ask.
     Ask,
 }
 

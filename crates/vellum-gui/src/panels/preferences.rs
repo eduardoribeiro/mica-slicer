@@ -35,7 +35,7 @@ pub enum PrefsTab {
     Profiles,
     /// Recent files, updates, crash reports and the model library's folders.
     Files,
-    /// Mica's own features, each with a switch.
+    /// Vellum's own features, each with a switch.
     Features,
 }
 
@@ -177,7 +177,7 @@ impl App {
                 ui.horizontal(|ui| {
                     ui.label(
                         egui::RichText::new(
-                            "Changes apply right away and are remembered the next time Mica \
+                            "Changes apply right away and are remembered the next time Vellum \
                              starts.",
                         )
                         .font(theme::sans(12.))
@@ -243,7 +243,7 @@ impl App {
         }
     }
 
-    /// Mica's own features, each with a switch (`[features]` in mica.toml).
+    /// Vellum's own features, each with a switch (`[features]` in mica.toml).
     fn features_section(&mut self, ui: &mut egui::Ui) {
         widgets::group_title(ui, "Features");
         for f in crate::state::Feature::ALL {
@@ -274,7 +274,7 @@ impl App {
         item(
             ui,
             "Slice automatically",
-            "Off: press Slice or open Preview when you are ready. On: Mica slices the \
+            "Off: press Slice or open Preview when you are ready. On: Vellum slices the \
              plate shortly after every change.",
             |ui| flip = switch(ui, "prefs-auto-slice", auto, true),
         );
@@ -293,7 +293,7 @@ impl App {
                 item(
                     ui,
                     "Wait before slicing",
-                    "How long Mica waits after your last change. Longer saves work while you \
+                    "How long Vellum waits after your last change. Longer saves work while you \
                      are still adjusting things.",
                     |ui| {
                         let lo = *AUTO_SLICE_DELAY_RANGE_MS.start() as f32 / 1000.;
@@ -328,7 +328,7 @@ impl App {
         item(
             ui,
             "Printer",
-            "The printer Mica starts with. Last used picks up where you left off.",
+            "The printer Vellum starts with. Last used picks up where you left off.",
             |ui| {
                 pick_printer = dropdown(
                     ui,
@@ -496,7 +496,7 @@ impl App {
             ui,
             "Currency",
             "The symbol filament costs are shown with (the price per kg comes from the filament \
-             settings; Mica converts nothing). Empty: your region's.",
+             settings; Vellum converts nothing). Empty: your region's.",
             |ui| {
                 ui.add(
                     egui::TextEdit::singleline(&mut currency)
@@ -532,9 +532,9 @@ impl App {
         let mut auto = None;
         let mut check_now = false;
         let hint = format!(
-            "Once a day at start, Mica asks {} whether a newer {} version exists (it sends \
+            "Once a day at start, Vellum asks {} whether a newer {} version exists (it sends \
              only its version and platform); updates download from GitHub. You have {}. \
-             Help › Check for updates… (the Mica menu on a Mac) asks at any time.{}",
+             Help › Check for updates… (the Vellum menu on a Mac) asks at any time.{}",
             vellum_update::UPDATE_BASE_URL.trim_start_matches("https://"),
             vellum_update::CHANNEL,
             vellum_update::current_version(),
@@ -544,7 +544,7 @@ impl App {
                 " This build does not update itself.".into()
             }
         );
-        item(ui, "Check for Mica updates", &hint, |ui| {
+        item(ui, "Check for Vellum updates", &hint, |ui| {
             ui.horizontal(|ui| {
                 auto = switch(ui, "prefs-app-updates", self.prefs.check_updates, true);
                 check_now = widgets::button(ui, "Check now", !self.updater.working()).clicked();
@@ -561,8 +561,8 @@ impl App {
         item(
             ui,
             "Check for profile updates",
-            "Off. Mica never goes online for profiles: new printer, print and filament \
-             profiles arrive with Mica updates.",
+            "Off. Vellum never goes online for profiles: new printer, print and filament \
+             profiles arrive with Vellum updates.",
             |ui| {
                 switch(ui, "prefs-profile-updates", false, false);
             },
@@ -571,7 +571,7 @@ impl App {
         let mut open_dir = false;
         let p = theme::of(ui);
         let hint = format!(
-            "If slicing fails unexpectedly, Mica writes a report here. Attach it when you \
+            "If slicing fails unexpectedly, Vellum writes a report here. Attach it when you \
              report the problem.\n{}",
             dir.display()
         );
@@ -623,7 +623,7 @@ fn tab_row(ui: &mut egui::Ui, current: PrefsTab) -> Option<PrefsTab> {
                 PrefsTab::Slicing => "Automatic slicing and new projects",
                 PrefsTab::Profiles => "Profiles imported from other slicers",
                 PrefsTab::Files => "Recent files, updates and the model library",
-                PrefsTab::Features => "Turn Mica's own features on or off",
+                PrefsTab::Features => "Turn Vellum's own features on or off",
             },
         })
         .collect();

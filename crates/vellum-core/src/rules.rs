@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Which slicer's behaviour Mica follows: PrusaSlicer 2.9.6 or OrcaSlicer.
+//! Which slicer's behaviour Vellum follows: PrusaSlicer 2.9.6 or OrcaSlicer.
 //!
-//! Mica carries two engines in one codebase. Every place that picks one of them asks
+//! Vellum carries two engines in one codebase. Every place that picks one of them asks
 //! [`Rules::of`], which reads the printer option `mica_slicing_rules`. Firmware commands
 //! (EXCLUDE_OBJECT, SET_VELOCITY_LIMIT, macros, M486, arc syntax) follow `gcode_flavor` instead.
 //! The classification of every decision site is in `docs/slicing-rules.md`.

@@ -145,8 +145,8 @@ def profiles(root, profiles_dir):
         if kind == 'filament':
             for i in range(1, 5):
                 # Distinct preset IDs prevent the CLI from merging physical filament slots.
-                slot = dict(data, name=f'Mica oracle PLA {i}',
-                            filament_settings_id=[f'Mica oracle PLA {i}'],
+                slot = dict(data, name=f'Vellum oracle PLA {i}',
+                            filament_settings_id=[f'Vellum oracle PLA {i}'],
                             filament_id=f'MICA_ORACLE_{i}')
                 (root / f'filament{i}.json').write_text(json.dumps(slot))
         else:

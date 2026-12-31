@@ -11,7 +11,7 @@
 #
 # GStreamer in the AppImage: AppRun uses the system's GStreamer when it is installed (its
 # plugins, including the distribution's H.264 decoder, must match its own core), and only
-# otherwise falls back to the core + base libraries bundled in usr/lib/fallback, so Mica
+# otherwise falls back to the core + base libraries bundled in usr/lib/fallback, so Vellum
 # starts everywhere; without the system's GStreamer an H.264 camera then says it needs
 # GStreamer with an H.264 decoder. No codec plugin is bundled.
 set -eu
@@ -61,7 +61,7 @@ ldd "$bin" | awk '/=> \// {print $3}' | while read -r lib; do
   esac
 done
 ls "$app/usr/lib/fallback"
-# The shipped OrcaSlicer profiles (scripts/release.sh ran cargo xtask bundle-profiles); Mica
+# The shipped OrcaSlicer profiles (scripts/release.sh ran cargo xtask bundle-profiles); Vellum
 # finds them at usr/share/mica-slicer/profiles next to usr/bin.
 [ -f target/bundled-profiles/orca/Snapmaker.json ] || { echo "error: no target/bundled-profiles" >&2; exit 1; }
 mkdir -p "$app/usr/share/mica-slicer/profiles"

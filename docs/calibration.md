@@ -1,6 +1,6 @@
 # Calibration generators
 
-`mica calibrate` generates a test without an input STL. It uses the selected printer's normal
+`vellum calibrate` generates a test without an input STL. It uses the selected printer's normal
 startup/shutdown templates, bed temperatures, filament diameter, flow multiplier and firmware
 flavour. `--tool N` (one-based, default 1) chooses the tool that prints the test. Calibration
 never edits or saves the selected profile. Save the measured value in a duplicate
@@ -37,13 +37,13 @@ test on the U1: `M104 T2 S140`, `T2`, the feed check, `M104 S0 T0..T3 A0`, `M104
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 cargo build --offline --release -p vellum-cli
-./target/release/mica calibrate flow --pass 1 -o /tmp/flow.gcode
-./target/release/mica calibrate pa-line --start 0 --end 0.08 --step 0.004 -o /tmp/pa.gcode
-./target/release/mica calibrate pa-pattern --start 0.02 --end 0.04 --step 0.002 -o /tmp/pattern.gcode
-./target/release/mica calibrate pa-tower --start 0 --end 0.1 --step 0.002 -o /tmp/pa-tower.gcode
-./target/release/mica calibrate temperature --start 230 --end 200 --step 5 -o /tmp/temp.gcode
-./target/release/mica calibrate retraction --start 0 --end 2 --step 0.1 -o /tmp/retract.gcode
-./target/release/mica calibrate max-volumetric-speed --start 5 --end 30 --step 0.5 -o /tmp/volume.gcode
+./target/release/vellum calibrate flow --pass 1 -o /tmp/flow.gcode
+./target/release/vellum calibrate pa-line --start 0 --end 0.08 --step 0.004 -o /tmp/pa.gcode
+./target/release/vellum calibrate pa-pattern --start 0.02 --end 0.04 --step 0.002 -o /tmp/pattern.gcode
+./target/release/vellum calibrate pa-tower --start 0 --end 0.1 --step 0.002 -o /tmp/pa-tower.gcode
+./target/release/vellum calibrate temperature --start 230 --end 200 --step 5 -o /tmp/temp.gcode
+./target/release/vellum calibrate retraction --start 0 --end 2 --step 0.1 -o /tmp/retract.gcode
+./target/release/vellum calibrate max-volumetric-speed --start 5 --end 30 --step 0.5 -o /tmp/volume.gcode
 ```
 
 Printer selection uses the same options as `slice`. CORE One defaults to the HF0.4 SPEED/Prusament
@@ -161,7 +161,7 @@ An open rectangular single-wall tower gives long straight runs. Width is up to 1
 to the bed. Bead width is `1.75 × nozzle` and height is `0.8 × nozzle` (including layer 1).
 A final partial layer follows the engine's height policy; its speed uses the actual cross-section.
 The volumetric schedule is continuous: `Q = start + print_z_mm × step` in mm³/s. Requested speed is
-`round(Q / (bead_area × existing_filament_flow_multiplier))` mm/s. Bead area uses Mica/Prusa's rounded
+`round(Q / (bead_area × existing_filament_flow_multiplier))` mm/s. Bead area uses Vellum/Prusa's rounded
 rectangle model. The step is **(mm³/s)/mm**, not a per-layer change. Height is
 `(end-start+1)/step`, as in Orca, so the last part intentionally continues about 1 mm³/s beyond `end`.
 
@@ -222,7 +222,7 @@ boundary schedules, invalid ranges, outward mesh winding, typed Orca template ov
 extrusion/feedrate changes, startup retraction accounting and firmware commands.
 `python3 tests/calibration/check.py target/release/mica` generates both flow passes plus all six
 other methods on CORE One, then XL and U1 on tool 1 and tool 3: 40 files, each passed to
-`mica validate --json`. On the XL and U1 it also checks that the chosen tool is the only one
+`vellum validate --json`. On the XL and U1 it also checks that the chosen tool is the only one
 selected, and that every other tool's temperature command is `S0`. It
 compares emitted sample schedules/PA/temperature commands and actual retraction E moves against
 independent expectations. All artifacts go to the system temporary directory.

@@ -36,7 +36,7 @@ With Orca slicing rules, both the plain-object and indexed-region pipelines prin
 inside each island: all regions' walls and fills finish first, then each region's ironing,
 before the next island's walls. Each ironing ExPolygon remains a no-sort collection, chained
 from the preceding extrusion endpoint through `extrusion_order::chain_orca_fills`.
-PrusaSlicer rules keep the existing layer-end ironing pass. Mica's CLI enables top ironing
+PrusaSlicer rules keep the existing layer-end ironing pass. Vellum's CLI enables top ironing
 with `--set ironing=1 --set ironing_type=top`; native Orca's `ironing_type=top` enables it
 (`no ironing` disables it).
 
@@ -50,10 +50,10 @@ variable-width/overhang splitting. `FuzzySkinPainting::settings_at` is accepted 
 ```sh
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 cargo build --offline --release -p vellum-cli
-./target/release/mica slice tests/models/3DBenchy.stl -o /tmp/benchy.gcode \
+./target/release/vellum slice tests/models/3DBenchy.stl -o /tmp/benchy.gcode \
   --set fill_pattern=adaptivecubic --set fill_density=20% \
   --preview /tmp/benchy-preview --layers 2,50,95
-./target/release/mica slice tests/models/cube20.stl -o /tmp/finish.gcode \
+./target/release/vellum slice tests/models/cube20.stl -o /tmp/finish.gcode \
   --set top_fill_pattern=concentric --set perimeter_generator=arachne \
   --set ironing=1 --set ironing_type=top \
   --set fuzzy_skin=external --set fuzzy_skin_thickness=0.3 --set fuzzy_skin_point_dist=0.8
@@ -70,7 +70,7 @@ fuzzy wall generators. Outputs and previews stay in a system temporary directory
 python3 scripts/compare-infill.py --features --preview
 ```
 
-The measured delta is `(Mica / reference - 1) * 100`. Sparse patterns use 20% density.
+The measured delta is `(Vellum / reference - 1) * 100`. Sparse patterns use 20% density.
 The 24-case report comes from `scripts/compare-infill.py`; all cases passed. Values below
 are internal-infill filament differences; their path-length differences agree to 0.01 percentage
 points. Tolerances are ±3%, or ±8% for adaptive/support cubic and lightning.
@@ -97,7 +97,7 @@ points. Tolerances are ±3%, or ±8% for adaptive/support cubic and lightning.
 | Fuzzy external, Arachne | 3DBenchy | −0.06% | −0.07% | −1.62% |
 
 Fuzzy counts are deposited G-code move endpoints, not travel/retraction moves. The reference
-randomizes displacement; Mica uses a reproducible per-loop/layer PRNG, so this is a statistical
+randomizes displacement; Vellum uses a reproducible per-loop/layer PRNG, so this is a statistical
 comparison, not coordinate equality. Ironing passes ±3% filament/length and fuzzy passes ±5%
 length/count. An additional cube20 Arachne concentric top/bottom run gives +0.006% top-solid
 filament and +0.004% solid-infill filament against Prusa. Previews were inspected for honeycomb, concentric, lightning, ironing and U1
@@ -134,7 +134,7 @@ The workspace run passed with one existing manual thumbnail oracle ignored. Prov
   instead of retaining upstream's previous-grounding metadata. Root reconnection, pruning,
   straightening and short collinear-node removal are implemented. The specialized 3mm lightning
   bridge-candidate expansion is not yet ported. Review changing cross-sections and unsupported roofs.
-- Solid concentric reuses Mica's existing Arachne implementation, with its existing documented
+- Solid concentric reuses Vellum's existing Arachne implementation, with its existing documented
   width limitations. Fixed-width concentric uses offset bands without upstream's polygon-tree
   traversal for loop order.
 - Classic fuzzy skin simplifies inputs on affected layers, matching the upstream pre-sampling
@@ -145,4 +145,4 @@ The workspace run passed with one existing manual thumbnail oracle ignored. Prov
   U1 shipped presets do not select those patterns.
 - Orca fuzzy noise functions, extrusion/combined modes, all-wall and first-layer extensions,
   painted fuzzy areas, per-filament ironing overrides and multi-region ironing are not implemented.
-  The supported finishing APIs operate on Mica's existing single-region object pipeline.
+  The supported finishing APIs operate on Vellum's existing single-region object pipeline.

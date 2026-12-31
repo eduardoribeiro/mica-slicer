@@ -111,7 +111,7 @@ impl App {
                         crate::notifications::Notification::new(
                             crate::notifications::Level::Error,
                             format!("{name}: {errors} G-code {}", plural(errors, "error")),
-                            "Mica's check found problems in this file. The sidebar lists them; Print asks before sending it.",
+                            "Vellum's check found problems in this file. The sidebar lists them; Print asks before sending it.",
                         )
                         .keyed("gcode-check"),
                     );
@@ -252,7 +252,7 @@ impl App {
                 preset: Some((vi, name)),
             };
         }
-        // A model name (`Snapmaker U1`) or a preset Mica does not have: the same model.
+        // A model name (`Snapmaker U1`) or a preset Vellum does not have: the same model.
         let model = origin
             .preset
             .as_deref()
@@ -277,7 +277,7 @@ impl App {
 
     /// The configuration the file is checked against and its name: the selected printer's
     /// settings when the file is for it (or does not say), else the file's printer with
-    /// Mica's default profiles (`true`: another printer than the selected one).
+    /// Vellum's default profiles (`true`: another printer than the selected one).
     fn gcode_printer_config(&self, doc: &Doc) -> (Result<Config, String>, String, bool) {
         let current = self.profiles.printer.clone();
         match &doc.printer.preset {
@@ -348,7 +348,7 @@ impl App {
             return Err("That is the opened file itself; choose another name or folder.".into());
         }
         if self.loading.is_some() {
-            return Err("Mica is busy; try again in a moment.".into());
+            return Err("Vellum is busy; try again in a moment.".into());
         }
         let (tx, rx) = mpsc::channel();
         self.loading = Some(rx);

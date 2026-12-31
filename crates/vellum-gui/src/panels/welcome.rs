@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! The Welcome window, the first thing a new user sees (and Help › Welcome to Mica…): what
-//! Mica is, that it is alpha (pre-release) software, and three ways to start: add a printer
+//! The Welcome window, the first thing a new user sees (and Help › Welcome to Vellum…): what
+//! Vellum is, that it is alpha (pre-release) software, and three ways to start: add a printer
 //! (or, when the first run found the user's printers in PrusaSlicer or Snapmaker Orca, those
 //! printers first and "Add another printer" second), import profiles from PrusaSlicer /
 //! OrcaSlicer (only when there are some), or put a Benchy on the plate. Closing it (Get started, Esc, one of the starts, or Take a quick tour, which
@@ -23,7 +23,7 @@ const WINDOW_W: f32 = 580.;
 const PAD: f32 = 28.;
 
 /// The alpha notice (the README says the same at more length).
-pub const ALPHA_NOTICE: &str = "Mica is alpha (pre-release) software. It's tested against \
+pub const ALPHA_NOTICE: &str = "Vellum is alpha (pre-release) software. It's tested against \
      PrusaSlicer and OrcaSlicer and on real printers, but check the preview before printing and \
      stay near your printer for the first layers. Provided as is, without warranty.";
 
@@ -38,7 +38,7 @@ pub struct Launch {
 /// The open Welcome window.
 #[derive(Clone, Debug, Default)]
 pub struct Welcome {
-    /// "Found 2 printer profiles in PrusaSlicer" when other slicers have presets Mica does
+    /// "Found 2 printer profiles in PrusaSlicer" when other slicers have presets Vellum does
     /// not have yet (the Import card shows only then); read once when the window opens.
     pub importable: Option<String>,
     /// The printers the first run found in other slicers and put in My printers (their models,
@@ -136,7 +136,7 @@ impl App {
     ) {
         let current = whats_new::VERSION;
         // Settings from before the Welcome window (no version remembered) belong to someone
-        // who has used Mica: no Welcome, but What's new for this version.
+        // who has used Vellum: no Welcome, but What's new for this version.
         let earlier_user = existed && self.prefs.last_version.is_empty();
         let last = std::mem::replace(&mut self.prefs.last_version, current.to_string());
         let updated = last != current;
@@ -168,7 +168,7 @@ impl App {
             && !ctx.egui_wants_keyboard_input();
         let mut start = None;
         let mut tour = false;
-        egui::Window::new("Welcome to Mica Slicer")
+        egui::Window::new("Welcome to Vellum")
             .id(egui::Id::unique("mica-welcome"))
             .title_bar(false)
             .resizable(false)
@@ -232,7 +232,7 @@ impl App {
                         ui,
                         Card::Glyph(widgets::Glyph::Sync),
                         "Import from PrusaSlicer / OrcaSlicer",
-                        &format!("{found}. You choose what Mica copies."),
+                        &format!("{found}. You choose what Vellum copies."),
                     ) {
                         start = Some(Start::Import);
                     }
@@ -253,7 +253,7 @@ impl App {
                 ui.add_space(20.);
                 ui.horizontal(|ui| {
                     ui.label(
-                        RichText::new("Help › Welcome to Mica… opens this again.")
+                        RichText::new("Help › Welcome to Vellum… opens this again.")
                             .font(theme::sans(11.5))
                             .color(p.muted),
                     );
@@ -304,7 +304,7 @@ fn and_list(names: &[&str]) -> String {
     }
 }
 
-/// The icon, the title with its Alpha badge, and one line on what Mica is.
+/// The icon, the title with its Alpha badge, and one line on what Vellum is.
 fn header(ui: &mut egui::Ui) {
     let p = theme::of(ui);
     ui.horizontal(|ui| {
@@ -316,7 +316,7 @@ fn header(ui: &mut egui::Ui) {
             ui.add_space(4.);
             ui.horizontal(|ui| {
                 ui.label(
-                    RichText::new("Welcome to Mica Slicer")
+                    RichText::new("Welcome to Vellum")
                         .font(theme::semibold(22.))
                         .color(p.text),
                 );

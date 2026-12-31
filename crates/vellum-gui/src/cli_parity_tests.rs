@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! The CLI/GUI invariant: for the same model files, printer/print/filament presets and
-//! placement, the G-code the GUI exports is byte-identical to `mica slice`'s. The GUI side runs
+//! placement, the G-code the GUI exports is byte-identical to `vellum slice`'s. The GUI side runs
 //! headless (load, the editor's edits, the slice worker, Save); the CLI side is `vellum_cli::run`,
 //! the very code the `mica` binary runs. Both build the print with
 //! `vellum_core::input::prepare_plate`; these tests keep it that way.
@@ -229,7 +229,7 @@ fn gui_export(app: &App, plate: usize, filename: &str) -> Vec<u8> {
     std::fs::read(finished.preview.job.path.join(filename)).unwrap()
 }
 
-/// `mica slice <paths> <args> -o out.gcode` through the CLI's own entry point.
+/// `vellum slice <paths> <args> -o out.gcode` through the CLI's own entry point.
 fn cli_gcode(paths: &[PathBuf], args: &[String]) -> Vec<u8> {
     cli_export(paths, args, "gcode")
 }
@@ -353,7 +353,7 @@ fn benchy_on_the_u1() {
 
 /// The other slicer's rules: the "Slicing rules" switch in the GUI's printer settings, and
 /// `--slicing-rules` on the CLI (or, `saved`, the project the GUI saved, which records them:
-/// in `Slic3r_PE.config` for a Prusa project, in Mica's sidecar for an Orca one). The
+/// in `Slic3r_PE.config` for a Prusa project, in Vellum's sidecar for an Orca one). The
 /// other engine's settings are filled in the same way on both sides.
 fn rules_case(printer: &Printer, rules: vellum_core::rules::Rules, saved: Option<Flavour>) {
     let ctx = egui::Context::default();
@@ -784,9 +784,9 @@ fn snapmaker_format_flow_variant_filament_on_the_u1() {
 }
 
 /// A RatRig V-Core 4 picked in the Add printer gallery (its vendor loaded
-/// only then), added slice-only, sliced with the default process and filament Mica picks.
+/// only then), added slice-only, sliced with the default process and filament Vellum picks.
 /// Slices under OrcaSlicer rules (the profile is Orca's) with Klipper G-code, byte-identical to
-/// `mica slice --vendor Ratrig` with the same presets. A Voron and a Creality K1 likewise.
+/// `vellum slice --vendor Ratrig` with the same presets. A Voron and a Creality K1 likewise.
 #[test]
 fn gallery_printers_of_other_brands_add_and_slice_like_the_cli() {
     for (model, preset) in [
@@ -1158,7 +1158,7 @@ fn printer_file_header_matches_the_cli_gcode_identity() {
 }
 
 /// Texture skin with a custom image: the GUI's texture settings and imported image slice like
-/// `mica slice --texture-image … --set …`, and the project the GUI saves (image embedded by
+/// `vellum slice --texture-image … --set …`, and the project the GUI saves (image embedded by
 /// its hash) slices the same on the CLI.
 fn texture_case(printer: &Printer, flavour: Flavour) {
     let ctx = egui::Context::default();
@@ -1224,7 +1224,7 @@ fn texture_skin_with_an_image_on_the_u1() {
     texture_case(&U1, Flavour::Orca);
 }
 
-/// Texture on all surfaces (the mesh displaced before slicing): the GUI and `mica slice
+/// Texture on all surfaces (the mesh displaced before slicing): the GUI and `vellum slice
 /// --set …` slice alike, and so does the project the GUI saves.
 fn texture_all_surfaces_case(printer: &Printer, flavour: Flavour) {
     let ctx = egui::Context::default();
@@ -1334,7 +1334,7 @@ fn painted_slot_depth_slices_alike() {
     assert_ne!(gcode[1], gcode[2], "the slot textures all surfaces");
 }
 
-/// `mica slice` with these Settings › Features switches (as the settings folder's
+/// `vellum slice` with these Settings › Features switches (as the settings folder's
 /// mica.toml would give them).
 fn cli_gcode_with(paths: &[PathBuf], args: &[String], features: crate::state::Features) -> Vec<u8> {
     let out = temp("cli-features.gcode");
@@ -1345,7 +1345,7 @@ fn cli_gcode_with(paths: &[PathBuf], args: &[String], features: crate::state::Fe
     all.extend(args.iter().cloned());
     all.extend(["-o".into(), out.to_string_lossy().into_owned()]);
     vellum_cli::slice_with_features(&all, features)
-        .unwrap_or_else(|e| panic!("mica slice {all:?}: {e}"));
+        .unwrap_or_else(|e| panic!("vellum slice {all:?}: {e}"));
     std::fs::read(&out).unwrap()
 }
 
@@ -1567,7 +1567,7 @@ fn brick_layers_on_the_u1() {
 }
 
 /// Profiles imported from OrcaSlicer and PrusaSlicer slice the same in the GUI and with
-/// `mica slice --print/--filament <their names>`: both read Mica's profile store, and an
+/// `vellum slice --print/--filament <their names>`: both read Vellum's profile store, and an
 /// imported Orca preset composes the same way on both sides (`user::orca_config`). The fake
 /// slicer folders live in a temporary home, never the user's.
 #[test]
@@ -1694,7 +1694,7 @@ fn imported_profiles_slice_alike() {
     }
 }
 
-/// Export all plates and `mica slice --each-plate -o DIR` of a multi-plate project write the
+/// Export all plates and `vellum slice --each-plate -o DIR` of a multi-plate project write the
 /// same files: the same names, and per plate the same G-code (text compared as the other
 /// cases; binary byte for byte under `cargo xtask parity`'s fixed clock).
 fn each_plate_case(printer: &Printer, presets: bool, edits: &[(&str, &str)]) {
@@ -1838,7 +1838,7 @@ fn gui_finished(app: &App, plate: usize) -> crate::worker::Finished {
 }
 
 /// A script set in the sidebar runs when the GUI exports, and the file it writes is the one
-/// `mica slice --set post_process=…` writes, byte for byte.
+/// `vellum slice --set post_process=…` writes, byte for byte.
 #[test]
 fn a_script_edits_the_exported_gcode_like_the_cli() {
     let ctx = egui::Context::default();
