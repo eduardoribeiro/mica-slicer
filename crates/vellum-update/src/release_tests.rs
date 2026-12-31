@@ -10,7 +10,7 @@ use super::tests::{keypair, sign};
 use super::*;
 use std::process::{Command, Output};
 
-const REPO_URL: &str = "https://github.com/eduardoribeiro/mica-slicer/releases/download";
+const REPO_URL: &str = "https://github.com/eduardoribeiro/vellum/releases/download";
 
 /// `owner/name` of the repository in [`REPO_URL`].
 fn repo() -> &'static str {

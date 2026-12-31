@@ -78,7 +78,7 @@ product-name = "Vellum"
 # domain of its own; it was chosen before any Vellum release.
 identifier = "io.github.eduardoribeiro.vellum"
 publisher = "Vellum contributors"
-homepage = "https://github.com/eduardoribeiro/mica-slicer"
+homepage = "https://github.com/eduardoribeiro/vellum"
 copyright = "Copyright © 2026 Rene Steenfeldt and Vellum contributors"
 category = "GraphicsAndDesign"
 description = "Vellum, a slicer for 3D printers"

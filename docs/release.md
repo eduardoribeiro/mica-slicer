@@ -12,7 +12,7 @@
 `.dmg`), Windows (NSIS installer, cross-built with `cargo-xwin`) and Linux
 (AppImage, built in an Ubuntu 22.04 Docker container), signs everything and writes the update
 manifest. Publishing has two parts: the packages go to a **GitHub pre-release** of
-`github.com/eduardoribeiro/mica-slicer` (Vellum is alpha, pre-release software), and the manifest is a static file of the **website**
+`github.com/eduardoribeiro/vellum` (Vellum is alpha, pre-release software), and the manifest is a static file of the **website**
 (`site/updates/alpha/latest.json` in the website repository, served at
 `https://micaslicer.com/updates/alpha/latest.json`), where the in-app updater finds it.
 
@@ -64,7 +64,7 @@ Output goes to `dist/<version>/` (ignored by git):
 | `release-notes.md` | the GitHub release text: the version's `CHANGELOG.md` section |
 
 Every package URL in the manifest is
-`https://github.com/eduardoribeiro/mica-slicer/releases/download/v<version>/<file>`; GitHub
+`https://github.com/eduardoribeiro/vellum/releases/download/v<version>/<file>`; GitHub
 answers it with a redirect to its download host, which the updater follows (same size limits
 and time budget).
 
@@ -75,13 +75,13 @@ names a file that is not there yet.
 
 1. Write the release notes in `CHANGELOG.md` (`## X.Y.Z`), commit the release state (version
    bump, notes, `update-key.pub`), and push the public tree for
-   this version to `github.com/eduardoribeiro/mica-slicer`: `gh release create` tags the public
+   this version to `github.com/eduardoribeiro/vellum`: `gh release create` tags the public
    repository's default branch.
 2. Build and sign: `scripts/release.sh --version X.Y.Z` (secrets: see the
    one-time setup below). Check the packages in `dist/X.Y.Z/`, e.g. install the `.dmg` on a
    test Mac.
 3. Publish the packages: `scripts/release.sh --prebuilt --publish`. It runs
-   `gh release create vX.Y.Z --repo github.com/eduardoribeiro/mica-slicer --title "Vellum X.Y.Z"
+   `gh release create vX.Y.Z --repo github.com/eduardoribeiro/vellum --title "Vellum X.Y.Z"
    --prerelease --notes-file dist/X.Y.Z/release-notes.md <packages, .sig files, .dmg>` (gh's own login;
    `gh auth login` once), and only when that succeeds copies `dist/X.Y.Z/latest.json` to
    the website repository's `site/updates/alpha/latest.json`. Without `--publish` it prints
@@ -97,7 +97,7 @@ names a file that is not there yet.
 
 Every release is marked as a **pre-release** on GitHub (`--prerelease`): Vellum is alpha
 (pre-release) software. GitHub's `/releases/latest` never points at a pre-release, so the
-website's download section links to `github.com/eduardoribeiro/mica-slicer/releases`, where the
+website's download section links to `github.com/eduardoribeiro/vellum/releases`, where the
 newest pre-release is listed first. The in-app updater does not depend on this: it reads the
 manifest on the website, which names the release's assets directly.
 
@@ -421,7 +421,7 @@ reinstall.
 ### 4. GitHub CLI and the website
 
 1. GitHub CLI: `brew install gh`, then `gh auth login` with an account that may create
-   releases on `github.com/eduardoribeiro/mica-slicer`. Only `--publish` calls it.
+   releases on `github.com/eduardoribeiro/vellum`. Only `--publish` calls it.
 2. The website is a Cloudflare Worker in its own repository (see the website repository's
    README and docs); check it out next to this one as `../mica-website`, or set
    `VELLUM_WEBSITE_DIR`. Deploying it needs Node's `npx` and a Cloudflare login

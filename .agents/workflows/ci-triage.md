@@ -1,9 +1,9 @@
 # Workflow: triage a red CI run
 
 ```sh
-gh pr checks <n> --repo eduardoribeiro/mica-slicer
-gh run view <run-id> --repo eduardoribeiro/mica-slicer --json jobs --jq '.jobs[]|"\(.name) \(.status) \(.conclusion)"'
-gh run view <run-id> --repo eduardoribeiro/mica-slicer --log-failed        # only after the run has completed
+gh pr checks <n> --repo eduardoribeiro/vellum
+gh run view <run-id> --repo eduardoribeiro/vellum --json jobs --jq '.jobs[]|"\(.name) \(.status) \(.conclusion)"'
+gh run view <run-id> --repo eduardoribeiro/vellum --log-failed        # only after the run has completed
 ```
 
 Sort the failure first:

@@ -49,7 +49,7 @@ from this checkout and fetches the pinned OrcaSlicer profiles
 ## Unraid
 
 Add the template from
-`https://raw.githubusercontent.com/eduardoribeiro/mica-slicer/main/crates/vellum-gui/packaging/docker/unraid/vellum.xml`
+`https://raw.githubusercontent.com/eduardoribeiro/vellum/main/crates/vellum-gui/packaging/docker/unraid/vellum.xml`
 (Docker › Add Container › Template repositories, or save it to
 `/boot/config/plugins/dockerMan/templates-user/`). It uses the published image, the host's
 network (Vellum on 3001, the dashboard on 3002), `/mnt/user/appdata/vellum` for

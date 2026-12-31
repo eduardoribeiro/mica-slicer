@@ -10,7 +10,7 @@ that is moving forward as its own brand. It follows PrusaSlicer's and OrcaSlicer
 **same G-code byte for byte** from the CLI (`vellum`) and the desktop app (`vellum-gui`). Attribution to Mica Slicer and
 every other inspiration stays in PROVENANCE, THIRD_PARTY, the credits and the README.
 
-This checkout is a **fork** (`origin` = `eduardoribeiro/mica-slicer`, to be renamed `vellum`) of `steenfeldt/mica-slicer`.
+This checkout is a **fork** (`origin` = `eduardoribeiro/vellum`) of `steenfeldt/mica-slicer`.
 The rebrand is in progress: crate and binary names are already `vellum-*`; saved names (`mica_*` setting keys, the
 `"mica"` G-code identity, `MICA_*` env vars, the user data folder) still use the old names until their stories land
 (see the rename epic VE-4). The fork's goals, phase tracker, decisions log and plans are in
@@ -32,7 +32,7 @@ All work is tracked in **Windshift**, workspace **Vellum**, key **`VE`** (worksp
 ## Hard rules
 
 1. **Everything goes to the fork.** Commit, push and open PRs on `origin` only (`gh pr create --repo
-   eduardoribeiro/mica-slicer`, base `main`). `upstream` and `bambu-mica` are fetch-only remotes with pushing disabled:
+   eduardoribeiro/vellum`, base `main`). `upstream` and `bambu-mica` are fetch-only remotes with pushing disabled:
    keep it so. Never open a PR or issue on `steenfeldt/mica-slicer`.
 2. **Commit and push only when the user asks.** Edit files freely; ask before anything outward-facing (push, PR,
    release, repository settings, secrets, branch protection).
