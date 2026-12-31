@@ -7,7 +7,8 @@
   (`feat(inventory): pre-select spools by slot (VE-33)`).   Never commit straight to `main`. Enforced: the git hooks in `.githooks/` (turn them on once with
   `scripts/install-hooks.sh`) and the **Process (VE keys)** job of CI check the branch name, every commit subject and the
   PR title (`scripts/process_lint.py`). After renaming a PR, re-run that job. Release PRs take their release story's key
-  (`chore(release): X.Y.Z (VE-n)`). Types: feat, fix, perf, refactor, docs, test, build, ci, chore; `!` marks a breaking change.
+  (`chore(release): X.Y.Z (VE-n)`). The commit types decide the next version and the CHANGELOG draft
+  (`docs/fork/ci-release.md`): a wrong type means a wrong release, so pick feat/fix/perf only for user-visible changes. Types: feat, fix, perf, refactor, docs, test, build, ci, chore; `!` marks a breaking change.
 - Windshift status follows the work: **In Progress** when you start, **Done when the PR is merged** (not when it is
   opened). Record untested platforms on the story.
 - Commit only when the user asks. A yes to a commit also covers pushing the branch to `origin` and opening the PR (base `main`

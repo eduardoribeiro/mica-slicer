@@ -12,10 +12,33 @@ local `scripts/release.sh` run ([docs/release.md](../release.md)). Now there are
 | `prepare-release.yml` | manual (Actions > Prepare release, input `X.Y.Z`) | Checks the version is higher and untagged, sets `[workspace.package] version`, runs `cargo update --workspace`, adds a `## X.Y.Z` CHANGELOG section (commit subjects since the last tag, to be edited) and opens a `chore(release): X.Y.Z (VE-n)` pull request (inputs: the version and the release story's key). |
 | `release.yml` | pushes to `main`, manual | Reads the workspace version. Only a push that **changes** the version (the merge of a release PR) and whose `vX.Y.Z` has no GitHub release yet goes on; every other merge does nothing. Then it requires the CHANGELOG section, builds macOS (arm64 `.app`/`.dmg`), Windows (NSIS, cross-built) and Linux (AppImage) with `scripts/release.sh --dry-run --build-only`, and creates the pre-release `vX.Y.Z` (tag on the merged commit) with the packages, `SHA256SUMS` and the CHANGELOG section as notes. Any other merge does nothing. |
 
-Release flow: run **Prepare release** (version and story key) → edit the CHANGELOG text in the PR → checks pass → merge → the release appears.
+Release flow: run **Prepare release** (story key, and the version or leave it empty) → edit the CHANGELOG text in the PR → checks pass → merge → the release appears.
 
 Versioning: the workspace version in `Cargo.toml` is the single source. Tags are `vX.Y.Z`. All releases are
 pre-releases, as upstream's are (alpha software).
+
+### Semantic versions from Conventional Commits (VE-17)
+
+Commit subjects and PR titles are Conventional Commits with a Windshift key ([windshift.md](windshift.md#enforcement-ve-16)), so the
+commits since the last release say what kind of release it is. `scripts/release_plan.py` reads them (standard library, tests in
+`scripts/tests/`):
+
+| Commits since the last release | Before 1.0 (now) | From 1.0 |
+|---|---|---|
+| a breaking change (`!` after the type, or a `BREAKING CHANGE:` footer) | minor (0.1.0 → 0.2.0) | major |
+| `feat` | patch (0.0.6 → 0.0.7) | minor |
+| `fix`, `perf` | patch | patch |
+| only `refactor`, `docs`, `test`, `build`, `ci`, `chore` | no release | no release |
+
+The highest rule wins. **Prepare release** with an empty `version` uses the result (and stops when there is nothing to release); a
+version you type always wins, with a warning when it is lower than the commits call for. 1.0.0 is always a deliberate choice.
+The last release is the tag `v<version>` if it exists, otherwise the commit that set the current workspace version (the fork has
+no tags yet). Commits that are not Conventional Commits (the history before VE-16) are skipped.
+
+The CHANGELOG section is generated from the same commits, grouped **Breaking changes**, **New** (`feat`), **Fixes**, **Performance**
+and **Under the hood** (refactor, build, ci, docs, test, chore), one bullet per commit with its scope and VE key. It is a draft:
+edit it in the release PR into notes a maker would read, because it becomes the release text and the app's What's new.
+Try it locally: `python3 -I scripts/release_plan.py next` and `python3 -I scripts/release_plan.py notes X.Y.Z`.
 
 ## What CI releases are not
 

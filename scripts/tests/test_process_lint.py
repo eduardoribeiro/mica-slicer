@@ -38,6 +38,7 @@ class Subjects(unittest.TestCase):
             "feat(core)!: rename the setting (VE-88)",
             "docs(fork): mirror the upstream roadmap (VE-18, VE-19)",
             "chore(release): 0.1.0 (VE-29)",
+            "feat(rebrand): Vellum names for saved options (VE-88) (#22)",  # as GitHub squash-merges it
         ):
             self.assertEqual(pl.check_subject(text), [], text)
 

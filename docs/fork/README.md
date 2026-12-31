@@ -145,7 +145,7 @@ Phase C, proof and upkeep:
 - ☑ VE-18 Windshift as the tracker ([windshift.md](windshift.md))
 - ◐ VE-86 Agent handoff: workflow rules, state and tool setup in the repo
 - ☑ VE-16 VE keys enforced on branches, commits and PR titles (hooks in `.githooks/`, "Process (VE keys)" job in the CI gate)
-- ☐ VE-17 Semantic versions and Conventional Commits driving releases
+- ☑ VE-17 Semantic versions and Conventional Commits driving releases (`scripts/release_plan.py`; Prepare release works the version and CHANGELOG section out from the commits)
 
 ## Decisions log
 
@@ -174,6 +174,8 @@ Phase C, proof and upkeep:
 | 2027-01-01 | Releases are signed in CI: the main minisign key is a secret of the protected `release` environment (main only, owner approval); the backup key stays offline. `latest.json` is a release asset copied to the site at deploy time | Owner works on more than one Mac and does not want the key on each; a CI key is reachable by a hijacked workflow or account, so the environment rules and the offline backup (documented rotation) are the safeguards. The manifest is not committed to `main`, so a site change never wipes it and CI needs no push rights (VE-97) |
 | 2026-12-22 | Support Fins is named and credited to gittrahan everywhere it appears (UI, docs, provenance, THIRD_PARTY) | User instruction; MIT notice kept |
 | 2026-12-22 | Support Fins work starts only after Phase 2 and Phase 3; the order stays Phase 1 → 2 → 3 → Support Fins | User instruction; the plan is written, nothing is built yet |
+| 2026-12-31 | Semver from Conventional Commits. Before 1.0: breaking = minor, feat/fix/perf = patch; from 1.0: breaking = major, feat = minor, fix/perf = patch. refactor/docs/test/build/ci/chore alone make no release | Owner asked for releases that mean something (VE-17); an explicit version always overrides, with a warning if lower. Easy to change in `scripts/release_plan.py` |
+| 2026-12-31 | Every branch, commit and PR title carries a Windshift key, enforced by git hooks and a CI job in the gate; release PRs take their release story's key | VE-16 |
 
 ## Repository setup
 
