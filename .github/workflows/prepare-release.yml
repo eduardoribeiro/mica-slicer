@@ -2,7 +2,8 @@
 # Provenance: original
 #
 # Step 1 of a release: opens a "chore(release): X.Y.Z (VE-n)" pull request that sets the workspace version
-# and adds a CHANGELOG.md section for it. Merging that pull request is what publishes: see
+# and adds a CHANGELOG.md section for it. With no version given, the version comes from the
+# Conventional Commits since the last release (scripts/release_plan.py, rules in docs/fork/ci-release.md). Merging that pull request is what publishes: see
 # release.yml. Run it from the Actions tab (Prepare release > Run workflow).
 name: Prepare release
 
@@ -10,8 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "New version, X.Y.Z (must be higher than the current one)"
-        required: true
+        description: "New version, X.Y.Z. Leave empty to work it out from the Conventional Commits since the last release"
+        required: false
+        default: ""
         type: string
       story:
         description: "Windshift story of this release, VE-n (its key goes on the branch, commit and pull request)"
@@ -31,19 +33,32 @@ jobs:
           ref: main
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
-      - name: Check the version
+      - name: Work out and check the version
         env:
-          VERSION: ${{ inputs.version }}
+          INPUT_VERSION: ${{ inputs.version }}
           STORY: ${{ inputs.story }}
         run: |
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::'$VERSION' is not X.Y.Z"; exit 1
-          fi
+          current="$(python3 -I scripts/release_plan.py current)"
+          echo "current=$current" >>"$GITHUB_ENV"
           if ! [[ "$STORY" =~ ^VE-[1-9][0-9]*$ ]]; then
             echo "::error::'$STORY' is not a Windshift key like VE-29"; exit 1
           fi
-          current="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' Cargo.toml | head -1)"
-          echo "current=$current" >>"$GITHUB_ENV"
+          # No version given: semver from the commits since the last release (scripts/release_plan.py).
+          VERSION="$INPUT_VERSION"
+          if [ -z "$VERSION" ]; then
+            VERSION="$(python3 -I scripts/release_plan.py next)" || {
+              echo "::error::nothing to release: no feat, fix, perf or breaking commit since the last release (give a version to release anyway)"; exit 1; }
+          else
+            computed="$(python3 -I scripts/release_plan.py next 2>/dev/null || true)"
+            if [ -n "$computed" ] && [ "$(printf '%s\n%s\n' "$computed" "$VERSION" | sort -V | head -1)" != "$computed" ]; then
+              echo "::warning::$VERSION is lower than $computed, which the commits since the last release call for"
+            fi
+          fi
+          echo "version: $VERSION (current $current)"
+          echo "VERSION=$VERSION" >>"$GITHUB_ENV"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$VERSION' is not X.Y.Z"; exit 1
+          fi
           if [ "$(printf '%s\n%s\n' "$current" "$VERSION" | sort -V | tail -1)" != "$VERSION" ] || [ "$current" = "$VERSION" ]; then
             echo "::error::$VERSION is not higher than the current version $current"; exit 1
           fi
@@ -51,8 +66,6 @@ jobs:
             echo "::error::tag v$VERSION already exists"; exit 1
           fi
       - name: Set the version and add the changelog section
-        env:
-          VERSION: ${{ inputs.version }}
         run: |
           python3 -I - Cargo.toml "$VERSION" <<'PY'
           import re, sys
@@ -64,18 +77,9 @@ jobs:
           PY
           cargo update --workspace
           if ! grep -q "^## $VERSION\$" CHANGELOG.md; then
-            prev="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
-            range="${prev:+$prev..}HEAD"
-            {
-              echo "## $VERSION"
-              echo
-              echo "Edit this text before merging: it becomes the release notes and the app's What's new."
-              echo
-              echo "### Changes"
-              echo
-              git log --no-merges --format='- %s' "$range" | head -60
-              echo
-            } >/tmp/section.md
+            # The section: the commits since the last release, grouped by type (breaking, new, fixes, ...).
+            python3 -I scripts/release_plan.py notes "$VERSION" >/tmp/section.md
+            echo >>/tmp/section.md
             python3 -I - CHANGELOG.md /tmp/section.md <<'PY'
           import re, sys
           path, section = sys.argv[1], open(sys.argv[2]).read()
@@ -91,7 +95,6 @@ jobs:
           # RELEASE_TOKEN secret (a fine-grained token with contents + pull requests write)
           # to have the checks run on it automatically (docs/fork/ci-release.md).
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
-          VERSION: ${{ inputs.version }}
           STORY: ${{ inputs.story }}
         run: |
           git config user.name "github-actions[bot]"
