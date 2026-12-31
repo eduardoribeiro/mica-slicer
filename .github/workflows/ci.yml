@@ -46,8 +46,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Lint tests
-        run: python3 -I scripts/tests/test_process_lint.py
+      - name: Lint and release plan tests
+        run: |
+          python3 -I scripts/tests/test_process_lint.py
+          python3 -I scripts/tests/test_release_plan.py
       - name: Branch, title and commits
         env:
           GH_TOKEN: ${{ github.token }}

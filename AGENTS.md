@@ -63,6 +63,8 @@ cargo test -p <crate> --profile fast                 # a single crate: much fast
 cargo xtask provenance                               # header/register check
 scripts/install-hooks.sh                             # once per clone: VE-key and Conventional Commits hooks
 python3 -I scripts/tests/test_process_lint.py        # tests of the branch/commit/PR-title lint
+python3 -I scripts/tests/test_release_plan.py        # tests of the semver/CHANGELOG-from-commits plan
+python3 -I scripts/release_plan.py next              # the next version the commits since the last release call for
 cargo xtask parity                                   # CLI = GUI byte parity (release; slow)
 cargo xtask corpus --quick                           # regression corpus vs reference slicers (not Windows)
 cargo xtask gen-credits                              # after any Cargo.lock change (run `cargo fetch` first)

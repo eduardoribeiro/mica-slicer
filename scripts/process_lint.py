@@ -38,7 +38,9 @@ SUBJECT_RE = re.compile(
     r"(?:\((?P<scope>[a-z0-9][a-z0-9._/-]*)\))?"
     r"(?P<bang>!)?"
     r": (?P<summary>\S.*?)"
-    rf" \((?P<keys>{_KEY}(?:, {_KEY})*)\)$"
+    rf" \((?P<keys>{_KEY}(?:, {_KEY})*)\)"
+    # GitHub's squash merge adds the pull request number to the title: "... (VE-88) (#22)".
+    r"(?: \(#[0-9]+\))?$"
 )
 
 SUBJECT_HELP = (

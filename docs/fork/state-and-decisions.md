@@ -80,5 +80,5 @@ Nothing below contains a secret; keys never go in the repo, a commit, a log or m
 - After any `Cargo.lock` change run `cargo fetch && cargo xtask gen-credits`, or the credits test fails.
 - `parse_value` once unescaped string lists twice and ate Windows backslashes; never unescape a path twice.
 - The Release workflow runs on every push to `main`; it only builds when the version changed and has no release yet. Do not bump the
-  version outside a "Release X.Y.Z" PR.
+  version outside a release PR (`chore(release): X.Y.Z (VE-n)`).
 - Stale PR branches fail checks that `main` already fixed: rebase onto `main` before debugging.
