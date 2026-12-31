@@ -31,6 +31,40 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo xtask provenance
 
+  # Every branch, commit and pull request title carries a Windshift key (VE-16): the same checks
+  # as the git hooks in .githooks/, plus a run of their own tests. Pull requests only.
+  # The title and branch are read from the API, so re-running this job after renaming the pull
+  # request checks the new title (the event payload of an old run would still hold the old one).
+  process:
+    name: Process (VE keys)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Lint tests
+        run: python3 -I scripts/tests/test_process_lint.py
+      - name: Branch, title and commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          title="$(gh pr view "$PR" --json title --jq .title)"
+          branch="$(gh pr view "$PR" --json headRefName --jq .headRefName)"
+          echo "branch: $branch"
+          echo "title:  $title"
+          python3 -I scripts/process_lint.py branch "$branch" || status=1
+          python3 -I scripts/process_lint.py title "$title" || status=1
+          python3 -I scripts/process_lint.py range "$BASE_SHA" "$HEAD_SHA" || status=1
+          exit $status
+
   test:
     name: Test (${{ matrix.os }})
     strategy:
@@ -128,14 +162,14 @@ jobs:
           path: out/corpus-report.md
           if-no-files-found: ignore
 
-  # The one check branch protection requires. Green when provenance and every test platform
-  # passed. One exception, for now: a macOS job that GitHub never started ("not acquired by
+  # The one check branch protection requires. Green when provenance, the process check (pull
+  # requests) and every test platform passed. One exception, for now: a macOS job that GitHub never started ("not acquired by
   # Runner of type hosted", the macOS arm64 runners are often short of capacity) does not block;
   # it is reported as a warning. A macOS job that ran and failed still blocks.
   ci-ok:
     name: CI passed
     if: always()
-    needs: [provenance, test]
+    needs: [provenance, process, test]
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -144,9 +178,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PROVENANCE: ${{ needs.provenance.result }}
+          PROCESS: ${{ needs.process.result }}
+          EVENT: ${{ github.event_name }}
         run: |
           echo "provenance: $PROVENANCE"
           [ "$PROVENANCE" = success ] || exit 1
+          # The process check runs on pull requests only; on a push to main it is skipped.
+          echo "process: $PROCESS ($EVENT)"
+          if [ "$EVENT" = pull_request ]; then
+            [ "$PROCESS" = success ] || exit 1
+          fi
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
             --jq '.jobs[] | select(.name | startswith("Test (")) | [.name, .conclusion, (.steps | length), .runner_name] | @tsv' >jobs.tsv
           cat jobs.tsv

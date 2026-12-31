@@ -24,7 +24,8 @@ All work is tracked in **Windshift**, workspace **Vellum**, key **`VE`** (worksp
 
 - Epic = a phase or big effort; **Story = one delivery**; Task = a piece of a story. Find or create the Story/Task
   **before** starting.
-- Branch `type/VE-n-short-slug`; commit and PR title `type(scope): summary (VE-n)` (Conventional Commits).
+- Branch `type/VE-n-short-slug`; commit and PR title `type(scope): summary (VE-n)` (Conventional Commits). Enforced by the
+  git hooks (`scripts/install-hooks.sh`) and the **Process (VE keys)** CI job; after renaming a PR, re-run that job.
 - Status: set the item **In Progress** when you start and **Done when the PR is merged**, not before. Say in the story what
   was not verified (Windows, real printers, macOS CI).
 - Windshift wins over the docs when they disagree about status.
@@ -60,6 +61,8 @@ cargo clippy --workspace --all-targets
 VELLUM_REQUIRE_FIXTURES=1 cargo test --workspace --locked --profile fast --no-fail-fast   # what CI runs
 cargo test -p <crate> --profile fast                 # a single crate: much faster while iterating
 cargo xtask provenance                               # header/register check
+scripts/install-hooks.sh                             # once per clone: VE-key and Conventional Commits hooks
+python3 -I scripts/tests/test_process_lint.py        # tests of the branch/commit/PR-title lint
 cargo xtask parity                                   # CLI = GUI byte parity (release; slow)
 cargo xtask corpus --quick                           # regression corpus vs reference slicers (not Windows)
 cargo xtask gen-credits                              # after any Cargo.lock change (run `cargo fetch` first)

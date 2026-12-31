@@ -4,8 +4,10 @@
   Never target a PR at them. `gh pr create --repo eduardoribeiro/vellum --base main`.
 - Every change starts from a Windshift Story or Task (workspace `VE`). Branch `type/VE-n-short-slug` (for example
   `feat/VE-33-slot-preselection`); commit subjects and PR titles are Conventional Commits with the key
-  (`feat(inventory): pre-select spools by slot (VE-33)`). Types: feat, fix, docs, refactor, test, ci, chore, perf.
-  Never commit straight to `main`. (Automatic enforcement is story VE-16; follow the rule before it lands.)
+  (`feat(inventory): pre-select spools by slot (VE-33)`).   Never commit straight to `main`. Enforced: the git hooks in `.githooks/` (turn them on once with
+  `scripts/install-hooks.sh`) and the **Process (VE keys)** job of CI check the branch name, every commit subject and the
+  PR title (`scripts/process_lint.py`). After renaming a PR, re-run that job. Release PRs take their release story's key
+  (`chore(release): X.Y.Z (VE-n)`). Types: feat, fix, perf, refactor, docs, test, build, ci, chore; `!` marks a breaking change.
 - Windshift status follows the work: **In Progress** when you start, **Done when the PR is merged** (not when it is
   opened). Record untested platforms on the story.
 - Commit or push only when the user asks. Do not commit `.env`, keys, `dist/`, `out/`, `target/`, `upstream/`.
