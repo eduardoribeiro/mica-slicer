@@ -142,7 +142,7 @@ Phase C, proof and upkeep:
 - ☑ VE-15 `AGENTS.md`, `CLAUDE.md` symlink, `.agents/`
 - ☑ VE-18 Windshift as the tracker ([windshift.md](windshift.md))
 - ◐ VE-86 Agent handoff: workflow rules, state and tool setup in the repo
-- ☐ VE-16 VE keys enforced on branches, commits and PR titles
+- ☑ VE-16 VE keys enforced on branches, commits and PR titles (hooks in `.githooks/`, "Process (VE keys)" job in the CI gate)
 - ☐ VE-17 Semantic versions and Conventional Commits driving releases
 
 ## Decisions log

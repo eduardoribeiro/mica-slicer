@@ -1,0 +1,4 @@
+#!/bin/sh
+# Vellum: the commit subject and the branch carry a Windshift key (scripts/process_lint.py).
+py="$(command -v python3 || command -v python)" || { echo "vellum: python3 not found, skipping the commit check (CI still checks)" >&2; exit 0; }
+exec "$py" -I "$(git rev-parse --show-toplevel)/scripts/process_lint.py" hook-commit-msg "$1"

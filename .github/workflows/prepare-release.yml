@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Provenance: original
 #
-# Step 1 of a release: opens a "Release X.Y.Z" pull request that sets the workspace version
+# Step 1 of a release: opens a "chore(release): X.Y.Z (VE-n)" pull request that sets the workspace version
 # and adds a CHANGELOG.md section for it. Merging that pull request is what publishes: see
 # release.yml. Run it from the Actions tab (Prepare release > Run workflow).
 name: Prepare release
@@ -11,6 +11,10 @@ on:
     inputs:
       version:
         description: "New version, X.Y.Z (must be higher than the current one)"
+        required: true
+        type: string
+      story:
+        description: "Windshift story of this release, VE-n (its key goes on the branch, commit and pull request)"
         required: true
         type: string
 
@@ -30,9 +34,13 @@ jobs:
       - name: Check the version
         env:
           VERSION: ${{ inputs.version }}
+          STORY: ${{ inputs.story }}
         run: |
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::'$VERSION' is not X.Y.Z"; exit 1
+          fi
+          if ! [[ "$STORY" =~ ^VE-[1-9][0-9]*$ ]]; then
+            echo "::error::'$STORY' is not a Windshift key like VE-29"; exit 1
           fi
           current="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' Cargo.toml | head -1)"
           echo "current=$current" >>"$GITHUB_ENV"
@@ -84,15 +92,16 @@ jobs:
           # to have the checks run on it automatically (docs/fork/ci-release.md).
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
           VERSION: ${{ inputs.version }}
+          STORY: ${{ inputs.story }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          branch="release/$VERSION"
+          branch="chore/$STORY-release-$VERSION"
           git checkout -b "$branch"
           git add Cargo.toml Cargo.lock CHANGELOG.md
-          git commit -m "Release $VERSION"
+          git commit -m "chore(release): $VERSION ($STORY)"
           git push --force origin "$branch"
-          gh pr create --base main --head "$branch" --title "Release $VERSION" \
+          gh pr create --base main --head "$branch" --title "chore(release): $VERSION ($STORY)" \
             --body "Sets the version to $VERSION (was $current) and adds the CHANGELOG.md section.
 
           1. Edit the CHANGELOG.md section: it is the release notes and the app's What's new.

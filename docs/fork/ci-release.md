@@ -8,11 +8,11 @@ local `scripts/release.sh` run ([docs/release.md](../release.md)). Now there are
 
 | Workflow | Runs on | Does |
 |---|---|---|
-| `ci.yml` | pull requests, pushes to `main`, manual | Provenance, fmt, clippy, tests and the quick corpus on macOS, Linux and Windows. Newer pushes cancel older runs of a PR. A final job, **CI passed**, is the one check to require. |
-| `prepare-release.yml` | manual (Actions > Prepare release, input `X.Y.Z`) | Checks the version is higher and untagged, sets `[workspace.package] version`, runs `cargo update --workspace`, adds a `## X.Y.Z` CHANGELOG section (commit subjects since the last tag, to be edited) and opens a **Release X.Y.Z** pull request. |
+| `ci.yml` | pull requests, pushes to `main`, manual | Provenance, **Process (VE keys)** on pull requests, fmt, clippy, tests and the quick corpus on macOS, Linux and Windows. Newer pushes cancel older runs of a PR. A final job, **CI passed**, is the one check to require. |
+| `prepare-release.yml` | manual (Actions > Prepare release, input `X.Y.Z`) | Checks the version is higher and untagged, sets `[workspace.package] version`, runs `cargo update --workspace`, adds a `## X.Y.Z` CHANGELOG section (commit subjects since the last tag, to be edited) and opens a `chore(release): X.Y.Z (VE-n)` pull request (inputs: the version and the release story's key). |
 | `release.yml` | pushes to `main`, manual | Reads the workspace version. Only a push that **changes** the version (the merge of a release PR) and whose `vX.Y.Z` has no GitHub release yet goes on; every other merge does nothing. Then it requires the CHANGELOG section, builds macOS (arm64 `.app`/`.dmg`), Windows (NSIS, cross-built) and Linux (AppImage) with `scripts/release.sh --dry-run --build-only`, and creates the pre-release `vX.Y.Z` (tag on the merged commit) with the packages, `SHA256SUMS` and the CHANGELOG section as notes. Any other merge does nothing. |
 
-Release flow: run **Prepare release** → edit the CHANGELOG text in the PR → checks pass → merge → the release appears.
+Release flow: run **Prepare release** (version and story key) → edit the CHANGELOG text in the PR → checks pass → merge → the release appears.
 
 Versioning: the workspace version in `Cargo.toml` is the single source. Tags are `vX.Y.Z`. All releases are
 pre-releases, as upstream's are (alpha software).

@@ -49,12 +49,28 @@ when merging from upstream and add what is new.
 ## Working rules
 
 - Create or find the Story/Task **before** starting work; the branch, commits and PR carry its `VE-n` key
-  (enforced by VE-16 once it lands; follow it now).
+  (enforced by VE-16: see "Enforcement" below).
   - Branch: `type/VE-n-short-slug`, for example `feat/VE-33-slot-preselection`.
   - Commit and PR title: Conventional Commits plus the key, for example `feat(inventory): pre-select spools by slot (VE-33)`.
 - Status: Open when created, In Progress when work starts, Done when merged and verified.
 - A story with no merged PR is not Done. Say what was not tested in the story, as in the PR.
 - Windows/macOS/hardware verification gaps are recorded on the story, not forgotten.
+
+## Enforcement (VE-16)
+
+`scripts/process_lint.py` (Python standard library, tests in `scripts/tests/`) holds the rules; three places run it:
+
+| Where | What it checks | When |
+|---|---|---|
+| `.githooks/commit-msg` | the current branch name and the commit subject | every `git commit` (a `fixup!`, `squash!` or merge subject is fine locally) |
+| `.githooks/pre-push` | the pushed branch name and the commit subjects no remote branch has yet; refuses `main` | every `git push` |
+| **Process (VE keys)** job in `ci.yml` | the pull request's branch, its **title** (read from the API) and every commit in it; part of **CI passed** | every pull request |
+
+Turn the hooks on once per clone: `scripts/install-hooks.sh` (sets `core.hooksPath`). `--no-verify` skips the hooks; the CI job is
+the check that cannot be skipped. If the job fails on the title, rename the PR and **re-run the Process job** (editing a title does
+not start CI by itself). Rules: branch `type/VE-n-slug` (lowercase), subject `type(scope)!: summary (VE-n)`, types feat, fix, perf,
+refactor, docs, test, build, ci, chore, `Revert "…"` allowed. A release PR takes the key of its release story: Prepare release
+asks for it and opens `chore/VE-n-release-X.Y.Z` titled `chore(release): X.Y.Z (VE-n)`.
 
 ## Decisions (2026-12-22)
 
