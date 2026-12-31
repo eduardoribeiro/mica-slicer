@@ -132,20 +132,6 @@ fn resized(scale: Vec3, base: Vec3, k: usize, size: f32, uniform: bool) -> Vec3 
     }
 }
 
-#[cfg(test)]
-mod resize_tests {
-    use super::*;
-
-    #[test]
-    fn a_typed_size_scales_all_axes_when_uniform_and_one_otherwise() {
-        let base = Vec3::new(10., 20., 40.);
-        let scale = Vec3::new(1., 1., 0.5);
-        // 20 mm wide (twice): all axes double, the proportions stay.
-        assert_eq!(resized(scale, base, 0, 20., true), Vec3::new(2., 2., 1.));
-        assert_eq!(resized(scale, base, 0, 20., false), Vec3::new(2., 1., 0.5));
-    }
-}
-
 pub(super) fn card(
     ctx: &egui::Context,
     viewport: egui::Rect,
@@ -1191,5 +1177,19 @@ fn connectors_section(ui: &mut egui::Ui, cut: &crate::cut::CutState, out: &mut C
             )
             .wrap(),
         );
+    }
+}
+
+#[cfg(test)]
+mod resize_tests {
+    use super::*;
+
+    #[test]
+    fn a_typed_size_scales_all_axes_when_uniform_and_one_otherwise() {
+        let base = Vec3::new(10., 20., 40.);
+        let scale = Vec3::new(1., 1., 0.5);
+        // 20 mm wide (twice): all axes double, the proportions stay.
+        assert_eq!(resized(scale, base, 0, 20., true), Vec3::new(2., 2., 1.));
+        assert_eq!(resized(scale, base, 0, 20., false), Vec3::new(2., 1., 0.5));
     }
 }

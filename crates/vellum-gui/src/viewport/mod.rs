@@ -1618,7 +1618,7 @@ impl Viewport {
                     .map(|h| h.distance)
                     .or_else(|| {
                         // The bed plane, only over the plates (not at the horizon).
-                        let t = (dir.z.abs() > 1e-5).then(|| -origin.z / dir.z)?;
+                        let t = (dir.z.abs() > 1e-5).then_some(-origin.z / dir.z)?;
                         let (min, max) = plates::all_bounds(scene.bed, scene.shown_plates());
                         let margin = (max - min).truncate().max_element() * 0.25;
                         let at = (origin + dir * t).truncate();

@@ -164,7 +164,7 @@ impl CameraViews {
     /// Width over height of the picture printer `id` shows in `role`, once a frame arrived.
     pub fn aspect(&self, id: u64, role: Role) -> Option<f32> {
         let [w, h] = self.views.get(&(id, role))?.size;
-        (w > 0 && h > 0).then(|| w as f32 / h as f32)
+        (w > 0 && h > 0).then_some(w as f32 / h as f32)
     }
     /// Forgets refusals of printer `id` (its settings changed).
     pub fn forget(&mut self, id: u64) {

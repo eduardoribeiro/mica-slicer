@@ -426,7 +426,7 @@ impl MeasureTool {
             .replace(',', ".")
             .parse()
             .ok()?;
-        (new > 0. && old > crate::measure::EPSILON && (new - old).abs() > 1e-6).then(|| new / old)
+        (new > 0. && old > crate::measure::EPSILON && (new - old).abs() > 1e-6).then_some(new / old)
     }
 
     // ----- drawing --------------------------------------------------------------------------

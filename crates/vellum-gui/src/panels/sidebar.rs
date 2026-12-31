@@ -2157,61 +2157,6 @@ pub fn section_summary(name: &str, c: &Config) -> String {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn summaries() {
-        let mut c = Config::defaults();
-        c.set_raw("layer_height", "0.2").unwrap();
-        c.set_raw("perimeters", "2").unwrap();
-        c.set_raw("fill_density", "15%").unwrap();
-        c.set_raw("fill_pattern", "grid").unwrap();
-        c.set_raw("support_material", "1").unwrap();
-        c.set_raw("support_material_auto", "0").unwrap();
-        c.set_raw("perimeter_generator", "arachne").unwrap();
-        c.set_raw("seam_position", "aligned").unwrap();
-        assert_eq!(
-            section_summary("Essentials", &c),
-            "0.20 mm · 2 walls · 15 %"
-        );
-        assert_eq!(
-            section_summary("Quality", &c),
-            "Arachne walls · aligned seam"
-        );
-        assert_eq!(section_summary("Strength", &c), "2 walls · 15 % grid");
-        assert_eq!(section_summary("Support", &c), "Enforcers only");
-        c.set_raw("support_material_auto", "1").unwrap();
-        assert!(section_summary("Support", &c).starts_with("Everywhere"));
-        c.set_raw("brim_type", "no_brim").unwrap();
-        assert!(section_summary("Advanced", &c).starts_with("no brim"));
-        c.set_raw("temperature", "215").unwrap();
-        c.set_raw("bed_temperature", "60").unwrap();
-        assert_eq!(
-            section_summary("Cooling & temperatures", &c),
-            "215 °C · 60 °C bed"
-        );
-    }
-    #[test]
-    fn names_split_like_the_mockup() {
-        assert_eq!(
-            split_printer_name("Prusa CORE One HF0.4 nozzle"),
-            ("Prusa CORE One".into(), "HF 0.4".into())
-        );
-        assert_eq!(
-            split_printer_name("Original Prusa XL - 5T Input Shaper 0.4 nozzle"),
-            ("Original Prusa XL - 5T Input Shaper".into(), "0.4".into())
-        );
-        assert_eq!(
-            split_printer_name("Snapmaker U1 (0.4 nozzle)"),
-            ("Snapmaker U1".into(), "0.4".into())
-        );
-        assert_eq!(pretty_value("fill_density", "15%"), "15 %");
-        assert_eq!(pretty_value("perimeters", "2"), "2 loops");
-        assert_eq!(pretty_value("seam_position", "aligned"), "Aligned");
-    }
-}
-
 /// What a printer-swatch popover asks the card to do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum PopoverAction {
@@ -2322,4 +2267,59 @@ fn difference_popover(
         }
     });
     action
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn summaries() {
+        let mut c = Config::defaults();
+        c.set_raw("layer_height", "0.2").unwrap();
+        c.set_raw("perimeters", "2").unwrap();
+        c.set_raw("fill_density", "15%").unwrap();
+        c.set_raw("fill_pattern", "grid").unwrap();
+        c.set_raw("support_material", "1").unwrap();
+        c.set_raw("support_material_auto", "0").unwrap();
+        c.set_raw("perimeter_generator", "arachne").unwrap();
+        c.set_raw("seam_position", "aligned").unwrap();
+        assert_eq!(
+            section_summary("Essentials", &c),
+            "0.20 mm · 2 walls · 15 %"
+        );
+        assert_eq!(
+            section_summary("Quality", &c),
+            "Arachne walls · aligned seam"
+        );
+        assert_eq!(section_summary("Strength", &c), "2 walls · 15 % grid");
+        assert_eq!(section_summary("Support", &c), "Enforcers only");
+        c.set_raw("support_material_auto", "1").unwrap();
+        assert!(section_summary("Support", &c).starts_with("Everywhere"));
+        c.set_raw("brim_type", "no_brim").unwrap();
+        assert!(section_summary("Advanced", &c).starts_with("no brim"));
+        c.set_raw("temperature", "215").unwrap();
+        c.set_raw("bed_temperature", "60").unwrap();
+        assert_eq!(
+            section_summary("Cooling & temperatures", &c),
+            "215 °C · 60 °C bed"
+        );
+    }
+    #[test]
+    fn names_split_like_the_mockup() {
+        assert_eq!(
+            split_printer_name("Prusa CORE One HF0.4 nozzle"),
+            ("Prusa CORE One".into(), "HF 0.4".into())
+        );
+        assert_eq!(
+            split_printer_name("Original Prusa XL - 5T Input Shaper 0.4 nozzle"),
+            ("Original Prusa XL - 5T Input Shaper".into(), "0.4".into())
+        );
+        assert_eq!(
+            split_printer_name("Snapmaker U1 (0.4 nozzle)"),
+            ("Snapmaker U1".into(), "0.4".into())
+        );
+        assert_eq!(pretty_value("fill_density", "15%"), "15 %");
+        assert_eq!(pretty_value("perimeters", "2"), "2 loops");
+        assert_eq!(pretty_value("seam_position", "aligned"), "Aligned");
+    }
 }
