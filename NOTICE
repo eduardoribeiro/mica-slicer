@@ -1,0 +1,63 @@
+Vellum
+======
+
+Vellum is a 3D-printing slicer written in Rust, licensed under the GNU Affero General
+Public License, version 3 only (AGPL-3.0-only). The license text is in LICENSE.
+
+Based on Mica Slicer
+--------------------
+
+Vellum is a fork of Mica Slicer, https://github.com/steenfeldt/mica-slicer, by steenfeldt
+and the Mica Slicer contributors, also licensed AGPL-3.0-only. Vellum began from Mica
+Slicer's code and keeps its design: the engine, the command line and the app that write
+the same G-code, and the provenance headers on every ported file. The copyright notices
+of Mica Slicer's authors, and of the authors of the code Mica Slicer ported, stay where
+they are in the source files. Changes made in this fork are recorded in its git history.
+
+Where the slicing logic comes from
+----------------------------------
+
+Vellum follows the slicing rules of PrusaSlicer and OrcaSlicer, and many of its
+algorithms are ports of theirs. Every ported or adapted source file names its origin, and
+PROVENANCE.md is the register of them.
+
+  - PrusaSlicer, by Prusa Research and contributors (AGPL-3.0)
+    https://github.com/prusa3d/PrusaSlicer
+  - OrcaSlicer, by SoftFever and contributors (AGPL-3.0)
+    https://github.com/OrcaSlicer/OrcaSlicer
+  - Snapmaker Orca, by Snapmaker (AGPL-3.0)
+    https://github.com/Snapmaker/OrcaSlicer
+  - Bambu Studio, by Bambu Lab and contributors (AGPL-3.0)
+    https://github.com/bambulab/BambuStudio
+  - Slic3r, by Alessandro Ranellucci and contributors (AGPL-3.0)
+    https://github.com/slic3r/Slic3r
+  - CuraEngine, by UltiMaker and contributors (AGPL-3.0)
+    https://github.com/Ultimaker/CuraEngine
+
+Other projects Vellum names
+---------------------------
+
+  - Bambu-Mica, by ex3lite (AGPL-3.0), https://github.com/ex3lite/Bambu-Mica: a fork of
+    Mica Slicer for Bambu Lab printers. Audited for ideas; no code is taken from it.
+  - Support Fins, by gittrahan (MIT), https://github.com/gittrahan/support-fins: snap-off
+    support fins. Planned for Vellum; nothing is taken from it yet. Its code and notices
+    will be added here and to PROVENANCE.md when it is.
+  - FilaMan, by Fire-Devils and contributors (MIT),
+    https://github.com/Fire-Devils/filaman-system: the filament manager Vellum reads
+    spools from over its REST API. No FilaMan code is included.
+  - SpoolmanDB, by Donkie and contributors (MIT), https://github.com/Donkie/SpoolmanDB:
+    the filament catalogue behind My filaments.
+
+Third-party libraries, data and assets
+--------------------------------------
+
+THIRD_PARTY.md lists them, and THIRD_PARTY_LICENSES.md has the generated list of every
+Rust crate the binaries link, with its license and copyright lines. The app shows the
+same information under About, Credits.
+
+Trademarks
+----------
+
+Printer names, logos and profiles belong to their owners (Prusa Research, Snapmaker,
+Bambu Lab and others). Vellum is not affiliated with or endorsed by any of them, nor by
+Mica Slicer, PrusaSlicer or OrcaSlicer.

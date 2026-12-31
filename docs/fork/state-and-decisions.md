@@ -73,7 +73,7 @@ Nothing below contains a secret; keys never go in the repo, a commit, a log or m
 1. `git fetch origin`, read `docs/fork/README.md`, this page, and the Windshift board (items In Progress first).
 2. Open PRs: merge order matters. The rename PR (#9, VE-82) goes before anything that edits crate paths.
 3. Next stories, in order: VE-83 env var aliases, VE-84 saved-name migrations (changes the G-code header, so update reference
-   hashes in the same commit), VE-85 text and attribution, VE-23 packaging and bundle id, VE-25 repo rename (ask first).
+   hashes in the same commit), VE-85 attribution (in progress), VE-89 wording, VE-23 packaging and bundle id, VE-25 repo rename (ask first).
 4. In parallel: VE-16 (VE-key enforcement) and VE-17 (semantic versions and conventional commits driving releases).
 5. Then Phase 2 P2.3 (printer link and slot pre-selection), P2.4 (pre-flight weight check), P2.5 (print-job logging), then Phase 3.
 

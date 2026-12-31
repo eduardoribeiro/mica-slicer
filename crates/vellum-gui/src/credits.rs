@@ -287,6 +287,18 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
         // Slicing engines.
         entry(
             Engines,
+            "Mica Slicer",
+            "steenfeldt and Mica Slicer contributors",
+            "AGPL-3.0",
+            "https://github.com/steenfeldt/mica-slicer",
+            "Where Vellum started. Vellum is a fork of Mica Slicer and keeps its design: the Rust \
+             engine, the command line and the app that write the same G-code, the provenance \
+             headers and the regression tests against PrusaSlicer and OrcaSlicer. Most of the \
+             code is still Mica Slicer's.",
+            None,
+        ),
+        entry(
+            Engines,
             "PrusaSlicer",
             "Prusa Research and contributors",
             "AGPL-3.0",
@@ -460,6 +472,28 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
              matches PrusaSlicer's builds.",
             None,
         ),
+        entry(
+            Ideas,
+            "Bambu-Mica",
+            "ex3lite",
+            "AGPL-3.0",
+            "https://github.com/ex3lite/Bambu-Mica",
+            "A fork of Mica Slicer for Bambu Lab printers. Vellum audited it to learn how a \
+             firmware flavor and a comparison against a reference slicer can be organized. No \
+             code is taken from it.",
+            None,
+        ),
+        entry(
+            Ideas,
+            "Support Fins",
+            "gittrahan",
+            "MIT",
+            "https://github.com/gittrahan/support-fins",
+            "Snap-off support fins added to a model before printing. Planned for Vellum \
+             (docs/fork/support-fins.md): nothing is taken from it yet, and the code it \
+             contributes will be listed here with its license as it lands.",
+            None,
+        ),
     ]);
     out.extend(textures());
     out.push(entry(
@@ -520,6 +554,16 @@ pub fn entries(brick_layers: bool) -> Vec<Entry> {
             "https://github.com/Donkie/SpoolmanDB",
             "The filament catalogue My filaments searches: about 6000 filaments with their \
              names, materials and colors, an offline copy shipped with Mica.",
+            None,
+        ),
+        entry(
+            Printers,
+            "FilaMan",
+            "Fire-Devils and contributors",
+            "MIT",
+            "https://github.com/Fire-Devils/filaman-system",
+            "The filament manager Vellum can read spools, colors and remaining weight from \
+             over its REST API. No FilaMan code is included.",
             None,
         ),
         entry(
@@ -967,6 +1011,38 @@ mod tests {
         for e in all.iter().filter(|e| e.group == Group::Libraries) {
             assert!(!e.license.is_empty(), "{} has no license", e.name);
         }
+    }
+
+    #[test]
+    fn the_projects_vellum_comes_from_are_credited_by_name() {
+        let all = entries(false);
+        let find = |name: &str| {
+            all.iter()
+                .find(|e| e.name == name)
+                .unwrap_or_else(|| panic!("{name} is not credited"))
+        };
+        // Mica Slicer is the first thing the Credits tab shows.
+        let first = &all[0];
+        assert_eq!(
+            (first.group, first.name.as_str()),
+            (Group::Engines, "Mica Slicer")
+        );
+        assert_eq!(first.license, "AGPL-3.0");
+        assert!(first.link.ends_with("steenfeldt/mica-slicer") && first.by.contains("steenfeldt"));
+        // Projects Vellum audited, will use or talks to are named, with their licenses.
+        for (name, by, license) in [
+            ("Bambu-Mica", "ex3lite", "AGPL-3.0"),
+            ("Support Fins", "gittrahan", "MIT"),
+            ("FilaMan", "Fire-Devils", "MIT"),
+        ] {
+            let e = find(name);
+            assert!(e.by.contains(by), "{name}: {}", e.by);
+            assert_eq!(e.license, license, "{name}");
+            assert!(e.link.starts_with("https://github.com/"), "{name}");
+        }
+        // What is not used yet says so rather than claiming code.
+        assert!(find("Support Fins").what.contains("nothing is taken"));
+        assert!(find("Bambu-Mica").what.contains("No code is taken"));
     }
 
     #[test]
