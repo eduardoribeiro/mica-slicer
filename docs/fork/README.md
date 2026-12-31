@@ -136,7 +136,7 @@ Phase C, proof and upkeep:
 - ☑ VE-85 Attribution: `NOTICE`, README credit, Credits tab (Mica Slicer, Bambu-Mica, Support Fins, FilaMan)
 - ☑ VE-89 Wording: Mica / Mica Slicer to Vellum in UI, CLI help, About, docs and README body (rest of story VE-24). Left for VE-88 (G-code and 3MF identity, `mica_*` names) and VE-23 (release, updater, packaging names)
 - ◐ VE-23 Packaging, Docker and bundle id (`io.github.eduardoribeiro.vellum`): `Vellum_<v>_…` package names, `Vellum.app`, AppImage and `vellum.desktop`, Docker image `ghcr.io/<owner>/vellum`, Unraid template. Mica's two update keys removed, so builds never install an update until VE-19 adds Vellum's own
-- ☐ VE-25 GitHub repository renamed to `vellum` (ask the owner first)
+- ◐ VE-25 GitHub repository renamed to `vellum` (done 2026-12-31, old URLs redirect); URLs in code and docs updated in this PR
 
 ### Process and tracking ◐ (epic VE-1)
 - ☑ VE-15 `AGENTS.md`, `CLAUDE.md` symlink, `.agents/`
@@ -174,7 +174,7 @@ Phase C, proof and upkeep:
 
 ## Repository setup
 
-- `origin`: `eduardoribeiro/mica-slicer` (this fork).
+- `origin`: `eduardoribeiro/vellum` (this fork).
 - `upstream`: `steenfeldt/mica-slicer`, fetch only (push disabled).
 - `bambu-mica`: `ex3lite/Bambu-Mica`, fetch only (push disabled). To check it for new work:
   `git fetch bambu-mica && git log --oneline upstream/main..bambu-mica/main`.

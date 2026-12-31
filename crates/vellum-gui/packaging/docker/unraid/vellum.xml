@@ -5,17 +5,17 @@
 <Container version="2">
   <Name>vellum</Name>
   <Repository>ghcr.io/eduardoribeiro/vellum:latest</Repository>
-  <Registry>https://github.com/eduardoribeiro/mica-slicer/pkgs/container/vellum</Registry>
+  <Registry>https://github.com/eduardoribeiro/vellum/pkgs/container/vellum</Registry>
   <Network>host</Network>
   <Shell>bash</Shell>
   <Privileged>false</Privileged>
-  <Support>https://github.com/eduardoribeiro/mica-slicer/issues</Support>
-  <Project>https://github.com/eduardoribeiro/mica-slicer</Project>
+  <Support>https://github.com/eduardoribeiro/vellum/issues</Support>
+  <Project>https://github.com/eduardoribeiro/vellum</Project>
   <Overview>Vellum, a native 3D-printing slicer, streamed to your browser (Vellum at https://[IP]:3001, the read-only web dashboard with printer status, cameras and the library at http://[IP]:3002). Host networking lets Vellum find printers that announce themselves. Keep it on your own network or behind Tailscale.</Overview>
   <Category>Tools: Other</Category>
   <WebUI>https://[IP]:3001/</WebUI>
-  <TemplateURL>https://raw.githubusercontent.com/eduardoribeiro/mica-slicer/main/crates/vellum-gui/packaging/docker/unraid/vellum.xml</TemplateURL>
-  <Icon>https://raw.githubusercontent.com/eduardoribeiro/mica-slicer/main/crates/vellum-gui/assets/icon/vellum-512.png</Icon>
+  <TemplateURL>https://raw.githubusercontent.com/eduardoribeiro/vellum/main/crates/vellum-gui/packaging/docker/unraid/vellum.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/eduardoribeiro/vellum/main/crates/vellum-gui/assets/icon/vellum-512.png</Icon>
   <ExtraParams>--shm-size=1g</ExtraParams>
   <Config Name="Settings" Target="/config" Default="/mnt/user/appdata/vellum" Mode="rw" Description="Vellum's settings, profiles, printers (and their secrets file) and the library index." Type="Path" Display="always" Required="true">/mnt/user/appdata/vellum</Config>
   <Config Name="Models" Target="/prints" Default="/mnt/user/3dprint" Mode="rw" Description="Your models and projects; Vellum's file dialogs and library see them under /prints." Type="Path" Display="always" Required="false">/mnt/user/3dprint</Config>

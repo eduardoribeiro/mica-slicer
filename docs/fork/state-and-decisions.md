@@ -27,8 +27,7 @@ Order of work: Phase 2 → Phase 3 → Support Fins. The rebrand and process wor
 - **Rename depth: full** (crates, binaries, env vars with `MICA_*` kept as deprecated aliases, app identity, user data folder with
   a one-time import, docs and UI text, GitHub repo). Done after the earlier PRs merged, as separate small PRs.
 - **macOS bundle id:** `io.github.eduardoribeiro.vellum` (Vellum has no domain; `com.micaslicer.app` is upstream's).
-- **GitHub repo rename** to `eduardoribeiro/vellum` is approved in principle but is an outward-facing step: ask the owner right
-  before doing it (VE-25).
+- **GitHub repo** renamed to `eduardoribeiro/vellum` on 2026-12-31 (VE-25), with the owner's go-ahead. Old URLs redirect.
 - **Everything lands on the fork** (`origin`). `upstream` and `bambu-mica` are fetch-only with pushing disabled. Never open PRs or
   issues on `steenfeldt/mica-slicer`.
 - **Post-processing trust gate:** scripts from the user's own presets run; scripts embedded in a 3MF project need approval (GUI
@@ -58,7 +57,7 @@ Nothing below contains a secret; keys never go in the repo, a commit, a log or m
 - **Test data:** `scripts/fetch-upstream.sh --profiles prusa-profiles orca snapmaker-orca` once (~330 MB). Set
   `VELLUM_REQUIRE_FIXTURES=1` so missing data fails instead of skipping (this variable becomes `VELLUM_REQUIRE_FIXTURES` in VE-83,
   with the old name still accepted).
-- **GitHub:** `gh` logged in as the owner, repo `eduardoribeiro/mica-slicer` (renamed to `vellum` later). Always pass `--repo`.
+- **GitHub:** `gh` logged in as the owner, repo `eduardoribeiro/vellum` (renamed from `mica-slicer` under VE-25; old URLs redirect). Always pass `--repo`.
 - **Windshift MCP:** an MCP server named `Windshift` with access to workspace **Vellum** (id 3, key `VE`). Statuses: Open, In
   Progress, Done (Backlog and Todo cannot be set at creation). Item types: Epic, Story, Task, Bug, Sub-task. If the server is
   not available, ask the owner; do not invent keys.
@@ -72,7 +71,7 @@ Nothing below contains a secret; keys never go in the repo, a commit, a log or m
 
 1. `git fetch origin`, read `docs/fork/README.md`, this page, and the Windshift board (items In Progress first).
 2. Open PRs: merge order matters. The rename PR (#9, VE-82) goes before anything that edits crate paths.
-3. Next stories, in order: VE-23 packaging (in progress; the update channel and signing keys are VE-19, so Vellum builds install no updates until then), VE-25 repo rename (ask first), VE-88 saved-name migrations (changes the G-code header, so update reference
+3. Next stories, in order: VE-23 packaging and VE-25 repo URLs (in progress; the update channel and signing keys are VE-19, so Vellum builds install no updates until then), VE-88 saved-name migrations (changes the G-code header, so update reference
    hashes in the same commit). VE-83, VE-84, VE-85 and VE-89 are merged.
 4. In parallel: VE-16 (VE-key enforcement) and VE-17 (semantic versions and conventional commits driving releases).
 5. Then Phase 2 P2.3 (printer link and slot pre-selection), P2.4 (pre-flight weight check), P2.5 (print-job logging), then Phase 3.

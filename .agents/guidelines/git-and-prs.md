@@ -1,7 +1,7 @@
 # Git, commits and pull requests
 
 - Remotes: `origin` is the fork (push here). `upstream` (steenfeldt) and `bambu-mica` are fetch-only: pushing is disabled.
-  Never target a PR at them. `gh pr create --repo eduardoribeiro/mica-slicer --base main`.
+  Never target a PR at them. `gh pr create --repo eduardoribeiro/vellum --base main`.
 - Every change starts from a Windshift Story or Task (workspace `VE`). Branch `type/VE-n-short-slug` (for example
   `feat/VE-33-slot-preselection`); commit subjects and PR titles are Conventional Commits with the key
   (`feat(inventory): pre-select spools by slot (VE-33)`). Types: feat, fix, docs, refactor, test, ci, chore, perf.
