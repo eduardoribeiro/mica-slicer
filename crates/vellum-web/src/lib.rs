@@ -57,7 +57,7 @@ pub struct Options {
     /// printer.
     pub allow_printing: bool,
     /// Host names accepted besides the ones that cannot be rebound (see [`trusted_name`]):
-    /// a full name such as `mica.tailnet.ts.net`, or `.tailnet.ts.net` for every name under
+    /// a full name such as `vellum.tailnet.ts.net`, or `.tailnet.ts.net` for every name under
     /// it.
     pub allowed_hosts: Vec<String>,
 }
@@ -151,7 +151,7 @@ fn host_name(host: &str) -> &str {
 
 /// Whether the name in `host` (a `Host` header) is one a web page elsewhere cannot point at
 /// this server (DNS rebinding): `localhost`, an IP address typed as such, a single-label
-/// name (`mica-box`, a LAN or Tailscale MagicDNS short name) or an mDNS `.local` name. Public
+/// name (`vellum-box`, a LAN or Tailscale MagicDNS short name) or an mDNS `.local` name. Public
 /// DNS names are only accepted when listed with `--allow-host`.
 fn trusted_name(host: &str) -> bool {
     let name = host_name(host);
@@ -390,14 +390,14 @@ mod tests {
             "LOCALHOST",
             "10.0.0.5:3002",
             "[fe80::1]:80",
-            "mica-box:3002",
+            "vellum-box:3002",
             "printers.local",
         ] {
             assert!(trusted_name(h), "{h}");
         }
         for h in [
             "evil.example:7380",
-            "mica.tailnet.ts.net",
+            "vellum.tailnet.ts.net",
             "",
             "a b",
             "x.local.evil.com",
@@ -407,11 +407,11 @@ mod tests {
     }
 
     #[test]
-    fn open_in_mica_follows_the_page_host() {
+    fn open_in_vellum_follows_the_page_host() {
         let u = "http://{host}:3000/";
         assert_eq!(
-            open_url(u, Some("mica-box:3002")).unwrap(),
-            "http://mica-box:3000/"
+            open_url(u, Some("vellum-box:3002")).unwrap(),
+            "http://vellum-box:3000/"
         );
         assert_eq!(
             open_url(u, Some("[fd00::5]:3002")).unwrap(),

@@ -11,7 +11,7 @@
 
 use std::{env, fs, path::PathBuf};
 
-const ICON: &str = "assets/icon/mica.ico";
+const ICON: &str = "assets/icon/vellum.ico";
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");

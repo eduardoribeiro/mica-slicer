@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only
    Provenance: original
-   Mica's web dashboard: the window's dark palette (vellum-gui theme.rs), phone first. */
+   Vellum's web dashboard: the window's dark palette (vellum-gui theme.rs), phone first. */
 
 :root {
   --bg: #121417;

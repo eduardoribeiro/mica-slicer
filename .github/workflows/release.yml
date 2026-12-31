@@ -90,7 +90,7 @@ jobs:
         with:
           name: packages-macos
           path: |
-            dist/*/MicaSlicer_*
+            dist/*/Vellum_*
           if-no-files-found: error
 
   linux-windows:
@@ -123,7 +123,7 @@ jobs:
         with:
           name: packages-linux-windows
           path: |
-            dist/*/MicaSlicer_*
+            dist/*/Vellum_*
           if-no-files-found: error
 
   publish:
@@ -152,9 +152,9 @@ jobs:
         run: |
           # Local-build provenance files are not release assets.
           find packages -name '*.build' -delete
-          mapfile -t files < <(find packages -type f -name 'MicaSlicer_*' | sort)
+          mapfile -t files < <(find packages -type f -name 'Vellum_*' | sort)
           [ "${#files[@]}" -gt 0 ] || { echo "::error::no packages were built"; exit 1; }
-          (cd "$(dirname "${files[0]}")" && sha256sum MicaSlicer_* >SHA256SUMS) || true
+          (cd "$(dirname "${files[0]}")" && sha256sum Vellum_* >SHA256SUMS) || true
           python3 -I scripts/update-manifest.py --notes-only --changelog CHANGELOG.md --version "$VERSION" >notes.md
           if [ "$MACOS_RESULT" != success ]; then
             printf '\n**No macOS package in this release:** GitHub did not provide a macOS runner. Re-run the "Package (macOS)" job of the Release workflow, or build it on a Mac with `scripts/release.sh`, and attach it to this release.\n' >>notes.md
@@ -164,5 +164,5 @@ jobs:
           [ -f "$(dirname "${files[0]}")/SHA256SUMS" ] && extra+=("$(dirname "${files[0]}")/SHA256SUMS")
           # --target makes GitHub create the tag v<version> on this exact commit.
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Mica Slicer $VERSION" --prerelease --notes-file notes.md \
+            --title "Vellum $VERSION" --prerelease --notes-file notes.md \
             "${files[@]}" "${extra[@]}"

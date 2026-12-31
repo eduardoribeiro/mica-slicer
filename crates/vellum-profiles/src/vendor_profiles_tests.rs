@@ -315,10 +315,10 @@ fn each_package_finds_its_profiles_beside_the_executable() {
         ),
         // Windows (NSIS): <install dir>\vellum-gui.exe, <install dir>\profiles
         ("Vellum/vellum-gui.exe", "Vellum/profiles"),
-        // AppImage: usr/bin/vellum-gui, usr/share/mica-slicer/profiles
+        // AppImage: usr/bin/vellum-gui, usr/share/vellum/profiles
         (
             "squashfs-root/usr/bin/vellum-gui",
-            "squashfs-root/usr/share/mica-slicer/profiles",
+            "squashfs-root/usr/share/vellum/profiles",
         ),
     ];
     for (exe, profiles) in layouts {

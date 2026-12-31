@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Mica Slicer's updater, with no UI: ask the website for the channel's manifest
+//! Vellum's updater, with no UI: ask the website for the channel's manifest
 //! (`https://micaslicer.com/updates/alpha/latest.json`), download the package for this
 //! platform from where the manifest points (GitHub Releases, which redirects to its download
 //! host), verify its minisign (Ed25519) signature against any public key compiled into the
@@ -12,14 +12,14 @@
 //! `platforms` map keyed `macos-aarch64`, `windows-x86_64`, …; each signature is the base64
 //! of a minisign `.sig` file, as `cargo packager signer sign` writes it), so the
 //! cargo-packager signer and its documentation apply unchanged. The download and install
-//! steps are Mica's own (blocking `ureq`, already in the tree) so they never exit the
+//! steps are Vellum's own (blocking `ureq`, already in the tree) so they never exit the
 //! process, never panic, report progress, and refuse layouts they do not recognize.
 //!
 //! Package formats per platform:
-//! - macOS `app`: a `.tar.gz` holding `Mica Slicer.app`; the running bundle is swapped for it
+//! - macOS `app`: a `.tar.gz` holding `Vellum.app`; the running bundle is swapped for it
 //!   (with an administrator prompt when its folder is not writable).
 //! - Linux `appimage`: the `.AppImage` itself, written over `$APPIMAGE`.
-//! - Windows `nsis`: the NSIS `-setup.exe`, run passively once Mica has quit.
+//! - Windows `nsis`: the NSIS `-setup.exe`, run passively once Vellum has quit.
 
 use base64::Engine;
 pub use semver::Version;
@@ -40,16 +40,20 @@ pub use install::{Staged, Target, install, relaunch_after_exit, target_for};
 /// manifest at `<base>/<channel>/latest.json`, a static file of the website
 /// (`site/updates/<channel>/latest.json` in the website repository). The manifest's package
 /// URLs point to GitHub Releases assets (redirects are followed, within the same size limits and time budget).
+///
+/// Still Mica Slicer's website, kept only until Vellum has its own channel (VE-19). It is
+/// harmless meanwhile: `update-key.pub` holds no key, so nothing fetched from it can be
+/// verified or installed.
 pub const UPDATE_BASE_URL: &str = "https://micaslicer.com/updates";
 /// The channel this build follows.
 pub const CHANNEL: &str = "alpha";
 /// Overrides the manifest URL (tests, a staging server). The signature check still uses the
-/// keys compiled into the app, so this cannot make Mica install anything unsigned.
+/// keys compiled into the app, so this cannot make Vellum install anything unsigned.
 pub const URL_ENV: &str = "VELLUM_UPDATE_URL";
 /// Enables the updater in a development build (one run from cargo's `target/` folder).
 pub const FORCE_ENV: &str = "VELLUM_UPDATE_FORCE";
-/// How this copy of Mica is updated: `notify` (a container image sets it) means from outside,
-/// so new versions are only announced; `install` lets Mica update itself even in a container.
+/// How this copy of Vellum is updated: `notify` (a container image sets it) means from outside,
+/// so new versions are only announced; `install` lets Vellum update itself even in a container.
 pub const UPDATES_ENV: &str = "VELLUM_UPDATES";
 
 /// The embedded public key list (see `update-key.pub`).
@@ -159,9 +163,9 @@ pub fn is_dev_build(exe: &Path) -> bool {
         .any(|a| a.file_name().is_some_and(|n| n == "target") && a.join("CACHEDIR.TAG").exists())
 }
 
-/// Whether this copy of Mica is updated from outside (a container image), so the updater
+/// Whether this copy of Vellum is updated from outside (a container image), so the updater
 /// announces new versions but never installs them: [`UPDATES_ENV`] says so, or, without it,
-/// Mica runs in a Linux container (`/.dockerenv`, `/run/.containerenv`) and not as an
+/// Vellum runs in a Linux container (`/.dockerenv`, `/run/.containerenv`) and not as an
 /// AppImage.
 pub fn updated_from_outside() -> bool {
     let in_container = cfg!(target_os = "linux")
@@ -257,7 +261,7 @@ fn release_for(m: Manifest, version: Version, platform: &str) -> Result<Release,
             .ok_or("the update manifest names no package for this computer")?,
         None => {
             return Err(format!(
-                "Mica Slicer {version} has no package for this computer ({platform})"
+                "Vellum {version} has no package for this computer ({platform})"
             ));
         }
     };
@@ -342,7 +346,7 @@ impl Client {
             .timeout_global((!download).then_some(t.manifest_total))
             .max_redirects(10)
             .http_status_as_error(false)
-            .user_agent(format!("Mica Slicer/{}", env!("CARGO_PKG_VERSION")))
+            .user_agent(format!("Vellum/{}", env!("CARGO_PKG_VERSION")))
             .build();
         ureq::Agent::new_with_config(config)
     }

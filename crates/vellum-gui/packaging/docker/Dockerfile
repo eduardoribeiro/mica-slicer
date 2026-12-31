@@ -5,7 +5,7 @@
 # (docs/docker.md). Built from this checkout for the machine's own architecture (x86-64 or
 # arm64):
 #
-#   docker build -f crates/vellum-gui/packaging/docker/Dockerfile -t mica-slicer .
+#   docker build -f crates/vellum-gui/packaging/docker/Dockerfile -t vellum .
 #
 # The build stage fetches the pinned OrcaSlicer profiles (scripts/fetch-upstream.sh) and
 # bundles them as a release does; nothing from upstream is compiled in.
@@ -24,10 +24,10 @@ RUN scripts/fetch-upstream.sh --profiles orca
 ENV VELLUM_PACKAGED=1
 RUN --mount=type=cache,target=/opt/cargo/registry --mount=type=cache,target=/src/target \
     cargo build --locked --release -p vellum-gui --bin vellum-gui -p vellum-web --bin vellum-web \
-    && mkdir -p /out/usr/bin /out/usr/share/mica-slicer/profiles \
+    && mkdir -p /out/usr/bin /out/usr/share/vellum/profiles \
     && cp target/release/vellum-gui target/release/vellum-web /out/usr/bin/ \
     && strip /out/usr/bin/vellum-gui /out/usr/bin/vellum-web \
-    && cargo xtask bundle-profiles /out/usr/share/mica-slicer/profiles
+    && cargo xtask bundle-profiles /out/usr/share/vellum/profiles
 
 FROM lscr.io/linuxserver/baseimage-selkies:ubuntunoble
 ENV TITLE="Mica Slicer"
@@ -37,13 +37,13 @@ RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq 
       --no-install-recommends zenity mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 \
       libgstreamer1.0-0 libgstreamer-plugins-base1.0-0 \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=build /out /opt/mica
-COPY crates/vellum-gui/assets/icon/mica-512.png /usr/share/selkies/www/icon.png
-COPY crates/vellum-gui/assets/icon/mica-512.png /usr/share/selkies/web/icon.png
+COPY --from=build /out /opt/vellum
+COPY crates/vellum-gui/assets/icon/vellum-512.png /usr/share/selkies/www/icon.png
+COPY crates/vellum-gui/assets/icon/vellum-512.png /usr/share/selkies/web/icon.png
 # Mica fills the streamed screen, without a title bar, and starts with the session.
-RUN sed -i 's|<applications>|<applications><application class="mica-slicer"><decor>no</decor><maximized>true</maximized></application>|' \
+RUN sed -i 's|<applications>|<applications><application class="vellum"><decor>no</decor><maximized>true</maximized></application>|' \
       /etc/xdg/openbox/rc.xml \
-    && printf '%s\n' '/opt/mica/usr/bin/vellum-gui' > /defaults/autostart
+    && printf '%s\n' '/opt/vellum/usr/bin/vellum-gui' > /defaults/autostart
 # The web dashboard (docs/web-dashboard.md) on port 3002: a second s6 service next to the
 # streamed Mica, as the same user (abc) with the same home (/config). Read-only unless
 # VELLUM_WEB_ALLOW_PRINTING=1.

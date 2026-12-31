@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds and signs a Mica Slicer tester release and prepares its publication: the packages go
+# Builds and signs a Vellum tester release and prepares its publication: the packages go
 # to a GitHub release, the update manifest to the website repository (a separate repository,
 # $VELLUM_WEBSITE_DIR, default ../mica-website): its site/updates/<channel>/latest.json.
 # One-time setup and every variable are described in docs/release.md.
@@ -46,7 +46,7 @@
 # Secrets are read at run time from environment variables or the macOS Keychain, never
 # from this repository:
 #   VELLUM_SIGN_IDENTITY       "Developer ID Application: Name (TEAMID)" (macOS signing)
-#   VELLUM_NOTARY_PROFILE      notarytool keychain profile name (default: mica-notary)
+#   VELLUM_NOTARY_PROFILE      notarytool keychain profile name (default: vellum-notary)
 #   CARGO_PACKAGER_SIGN_PRIVATE_KEY           path of the minisign private key file
 #   CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD  its password (else Keychain item
 #                                             "vellum-update-key", account $USER)
@@ -167,13 +167,13 @@ version="$(cargo metadata --no-deps --format-version 1 --offline \
   | python3 -I -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"]=="vellum-gui"))')"
 mode="$( [ $prebuilt = 1 ] && echo 'prebuilt packages' || echo "profile $profile")"
 [ -n "$imported" ] && mode="$mode, prebuilt $imported"
-say "Mica Slicer $version, channel $channel, $mode$( [ $dry_run = 1 ] && echo ', DRY RUN')$( [ $build_only = 1 ] && echo ', BUILD ONLY')$( [ $publish = 1 ] && echo ', PUBLISH')"
+say "Vellum $version, channel $channel, $mode$( [ $dry_run = 1 ] && echo ', DRY RUN')$( [ $build_only = 1 ] && echo ', BUILD ONLY')$( [ $publish = 1 ] && echo ', PUBLISH')"
 head_commit="$(git rev-parse HEAD)"
 if notes="$(changelog_notes "$version" 2>/dev/null)"; then
   have_notes=1
 elif [ $dry_run = 1 ]; then
   have_notes=0
-  notes="Mica Slicer $version ($channel)."
+  notes="Vellum $version ($channel)."
   echo "warning: $changelog has no '## $version' section; the dry run uses a placeholder"
 else
   changelog_notes "$version" >/dev/null || true
@@ -325,7 +325,7 @@ check_build_info() {  # $1 package
 # cached outside the repository and rebuilt when the pins change. Prints the tool's path.
 dmgbuild_tool() {
   local req="$1"
-  local cache="${VELLUM_RELEASE_CACHE:-${XDG_CACHE_HOME:-$HOME/Library/Caches}/mica-release}"
+  local cache="${VELLUM_RELEASE_CACHE:-${XDG_CACHE_HOME:-$HOME/Library/Caches}/vellum-release}"
   local stamp
   stamp="$(shasum -a 256 "$req" | cut -c1-16)"
   local venv="$cache/dmgbuild-$stamp"
@@ -349,12 +349,12 @@ build_macos() {
 
   say "macOS: app bundle"
   local out="$dist/macos"
-  rm -rf "$out" "$dist"/MicaSlicer_*_arm64.*
+  rm -rf "$out" "$dist"/Vellum_*_arm64.*
   # cargo-packager finds the binary in target/<--target>/<--profile>/ (its --binaries-dir
   # option is ignored for configs in Cargo.toml).
   (cd crates/vellum-gui && env -u CARGO_PACKAGER_SIGN_PRIVATE_KEY cargo packager --formats app \
     --profile "$profile" --target aarch64-apple-darwin --out-dir "$out")
-  local app="$out/Mica Slicer.app"
+  local app="$out/Vellum.app"
   [ -d "$app" ] || die "cargo-packager made no app bundle"
   [ -f "$app/Contents/Resources/profiles/orca/Snapmaker.json" ] \
     || die "the app bundle has no shipped profiles (Contents/Resources/profiles/orca)"
@@ -372,15 +372,15 @@ build_macos() {
     say "macOS: notarizing the app"
     local zip="$out/notarize.zip"
     ditto -c -k --keepParent "$app" "$zip"
-    xcrun notarytool submit "$zip" --keychain-profile "${VELLUM_NOTARY_PROFILE:-mica-notary}" --wait
+    xcrun notarytool submit "$zip" --keychain-profile "${VELLUM_NOTARY_PROFILE:-vellum-notary}" --wait
     rm -f "$zip"
     xcrun stapler staple "$app"
     spctl --assess --type execute --verbose "$app"
   fi
 
   # The updater's package: the (signed, stapled) bundle as .tar.gz.
-  local tgz="$dist/MicaSlicer_${version}_arm64.app.tar.gz"
-  COPYFILE_DISABLE=1 tar -czf "$tgz" -C "$out" "Mica Slicer.app"
+  local tgz="$dist/Vellum_${version}_arm64.app.tar.gz"
+  COPYFILE_DISABLE=1 tar -czf "$tgz" -C "$out" "Vellum.app"
 
   say "macOS: disk image"
   # dmgbuild writes the Finder window layout (background, icon positions, hidden bars) into
@@ -391,13 +391,13 @@ build_macos() {
   local dmgdir="$root/crates/vellum-gui/packaging/macos/dmg"
   local dmgbuild
   dmgbuild="$(dmgbuild_tool "$dmgdir/requirements.txt")"
-  local dmg="$dist/MicaSlicer_${version}_arm64.dmg"
+  local dmg="$dist/Vellum_${version}_arm64.dmg"
   rm -f "$dmg"
-  "$dmgbuild" -s "$dmgdir/settings.py" -D app="$app" -D dir="$dmgdir" "Mica Slicer" "$dmg"
+  "$dmgbuild" -s "$dmgdir/settings.py" -D app="$app" -D dir="$dmgdir" "Vellum" "$dmg"
   [ -f "$dmg" ] || die "dmgbuild made no disk image"
   if [ $dry_run = 0 ]; then
     codesign --force --timestamp --sign "$VELLUM_SIGN_IDENTITY" "$dmg"
-    xcrun notarytool submit "$dmg" --keychain-profile "${VELLUM_NOTARY_PROFILE:-mica-notary}" --wait
+    xcrun notarytool submit "$dmg" --keychain-profile "${VELLUM_NOTARY_PROFILE:-vellum-notary}" --wait
     xcrun stapler staple "$dmg"
   fi
   sign_update "$tgz"
@@ -441,13 +441,13 @@ build_windows() {
   echo "ok: vellum-gui.exe has its icon and version info"
   say "Windows: NSIS installer"
   local out="$dist/windows"
-  rm -rf "$out" "$dist"/MicaSlicer_*-setup.exe
+  rm -rf "$out" "$dist"/Vellum_*-setup.exe
   (cd crates/vellum-gui && env -u CARGO_PACKAGER_SIGN_PRIVATE_KEY cargo packager --formats nsis --target x86_64-pc-windows-msvc \
     --profile "$profile" --out-dir "$out")
   local made
   made="$(ls "$out"/*-setup.exe 2>/dev/null | head -1)"
   [ -n "$made" ] || die "cargo-packager made no installer"
-  local exe="$dist/MicaSlicer_${version}_x64-setup.exe"
+  local exe="$dist/Vellum_${version}_x64-setup.exe"
   cp "$made" "$exe"
   if [ $dry_run = 0 ] && [ -n "${VELLUM_WINDOWS_SIGN_COMMAND:-}" ]; then
     say "Windows: signing ($VELLUM_WINDOWS_SIGN_COMMAND)"
@@ -468,7 +468,7 @@ build_linux() {
     skip "Linux: Docker is not available (needed to build against GStreamer)"; return
   fi
   local out="$dist/linux"
-  rm -rf "$out" "$dist"/MicaSlicer_*.AppImage
+  rm -rf "$out" "$dist"/Vellum_*.AppImage
   mkdir -p "$out"
   local rust
   rust="$(rustc --version | cut -d' ' -f2)"
@@ -477,12 +477,12 @@ build_linux() {
   # container runs as root; HOST_UID/HOST_GID give its output back to this user afterwards
   # (on Linux, Docker keeps root's ownership in bind mounts).
   docker run --rm --platform linux/amd64 \
-    -v "$root:/src" -v "$out:/out" -v mica-release-cargo:/opt/cargo \
-    -v mica-release-rustup:/opt/rustup -v mica-release-tools:/opt/cache \
+    -v "$root:/src" -v "$out:/out" -v vellum-release-cargo:/opt/cargo \
+    -v vellum-release-rustup:/opt/rustup -v vellum-release-tools:/opt/cache \
     -e CARGO_HOME=/opt/cargo -e RUSTUP_HOME=/opt/rustup -e VELLUM_PACKAGED=1 \
     -e VELLUM_UPDATE_PUBKEY -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
     ubuntu:22.04 sh /src/scripts/linux-appimage.sh "$profile" "$version" /out "$rust"
-  local image="MicaSlicer_${version}_x86_64.AppImage"
+  local image="Vellum_${version}_x86_64.AppImage"
   [ -f "$out/$image" ] || die "no AppImage was made"
   mv "$out/$image" "$dist/$image"
   sign_update "$dist/$image"
@@ -507,9 +507,9 @@ use_prebuilt() {  # platform file format [extra asset]
   fi
 }
 
-prebuilt_macos() { use_prebuilt macos-aarch64 "MicaSlicer_${version}_arm64.app.tar.gz" app "MicaSlicer_${version}_arm64.dmg"; }
-prebuilt_windows() { use_prebuilt windows-x86_64 "MicaSlicer_${version}_x64-setup.exe" nsis; }
-prebuilt_linux() { use_prebuilt linux-x86_64 "MicaSlicer_${version}_x86_64.AppImage" appimage; }
+prebuilt_macos() { use_prebuilt macos-aarch64 "Vellum_${version}_arm64.app.tar.gz" app "Vellum_${version}_arm64.dmg"; }
+prebuilt_windows() { use_prebuilt windows-x86_64 "Vellum_${version}_x64-setup.exe" nsis; }
+prebuilt_linux() { use_prebuilt linux-x86_64 "Vellum_${version}_x86_64.AppImage" appimage; }
 
 if [ $prebuilt = 1 ]; then
   say "Using the packages in $dist"
@@ -572,7 +572,7 @@ python3 -I "$root/scripts/update-manifest.py" --version "$version" --repo "$repo
 # ---------------------------------------------------------------- publishing
 q() { printf '%q ' "$@"; }
 # A pre-release: Mica is alpha software (the website's download link points at /releases).
-gh_cmd=(gh release create "v$version" --repo "github.com/$repo" --title "Mica Slicer $version" \
+gh_cmd=(gh release create "v$version" --repo "github.com/$repo" --title "Vellum $version" \
   --prerelease --notes-file "$notes_out" "${artifacts[@]}")
 site_manifest="$site_dir/$manifest_path"
 install_cmd="mkdir -p $(q "$(dirname "$site_manifest")")&& cp $(q "$dist/latest.json" "$site_manifest")"
@@ -615,9 +615,9 @@ base = f"https://github.com/{repo}/releases/download/v{version}"
 text = open(path, encoding="utf-8").read()
 new = text
 for suffix in ("arm64.dmg", "x64-setup.exe", "x86_64.AppImage"):
-    if os.path.isfile(f"{dist}/MicaSlicer_{version}_{suffix}"):
-        new = re.sub(rf"releases/download/v[0-9][0-9.]*/MicaSlicer_[0-9][0-9.]*_{re.escape(suffix)}",
-                     f"releases/download/v{version}/MicaSlicer_{version}_{suffix}", new)
+    if os.path.isfile(f"{dist}/Vellum_{version}_{suffix}"):
+        new = re.sub(rf"releases/download/v[0-9][0-9.]*/Vellum_[0-9][0-9.]*_{re.escape(suffix)}",
+                     f"releases/download/v{version}/Vellum_{version}_{suffix}", new)
 new = re.sub(r'id="download-version">[0-9][0-9.]*<', f'id="download-version">{version}<', new)
 if new != text:
     open(path, "w", encoding="utf-8").write(new)

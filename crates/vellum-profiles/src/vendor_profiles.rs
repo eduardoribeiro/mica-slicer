@@ -50,7 +50,7 @@ pub const BUNDLED_VAR: &str = "VELLUM_BUNDLED_PROFILES";
 
 /// The `profiles` folder shipped with a packaged app: [`BUNDLED_VAR`] when set, else next to
 /// the executable as the packages lay it out (macOS `Contents/Resources/profiles`, Windows
-/// `<install dir>/profiles`, the AppImage's `usr/share/mica-slicer/profiles`).
+/// `<install dir>/profiles`, the AppImage's `usr/share/vellum/profiles`).
 pub fn bundled_root() -> Option<PathBuf> {
     if let Some(dir) = vellum_env::var_os(BUNDLED_VAR).filter(|d| !d.is_empty()) {
         return Some(PathBuf::from(dir));
@@ -64,7 +64,7 @@ fn bundled_root_beside(exe: &Path) -> Option<PathBuf> {
     [
         bin.join("../Resources/profiles"),
         bin.join("profiles"),
-        bin.join("../share/mica-slicer/profiles"),
+        bin.join("../share/vellum/profiles"),
     ]
     .into_iter()
     .find(|p| p.is_dir())

@@ -153,7 +153,7 @@ fn check_download_verify_and_refuse_tampering() {
     let (pk, sk) = keypair();
     let (backup_pk, backup_sk) = keypair();
     let server = Server::start();
-    let package = b"the new Mica Slicer".repeat(5000);
+    let package = b"the new Vellum".repeat(5000);
     let sig = sign(&sk, &package);
     // The manifest and the package each sit behind a redirect.
     server.route(
@@ -337,8 +337,8 @@ fn website_manifest_and_github_download_on_another_host() {
     let site = Server::start();
     let github = Server::start();
     let objects = Server::start();
-    let package = b"Mica Slicer from GitHub".repeat(3000);
-    let asset = "/owner/mica-slicer/releases/download/v0.3.0/MicaSlicer_0.3.0.pkg";
+    let package = b"Vellum from GitHub".repeat(3000);
+    let asset = "/owner/vellum/releases/download/v0.3.0/Vellum_0.3.0.pkg";
     let stored = "/github-production-release-asset/1234?sig=abc&response-content-type=application%2Foctet-stream";
     site.route(
         "/updates/alpha/latest.json",
@@ -497,16 +497,13 @@ fn manifest_shapes() {
 
 #[test]
 fn key_file_and_build_env_lists() {
-    // The committed list: the main key, then the offline backup; both decode.
-    let committed = parse_keys(KEY_FILE, false);
-    assert_eq!(committed.len(), 2);
-    for key in &committed {
-        let raw = base64::engine::general_purpose::STANDARD
-            .decode(key)
-            .unwrap();
-        let text = String::from_utf8(raw).unwrap();
-        assert!(minisign_verify::PublicKey::decode(&text).is_ok());
-    }
+    // The committed list is empty until Vellum has its own update signing keys (VE-19): the
+    // keys it used to hold were Mica Slicer's and must not be trusted again. Whoever adds
+    // Vellum's keys updates this assertion (and checks that they decode).
+    assert!(
+        parse_keys(KEY_FILE, false).is_empty(),
+        "update-key.pub lists keys; see VE-19"
+    );
     let (main, _) = keypair();
     let (backup, _) = keypair();
     let file = format!("# Main, then backups\n\n  {main} \r\n  # Backup\r\n\t{backup}\t\n");
@@ -624,7 +621,7 @@ fn key_file_and_build_detection() {
     .unwrap();
     assert!(is_dev_build(&exe));
     assert!(!is_dev_build(Path::new(
-        "/Applications/Mica Slicer.app/Contents/MacOS/vellum-gui"
+        "/Applications/Vellum.app/Contents/MacOS/vellum-gui"
     )));
     // The test binary itself runs from target/.
     assert!(is_dev_build(&std::env::current_exe().unwrap()));
@@ -633,10 +630,10 @@ fn key_file_and_build_detection() {
     assert_eq!(fraction(5, None), None);
 }
 
-/// A fake `Mica Slicer.app` with `marker` in its executable.
+/// A fake `Vellum.app` with `marker` in its executable.
 #[cfg(target_os = "macos")]
 fn fake_app(dir: &Path, marker: &str) -> PathBuf {
-    let app = dir.join("Mica Slicer.app");
+    let app = dir.join("Vellum.app");
     let macos = app.join("Contents").join("MacOS");
     std::fs::create_dir_all(&macos).unwrap();
     std::fs::write(app.join("Contents").join("Info.plist"), "<plist/>").unwrap();
@@ -678,7 +675,7 @@ fn mac_app_is_swapped_and_bad_packages_leave_it_alone() {
     assert!(target_for(Path::new("/usr/local/bin/vellum-gui"), None).is_err());
     let e = target_for(
         Path::new(
-            "/private/var/folders/x/AppTranslocation/1/d/Mica Slicer.app/Contents/MacOS/vellum-gui",
+            "/private/var/folders/x/AppTranslocation/1/d/Vellum.app/Contents/MacOS/vellum-gui",
         ),
         None,
     )
@@ -699,19 +696,14 @@ fn mac_app_is_swapped_and_bad_packages_leave_it_alone() {
         .unwrap()
         .map(|e| e.unwrap().file_name())
         .collect();
-    assert_eq!(left, vec![std::ffi::OsString::from("Mica Slicer.app")]);
+    assert_eq!(left, vec![std::ffi::OsString::from("Vellum.app")]);
     // A package with another executable, garbage, the wrong format: refused, app untouched.
     let other = built.join("other");
-    std::fs::create_dir_all(other.join("Mica Slicer.app/Contents/MacOS")).unwrap();
-    std::fs::write(other.join("Mica Slicer.app/Contents/Info.plist"), "x").unwrap();
-    std::fs::write(other.join("Mica Slicer.app/Contents/MacOS/evil"), "x").unwrap();
-    let e = install(
-        &target,
-        Format::App,
-        &tarball(&other.join("Mica Slicer.app")),
-    )
-    .unwrap_err();
-    assert!(e.contains("complete Mica Slicer app"), "{e}");
+    std::fs::create_dir_all(other.join("Vellum.app/Contents/MacOS")).unwrap();
+    std::fs::write(other.join("Vellum.app/Contents/Info.plist"), "x").unwrap();
+    std::fs::write(other.join("Vellum.app/Contents/MacOS/evil"), "x").unwrap();
+    let e = install(&target, Format::App, &tarball(&other.join("Vellum.app"))).unwrap_err();
+    assert!(e.contains("complete Vellum app"), "{e}");
     let e = install(&target, Format::App, b"not a tarball").unwrap_err();
     assert!(e.contains("could not be unpacked"), "{e}");
     let e = install(&target, Format::Nsis, &pkg).unwrap_err();
@@ -725,7 +717,7 @@ fn mac_app_is_swapped_and_bad_packages_leave_it_alone() {
 fn appimage_is_replaced() {
     let root = std::env::temp_dir().join(format!("vellum-update-ai-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
-    let image = root.join("Mica_Slicer.AppImage");
+    let image = root.join("Vellum.AppImage");
     std::fs::write(&image, "old").unwrap();
     assert!(target_for(Path::new("/usr/bin/vellum-gui"), None).is_err());
     let target = target_for(Path::new("/tmp/.mount/AppRun"), Some(&image)).unwrap();
@@ -737,7 +729,7 @@ fn appimage_is_replaced() {
 #[test]
 fn a_container_only_announces_updates() {
     use crate::outside;
-    // A container image's own Mica (not an AppImage inside it) is updated with the image.
+    // A container image's own Vellum (not an AppImage inside it) is updated with the image.
     assert!(outside(None, true, false));
     assert!(!outside(None, true, true));
     assert!(!outside(None, false, false));

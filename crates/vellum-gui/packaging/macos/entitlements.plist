@@ -4,7 +4,7 @@
   Entitlements for the Developer ID build, signed with the hardened runtime (codesign
   options=runtime), which notarization requires.
 
-  Mica does not enable the App Sandbox: it reads PrusaSlicer / OrcaSlicer profile folders and
+  Vellum does not enable the App Sandbox: it reads PrusaSlicer / OrcaSlicer profile folders and
   its own settings folder, which a sandbox would forbid. Without the sandbox, network access
   and files the user picks need no entitlement. The two sandbox keys below are listed so the
   intent is on record and they apply if the sandbox is ever turned on; they change nothing

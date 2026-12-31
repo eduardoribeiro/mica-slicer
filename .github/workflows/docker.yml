@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Provenance: original
 #
-# The container image (docs/docker.md): ghcr.io/<owner>/mica-slicer, for x86-64 and arm64.
+# The container image (docs/docker.md): ghcr.io/<owner>/vellum, for x86-64 and arm64.
 # A published release (pre-releases too) pushes `<version>` and `latest`; starting the workflow
 # by hand pushes `edge` from the chosen branch. Each architecture builds on its own runner
 # (no emulation); the last job joins them into one multi-architecture tag.
@@ -17,7 +17,7 @@ permissions:
   packages: write
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/mica-slicer
+  IMAGE: ghcr.io/${{ github.repository_owner }}/vellum
 
 jobs:
   build:

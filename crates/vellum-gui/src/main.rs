@@ -202,7 +202,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .with_title("Vellum")
             // Linux (Wayland) shows the icon of the .desktop entry whose name matches the app id;
             // the window icon below is used on X11 and Windows only.
-            .with_app_id("mica-slicer")
+            .with_app_id("vellum")
             .with_icon(app_icon()),
         ..Default::default()
     };
@@ -248,7 +248,7 @@ fn list_printers() {
 /// only fail if the file in the repo is broken; then the window keeps the platform default
 /// and the reason goes to stderr.
 fn app_icon() -> eframe::egui::IconData {
-    const PNG: &[u8] = include_bytes!("../assets/icon/mica-512.png");
+    const PNG: &[u8] = include_bytes!("../assets/icon/vellum-512.png");
     match image::load_from_memory(PNG) {
         Ok(img) => {
             let rgba = img.into_rgba8();

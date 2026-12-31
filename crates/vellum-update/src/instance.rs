@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 
-//! Which Mica processes run from an installation, so an update never swaps an app another
-//! Mica process is running from.
+//! Which Vellum processes run from an installation, so an update never swaps an app another
+//! Vellum process is running from.
 //!
-//! Every Mica window process holds a shared advisory lock on its own executable for as long
+//! Every Vellum window process holds a shared advisory lock on its own executable for as long
 //! as it runs ([`hold`]). Installing an update needs the exclusive lock ([`exclusive`]): it is
 //! only granted when no other process holds the shared one, and while it is held no second
 //! process can install. The executable is only opened for reading; nothing is written to it.
@@ -13,9 +13,9 @@ use std::fs::File;
 use std::path::Path;
 use std::sync::Mutex;
 
-/// What installing says while another Mica runs from the same installation.
+/// What installing says while another Vellum runs from the same installation.
 pub const OTHER_RUNNING: &str =
-    "Another Mica window is open. Close it, then install the update from this one.";
+    "Another Vellum window is open. Close it, then install the update from this one.";
 
 /// This process's shared lock on its executable (see [`hold`]).
 static HELD: Mutex<Option<File>> = Mutex::new(None);
@@ -33,7 +33,7 @@ pub fn hold(exe: &Path) {
     }
 }
 
-/// While held, no other Mica process runs from the installation and none can install.
+/// While held, no other Vellum process runs from the installation and none can install.
 /// Dropping it returns to the shared lock [`hold`] took.
 pub struct Exclusive {
     file: Option<File>,
@@ -103,7 +103,7 @@ mod tests {
     use std::io::{BufRead, BufReader};
     use std::process::{Command, Stdio};
 
-    /// Run as a child process by the test below: holds `VELLUM_TEST_HOLD` like a running Mica
+    /// Run as a child process by the test below: holds `VELLUM_TEST_HOLD` like a running Vellum
     /// until its input closes.
     #[test]
     fn holder_process() {
@@ -119,7 +119,7 @@ mod tests {
 
     #[test]
     fn a_second_running_process_blocks_installing_until_it_quits() {
-        let dir = std::env::temp_dir().join(format!("mica-instance-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("vellum-instance-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let exe = dir.join("vellum-gui");
         std::fs::write(&exe, b"not really a program").unwrap();

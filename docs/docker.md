@@ -9,11 +9,11 @@ desktop app, not a separate web version. Next to it runs Vellum's **web dashboar
 their cameras and the library.
 
 Files: `crates/vellum-gui/packaging/docker/` (`Dockerfile`, `compose.yaml`, the Unraid template
-`unraid/mica-slicer.xml`); the published image is built by `.github/workflows/docker.yml`.
+`unraid/vellum.xml`); the published image is built by `.github/workflows/docker.yml`.
 
 ## The published image
 
-`ghcr.io/steenfeldt/mica-slicer`, for x86-64 and arm64:
+`ghcr.io/eduardoribeiro/vellum`, for x86-64 and arm64:
 
 | Tag | What |
 |---|---|
@@ -21,9 +21,9 @@ Files: `crates/vellum-gui/packaging/docker/` (`Dockerfile`, `compose.yaml`, the 
 | `edge` | The `main` branch, built when the workflow is started by hand. |
 
 ```sh
-docker run -d --name mica-slicer --network host --shm-size=1g \
+docker run -d --name vellum --network host --shm-size=1g \
   --device /dev/dri:/dev/dri -e PUID=$(id -u) -e PGID=$(id -g) \
-  -v "$PWD/mica-config:/config" ghcr.io/steenfeldt/mica-slicer:latest
+  -v "$PWD/vellum-config:/config" ghcr.io/eduardoribeiro/vellum:latest
 ```
 
 Then open `https://<host>:3001` for Vellum and `http://<host>:3002` for the dashboard. Selkies
@@ -39,7 +39,7 @@ From the repository root:
 ```sh
 docker compose -f crates/vellum-gui/packaging/docker/compose.yaml up -d --build
 # or
-docker build -f crates/vellum-gui/packaging/docker/Dockerfile -t mica-slicer .
+docker build -f crates/vellum-gui/packaging/docker/Dockerfile -t vellum .
 ```
 
 The image builds for the machine it is built on (x86-64 or arm64). The build compiles Vellum
@@ -49,10 +49,10 @@ from this checkout and fetches the pinned OrcaSlicer profiles
 ## Unraid
 
 Add the template from
-`https://raw.githubusercontent.com/steenfeldt/mica-slicer/main/crates/vellum-gui/packaging/docker/unraid/mica-slicer.xml`
+`https://raw.githubusercontent.com/eduardoribeiro/mica-slicer/main/crates/vellum-gui/packaging/docker/unraid/vellum.xml`
 (Docker › Add Container › Template repositories, or save it to
 `/boot/config/plugins/dockerMan/templates-user/`). It uses the published image, the host's
-network (Mica on 3001, the dashboard on 3002), `/mnt/user/appdata/mica-slicer` for
+network (Vellum on 3001, the dashboard on 3002), `/mnt/user/appdata/vellum` for
 `/config`, a share for your models and the GPU (`/dev/dri`). The GPU must not be bound to a
 VM; if `/dev/dri/renderD128` exists on Unraid, Vellum can use it.
 
@@ -73,8 +73,8 @@ host, or it is lost with the container:
 
 | Path | Contents |
 |---|---|
-| `/config/.config/mica-slicer` | Preferences, profiles, `printers.toml`, the printer secrets file, downloaded vendor profiles |
-| `/config/.local/share/mica-slicer` | The library's index and thumbnails |
+| `/config/.config/vellum` | Preferences, profiles, `printers.toml`, the printer secrets file, downloaded vendor profiles |
+| `/config/.local/share/vellum` | The library's index and thumbnails |
 | `/config/Desktop` | Files uploaded through the Selkies side panel |
 
 Mount your models and projects too (a NAS share, for example `-v /mnt/3dprint:/prints`);
@@ -97,12 +97,12 @@ uploads and send or start prints, set
       - VELLUM_WEB_ALLOW_PRINTING=1
 ```
 
-It answers requests addressed by IP address, a short host name (`mica-box`) or a `.local`
+It answers requests addressed by IP address, a short host name (`vellum-box`) or a `.local`
 name. Opened by a full DNS name, such as a Tailscale name, that name must be listed:
-`VELLUM_WEB_ALLOW_HOSTS=mica-box.tailnet-name.ts.net` (comma-separated; `.tailnet-name.ts.net`
+`VELLUM_WEB_ALLOW_HOSTS=vellum-box.tailnet-name.ts.net` (comma-separated; `.tailnet-name.ts.net`
 for every name under it). Its **Open in Vellum** button goes to port 3001 (HTTPS) of the host the
 dashboard was opened with; `VELLUM_WEB_OPEN_URL` changes that (`{host}` stands for that host,
-e.g. `https://mica.example.ts.net/` behind a proxy). The lines are in `compose.yaml`, commented out.
+e.g. `https://vellum.example.ts.net/` behind a proxy). The lines are in `compose.yaml`, commented out.
 
 The dashboard has no login of its own: `CUSTOM_USER` / `PASSWORD` protect only ports 3000 and
 3001. Do not publish 3002 where you would not publish Vellum itself, or leave it out of `ports`.

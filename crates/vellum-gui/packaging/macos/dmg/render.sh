@@ -38,7 +38,7 @@ if [ -n "$mock" ]; then
   res=/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources
   sips -s format png -Z 256 "$res/ApplicationsFolderIcon.icns" --out "$tmp/apps.png" >/dev/null
   sips -s format png -Z 256 "$res/AliasBadgeIcon.icns" --out "$tmp/alias.png" >/dev/null
-  cp "$root/crates/vellum-gui/assets/icon/mica-512.png" "$tmp/mica.png"
+  cp "$root/crates/vellum-gui/assets/icon/vellum-512.png" "$tmp/mica.png"
 fi
 
 for svg in "$here"/variant-*.svg; do
