@@ -34,8 +34,8 @@ All work is tracked in **Windshift**, workspace **Vellum**, key **`VE`** (worksp
 1. **Everything goes to the fork.** Commit, push and open PRs on `origin` only (`gh pr create --repo
    eduardoribeiro/vellum`, base `main`). `upstream` and `bambu-mica` are fetch-only remotes with pushing disabled:
    keep it so. Never open a PR or issue on `steenfeldt/mica-slicer`.
-2. **Commit and push only when the user asks.** Edit files freely; ask before anything outward-facing (push, PR,
-   release, repository settings, secrets, branch protection).
+2. **Commit only when the user asks; once they allow a commit, push the branch to `origin` and open the PR too**
+   (no second question). Edit files freely; still ask before a release, repository settings, secrets or branch protection.
 3. **CLI/GUI parity.** Both call `vellum_core::input::prepare_plate` and `vellum_gcode::export::export_file`. Anything that
    changes output must do so in a shared crate, never in only one front end. A change that moves G-code must update the
    reference hashes in the same commit, with the reason ([`docs/quality-safety.md`](docs/quality-safety.md)).
