@@ -17,7 +17,7 @@ section and exits (scripts/release.sh writes it as the GitHub release text). A m
 empty section is an error. --notes-file FILE takes the notes from FILE as they are instead.
 
 Each PLATFORM=FILE:FORMAT names an update package in --dir (e.g.
-macos-aarch64=MicaSlicer_0.1.0_arm64.app.tar.gz:app). Its signature is read from FILE.sig next
+macos-aarch64=Vellum_0.1.0_arm64.app.tar.gz:app). Its signature is read from FILE.sig next
 to it (the base64 minisign signature `cargo packager signer sign` writes). The package URL is
 https://github.com/<repo>/releases/download/v<version>/<FILE>, so FILE must be the asset's
 exact name on the release. The manifest also records each package's size and SHA-256.

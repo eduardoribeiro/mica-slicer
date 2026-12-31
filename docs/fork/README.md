@@ -131,11 +131,11 @@ Phase C, proof and upkeep:
 - ☑ VE-81 Inventory of every Mica reference and the compatibility rules for saved names
 - ☑ VE-82 Crates, folders and binaries renamed to `vellum-*` (PR #9)
 - ☑ VE-83 `VELLUM_*` environment variables with `MICA_*` aliases (crate `vellum-env`, [docs](../environment-variables.md))
-- ◐ VE-84 User data folder, `vellum.toml` and Keychain service with a one-time import from Mica Slicer ([release.md](../release.md))
+- ☑ VE-84 User data folder, `vellum.toml` and Keychain service with a one-time import from Mica Slicer ([release.md](../release.md))
 - ☐ VE-88 Saved names (`mica_*` setting keys, 3MF entries, G-code header) with read-old, write-new; moves G-code bytes
 - ☑ VE-85 Attribution: `NOTICE`, README credit, Credits tab (Mica Slicer, Bambu-Mica, Support Fins, FilaMan)
 - ☑ VE-89 Wording: Mica / Mica Slicer to Vellum in UI, CLI help, About, docs and README body (rest of story VE-24). Left for VE-88 (G-code and 3MF identity, `mica_*` names) and VE-23 (release, updater, packaging names)
-- ☐ VE-23 Packaging, Docker and bundle id (`io.github.eduardoribeiro.vellum`)
+- ◐ VE-23 Packaging, Docker and bundle id (`io.github.eduardoribeiro.vellum`): `Vellum_<v>_…` package names, `Vellum.app`, AppImage and `vellum.desktop`, Docker image `ghcr.io/<owner>/vellum`, Unraid template. Mica's two update keys removed, so builds never install an update until VE-19 adds Vellum's own
 - ☐ VE-25 GitHub repository renamed to `vellum` (ask the owner first)
 
 ### Process and tracking ◐ (epic VE-1)

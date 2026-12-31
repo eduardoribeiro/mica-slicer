@@ -5,7 +5,7 @@
 <dict>
 	<!-- macOS 15+ asks before an app talks to the local network (printers, mDNS discovery). -->
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Mica Slicer finds your printers on the local network, sends them prints and shows their status and cameras.</string>
+	<string>Vellum finds your printers on the local network, sends them prints and shows their status and cameras.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_snapmaker._tcp</string>
@@ -17,6 +17,6 @@
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.graphics-design</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>Copyright © 2026 Rene Steenfeldt. Licensed under the GNU AGPL-3.0.</string>
+	<string>Copyright © 2026 Rene Steenfeldt and Vellum contributors. Licensed under the GNU AGPL-3.0.</string>
 </dict>
 </plist>

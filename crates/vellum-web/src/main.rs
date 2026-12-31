@@ -19,8 +19,8 @@ OPTIONS:
                         Any other address makes the dashboard reachable by everyone who
                         can reach that address: it has no login. Use a private network.
   --allow-host NAME     Also answer requests addressed to NAME, a full DNS name such as
-                        mica.tailnet.ts.net (or .tailnet.ts.net for all names under it).
-                        IP addresses, localhost, short names (mica-box) and .local names
+                        vellum.tailnet.ts.net (or .tailnet.ts.net for all names under it).
+                        IP addresses, localhost, short names (vellum-box) and .local names
                         are always answered; other names are refused (DNS rebinding).
                         Repeatable; also VELLUM_WEB_ALLOW_HOSTS (comma-separated).
   --open-url URL        Where \"Open in Vellum\" goes (the streamed Vellum window); {host}

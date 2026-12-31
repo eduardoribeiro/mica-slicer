@@ -1,6 +1,6 @@
 [package]
 name = "vellum-update"
-description = "Mica Slicer's in-app updater: signed update manifests, download, verify, install"
+description = "Vellum's in-app updater: signed update manifests, download, verify, install"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

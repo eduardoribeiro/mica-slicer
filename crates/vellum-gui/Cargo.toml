@@ -73,16 +73,17 @@ workspace = true
 # workspace's.
 [package.metadata.packager]
 product-name = "Vellum"
-# Changing the identifier after the first tester build breaks updates (macOS sees another
-# app), Keychain items and file associations: decide before shipping.
-identifier = "com.micaslicer.app"
-publisher = "Rene Steenfeldt"
-homepage = "https://micaslicer.com"
-copyright = "Copyright © 2026 Rene Steenfeldt"
+# Changing the identifier after the first release breaks updates (macOS sees another app),
+# Keychain items and file associations. It is `io.github.<owner>.vellum` because Vellum has no
+# domain of its own; it was chosen before any Vellum release.
+identifier = "io.github.eduardoribeiro.vellum"
+publisher = "Vellum contributors"
+homepage = "https://github.com/eduardoribeiro/mica-slicer"
+copyright = "Copyright © 2026 Rene Steenfeldt and Vellum contributors"
 category = "GraphicsAndDesign"
 description = "Vellum, a slicer for 3D printers"
 license-file = "../../LICENSE"
-icons = ["assets/icon/mica.icns", "assets/icon/mica.ico", "assets/icon/mica-512.png"]
+icons = ["assets/icon/vellum.icns", "assets/icon/vellum.ico", "assets/icon/vellum-512.png"]
 binaries = [{ path = "vellum-gui", main = true }]
 # The OrcaSlicer vendor profiles a package ships, written by `cargo xtask bundle-profiles`
 # (scripts/release.sh runs it first): macOS Contents/Resources/profiles/orca, Windows next to
@@ -113,6 +114,6 @@ entitlements = "packaging/macos/entitlements.plist"
 installer-mode = "currentUser"
 # Vellum's icon on the installer and the uninstaller (the shortcuts take the exe's own icon,
 # embedded by build.rs) and a dark sidebar on the welcome and finish pages.
-installer-icon = "assets/icon/mica.ico"
+installer-icon = "assets/icon/vellum.ico"
 sidebar-image = "packaging/windows/installer-sidebar.bmp"
 preinstall-section = 'UninstallIcon "${INSTALLERICON}"'

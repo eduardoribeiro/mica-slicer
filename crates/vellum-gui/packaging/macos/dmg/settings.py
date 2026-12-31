@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Provenance: original
 #
-# dmgbuild settings for the Mica Slicer disk image, used by scripts/release.sh:
-#   dmgbuild -s settings.py -D app=<Mica Slicer.app> -D dir=<this folder> "Mica Slicer" out.dmg
+# dmgbuild settings for the Vellum disk image, used by scripts/release.sh:
+#   dmgbuild -s settings.py -D app=<Vellum.app> -D dir=<this folder> "Vellum" out.dmg
 # They write the Finder window layout (.DS_Store) directly: no Finder scripting.
 
 # The background design: variant-1 (minimal arrow), variant-2 (dotted curve), variant-3
@@ -21,7 +21,7 @@ format = "UDZO"
 filesystem = "HFS+"
 files = [_app]
 symlinks = {"Applications": "/Applications"}
-icon = os.path.join(_dir, "../../../assets/icon/mica.icns")
+icon = os.path.join(_dir, "../../../assets/icon/vellum.icns")
 background = os.path.join(_dir, background_variant + ".png")
 
 # The artwork is 640 x 420 pt (plus a 20 pt bleed at the bottom); the window frame adds the

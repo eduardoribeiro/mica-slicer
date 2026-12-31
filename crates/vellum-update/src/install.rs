@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! Putting a verified package in place, and starting the new version once this one has quit.
-//! Only layouts Mica recognizes are touched: the `.app` bundle the running binary sits in
+//! Only layouts Vellum recognizes are touched: the `.app` bundle the running binary sits in
 //! (macOS), the AppImage named by `$APPIMAGE` (Linux), an NSIS installation (Windows). Any
 //! other layout (a bare binary, a disk image, a translocated app) is refused with a message,
 //! never "updated" by guessing.
@@ -42,16 +42,16 @@ impl Target {
 /// The result of [`install`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Staged {
-    /// The new version is in place at this path; it starts the next time Mica starts.
+    /// The new version is in place at this path; it starts the next time Vellum starts.
     Replaced(PathBuf),
-    /// The installer is saved here; it runs once Mica has quit ([`relaunch_after_exit`]).
+    /// The installer is saved here; it runs once Vellum has quit ([`relaunch_after_exit`]).
     Installer(PathBuf),
 }
 
 /// What the running executable `exe` belongs to. `appimage`: the `$APPIMAGE` variable.
 pub fn target_for(exe: &Path, appimage: Option<&Path>) -> Result<Target, String> {
     if cfg!(target_os = "macos") {
-        // …/Mica Slicer.app/Contents/MacOS/vellum-gui
+        // …/Vellum.app/Contents/MacOS/vellum-gui
         let app = exe
             .parent()
             .filter(|d| d.file_name().is_some_and(|n| n == "MacOS"))
@@ -59,18 +59,18 @@ pub fn target_for(exe: &Path, appimage: Option<&Path>) -> Result<Target, String>
             .filter(|d| d.file_name().is_some_and(|n| n == "Contents"))
             .and_then(Path::parent)
             .filter(|d| d.extension().is_some_and(|e| e == "app"))
-            .ok_or("Mica updates itself only when it runs as an app (Mica Slicer.app)")?;
+            .ok_or("Vellum updates itself only when it runs as an app (Vellum.app)")?;
         let s = app.to_string_lossy();
         if s.contains("/AppTranslocation/") {
             return Err(
-                "Mica is running from a temporary, read-only location. Move Mica Slicer to \
+                "Vellum is running from a temporary, read-only location. Move Vellum to \
                  the Applications folder, open it from there and check again."
                     .into(),
             );
         }
         if s.starts_with("/Volumes/") && read_only(app) {
             return Err(
-                "Mica is running from the disk image. Drag Mica Slicer to the Applications \
+                "Vellum is running from the disk image. Drag Vellum to the Applications \
                  folder, open it from there and check again."
                     .into(),
             );
@@ -81,7 +81,7 @@ pub fn target_for(exe: &Path, appimage: Option<&Path>) -> Result<Target, String>
     } else {
         let image = appimage
             .filter(|p| p.is_file())
-            .ok_or("Mica updates itself only when it runs as an AppImage")?;
+            .ok_or("Vellum updates itself only when it runs as an AppImage")?;
         Ok(Target::AppImage(image.to_path_buf()))
     }
 }
@@ -100,7 +100,7 @@ pub fn install(target: &Target, format: Format, bytes: &[u8]) -> Result<Staged, 
         ));
     }
     match target {
-        // The bundle is swapped while Mica runs: never under another running Mica, and only
+        // The bundle is swapped while Vellum runs: never under another running Vellum, and only
         // one process at a time.
         Target::MacApp(app) => {
             let exe = std::fs::read_dir(app.join("Contents").join("MacOS"))
@@ -118,7 +118,7 @@ pub fn install(target: &Target, format: Format, bytes: &[u8]) -> Result<Staged, 
 }
 
 /// macOS: unpacks the `.tar.gz` next to the running bundle and swaps the two, keeping the old
-/// one until the new one is in place. A folder Mica may not write (an `/Applications` owned
+/// one until the new one is in place. A folder Vellum may not write (an `/Applications` owned
 /// by an administrator) is done through the system's administrator prompt.
 fn install_app(app: &Path, bytes: &[u8]) -> Result<Staged, String> {
     // The new bundle must carry the executable the running one has.
@@ -217,7 +217,7 @@ fn new_bundle(dir: &Path, exe_name: Option<&std::ffi::OsStr>) -> Result<PathBuf,
         None => macos.is_dir(),
     };
     if !ok || !app.join("Contents").join("Info.plist").is_file() {
-        return Err("the update package does not hold a complete Mica Slicer app".into());
+        return Err("the update package does not hold a complete Vellum app".into());
     }
     Ok(app.clone())
 }
@@ -246,7 +246,7 @@ fn swap_as_admin(app: &Path, new: &Path, old: &Path) -> Result<(), String> {
         Ok(())
     } else {
         Err(format!(
-            "Mica Slicer could not be replaced in {} (the administrator prompt was canceled or \
+            "Vellum could not be replaced in {} (the administrator prompt was canceled or \
              refused)",
             app.parent().unwrap_or(app).display()
         ))
@@ -284,20 +284,17 @@ fn install_appimage(image: &Path, bytes: &[u8]) -> Result<Staged, String> {
     Ok(Staged::Replaced(image.to_path_buf()))
 }
 
-/// Windows: saves the NSIS installer; it runs after Mica has quit.
+/// Windows: saves the NSIS installer; it runs after Vellum has quit.
 fn save_installer(bytes: &[u8]) -> Result<Staged, String> {
-    let path = std::env::temp_dir().join(format!(
-        "Mica Slicer update {}-setup.exe",
-        std::process::id()
-    ));
+    let path = std::env::temp_dir().join(format!("Vellum update {}-setup.exe", std::process::id()));
     std::fs::write(&path, bytes).map_err(|e| format!("cannot save the installer: {e}"))?;
     Ok(Staged::Installer(path))
 }
 
 /// Starts a small helper that waits (up to ten minutes) for this process to exit and then
-/// opens the new version (`restart`) or, on Windows, runs the installer (which starts Mica
-/// again only with `restart`). The caller then closes Mica the normal way, so unsaved work is
-/// still asked about; if Mica is still open after ten minutes, the helper gives up and nothing
+/// opens the new version (`restart`) or, on Windows, runs the installer (which starts Vellum
+/// again only with `restart`). The caller then closes Vellum the normal way, so unsaved work is
+/// still asked about; if Vellum is still open after ten minutes, the helper gives up and nothing
 /// happens.
 pub fn relaunch_after_exit(staged: &Staged, restart: bool) -> Result<(), String> {
     let pid = std::process::id().to_string();
@@ -325,7 +322,7 @@ pub fn relaunch_after_exit(staged: &Staged, restart: bool) -> Result<(), String>
     };
     spawned
         .map(|_| ())
-        .map_err(|e| format!("cannot start the helper that restarts Mica: {e}"))
+        .map_err(|e| format!("cannot start the helper that restarts Vellum: {e}"))
 }
 
 #[cfg(windows)]
@@ -333,7 +330,7 @@ fn windows_installer(exe: &Path, pid: &str, restart: bool) -> std::io::Result<st
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let quoted = exe.to_string_lossy().replace('\'', "''");
-    // /P: passive (progress only); /R: start Mica when done (cargo-packager's NSIS template).
+    // /P: passive (progress only); /R: start Vellum when done (cargo-packager's NSIS template).
     let args = if restart { "'/P','/R'" } else { "'/P'" };
     let script = format!(
         "$p = Get-Process -Id {pid} -ErrorAction SilentlyContinue; \

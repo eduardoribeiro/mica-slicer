@@ -5,11 +5,11 @@ Three rounded layer bars in Vellum's violet on near-black, each layer shifted a 
 right like a model building up layer by layer. Deliberately simple: no letters (an M was
 dropped because it read like the Gmail logo) and no 3D rendering.
 
-- `mica.svg`: the master (used from 64 px up).
-- `mica-small.svg`: the same mark with thicker bars and tighter gaps, for 16–32 px.
-- `mica.icns` (macOS), `mica.ico` (Windows), `mica-*.png` (Linux / window icon).
-- `mica.ico` holds every size Windows asks for (16, 20, 24, 32, 40, 48, 64, 96, 128, 256 px):
-  32-bit bitmaps with alpha below 256 px, PNG at 256, rendered with resvg (`mica-small.svg` up
+- `vellum.svg`: the master (used from 64 px up).
+- `vellum-small.svg`: the same mark with thicker bars and tighter gaps, for 16–32 px.
+- `vellum.icns` (macOS), `vellum.ico` (Windows), `vellum-*.png` (Linux / window icon).
+- `vellum.ico` holds every size Windows asks for (16, 20, 24, 32, 40, 48, 64, 96, 128, 256 px):
+  32-bit bitmaps with alpha below 256 px, PNG at 256, rendered with resvg (`vellum-small.svg` up
   to 32 px). `build.rs` embeds it in `vellum-gui.exe`; the NSIS installer and uninstaller use it
   too, with `packaging/windows/installer-sidebar.bmp` on their welcome and finish pages.
 

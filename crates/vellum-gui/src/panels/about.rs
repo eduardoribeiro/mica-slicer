@@ -200,7 +200,7 @@ pub(crate) fn icon(ctx: &egui::Context) -> Option<egui::TextureHandle> {
     if let Some(t) = ctx.data(|d| d.get_temp::<egui::TextureHandle>(id)) {
         return Some(t);
     }
-    let img = image::load_from_memory(include_bytes!("../../assets/icon/mica-256.png"))
+    let img = image::load_from_memory(include_bytes!("../../assets/icon/vellum-256.png"))
         .ok()?
         .to_rgba8();
     let size = [img.width() as usize, img.height() as usize];

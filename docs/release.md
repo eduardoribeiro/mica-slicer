@@ -1,10 +1,18 @@
 # Releasing tester builds
 
-`scripts/release.sh` builds Mica Slicer for macOS (Apple Silicon only, arm64, macOS 14 or later; `.app` in a
+> **Status (VE-23, VE-19).** Packages, file names (`Vellum_<v>_…`), the app name, bundle id,
+> Docker image and AppImage are Vellum's. The **update channel is not set up yet**: Vellum has
+> no website, no manifest host and no update signing key, so `crates/vellum-update/update-key.pub`
+> is empty and Vellum builds never install an update (the About window still links to Mica
+> Slicer's website until VE-19). Releases made by the CI workflow are `--dry-run` packages
+> (unsigned, not notarized). Everything below about the website, the manifest and the keys
+> describes the flow VE-19 will bring back with Vellum's own endpoint and keys.
+
+`scripts/release.sh` builds Vellum for macOS (Apple Silicon only, arm64, macOS 14 or later; `.app` in a
 `.dmg`), Windows (NSIS installer, cross-built with `cargo-xwin`) and Linux
 (AppImage, built in an Ubuntu 22.04 Docker container), signs everything and writes the update
 manifest. Publishing has two parts: the packages go to a **GitHub pre-release** of
-`github.com/steenfeldt/mica-slicer` (Mica is alpha, pre-release software), and the manifest is a static file of the **website**
+`github.com/eduardoribeiro/mica-slicer` (Vellum is alpha, pre-release software), and the manifest is a static file of the **website**
 (`site/updates/alpha/latest.json` in the website repository, served at
 `https://micaslicer.com/updates/alpha/latest.json`), where the in-app updater finds it.
 
@@ -47,16 +55,16 @@ Output goes to `dist/<version>/` (ignored by git):
 
 | File | What |
 |---|---|
-| `MicaSlicer_<v>_arm64.dmg` | macOS download |
-| `MicaSlicer_<v>_arm64.app.tar.gz` | macOS update package (the updater installs this) |
-| `MicaSlicer_<v>_x64-setup.exe` | Windows installer and update package |
-| `MicaSlicer_<v>_x86_64.AppImage` | Linux download and update package |
+| `Vellum_<v>_arm64.dmg` | macOS download |
+| `Vellum_<v>_arm64.app.tar.gz` | macOS update package (the updater installs this) |
+| `Vellum_<v>_x64-setup.exe` | Windows installer and update package |
+| `Vellum_<v>_x86_64.AppImage` | Linux download and update package |
 | `*.sig` | the update packages' minisign signatures (base64), also uploaded to the release |
 | `latest.json` | the update manifest (`scripts/update-manifest.py`): per platform the GitHub asset URL, signature, format, size and SHA-256 |
 | `release-notes.md` | the GitHub release text: the version's `CHANGELOG.md` section |
 
 Every package URL in the manifest is
-`https://github.com/steenfeldt/mica-slicer/releases/download/v<version>/<file>`; GitHub
+`https://github.com/eduardoribeiro/mica-slicer/releases/download/v<version>/<file>`; GitHub
 answers it with a redirect to its download host, which the updater follows (same size limits
 and time budget).
 
@@ -67,13 +75,13 @@ names a file that is not there yet.
 
 1. Write the release notes in `CHANGELOG.md` (`## X.Y.Z`), commit the release state (version
    bump, notes, `update-key.pub`), and push the public tree for
-   this version to `github.com/steenfeldt/mica-slicer`: `gh release create` tags the public
+   this version to `github.com/eduardoribeiro/mica-slicer`: `gh release create` tags the public
    repository's default branch.
 2. Build and sign: `scripts/release.sh --version X.Y.Z` (secrets: see the
    one-time setup below). Check the packages in `dist/X.Y.Z/`, e.g. install the `.dmg` on a
    test Mac.
 3. Publish the packages: `scripts/release.sh --prebuilt --publish`. It runs
-   `gh release create vX.Y.Z --repo github.com/steenfeldt/mica-slicer --title "Mica Slicer X.Y.Z"
+   `gh release create vX.Y.Z --repo github.com/eduardoribeiro/mica-slicer --title "Vellum X.Y.Z"
    --prerelease --notes-file dist/X.Y.Z/release-notes.md <packages, .sig files, .dmg>` (gh's own login;
    `gh auth login` once), and only when that succeeds copies `dist/X.Y.Z/latest.json` to
    the website repository's `site/updates/alpha/latest.json`. Without `--publish` it prints
@@ -87,9 +95,9 @@ names a file that is not there yet.
 6. Check: `curl -fsS https://micaslicer.com/updates/alpha/latest.json` shows the new version;
    a tester build offers it with Help › Check for updates….
 
-Every release is marked as a **pre-release** on GitHub (`--prerelease`): Mica is alpha
+Every release is marked as a **pre-release** on GitHub (`--prerelease`): Vellum is alpha
 (pre-release) software. GitHub's `/releases/latest` never points at a pre-release, so the
-website's download section links to `github.com/steenfeldt/mica-slicer/releases`, where the
+website's download section links to `github.com/eduardoribeiro/mica-slicer/releases`, where the
 newest pre-release is listed first. The in-app updater does not depend on this: it reads the
 manifest on the website, which names the release's assets directly.
 
@@ -119,8 +127,9 @@ tests); signatures are still checked against the trusted keys compiled into the 
 
 ## Identity (decide before the first tester build)
 
-- **Bundle identifier: `com.micaslicer.app`** (`[package.metadata.packager]` in
-  `crates/vellum-gui/Cargo.toml`), on the micaslicer.com domain. Never change it after testers
+- **Bundle identifier: `io.github.eduardoribeiro.vellum`** (`[package.metadata.packager]` in
+  `crates/vellum-gui/Cargo.toml`); Vellum has no domain of its own, so it follows the GitHub
+  owner. It was set before any Vellum release (VE-23). Never change it after testers
   installed a build: macOS would see a different app, and updates, Keychain items (printer
   passwords are stored per app) and file associations would not carry over.
 - **Update signing keys** (step 3): every build trusts a small list of public keys: the main
@@ -136,14 +145,14 @@ models, textures and covers, OrcaSlicer's LICENSE.txt and a NOTICE, copied from 
 `upstream/orca` (needs `scripts/fetch-upstream.sh orca`; refused when the checkout is not at the
 pinned commit). cargo-packager puts it into the app (`resources` in `crates/vellum-gui/Cargo.toml`:
 macOS `Contents/Resources/profiles/orca`, Windows `<install dir>\profiles\orca`), the AppImage
-script into `usr/share/mica-slicer/profiles/orca`; the macOS build stops if it is missing. About
+script into `usr/share/vellum/profiles/orca`; the macOS build stops if it is missing. About
 24 MB (7,800 files, ~8.7 MB compressed).
 
 Prusa profiles are never packaged (PROVENANCE.md): the app downloads the pinned 2.5.12 bundle from
-Prusa's profile repository on first use and checks its SHA-256 (`mica profiles fetch` on the
+Prusa's profile repository on first use and checks its SHA-256 (`vellum profiles fetch` on the
 command line). Moving the Prusa pin means updating `prusa::VERSION`, `BUNDLE_SHA256` and
 `vendor_profiles/prusa_assets.tsv` together. Check a package without network: `VELLUM_CONFIG_DIR=$(mktemp -d)
-"…/Mica Slicer.app/Contents/MacOS/vellum-gui" --list-printers` lists the shipped printers and says
+"…/Vellum.app/Contents/MacOS/vellum-gui" --list-printers` lists the shipped printers and says
 the Prusa profiles still need downloading.
 
 ## H.264 and OpenH264
@@ -167,21 +176,21 @@ passes `--features` and fails if a built binary contains OpenH264 symbols.
   mirrors.)
 - The AppImage **bundles GStreamer core + base and their dependencies** (glib, gobject, orc,
   …; no codec plugin) in `usr/lib/fallback`, but `AppRun` uses them **only when the system
-  has no GStreamer**. With the system's GStreamer installed, Mica uses it, so the
+  has no GStreamer**. With the system's GStreamer installed, Vellum uses it, so the
   distribution's plugins (its H.264 decoder: libav, VA-API, …) load against the core they
   were built for; bundling the core unconditionally would break those plugins on newer
-  distributions. Without GStreamer, Mica still starts and an H.264 camera says it needs
+  distributions. Without GStreamer, Vellum still starts and an H.264 camera says it needs
   GStreamer with an H.264 decoder; MJPEG and snapshot cameras work either way.
 - Cleaner long-term alternative: load GStreamer at run time (dlopen) in `vellum-videodec`;
   then the AppImage would need no fallback libraries.
 
 ## The macOS disk image
 
-`MicaSlicer_<v>_arm64.dmg` opens as a fixed installer window: the Mica Slicer app on the left,
-the Applications folder on the right, an arrow between them and "Drag Mica Slicer to
-Applications" below, on Mica's dark background, without toolbar, sidebar, path bar or status
-bar, with 128 pt icons and Mica's icon as the volume icon (`.VolumeIcon.icns`). The volume is
-named "Mica Slicer".
+`Vellum_<v>_arm64.dmg` opens as a fixed installer window: the Vellum app on the left,
+the Applications folder on the right, an arrow between them and "Drag Vellum to
+Applications" below, on Vellum's dark background, without toolbar, sidebar, path bar or status
+bar, with 128 pt icons and Vellum's icon as the volume icon (`.VolumeIcon.icns`). The volume is
+named "Vellum".
 
 - **Built with [dmgbuild](https://github.com/dmgbuild/dmgbuild)** (MIT), which writes the
   window layout into the image's `.DS_Store` directly: no AppleScript or Finder automation, so
@@ -190,7 +199,7 @@ named "Mica Slicer".
   content, icon centers at (160, 175) and (480, 175), 13 pt labels).
 - **Pinned:** dmgbuild 1.6.7 with ds-store 1.3.3 and mac-alias 2.2.3, by version and sha256 in
   `crates/vellum-gui/packaging/macos/dmg/requirements.txt` (wheels only). The script installs
-  them into a private virtual environment under `~/Library/Caches/mica-release/dmgbuild-<hash
+  them into a private virtual environment under `~/Library/Caches/vellum-release/dmgbuild-<hash
   of the requirements file>/` (`VELLUM_RELEASE_CACHE` overrides the folder) and rebuilds it when
   the pins change; never into the system or user Python. To update: new versions and wheel
   hashes from PyPI into `requirements.txt`.
@@ -231,22 +240,22 @@ scripts/release.sh --dry-run --platforms linux --profile fast     # ~40 min the 
 scripts/release.sh --dry-run --platforms windows --profile fast   # ~8 min
 ```
 
-- **Linux** (`MicaSlicer_<v>_x86_64.AppImage`, ~42 MB; squashfs of ~100 MB: the binary, the
+- **Linux** (`Vellum_<v>_x86_64.AppImage`, ~42 MB; squashfs of ~100 MB: the binary, the
   fallback GStreamer and 8,515 profile files). The container runs as `linux/amd64`, emulated
   on Apple Silicon (OrbStack/Rosetta): a first build takes ~40 minutes, later ones reuse
-  `target/linux-container` and the `mica-release-*` volumes. Checked in an `ubuntu:22.04`
+  `target/linux-container` and the `vellum-release-*` volumes. Checked in an `ubuntu:22.04`
   amd64 container with `--network none`, the AppImage extracted (`--appimage-extract`, no
   FUSE in containers) under a folder with spaces and non-ASCII letters, a `VELLUM_CONFIG_DIR`
   likewise: `AppRun --list-printers` uses the bundled fallback GStreamer (no unresolved
-  libraries), finds the shipped Orca profiles in `usr/share/mica-slicer/profiles/orca` (79
+  libraries), finds the shipped Orca profiles in `usr/share/vellum/profiles/orca` (79
   printers, all U1 variants) and says the Prusa profiles are not downloaded yet; a Linux
-  `mica` CLI copied next to `usr/bin/vellum-gui` slices the U1 cube to the reference
+  `vellum` CLI copied next to `usr/bin/vellum-gui` slices the U1 cube to the reference
   `d86e39a8`; with the pinned Prusa bundle placed in the default settings folder
-  (`~/.config/mica-slicer/vendor-profiles/PrusaResearch/2.5.12.ini`, `$HOME` with spaces)
+  (`~/.config/vellum/vendor-profiles/PrusaResearch/2.5.12.ini`, `$HOME` with spaces)
   the CORE One cube gives the reference `d833d655`. The window itself was not opened (no
   display in the container).
-- **Windows** (`MicaSlicer_<v>_x64-setup.exe`, ~28 MB; `vellum-gui.exe` ~70 MB). The installer
-  (per user, `%LOCALAPPDATA%\Mica Slicer`) holds `vellum-gui.exe` and `profiles\orca` with all
+- **Windows** (`Vellum_<v>_x64-setup.exe`, ~28 MB; `vellum-gui.exe` ~70 MB). The installer
+  (per user, `%LOCALAPPDATA%\Vellum`) holds `vellum-gui.exe` and `profiles\orca` with all
   8,515 files (listed with `7z l`, e.g. from Ubuntu's `7zip` package in a container). The C
   runtime is linked statically (`+crt-static`): the first build imported `VCRUNTIME140.dll`,
   which the installer does not ship and a fresh Windows may lack; the script now fails if the
@@ -343,13 +352,13 @@ The script signs with the hardened runtime (`--options runtime`), a secure times
 ### 2. Notarization credentials
 
 1. appleid.apple.com → Sign-In and Security → App-Specific Passwords → generate one
-   ("mica-notary").
+   ("vellum-notary").
 2. Store it in the Keychain as a notarytool profile (the script never sees the password):
    ```sh
-   xcrun notarytool store-credentials mica-notary \
+   xcrun notarytool store-credentials vellum-notary \
      --apple-id <your Apple ID> --team-id <TEAMID> --password <app-specific password>
    ```
-3. The script uses the profile `mica-notary` (override with `VELLUM_NOTARY_PROFILE`). It
+3. The script uses the profile `vellum-notary` (override with `VELLUM_NOTARY_PROFILE`). It
    notarizes and staples both the `.app` (before packing the update `.tar.gz`) and the `.dmg`.
 
 ### 3. Update signing keys (minisign / Ed25519)
@@ -375,16 +384,16 @@ The script signs with the hardened runtime (`--options runtime`), a secure times
    the main private key to the release machine's protected key directory, then delete the
    temporary directory after confirming the vault items and public lines:
    ```sh
-   mkdir -p ~/.mica-release && chmod 700 ~/.mica-release
-   mv "$t/vellum-update-main.key" ~/.mica-release/vellum-update.key
-   chmod 600 ~/.mica-release/vellum-update.key
+   mkdir -p ~/.vellum-release && chmod 700 ~/.vellum-release
+   mv "$t/vellum-update-main.key" ~/.vellum-release/vellum-update.key
+   chmod 600 ~/.vellum-release/vellum-update.key
    rm -r "$t"
    ```
    Store the main key's password in the Keychain so the script can read it at run time:
    ```sh
    security add-generic-password -a "$USER" -s vellum-update-key -w
    ```
-4. Before releasing: `export CARGO_PACKAGER_SIGN_PRIVATE_KEY=~/.mica-release/vellum-update.key`
+4. Before releasing: `export CARGO_PACKAGER_SIGN_PRIVATE_KEY=~/.vellum-release/vellum-update.key`
    (the password comes from the Keychain item, or `CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD`).
    The script signs with whichever private key this variable names. After signing it reports
    the matching trusted public key's short SHA-256 fingerprint, using the minisign key ID
@@ -412,7 +421,7 @@ reinstall.
 ### 4. GitHub CLI and the website
 
 1. GitHub CLI: `brew install gh`, then `gh auth login` with an account that may create
-   releases on `github.com/steenfeldt/mica-slicer`. Only `--publish` calls it.
+   releases on `github.com/eduardoribeiro/mica-slicer`. Only `--publish` calls it.
 2. The website is a Cloudflare Worker in its own repository (see the website repository's
    README and docs); check it out next to this one as `../mica-website`, or set
    `VELLUM_WEBSITE_DIR`. Deploying it needs Node's `npx` and a Cloudflare login
@@ -430,7 +439,7 @@ brew install makensis llvm lld
 rustup target add aarch64-apple-darwin x86_64-pc-windows-msvc
 ```
 Docker (OrbStack) is needed for Linux (binary and AppImage are built in a container; the
-toolchain, crates and appimagetool are cached in Docker volumes `mica-release-*`); without
+toolchain, crates and appimagetool are cached in Docker volumes `vellum-release-*`); without
 it the script skips Linux with a message. `cargo-xwin` needs Homebrew's `clang-cl`,
 `llvm-lib` and `lld-link` (keg-only `llvm`/`lld`; the script finds them) and downloads the
 Microsoft CRT and Windows SDK headers on first use (accepting Microsoft's license for them).
@@ -447,15 +456,15 @@ update signature is made.
 
 ## The in-app updater
 
-- **Check for updates…** sits in the Mica application menu on macOS and in **Help** on
+- **Check for updates…** sits in the Vellum application menu on macOS and in **Help** on
   Windows/Linux (one menu description, `crates/vellum-gui/src/menu/mod.rs`).
 - A quiet check runs at start at most once a day (Settings › Files › *Check for
-  Mica updates*, default on).
-- A newer version shows a notification "Mica Slicer 0.x is available" with *What's new*
+  Vellum updates*, default on).
+- A newer version shows a notification "Vellum 0.x is available" with *What's new*
   (the version's `CHANGELOG.md` section), *Install* and *Later*. Install downloads with progress, verifies the
   minisign signature against any embedded trusted public key, then installs: macOS swaps the `.app`
   bundle (administrator prompt only if its folder is not writable), Linux replaces the
-  AppImage, Windows saves the installer and runs it passively once Mica quits. *Restart now*
+  AppImage, Windows saves the installer and runs it passively once Vellum quits. *Restart now*
   appears once no slice, upload or watched print is running, and goes through the normal
   close path (unsaved changes are asked about).
 - Every failure is a notification (a quiet check that fails is a warning with a link to
@@ -468,14 +477,14 @@ update signature is made.
 - Not updatable in place: an app run from the mounted `.dmg` or a translocated location (the
   message asks to move it to Applications), a bare Linux binary (not an AppImage).
 - Updated from outside: in a Linux container (`/.dockerenv` or `/run/.containerenv`, and not
-  an AppImage) Mica still checks, but only announces the new version (*What's new*, *Later*,
+  an AppImage) Vellum still checks, but only announces the new version (*What's new*, *Later*,
   and a note to pull the new image and recreate the container); there is no *Install*.
   `VELLUM_UPDATES=notify` asks for this anywhere (a container image sets it explicitly);
-  `VELLUM_UPDATES=install` lets Mica update itself even in a container.
+  `VELLUM_UPDATES=install` lets Vellum update itself even in a container.
 
 The manifest and signature format is cargo-packager-updater's (`latest.json` with a
 `platforms` map, base64 minisign signatures), so cargo-packager's signer and docs apply. The
-client itself is Mica's (`crates/vellum-update`, on `ureq` and `minisign-verify`) instead of
+client itself is Vellum's (`crates/vellum-update`, on `ureq` and `minisign-verify`) instead of
 the `cargo-packager-updater` crate, because that crate pulls in a second HTTP stack (reqwest,
 hyper, tokio, quinn, ~60 crates), ends the process with `std::process::exit` during a Windows
 install (no chance to save), panics if the installer cannot start, and on macOS would
@@ -510,15 +519,15 @@ VELLUM_RELEASE_ASSET_BASE=http://127.0.0.1:8000 \
 ## Known gaps
 
 - macOS file associations (`.3mf`, `.stl`) are registered, but a double-click in Finder only
-  opens Mica: the file arrives as an Apple Event, which winit does not pass on yet. Windows
-  and Linux pass the file on the command line, which Mica opens.
+  opens Vellum: the file arrives as an Apple Event, which winit does not pass on yet. Windows
+  and Linux pass the file on the command line, which Vellum opens.
 - The Windows `.exe` has no embedded icon resource yet: the window and taskbar icon are set
   at run time, but Explorer and the Start menu shortcut show a generic icon (needs a
   resource step, e.g. `winresource` with `llvm-rc`, in the cross build).
-- Windows: cargo-packager's NSIS template closes a running Mica before installing (its
-  `/P` passive mode); the updater runs the installer only after Mica has quit.
+- Windows: cargo-packager's NSIS template closes a running Vellum before installing (its
+  `/P` passive mode); the updater runs the installer only after Vellum has quit.
 - Windows N/KN editions without the Media Feature Pack lack `mfplat.dll`, which
-  `vellum-gui.exe` imports directly (Media Foundation, for H.264 cameras): Mica would not start
+  `vellum-gui.exe` imports directly (Media Foundation, for H.264 cameras): Vellum would not start
   there. Delay-loading it (`/DELAYLOAD:mfplat.dll`) and treating a failed load as "no H.264
   decoder" would fix that; untested so far.
 - appimagetool 1.9.0 downloads its AppImage runtime from the `continuous` release of

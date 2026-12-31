@@ -17,4 +17,4 @@ open_url="${VELLUM_WEB_OPEN_URL:-${MICA_WEB_OPEN_URL:-$default_url}}"
 
 cd /config || exit 1
 exec s6-setuidgid abc env HOME=/config VELLUM_WEB_OPEN_URL="${open_url}" \
-  /opt/mica/usr/bin/vellum-web --listen "${VELLUM_WEB_LISTEN:-${MICA_WEB_LISTEN:-0.0.0.0:3002}}"
+  /opt/vellum/usr/bin/vellum-web --listen "${VELLUM_WEB_LISTEN:-${MICA_WEB_LISTEN:-0.0.0.0:3002}}"

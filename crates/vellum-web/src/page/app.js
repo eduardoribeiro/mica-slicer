@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Provenance: original
 //
-// Mica's web dashboard. Draws what the server sends; every decision is made on the server.
+// Vellum's web dashboard. Draws what the server sends; every decision is made on the server.
 "use strict";
 
-const HEADER = { "X-Mica-Dashboard": "1" };
+const HEADER = { "X-Vellum-Dashboard": "1" };
 const $ = (id) => document.getElementById(id);
 
 function el(tag, props, ...children) {
@@ -182,7 +182,7 @@ function upload(c, file) {
   const url = "api/printers/" + encodeURIComponent(c.id) + "/upload?name=" +
     encodeURIComponent(name) + "&start=" + (c.start.checked ? "1" : "0");
   xhr.open("POST", url);
-  xhr.setRequestHeader("X-Mica-Dashboard", "1");
+  xhr.setRequestHeader("X-Vellum-Dashboard", "1");
   xhr.setRequestHeader("Content-Type", "application/octet-stream");
   c.sending = true;
   c.uploadButton.disabled = true;
@@ -190,7 +190,7 @@ function upload(c, file) {
   xhr.upload.onprogress = (e) => {
     const pct = e.total ? Math.round((100 * e.loaded) / e.total) : 0;
     c.transferFill.style.width = pct + "%";
-    showTransfer(c, "Sending " + name + " to Mica… " + pct + "% of " + bytes(file.size), false);
+    showTransfer(c, "Sending " + name + " to Vellum… " + pct + "% of " + bytes(file.size), false);
   };
   xhr.onload = () => {
     c.sending = false;
@@ -223,7 +223,7 @@ async function refreshPrinters() {
   }
   printers = data.printers;
   if (data.error) note("printers-note", data.error, true);
-  else if (!printers.length) note("printers-note", "No printers yet. Add them in Mica under My printers; they show up here.", false);
+  else if (!printers.length) note("printers-note", "No printers yet. Add them in Vellum under My printers; they show up here.", false);
   else note("printers-note", null);
   const grid = $("printer-grid");
   const seen = new Set();
@@ -338,7 +338,7 @@ async function loadLibrary(more) {
   offset += data.models.length;
   $("more").hidden = offset >= data.total;
   if (data.error) note("library-note", data.error, true);
-  else if (!data.count) note("library-note", "The library is empty. Add folders in Mica's Library tab; Mica keeps the index, this page reads it.", false);
+  else if (!data.count) note("library-note", "The library is empty. Add folders in Vellum's Library tab; Vellum keeps the index, this page reads it.", false);
   else if (!data.total) note("library-note", "Nothing matches.", false);
   else note("library-note", null);
 }
@@ -378,7 +378,7 @@ let printing = false;
 api("api/info").then((info) => {
   printing = info.printing === true;
   if (info.open_url) {
-    const a = $("open-mica");
+    const a = $("open-vellum");
     a.href = info.open_url;
     a.hidden = false;
   }

@@ -6,7 +6,7 @@ members = ["crates/*", "xtask"]
 version = "0.0.6"
 edition = "2024"
 license = "AGPL-3.0-only"
-repository = "https://github.com/steenfeldt/mica-slicer"
+repository = "https://github.com/eduardoribeiro/mica-slicer"
 authors = ["Rene Steenfeldt <5940465+steenfeldt@users.noreply.github.com>"]
 rust-version = "1.99"
 

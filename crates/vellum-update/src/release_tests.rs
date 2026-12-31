@@ -10,7 +10,7 @@ use super::tests::{keypair, sign};
 use super::*;
 use std::process::{Command, Output};
 
-const REPO_URL: &str = "https://github.com/steenfeldt/mica-slicer/releases/download";
+const REPO_URL: &str = "https://github.com/eduardoribeiro/mica-slicer/releases/download";
 
 /// `owner/name` of the repository in [`REPO_URL`].
 fn repo() -> &'static str {
@@ -33,7 +33,7 @@ fn have(tool: &str) -> bool {
 struct TempDir(PathBuf);
 impl TempDir {
     fn new(tag: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("mica-release-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("vellum-release-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         Self(dir)
@@ -68,24 +68,18 @@ fn packages(dir: &Path, version: &str, sk: &minisign::SecretKey) -> Vec<(&'stati
     let files = [
         (
             "macos-aarch64",
-            format!("MicaSlicer_{version}_arm64.app.tar.gz"),
+            format!("Vellum_{version}_arm64.app.tar.gz"),
         ),
-        (
-            "windows-x86_64",
-            format!("MicaSlicer_{version}_x64-setup.exe"),
-        ),
-        (
-            "linux-x86_64",
-            format!("MicaSlicer_{version}_x86_64.AppImage"),
-        ),
+        ("windows-x86_64", format!("Vellum_{version}_x64-setup.exe")),
+        ("linux-x86_64", format!("Vellum_{version}_x86_64.AppImage")),
     ];
     for (platform, name) in &files {
-        let data = format!("{platform} package of Mica Slicer {version}").repeat(100);
+        let data = format!("{platform} package of Vellum {version}").repeat(100);
         std::fs::write(dir.join(name), &data).unwrap();
         std::fs::write(dir.join(format!("{name}.sig")), sign(sk, data.as_bytes())).unwrap();
     }
     std::fs::write(
-        dir.join(format!("MicaSlicer_{version}_arm64.dmg")),
+        dir.join(format!("Vellum_{version}_arm64.dmg")),
         "disk image",
     )
     .unwrap();
@@ -193,7 +187,7 @@ fn manifest_generator_writes_what_the_updater_verifies() {
     for (bad, why) in [
         ("linux-x86_64=nothing.AppImage:appimage", "missing package"),
         (
-            "linux-x86_64=Mica Slicer.AppImage:appimage",
+            "linux-x86_64=Vellum Test.AppImage:appimage",
             "renamed by GitHub",
         ),
         ("macos-aarch64=x.tar.gz:dmg", "unknown package format"),
@@ -219,7 +213,7 @@ fn manifest_generator_writes_what_the_updater_verifies() {
     let release = parse_manifest(&std::fs::read_to_string(&out).unwrap(), "macos-aarch64").unwrap();
     assert_eq!(
         release.url,
-        format!("http://127.0.0.1:8000/MicaSlicer_{version}_arm64.app.tar.gz")
+        format!("http://127.0.0.1:8000/Vellum_{version}_arm64.app.tar.gz")
     );
 }
 
@@ -306,7 +300,7 @@ fn release_script_prepares_then_publishes_github_first() {
         .find("CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler deploy")
         .expect("the deploy command");
     assert!(gh_at < deploy_at, "GitHub release first:\n{stdout}");
-    // Always a pre-release (Mica is alpha), with CHANGELOG.md's section as its text.
+    // Always a pre-release (Vellum is alpha), with CHANGELOG.md's section as its text.
     assert!(
         stdout[gh_at..].contains("--prerelease --notes-file"),
         "{stdout}"
@@ -319,9 +313,9 @@ fn release_script_prepares_then_publishes_github_first() {
         notes
     );
     for name in [
-        format!("MicaSlicer_{version}_arm64.app.tar.gz.sig"),
-        format!("MicaSlicer_{version}_arm64.dmg"),
-        format!("MicaSlicer_{version}_x86_64.AppImage"),
+        format!("Vellum_{version}_arm64.app.tar.gz.sig"),
+        format!("Vellum_{version}_arm64.dmg"),
+        format!("Vellum_{version}_x86_64.AppImage"),
     ] {
         assert!(stdout.contains(&name), "{name} in\n{stdout}");
     }
@@ -367,7 +361,7 @@ fn release_script_prepares_then_publishes_github_first() {
     assert!(log.starts_with(&gh_line), "{log}");
     assert!(
         log.contains(&format!(
-            "--title Mica Slicer {version} --prerelease --notes-file"
+            "--title Vellum {version} --prerelease --notes-file"
         )),
         "{log}"
     );
@@ -376,7 +370,7 @@ fn release_script_prepares_then_publishes_github_first() {
         if name == "release-notes.md" {
             continue; // --notes-file
         }
-        let asset = name.starts_with("MicaSlicer_");
+        let asset = name.starts_with("Vellum_");
         assert_eq!(log.contains(&format!("/{name}")), asset, "{name}: {log}");
     }
     let published = std::fs::read_to_string(&site_manifest).unwrap();
@@ -432,7 +426,7 @@ fn release_notes_come_from_the_changelog() {
     assert_eq!(log, "");
     assert!(
         stdout.contains(&format!(
-            "gh release create v{version} --repo github.com/{} --title Mica\\ Slicer\\ {version} \
+            "gh release create v{version} --repo github.com/{} --title Vellum\\ {version} \
              --prerelease --notes-file",
             repo()
         )),
@@ -460,7 +454,7 @@ fn release_notes_come_from_the_changelog() {
     assert!(out.status.success(), "{out:?}");
     assert_eq!(
         std::fs::read_to_string(dist.join("release-notes.md")).unwrap(),
-        format!("Mica Slicer {version} (alpha).\n")
+        format!("Vellum {version} (alpha).\n")
     );
     // --notes is gone: the notes are written once, in CHANGELOG.md.
     let (out, _) = release_sh(&tmp.0, &pk, 0, &["--prebuilt", "--notes", "x.txt"]);

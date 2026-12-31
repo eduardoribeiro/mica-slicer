@@ -62,17 +62,17 @@ ldd "$bin" | awk '/=> \// {print $3}' | while read -r lib; do
 done
 ls "$app/usr/lib/fallback"
 # The shipped OrcaSlicer profiles (scripts/release.sh ran cargo xtask bundle-profiles); Vellum
-# finds them at usr/share/mica-slicer/profiles next to usr/bin.
+# finds them at usr/share/vellum/profiles next to usr/bin.
 [ -f target/bundled-profiles/orca/Snapmaker.json ] || { echo "error: no target/bundled-profiles" >&2; exit 1; }
-mkdir -p "$app/usr/share/mica-slicer/profiles"
-cp -R target/bundled-profiles/orca "$app/usr/share/mica-slicer/profiles/orca"
-cp crates/vellum-gui/assets/icon/mica-512.png "$app/mica-slicer.png"
-cp crates/vellum-gui/assets/icon/mica-512.png "$app/usr/share/icons/hicolor/512x512/apps/mica-slicer.png"
-cp crates/vellum-gui/packaging/linux/mica-slicer.desktop "$app/mica-slicer.desktop"
-cp crates/vellum-gui/packaging/linux/mica-slicer.desktop "$app/usr/share/applications/"
+mkdir -p "$app/usr/share/vellum/profiles"
+cp -R target/bundled-profiles/orca "$app/usr/share/vellum/profiles/orca"
+cp crates/vellum-gui/assets/icon/vellum-512.png "$app/vellum.png"
+cp crates/vellum-gui/assets/icon/vellum-512.png "$app/usr/share/icons/hicolor/512x512/apps/vellum.png"
+cp crates/vellum-gui/packaging/linux/vellum.desktop "$app/vellum.desktop"
+cp crates/vellum-gui/packaging/linux/vellum.desktop "$app/usr/share/applications/"
 cp crates/vellum-gui/packaging/linux/AppRun "$app/AppRun"
 chmod +x "$app/AppRun"
-desktop-file-validate "$app/mica-slicer.desktop"
+desktop-file-validate "$app/vellum.desktop"
 
 tool=/opt/cache/appimagetool-1.9.0
 if [ ! -x "$tool" ]; then
@@ -81,5 +81,5 @@ if [ ! -x "$tool" ]; then
   chmod +x "$tool"
 fi
 cd "$out"
-ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$tool" --no-appstream AppDir "MicaSlicer_${version}_x86_64.AppImage"
+ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$tool" --no-appstream AppDir "Vellum_${version}_x86_64.AppImage"
 rm -rf "$app"
