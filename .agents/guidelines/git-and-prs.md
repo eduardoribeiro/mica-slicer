@@ -10,7 +10,9 @@
   (`chore(release): X.Y.Z (VE-n)`). Types: feat, fix, perf, refactor, docs, test, build, ci, chore; `!` marks a breaking change.
 - Windshift status follows the work: **In Progress** when you start, **Done when the PR is merged** (not when it is
   opened). Record untested platforms on the story.
-- Commit or push only when the user asks. Do not commit `.env`, keys, `dist/`, `out/`, `target/`, `upstream/`.
+- Commit only when the user asks. A yes to a commit also covers pushing the branch to `origin` and opening the PR (base `main`
+  of the fork, or the branch it is stacked on). Releases, repository settings, secrets and branch protection still need a
+  separate ask. Do not commit `.env`, keys, `dist/`, `out/`, `target/`, `upstream/`.
 - Commit messages: a short imperative subject, a body that says why. End with the attribution line the harness gives
   (`Co-Authored-By: …`). PR bodies end with the attribution line too.
 - A PR says what changed, what was tested (and what was not), and what the reviewer should look at. Keep PRs to one
