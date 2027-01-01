@@ -63,6 +63,8 @@ cargo test -p <crate> --profile fast                 # a single crate: much fast
 cargo xtask provenance                               # header/register check
 scripts/install-hooks.sh                             # once per clone: VE-key and Conventional Commits hooks
 python3 -I scripts/tests/test_process_lint.py        # tests of the branch/commit/PR-title lint
+python3 -I scripts/tests/test_release_plan.py        # tests of the semver/CHANGELOG-from-commits plan
+python3 -I scripts/release_plan.py next              # the next version the commits since the last release call for
 cargo xtask parity                                   # CLI = GUI byte parity (release; slow)
 cargo xtask corpus --quick                           # regression corpus vs reference slicers (not Windows)
 cargo xtask gen-credits                              # after any Cargo.lock change (run `cargo fetch` first)
@@ -86,13 +88,13 @@ hashes impractically slow. Reference hashes are asserted on macOS arm64 only.
   `VELLUM_REQUIRE_FIXTURES=1`, never skip silently.
 - User-facing text is plain language for makers (the About/What's-new tone), never raw error internals.
 - Do not edit `CHANGELOG.md` for a feature until the release that ships it; sections are tied to versions and read by
-  `vellum-update` tests. The "Prepare release" workflow creates the section.
+  `vellum-update` tests. The Release PR workflow creates the section.
 - Report honestly: if tests fail or a platform was not tested (Windows, real printers), say so.
 
 ## Fork workflow, CI and releases
 
 Branch per piece of work, PR into `main` of the fork, wait for the `CI passed` check. Merge to `main` with a new
-workspace version publishes a GitHub pre-release (`prepare-release.yml` → `release.yml`). Full flow and caveats:
+workspace version publishes a GitHub pre-release (`release-pr.yml` → `release.yml`). Full flow and caveats:
 [`docs/fork/ci-release.md`](docs/fork/ci-release.md). Step-by-step guides: [`.agents/workflows/`](.agents/workflows/).
 
 ## Where things are decided

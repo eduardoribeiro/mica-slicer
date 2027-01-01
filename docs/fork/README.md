@@ -11,7 +11,7 @@ merges from `steenfeldt/mica-slicer` stay clean. Start here when you come back t
 | [windshift.md](windshift.md) | The tracker (workspace `VE`): epics, stories, milestones and working rules |
 | [phase-1-post-processing.md](phase-1-post-processing.md) | The plan, file by file, for running post-processing scripts |
 | [phase-2-filament-provider.md](phase-2-filament-provider.md) | The FilamentProvider / FilaMan plan |
-| [ci-release.md](ci-release.md) | CI, prepare-release and release workflows |
+| [ci-release.md](ci-release.md) | CI, release PR and release workflows |
 | [rename-inventory.md](rename-inventory.md) | Rules and inventory for the rename to Vellum |
 | [support-fins.md](support-fins.md) | Support Fins by gittrahan: plan and milestones M0-M18 |
 
@@ -92,7 +92,7 @@ Details in [audit.md](audit.md#phase-3-starting-point).
 ### CI/CD and releases ◐ (merged and running; signing and branch protection still open)
 Plan and operating guide: [ci-release.md](ci-release.md).
 - ☑ `ci.yml`: runs on pull requests and on pushes to `main`, cancels superseded runs, and ends in one `CI passed` check.
-- ☑ `prepare-release.yml`: opens a "Release X.Y.Z" pull request (version bump + CHANGELOG section).
+- ☑ `release-pr.yml` (VE-102): on every merge to `main` opens or updates ONE release PR from the Conventional Commits (version bump + CHANGELOG section on `release/next`); merging it releases.
 - ☑ `release.yml`: a merge to `main` with a new version builds the packages and publishes a GitHub pre-release.
 - ☑ First real runs on the fork; fixed what they showed (Windows backslashes, advisories, credits). A release only builds when the version changed (VE-13). macOS hosted runners are never assigned to this fork, so macOS is not checked in CI (VE-20).
 - ☐ Branch protection on `main` requiring `CI passed` (needs the owner's go-ahead).
@@ -145,7 +145,7 @@ Phase C, proof and upkeep:
 - ☑ VE-18 Windshift as the tracker ([windshift.md](windshift.md))
 - ◐ VE-86 Agent handoff: workflow rules, state and tool setup in the repo
 - ☑ VE-16 VE keys enforced on branches, commits and PR titles (hooks in `.githooks/`, "Process (VE keys)" job in the CI gate)
-- ☐ VE-17 Semantic versions and Conventional Commits driving releases
+- ☑ VE-17 Semantic versions and Conventional Commits driving releases (`scripts/release_plan.py`; the Release PR workflow works the version and CHANGELOG section out from the commits)
 
 ## Decisions log
 
@@ -172,8 +172,11 @@ Phase C, proof and upkeep:
 | 2026-12-22 | Support Fins port is checked against their own 54 golden scenes at fin level (counts exact, fin numbers within 1e-3 mm), not triangle hashes | Their engine's mesh moves under 1e-13 mm float noise (`ENGINE-SENSITIVITY.md`); they pin at fin level too |
 | 2026-12-22 | Resin features of Support Fins are not ported | Vellum is FDM-only |
 | 2027-01-01 | Releases are signed in CI: the main minisign key is a secret of the protected `release` environment (main only, owner approval); the backup key stays offline. `latest.json` is a release asset copied to the site at deploy time | Owner works on more than one Mac and does not want the key on each; a CI key is reachable by a hijacked workflow or account, so the environment rules and the offline backup (documented rotation) are the safeguards. The manifest is not committed to `main`, so a site change never wipes it and CI needs no push rights (VE-97) |
+| 2027-01-01 | A release PR is opened automatically on every merge to `main` (branch `release/next`, rebuilt each time, closed when nothing is releasable); merging it releases. The manual Prepare release workflow is removed | Owner asked for the LocalPaw approach. Vellum derives the version and notes from Conventional Commits instead of changelog fragments, because commit subjects are already linted and carry the VE key; the cost is that hand edits to the PR's CHANGELOG are replaced on the next merge (VE-102) |
 | 2026-12-22 | Support Fins is named and credited to gittrahan everywhere it appears (UI, docs, provenance, THIRD_PARTY) | User instruction; MIT notice kept |
 | 2026-12-22 | Support Fins work starts only after Phase 2 and Phase 3; the order stays Phase 1 → 2 → 3 → Support Fins | User instruction; the plan is written, nothing is built yet |
+| 2026-12-31 | Semver from Conventional Commits. Before 1.0: breaking = minor, feat/fix/perf = patch; from 1.0: breaking = major, feat = minor, fix/perf = patch. refactor/docs/test/build/ci/chore alone make no release | Owner asked for releases that mean something (VE-17); an explicit version always overrides, with a warning if lower. Easy to change in `scripts/release_plan.py` |
+| 2026-12-31 | Every branch, commit and PR title carries a Windshift key, enforced by git hooks and a CI job in the gate; release PRs take their release story's key | VE-16 |
 
 ## Repository setup
 

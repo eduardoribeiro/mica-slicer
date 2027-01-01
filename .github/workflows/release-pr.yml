@@ -1,0 +1,149 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Provenance: original
+#
+# Step 1 of a release, automatic (VE-102). On every push to main, work out from the Conventional
+# Commits since the last release whether anything is releasable (feat, fix, perf or a breaking
+# change; docs, ci, chore and the like never are) and, if so, keep ONE pull request open,
+# "chore(release): X.Y.Z (VE-n)", built on the branch release/next: the new workspace version, the
+# refreshed Cargo.lock and a CHANGELOG.md section grouped by type. With nothing releasable, any
+# open release PR is closed. The branch is rebuilt from main on every merge and force-pushed, so
+# edits made to CHANGELOG.md in the PR are replaced by the next merge: fix the commit subjects
+# instead, or merge the PR before more work lands.
+#
+# Merging the PR is the version bump; release.yml then builds, signs and publishes v<version>.
+# Run it by hand (Actions > Release PR > Run workflow) to force a version when nothing is releasable.
+#
+# Pull requests opened with the default GITHUB_TOKEN do not start other workflows, so CI does not
+# run on the release PR unless the RELEASE_TOKEN secret (a fine-grained token with contents and
+# pull requests write) is set. Without it the PR still works: it only changes the version, the
+# lockfile and the changelog. Needs "Allow GitHub Actions to create and approve pull requests"
+# in the repository's Actions settings. The story key on the PR is the repository variable
+# RELEASE_STORY, else VE-103 (the standing "Releases" story).
+name: Release PR
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Force this version, X.Y.Z (empty: work it out from the commits)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# Never two at once, and never drop a queued run: the last one sees the newest main.
+concurrency:
+  group: release-pr
+  cancel-in-progress: false
+
+jobs:
+  release-pr:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+      STORY: ${{ vars.RELEASE_STORY || 'VE-103' }}
+      INPUT_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+      - name: Plan the release
+        id: plan
+        run: |
+          if ! [[ "$STORY" =~ ^VE-[1-9][0-9]*$ ]]; then
+            echo "::error::RELEASE_STORY '$STORY' is not a Windshift key like VE-103"; exit 1
+          fi
+          current="$(python3 -I scripts/release_plan.py current)"
+          echo "current=$current" >>"$GITHUB_OUTPUT"
+          version="$INPUT_VERSION"
+          if [ -z "$version" ]; then
+            rc=0
+            version="$(python3 -I scripts/release_plan.py next)" || rc=$?
+            if [ "$rc" = 3 ]; then
+              echo "Nothing releasable since the last release."
+              echo "pending=false" >>"$GITHUB_OUTPUT"; exit 0
+            elif [ "$rc" != 0 ]; then
+              echo "::error::release_plan.py failed ($rc)"; exit 1
+            fi
+          fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$version' is not X.Y.Z"; exit 1
+          fi
+          if [ "$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -1)" != "$version" ] || [ "$current" = "$version" ]; then
+            echo "::error::$version is not higher than the current version $current"; exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null 2>&1; then
+            echo "Tag v$version exists: that version is already released."
+            echo "pending=false" >>"$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "Releasable: $current -> $version"
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "pending=true" >>"$GITHUB_OUTPUT"
+      - name: Nothing to release, so close a stale release PR
+        if: steps.plan.outputs.pending == 'false'
+        run: |
+          for n in $(gh pr list --head release/next --state open --json number --jq '.[].number'); do
+            gh pr close "$n" --delete-branch --comment "Nothing releasable is waiting on main (no feat, fix, perf or breaking commit since the last release), so there is nothing to release."
+          done
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.plan.outputs.pending == 'true'
+      - name: Build the release on release/next
+        if: steps.plan.outputs.pending == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          CURRENT: ${{ steps.plan.outputs.current }}
+        run: |
+          git config user.name "vellum-release[bot]"
+          git config user.email "vellum-release@users.noreply.github.com"
+          git checkout -B release/next origin/main
+          python3 -I - Cargo.toml "$VERSION" <<'PY'
+          import re, sys
+          path, version = sys.argv[1], sys.argv[2]
+          text = open(path).read()
+          head, sep, rest = text.partition("[workspace.package]")
+          rest = re.sub(r'(?m)^version = "[^"]*"', f'version = "{version}"', rest, count=1)
+          open(path, "w").write(head + sep + rest)
+          PY
+          cargo update --workspace
+          # The section: the commits since the last release, grouped by type (breaking, new, fixes, ...).
+          python3 -I scripts/release_plan.py notes "$VERSION" >"$RUNNER_TEMP/section.md"
+          echo >>"$RUNNER_TEMP/section.md"
+          python3 -I - CHANGELOG.md "$RUNNER_TEMP/section.md" "$VERSION" <<'PY'
+          import re, sys
+          path, section, version = sys.argv[1], open(sys.argv[2]).read(), sys.argv[3]
+          text = open(path).read()
+          if re.search(rf"(?m)^## {re.escape(version)}$", text):
+              sys.exit(f"CHANGELOG.md already has a section for {version}")
+          m = re.search(r'(?m)^## ', text)
+          i = m.start() if m else len(text)
+          open(path, "w").write(text[:i] + section + text[i:])
+          PY
+          git add Cargo.toml Cargo.lock CHANGELOG.md
+          git commit -q -m "chore(release): $VERSION ($STORY)"
+          # The branch is the bot's own, rebuilt from main each time: replaced, never merged.
+          git push --force origin release/next
+          python3 -I - "$VERSION" "$CURRENT" >"$RUNNER_TEMP/body.md" <<'PY'
+          import re, sys
+          version, current = sys.argv[1:3]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          section = re.search(rf"^## {re.escape(version)}\n(.*?)(?=^## |\Z)", text, re.S | re.M).group(1).strip()
+          print(f"Sets the version to {version} (was {current}) and adds the CHANGELOG.md section below.\n")
+          print("Merging this publishes the release: the Release workflow builds the packages, signs the update "
+                "packages (it waits for the owner's approval in the `release` environment) and publishes "
+                f"v{version}. Edits to CHANGELOG.md here are replaced when more work merges to main.\n")
+          print(section)
+          print("\n---\nBuilt by the Release PR workflow from the Conventional Commits on main (VE-102).\n\n"
+                "🤖 Generated with [Claude Code](https://claude.com/claude-code)")
+          PY
+          if [ -n "$(gh pr list --head release/next --state open --json number --jq '.[].number')" ]; then
+            gh pr edit release/next --title "chore(release): $VERSION ($STORY)" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head release/next --title "chore(release): $VERSION ($STORY)" --body-file "$RUNNER_TEMP/body.md"
+          fi
