@@ -497,12 +497,28 @@ fn manifest_shapes() {
 
 #[test]
 fn key_file_and_build_env_lists() {
-    // The committed list is empty until Vellum has its own update signing keys (VE-19): the
-    // keys it used to hold were Mica Slicer's and must not be trusted again. Whoever adds
-    // Vellum's keys updates this assertion (and checks that they decode).
-    assert!(
-        parse_keys(KEY_FILE, false).is_empty(),
-        "update-key.pub lists keys; see VE-19"
+    // The committed list is Vellum's own two keys (VE-94): the main key first, then the offline
+    // backup. The Mica Slicer keys it used to hold must not be trusted again.
+    let committed = parse_keys(KEY_FILE, false);
+    let key_ids: Vec<String> = committed
+        .iter()
+        .map(|key| {
+            let text = String::from_utf8(B64.decode(key).expect("a key line is base64")).unwrap();
+            // Decodes as a minisign public key, and names its ID in the comment line.
+            minisign_verify::PublicKey::decode(&text).expect("a key line is a minisign key");
+            text.lines()
+                .next()
+                .unwrap()
+                .rsplit(' ')
+                .next()
+                .unwrap()
+                .to_string()
+        })
+        .collect();
+    assert_eq!(
+        key_ids,
+        ["562919C40D1660CD", "6FFAC2BEA4252F65"],
+        "update-key.pub lists Vellum's main key, then its backup"
     );
     let (main, _) = keypair();
     let (backup, _) = keypair();

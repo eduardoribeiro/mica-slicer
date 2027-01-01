@@ -11,7 +11,9 @@
 # Never put private keys here or anywhere in this repository.
 #
 #
-# EMPTY ON PURPOSE (VE-19): the two keys that used to be listed here were Mica Slicer's, and
-# trusting them would let Mica Slicer's release feed install Mica Slicer packages over a
-# Vellum app. Until Vellum has its own update channel and signing keys (VE-19), the list is
-# empty: Vellum never installs an update, and a development release builds with --dry-run.
+#
+# Vellum's keys (VE-94). Main key ID 562919C40D1660CD (routine releases, signs from
+# ~/.vellum-release on the release machine), backup key ID 6FFAC2BEA4252F65 (offline, for
+# recovery only). The two Mica Slicer keys that used to be listed here are not trusted.
+dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDU2MjkxOUM0MEQxNjYwQ0QKUldUTllCWU54QmtwVnV5V3NYS2E2UWpKMUdCL01jUzI5TTNkdTRQZG5QNE13dGlmNUVEZ2daV3UK
+dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZGRkFDMkJFQTQyNTJGNjUKUldSbEx5V2t2c0w2YjR0V1dMYUF5eGgrenJHbTQvRC9EdS9keXFGNXJWQmo1Z3E0N25ob05uMGkK
