@@ -7,6 +7,48 @@ and used everywhere: the app shows it after an update (Help › What's new…), 
 A section starts with `## <version>`. Inside it: `###` headings, `-` bullets, `**bold**` and
 `[links](https://…)`.
 
+## 0.0.7
+
+Edit this text before merging: it becomes the release notes and the app's What's new.
+
+### New
+
+- **release:** Sign the update packages in CI and publish latest.json (VE-97)
+- **update:** Vellum's own update signing keys replace the empty list (VE-94)
+- **brand:** The new Vellum logo replaces the app icon, installer and disk image art (VE-92)
+- **update:** The updater and the About window point at vellumslicer.app (VE-96)
+- **site:** Website in site/ and a GitHub Pages deploy for vellumslicer.app (VE-95)
+- **rebrand:** Vellum names for saved options, 3MF entries and the G-code header, old names still read (VE-88)
+- **rebrand:** Vellum packaging, bundle id, Docker image and release file names (VE-23)
+- **rebrand:** Vellum settings folder, vellum.toml and Keychain service with a one-time import from Mica Slicer (VE-84)
+- **rebrand:** VELLUM_* environment variables with MICA_* as deprecated aliases (VE-83)
+
+### Fixes
+
+- **update:** The domain is vellumslice.app, not vellumslicer.app (VE-101)
+- **site:** The domain is vellumslice.app, not vellumslicer.app (VE-101)
+- **docs:** The README credits Mica Slicer's work, not Vellum's (VE-100)
+- **deps:** Zbus 5.19.3 for RUSTSEC-2026-0752 (VE-93)
+- **ci:** Clippy 1.101 lints and patched zbus/zvariant (VE-91)
+- **ci:** Release cache keys per architecture; publish without macOS when no runner (VE-20)
+- **ci:** Release only when a push changes the workspace version (VE-13)
+
+### Under the hood
+
+- **release:** Build the macOS package on the Intel runner and add it to a release later (VE-104)
+- **release:** A release PR is opened and kept up to date on every merge to main (VE-102)
+- **agents:** A yes to a commit also covers the push and the PR (VE-16)
+- **process:** Enforce VE keys on branches, commits and PR titles (VE-16)
+- **rebrand:** Point repository URLs at eduardoribeiro/vellum (VE-25)
+- **rebrand:** Say Vellum in the UI, CLI help, messages, comments and docs (VE-89)
+- **rebrand:** Credit Mica Slicer and the projects Vellum builds on (VE-85)
+- **fork:** Publish the Support Fins plan and milestones M0-M18 (VE-87)
+- **agents:** Windshift workflow, current state and tool setup for handoff (VE-86)
+- **rebrand:** Rename crates and binaries from mica-* to vellum-* (VE-82)
+- **rebrand:** Inventory of Mica references and rename rules (VE-81)
+- **fork:** Windshift is the tracker, with epics, milestones and rules (VE-18)
+
+
 ## 0.0.6
 
 Putting multi-part models together, prints bigger than the printer, a first version of a
