@@ -52,7 +52,7 @@ class CiSignRelease(unittest.TestCase):
     def package(self, name):
         (self.dist / name).write_bytes(os.urandom(64))
 
-    def run_script(self, pub=None, key=None, password=PASSWORD):
+    def run_script(self, pub=None, key=None, password=PASSWORD, extra_env=None):
         env = {
             "PATH": os.environ["PATH"],
             "HOME": os.environ.get("HOME", str(self.tmp)),
@@ -61,6 +61,7 @@ class CiSignRelease(unittest.TestCase):
             "VELLUM_RELEASE_REPO": "owner/vellum",
             "VELLUM_UPDATE_PUBKEY": pub if pub is not None else self.pub,
             "VELLUM_RELEASE_CHANGELOG": str(self.tmp / "CHANGELOG.md"),
+            **(extra_env or {}),
         }
         return subprocess.run(["bash", str(SCRIPT), str(self.dist), VERSION], env=env,
                               capture_output=True, text=True)
@@ -101,6 +102,20 @@ class CiSignRelease(unittest.TestCase):
         result = self.run_script()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no update package", result.stderr)
+
+    def test_keeping_signatures_signs_only_the_new_package(self):
+        linux = f"Vellum_{VERSION}_x86_64.AppImage"
+        self.package(linux)
+        self.assertEqual(self.run_script().returncode, 0)
+        before = (self.dist / f"{linux}.sig").read_text()
+        self.package(f"Vellum_{VERSION}_arm64.app.tar.gz")
+        result = self.run_script(extra_env={"VELLUM_KEEP_SIGNATURES": "1"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("kept its signature", result.stdout)
+        self.assertEqual((self.dist / f"{linux}.sig").read_text(), before)
+        self.assertTrue((self.dist / f"Vellum_{VERSION}_arm64.app.tar.gz.sig").stat().st_size > 0)
+        manifest = json.loads((self.dist / "latest.json").read_text())
+        self.assertEqual(sorted(manifest["platforms"]), ["linux-x86_64", "macos-aarch64"])
 
     def test_a_backup_key_is_trusted_too(self):
         self.package(f"Vellum_{VERSION}_x86_64.AppImage")
