@@ -88,13 +88,13 @@ hashes impractically slow. Reference hashes are asserted on macOS arm64 only.
   `VELLUM_REQUIRE_FIXTURES=1`, never skip silently.
 - User-facing text is plain language for makers (the About/What's-new tone), never raw error internals.
 - Do not edit `CHANGELOG.md` for a feature until the release that ships it; sections are tied to versions and read by
-  `vellum-update` tests. The "Prepare release" workflow creates the section.
+  `vellum-update` tests. The Release PR workflow creates the section.
 - Report honestly: if tests fail or a platform was not tested (Windows, real printers), say so.
 
 ## Fork workflow, CI and releases
 
 Branch per piece of work, PR into `main` of the fork, wait for the `CI passed` check. Merge to `main` with a new
-workspace version publishes a GitHub pre-release (`prepare-release.yml` → `release.yml`). Full flow and caveats:
+workspace version publishes a GitHub pre-release (`release-pr.yml` → `release.yml`). Full flow and caveats:
 [`docs/fork/ci-release.md`](docs/fork/ci-release.md). Step-by-step guides: [`.agents/workflows/`](.agents/workflows/).
 
 ## Where things are decided

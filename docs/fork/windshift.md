@@ -69,8 +69,8 @@ when merging from upstream and add what is new.
 Turn the hooks on once per clone: `scripts/install-hooks.sh` (sets `core.hooksPath`). `--no-verify` skips the hooks; the CI job is
 the check that cannot be skipped. If the job fails on the title, rename the PR and **re-run the Process job** (editing a title does
 not start CI by itself). Rules: branch `type/VE-n-slug` (lowercase), subject `type(scope)!: summary (VE-n)`, types feat, fix, perf,
-refactor, docs, test, build, ci, chore, `Revert "…"` allowed. A release PR takes the key of its release story: Prepare release
-asks for it and opens `chore/VE-n-release-X.Y.Z` titled `chore(release): X.Y.Z (VE-n)`.
+refactor, docs, test, build, ci, chore, `Revert "…"` allowed. A release PR takes the key of the standing "Releases" story (VE-103): the Release PR workflow opens
+`release/next` titled `chore(release): X.Y.Z (VE-103)`.
 
 ## Decisions (2026-12-22)
 

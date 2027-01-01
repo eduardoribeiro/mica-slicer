@@ -9,10 +9,15 @@ local `scripts/release.sh` run ([docs/release.md](../release.md)). Now there are
 | Workflow | Runs on | Does |
 |---|---|---|
 | `ci.yml` | pull requests, pushes to `main`, manual | Provenance, **Process (VE keys)** on pull requests, fmt, clippy, tests and the quick corpus on macOS, Linux and Windows. Newer pushes cancel older runs of a PR. A final job, **CI passed**, is the one check to require. |
-| `prepare-release.yml` | manual (Actions > Prepare release, input `X.Y.Z`) | Checks the version is higher and untagged, sets `[workspace.package] version`, runs `cargo update --workspace`, adds a `## X.Y.Z` CHANGELOG section (commit subjects since the last tag, to be edited) and opens a `chore(release): X.Y.Z (VE-n)` pull request (inputs: the version and the release story's key). |
+| `release-pr.yml` | pushes to `main`, manual | Works out from the Conventional Commits since the last release whether anything is releasable (feat, fix, perf or a breaking change). If so it keeps **one** pull request open, `chore(release): X.Y.Z (VE-n)`, on the bot branch `release/next`: the new workspace version, `Cargo.lock`, and a `## X.Y.Z` CHANGELOG section grouped by type. The branch is rebuilt from `main` on every merge. With nothing releasable it closes any open release PR. Run by hand with a `version` to force one. |
 | `release.yml` | pushes to `main`, manual | Reads the workspace version. Only a push that **changes** the version (the merge of a release PR) and whose `vX.Y.Z` has no GitHub release yet goes on; every other merge does nothing. Then it requires the CHANGELOG section, builds macOS (arm64 `.app`/`.dmg`), Windows (NSIS, cross-built) and Linux (AppImage) with `scripts/release.sh --dry-run --build-only`, and creates the pre-release `vX.Y.Z` (tag on the merged commit) with the packages, `SHA256SUMS` and the CHANGELOG section as notes. Any other merge does nothing. |
 
-Release flow: run **Prepare release** (story key, and the version or leave it empty) → edit the CHANGELOG text in the PR → checks pass → merge → the release appears.
+Release flow, automatic: merge work to `main` as usual → **Release PR** opens or updates the release pull request → merge it when you
+want to ship → **Release** builds, signs (after your approval in the `release` environment) and publishes. Merging the release PR
+is the version bump; there is nothing to run by hand. The release notes are the commit subjects, so write them as you would write
+release notes: edits made to CHANGELOG.md in the release PR are replaced when more work merges to `main`. The story key on the
+PR is the repository variable `RELEASE_STORY` (default VE-103, the standing "Releases" story). The bot branch `release/next` is
+the one branch name the process lint accepts without a key.
 
 Versioning: the workspace version in `Cargo.toml` is the single source. Tags are `vX.Y.Z`. All releases are
 pre-releases, as upstream's are (alpha software).
@@ -30,8 +35,8 @@ commits since the last release say what kind of release it is. `scripts/release_
 | `fix`, `perf` | patch | patch |
 | only `refactor`, `docs`, `test`, `build`, `ci`, `chore` | no release | no release |
 
-The highest rule wins. **Prepare release** with an empty `version` uses the result (and stops when there is nothing to release); a
-version you type always wins, with a warning when it is lower than the commits call for. 1.0.0 is always a deliberate choice.
+The highest rule wins. **Release PR** uses the result (and does nothing when there is nothing to release); a `version` typed into a manual run
+always wins, but must be higher than the current version. 1.0.0 is always a deliberate choice.
 The last release is the tag `v<version>` if it exists, otherwise the commit that set the current workspace version (the fork has
 no tags yet). Commits that are not Conventional Commits (the history before VE-16) are skipped.
 
@@ -75,9 +80,10 @@ an arm64 Mac for changes that could move G-code.
 
 1. **Enable Actions** if needed: the fork has never run a workflow (0 runs). Settings > Actions > General.
 2. Settings > Actions > General > Workflow permissions: tick **Allow GitHub Actions to create and approve pull requests**
-   (needed by Prepare release).
+   (needed by Release PR).
 3. Optional secret `RELEASE_TOKEN` (fine-grained token, contents + pull requests write on this repo). Pull requests
-   opened with the default token do not start CI; with the secret they do. Without it, close and reopen the PR.
+   opened with the default token do not start CI; with the secret they do. Without it the release PR has no checks, so it
+   cannot be merged while branch protection requires `CI passed` (set the secret first, or merge as an admin).
 4. **Branch protection** on `main`: require a pull request and the `CI passed` check. Not changed by us.
 
 ## Caveats

@@ -8,7 +8,7 @@
 
 The same checks run in three places (docs/fork/windshift.md, docs/fork/ci-release.md):
 the git hooks in .githooks/ (install: scripts/install-hooks.sh), the "Process" job of ci.yml
-(part of the "CI passed" gate), and the release PR made by prepare-release.yml.
+(part of the "CI passed" gate), and the release PR made by release-pr.yml.
 
 Usage (standard library only; run with `python3 -I`):
     process_lint.py branch [NAME]        check a branch name (default: the current branch)
@@ -32,6 +32,9 @@ TYPES = ("feat", "fix", "perf", "refactor", "docs", "test", "build", "ci", "chor
 _TYPES = "|".join(TYPES)
 _KEY = r"VE-[1-9][0-9]*"
 
+# The release bot's branch (release-pr.yml rebuilds it from main on every merge). Its pull request
+# title and commit still carry a Windshift key: chore(release): X.Y.Z (VE-n).
+RELEASE_BRANCH = "release/next"
 BRANCH_RE = re.compile(rf"^(?:{_TYPES})/{_KEY}-[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$")
 SUBJECT_RE = re.compile(
     rf"^(?P<type>{_TYPES})"
@@ -91,7 +94,7 @@ def check_branch(name: str) -> List[str]:
         return []  # detached HEAD
     if name in PROTECTED:
         return [f"'{name}' is the protected branch: work on a branch and open a pull request.\n  {BRANCH_HELP}"]
-    if BRANCH_RE.match(name):
+    if BRANCH_RE.match(name) or name == RELEASE_BRANCH:
         return []
     return [f"branch '{name}' has no Windshift key.\n  {BRANCH_HELP}"]
 

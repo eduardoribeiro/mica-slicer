@@ -19,6 +19,11 @@ class BranchNames(unittest.TestCase):
         for name in ("feat/VE-33-slot-preselection", "fix/VE-91-clippy-101-zbus", "chore/VE-16-release-0.1.0", "ci/VE-1-x"):
             self.assertEqual(pl.check_branch(name), [], name)
 
+    def test_the_release_bots_branch_is_allowed_and_only_that_one(self):
+        self.assertEqual(pl.check_branch("release/next"), [])
+        for name in ("release/next-2", "release/0.1.0", "release", "releases/next", "release/next/x"):
+            self.assertNotEqual(pl.check_branch(name), [], name)
+
     def test_rejects_missing_key_or_bad_shape(self):
         for name in ("phase-2-filament-provider", "feat/slot-preselection", "feat/VE-33", "feat/VE-33-", "Feat/VE-33-x",
                      "feat/VE-0-x", "feat/ve-33-x", "feature/VE-33-x", "feat/VE-33-Slot", "feat/VE-33-x-"):
