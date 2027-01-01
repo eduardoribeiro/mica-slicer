@@ -275,7 +275,7 @@ pub fn render(
             &m.mesh,
             w,
             h,
-            vellum_library::render::VIOLET,
+            vellum_library::render::ACCENT,
             orbit,
         ),
     }
@@ -1285,7 +1285,7 @@ mod tests {
         assert!(p.fade() < 1., "a coloured project fades in");
         std::thread::sleep(CROSSFADE);
         assert_eq!(p.fade(), 1.);
-        // The picture: the project's tan, black and no accent violet.
+        // The picture: the project's tan, black and no accent green.
         let m = vellum_library::render::load_preview_file(Kind::ThreeMf, &path).unwrap();
         let img = render(&m, 200, 120, vellum_library::render::VIEW).unwrap();
         let near = |c: [u8; 3]| {
@@ -1299,11 +1299,11 @@ mod tests {
             })
         };
         assert!(near([0xCB, 0x8F, 0x29]), "tool 1's colour shows");
-        let violet = vellum_library::render::VIOLET;
+        // Green-dominant pixels would be the accent (tan and black are red-dominant or grey).
         assert!(
             !img.rgba
                 .chunks(4)
-                .any(|px| px[3] == 255 && px[2] > px[0] + 40 && px[2] > violet[1])
+                .any(|px| px[3] == 255 && px[1] > px[0] + 30 && px[1] > px[2] + 30)
         );
         // A bare STL swaps at once, in the accent.
         let stl = vellum_library::testkit::repo_root().join("tests/models/cube20.stl");

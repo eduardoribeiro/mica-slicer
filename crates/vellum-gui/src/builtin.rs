@@ -231,8 +231,8 @@ impl App {
 
 /// Rendered size (shown at about half for sharp edges on high-density screens).
 const THUMB_PX: u16 = 112;
-/// Vellum's violet, as the library's thumbnails.
-const THUMB_COLOR: [u8; 3] = [0x8b, 0x7c, 0xf6];
+/// Vellum's green, as the library's thumbnails.
+const THUMB_COLOR: [u8; 3] = [0x2f, 0xa8, 0x65];
 
 #[derive(Default)]
 struct Thumbs {

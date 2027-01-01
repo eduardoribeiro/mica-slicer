@@ -6,7 +6,7 @@
 //!
 //! The picture comes from the CPU rasterizer that also draws G-code thumbnails
 //! (`vellum_gcode::thumbnails::render_orbit`): one fixed, slightly raised three-quarter view,
-//! framed to the model, in the theme's violet with soft camera-fixed lighting on a
+//! framed to the model, in the theme's green with soft camera-fixed lighting on a
 //! transparent background. The same mesh always gives the same PNG bytes. Very detailed
 //! meshes are simplified first (vertex clustering finer than a pixel); meshes above the
 //! triangle budget are not rendered at all and keep a placeholder.
@@ -22,8 +22,9 @@ use vellum_gcode::thumbnails::{Fit, Orbit};
 pub const RENDER_VERSION: u32 = 1;
 /// Rendered thumbnails are this many pixels square (sharp on a Retina card).
 pub const THUMB_PX: u16 = 384;
-/// The thumbnail colour for rendered models: the theme's violet accent.
-pub const VIOLET: [u8; 3] = [0x8b, 0x7c, 0xf6];
+/// The thumbnail colour for rendered models: the theme's green, lightened so shading still reads
+/// on the dark cards (the accent itself, `#006b38`, goes muddy when lit).
+pub const ACCENT: [u8; 3] = [0x2f, 0xa8, 0x65];
 /// The thumbnail camera (and the 3D preview's starting view): front right, a little above.
 pub const VIEW: Orbit = Orbit {
     azimuth: 35.,
@@ -198,7 +199,7 @@ impl PreviewProject {
                 t.checked_sub(1)
                     .and_then(|i| self.colours.get(i).copied().flatten())
                     .map(display_colour)
-                    .unwrap_or(VIOLET)
+                    .unwrap_or(ACCENT)
             })
             .collect();
         Ok(PreviewMesh {
@@ -301,7 +302,7 @@ pub fn thumbnail_png(mesh: &TriangleMesh) -> Result<Vec<u8>, String> {
     } else {
         mesh
     };
-    let img = vellum_gcode::thumbnails::render_orbit(mesh, THUMB_PX, THUMB_PX, VIOLET, VIEW)
+    let img = vellum_gcode::thumbnails::render_orbit(mesh, THUMB_PX, THUMB_PX, ACCENT, VIEW)
         .map_err(|e| e.to_string())?;
     vellum_gcode::thumbnails::encode_png(u32::from(img.width), u32::from(img.height), &img.rgba)
         .map_err(|e| e.to_string())
@@ -391,7 +392,7 @@ mod tests {
                 &cube(),
                 picture[0],
                 picture[1],
-                VIOLET,
+                ACCENT,
                 orbit,
             )
             .unwrap();
@@ -455,7 +456,7 @@ mod tests {
         assert_eq!(count([0xCB, 0x8F, 0x29]), 8);
         assert_eq!(count([51, 51, 51]), 2 + 12);
         assert_eq!(count([0xFF, 0xFF, 0xFF]), 2);
-        assert!(!c.contains(&VIOLET) && !c.contains(&[0xFC, 0xE9, 0x4F]));
+        assert!(!c.contains(&ACCENT) && !c.contains(&[0xFC, 0xE9, 0x4F]));
         // Simplifying keeps each face's colour.
         let s = p.simplified(1024);
         assert_eq!(s.face_colours.unwrap().len(), s.mesh.faces.len());

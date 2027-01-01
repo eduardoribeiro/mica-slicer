@@ -214,17 +214,15 @@ named "Vellum".
   640 × 440: the 420 pt window plus a 20 pt bleed for older macOS title bars) and
   `variant-N@2x.png` (Retina) the committed renders; dmgbuild combines the pair into one
   multi-resolution TIFF (`tiffutil -cathidpicheck`), stored hidden as `.background.tiff`.
-  Four designs exist (1: minimal arrow, 2: dotted curve on a violet glow, 3: the icon's
-  layer bars, 4: faint printed layer lines with a solid arc arrow); `background_variant` in
-  `settings.py` picks one (default `variant-4`).
+  The design is `variant-4.svg` (faint printed layer lines with a solid arc arrow, in the logo's greens);
+  `background_variant` in `settings.py` names it.
 - **Label plates:** Finder draws the icon labels black in light mode and white in dark mode,
-  whatever the background. Each label sits on a mid-violet plate dark enough for white and
-  light enough for black text (about 4.4:1 and 4.8:1 contrast); keep that if the design
+  whatever the background. Each label sits on a mid-green plate dark enough for white and
+  light enough for black text (about 4.7:1 and 4.5:1 contrast); keep that if the design
   changes.
-- **Regenerate** after editing an SVG: `crates/vellum-gui/packaging/macos/dmg/render.sh`
-  (headless Google Chrome, IBM Plex Sans from `crates/vellum-gui/assets/fonts`). With `--mock
-  DIR` it also writes a mock of the mounted window per variant (title bar, the real app icon,
-  the system Applications folder icon, Finder-style labels) for comparing designs.
+- **Regenerate** after editing an SVG: `swiftc -O scripts/render-brand.swift -o /tmp/render-brand && /tmp/render-brand all`
+  from the repository root (macOS: AppKit draws the SVG, IBM Plex Sans comes from `crates/vellum-gui/assets/fonts`).
+  It rewrites the app icon files too, so run it whenever `assets/icon/vellum.svg` or this SVG changes.
 - Finder's path bar and status bar are global Finder settings (View menu): someone who has
   them turned on sees them in the disk window too, covering the bottom of the background.
 - **Check** a built image: `hdiutil attach -nobrowse -readonly <dmg>` and look for

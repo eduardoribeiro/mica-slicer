@@ -137,6 +137,7 @@ Phase C, proof and upkeep:
 - ☑ VE-89 Wording: Mica / Mica Slicer to Vellum in UI, CLI help, About, docs and README body (rest of story VE-24). Left for VE-88 (G-code and 3MF identity, `mica_*` names) and VE-23 (release, updater, packaging names)
 - ◐ VE-23 Packaging, Docker and bundle id (`io.github.eduardoribeiro.vellum`): `Vellum_<v>_…` package names, `Vellum.app`, AppImage and `vellum.desktop`, Docker image `ghcr.io/<owner>/vellum`, Unraid template. Mica's two update keys removed, so builds never install an update until VE-19 adds Vellum's own
 - ◐ VE-25 GitHub repository renamed to `vellum` (done 2026-12-31, old URLs redirect); URLs in code and docs updated in this PR
+- ◐ VE-92 New logo (green V) replaces the app icon, installer and disk image art; accent colour `#006b38` in the app and the web dashboard. Icons are rendered by `scripts/render-brand.swift` (macOS). Not yet seen on real Finder, Windows installer or a Linux dock; the accent has 2.6:1 contrast on the dark panel (fills and outlines only; text uses the brighter variant)
 
 ### Process and tracking ◐ (epic VE-1)
 - ☑ VE-15 `AGENTS.md`, `CLAUDE.md` symlink, `.agents/`
