@@ -1,7 +1,7 @@
-# Deploys the website (site/) to GitHub Pages at https://vellumslicer.app.
+# Deploys the website (site/) to GitHub Pages at https://vellumslice.app.
 # The update manifest is site/updates/alpha/latest.json, a static file in the same folder.
 # One-time setup by the repository owner: Settings > Pages > Source "GitHub Actions",
-# custom domain vellumslicer.app, Enforce HTTPS, and the DNS records in docs/fork/website.md.
+# custom domain vellumslice.app, Enforce HTTPS, and the DNS records in docs/fork/website.md.
 name: Website
 
 on:

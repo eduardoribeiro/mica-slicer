@@ -1,4 +1,4 @@
-# Website and update channel (vellumslicer.app)
+# Website and update channel (vellumslice.app)
 
 Tracked in Windshift as VE-19 (story) with VE-94 to VE-99.
 
@@ -6,16 +6,16 @@ Tracked in Windshift as VE-19 (story) with VE-94 to VE-99.
 
 - The website is the `site/` folder of this repository. `.github/workflows/pages.yml` deploys it to
   GitHub Pages on every push to `main` that touches `site/`.
-- `site/CNAME` holds `vellumslicer.app`. `site/.nojekyll` turns Jekyll off, so files are served as they are.
+- `site/CNAME` holds `vellumslice.app`. `site/.nojekyll` turns Jekyll off, so files are served as they are.
 - The update manifest is a static file, `site/updates/alpha/latest.json` (VE-97 writes it at release time).
-  The app reads `https://vellumslicer.app/updates/alpha/latest.json` (VE-96). Packages stay on GitHub Releases.
+  The app reads `https://vellumslice.app/updates/alpha/latest.json` (VE-96). Packages stay on GitHub Releases.
 - Until a manifest exists the URL answers 404, which the app treats as "no update".
 
 ## One-time setup (repository owner)
 
-1. Repository **Settings > Pages**: Source **GitHub Actions**. Custom domain `vellumslicer.app`.
+1. Repository **Settings > Pages**: Source **GitHub Actions**. Custom domain `vellumslice.app`.
 2. DNS at the domain's registrar (confirm against GitHub's current Pages docs):
-   - apex `vellumslicer.app`: A records `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
+   - apex `vellumslice.app`: A records `185.199.108.153`, `185.199.109.153`, `185.199.110.153`,
      `185.199.111.153` (AAAA records are in the same docs);
    - `www`: CNAME to `eduardoribeiro.github.io`.
 3. When the certificate is issued, turn on **Enforce HTTPS** (the `.app` domains require HTTPS).
