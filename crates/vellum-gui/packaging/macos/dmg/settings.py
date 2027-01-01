@@ -5,10 +5,9 @@
 #   dmgbuild -s settings.py -D app=<Vellum.app> -D dir=<this folder> "Vellum" out.dmg
 # They write the Finder window layout (.DS_Store) directly: no Finder scripting.
 
-# The background design: variant-1 (minimal arrow), variant-2 (dotted curve), variant-3
-# (layer bars) or variant-4 (layer lines with a solid arc). Each is variant-N.svg, rendered
-# to variant-N.png and variant-N@2x.png by render.sh; dmgbuild combines the pair into one
-# Retina-ready TIFF.
+# The background design (variant-4: layer lines with a solid arc). variant-4.svg is rendered to
+# variant-4.png and variant-4@2x.png by scripts/render-brand.swift; dmgbuild combines the pair
+# into one Retina-ready TIFF.
 background_variant = "variant-4"
 
 import os.path  # noqa: E402
