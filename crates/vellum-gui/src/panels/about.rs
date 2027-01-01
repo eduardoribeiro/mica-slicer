@@ -17,7 +17,7 @@ use eframe::egui::{self, Align, Key, Layout, RichText, Sense, Vec2};
 
 const WINDOW_W: f32 = 660.;
 const MAX_HEIGHT: f32 = 720.;
-pub const WEBSITE: &str = "https://vellumslicer.app";
+pub const WEBSITE: &str = "https://vellumslice.app";
 pub const SOURCE: &str = env!("CARGO_PKG_REPOSITORY");
 /// The release status shown beside the version.
 pub const ALPHA: &str = "Alpha (pre-release)";
@@ -280,7 +280,7 @@ fn about_tab(ui: &mut egui::Ui, updates_busy: bool, clicks: &mut Vec<Click>) {
         // What's new · Website · License · Source code, centered.
         let links: [(&str, Click); 4] = [
             ("What's new", Click::WhatsNew),
-            ("vellumslicer.app", Click::Url(WEBSITE.into())),
+            ("vellumslice.app", Click::Url(WEBSITE.into())),
             ("License: AGPL-3.0", Click::License("AGPL-3.0".into())),
             ("Source code", Click::Url(SOURCE.into())),
         ];
@@ -726,7 +726,7 @@ mod tests {
             "About Vellum",
             version.as_str(),
             "Check for updates",
-            "vellumslicer.app",
+            "vellumslice.app",
             "License: AGPL-3.0",
             "Source code",
             "Credits",
