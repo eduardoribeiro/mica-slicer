@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! Vellum's updater, with no UI: ask the website for the channel's manifest
-//! (`https://vellumslicer.app/updates/alpha/latest.json`), download the package for this
+//! (`https://vellumslice.app/updates/alpha/latest.json`), download the package for this
 //! platform from where the manifest points (GitHub Releases, which redirects to its download
 //! host), verify its minisign (Ed25519) signature against any public key compiled into the
 //! app, and put it in place. The GUI runs these calls on a worker thread and shows every
@@ -44,7 +44,7 @@ pub use install::{Staged, Target, install, relaunch_after_exit, target_for};
 /// Vellum's own website (GitHub Pages, `site/` in this repository). Until the website is live
 /// and `update-key.pub` holds a key, nothing fetched from it can be verified or installed, so
 /// a 404 or an unsigned manifest just means "no update" (VE-19).
-pub const UPDATE_BASE_URL: &str = "https://vellumslicer.app/updates";
+pub const UPDATE_BASE_URL: &str = "https://vellumslice.app/updates";
 /// The channel this build follows.
 pub const CHANNEL: &str = "alpha";
 /// Overrides the manifest URL (tests, a staging server). The signature check still uses the
