@@ -1,0 +1,36 @@
+# Deploys the website (site/) to GitHub Pages at https://vellumslicer.app.
+# The update manifest is site/updates/alpha/latest.json, a static file in the same folder.
+# One-time setup by the repository owner: Settings > Pages > Source "GitHub Actions",
+# custom domain vellumslicer.app, Enforce HTTPS, and the DNS records in docs/fork/website.md.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
