@@ -1,12 +1,13 @@
 # Releasing tester builds
 
 > **Status (VE-23, VE-19).** Packages, file names (`Vellum_<v>_…`), the app name, bundle id,
-> Docker image and AppImage are Vellum's. The **update channel is not set up yet**: Vellum has
-> no website, no manifest host and no update signing key, so `crates/vellum-update/update-key.pub`
-> is empty and Vellum builds never install an update (the About window still links to Mica
-> Slicer's website until VE-19). Releases made by the CI workflow are `--dry-run` packages
-> (unsigned, not notarized). Everything below about the website, the manifest and the keys
-> describes the flow VE-19 will bring back with Vellum's own endpoint and keys.
+> Docker image and AppImage are Vellum's. The app now looks for updates at
+> `https://vellumslicer.app/updates/alpha/latest.json` (VE-96; the site is `site/` in this
+> repository, deployed by GitHub Pages, see [`docs/fork/website.md`](fork/website.md)). **Updates
+> still install nothing**: there is no update signing key yet (VE-94), so
+> `crates/vellum-update/update-key.pub` is empty. Releases made by the CI workflow are
+> `--dry-run` packages (unsigned, not notarized). The steps below that talk about a separate
+> website repository and a Cloudflare deploy are upstream's and are being replaced (VE-97).
 
 `scripts/release.sh` builds Vellum for macOS (Apple Silicon only, arm64, macOS 14 or later; `.app` in a
 `.dmg`), Windows (NSIS installer, cross-built with `cargo-xwin`) and Linux
@@ -14,7 +15,7 @@
 manifest. Publishing has two parts: the packages go to a **GitHub pre-release** of
 `github.com/eduardoribeiro/vellum` (Vellum is alpha, pre-release software), and the manifest is a static file of the **website**
 (`site/updates/alpha/latest.json` in the website repository, served at
-`https://micaslicer.com/updates/alpha/latest.json`), where the in-app updater finds it.
+`https://vellumslicer.app/updates/alpha/latest.json`), where the in-app updater finds it.
 
 The website is a separate repository. The release script finds its checkout at
 `$VELLUM_WEBSITE_DIR` (default `../mica-website`, next to this repository) and writes the
@@ -92,7 +93,7 @@ names a file that is not there yet.
    ```sh
    cd ../mica-website && CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler deploy
    ```
-6. Check: `curl -fsS https://micaslicer.com/updates/alpha/latest.json` shows the new version;
+6. Check: `curl -fsS https://vellumslicer.app/updates/alpha/latest.json` shows the new version;
    a tester build offers it with Help › Check for updates….
 
 Every release is marked as a **pre-release** on GitHub (`--prerelease`): Vellum is alpha
@@ -116,7 +117,7 @@ secrets, private test models (including names inside 3MF metadata) and stray fil
 
 ## The update server: one setting
 
-`crates/vellum-update/src/lib.rs`: `UPDATE_BASE_URL = "https://micaslicer.com/updates"` and
+`crates/vellum-update/src/lib.rs`: `UPDATE_BASE_URL = "https://vellumslicer.app/updates"` and
 `CHANNEL = "alpha"`. The app reads `<base>/<channel>/latest.json`; the release script reads the
 same two constants (and writes the manifest to the matching path under the website
 repository's `site/`), so they are

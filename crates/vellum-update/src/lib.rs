@@ -2,7 +2,7 @@
 // Provenance: original
 
 //! Vellum's updater, with no UI: ask the website for the channel's manifest
-//! (`https://micaslicer.com/updates/alpha/latest.json`), download the package for this
+//! (`https://vellumslicer.app/updates/alpha/latest.json`), download the package for this
 //! platform from where the manifest points (GitHub Releases, which redirects to its download
 //! host), verify its minisign (Ed25519) signature against any public key compiled into the
 //! app, and put it in place. The GUI runs these calls on a worker thread and shows every
@@ -41,10 +41,10 @@ pub use install::{Staged, Target, install, relaunch_after_exit, target_for};
 /// (`site/updates/<channel>/latest.json` in the website repository). The manifest's package
 /// URLs point to GitHub Releases assets (redirects are followed, within the same size limits and time budget).
 ///
-/// Still Mica Slicer's website, kept only until Vellum has its own channel (VE-19). It is
-/// harmless meanwhile: `update-key.pub` holds no key, so nothing fetched from it can be
-/// verified or installed.
-pub const UPDATE_BASE_URL: &str = "https://micaslicer.com/updates";
+/// Vellum's own website (GitHub Pages, `site/` in this repository). Until the website is live
+/// and `update-key.pub` holds a key, nothing fetched from it can be verified or installed, so
+/// a 404 or an unsigned manifest just means "no update" (VE-19).
+pub const UPDATE_BASE_URL: &str = "https://vellumslicer.app/updates";
 /// The channel this build follows.
 pub const CHANNEL: &str = "alpha";
 /// Overrides the manifest URL (tests, a staging server). The signature check still uses the

@@ -119,7 +119,7 @@ need cargo "rustup"
 need python3 "Xcode command line tools"
 
 # The one place the update server is configured: the manifest is a static file of the website.
-site_url="https://micaslicer.com"
+site_url="https://vellumslicer.app"
 base_url="$(sed -n 's/^pub const UPDATE_BASE_URL: &str = "\(.*\)";/\1/p' crates/vellum-update/src/lib.rs)"
 channel="$(sed -n 's/^pub const CHANNEL: &str = "\(.*\)";/\1/p' crates/vellum-update/src/lib.rs)"
 [ -n "$base_url" ] && [ -n "$channel" ] || die "cannot read UPDATE_BASE_URL / CHANNEL"
@@ -131,7 +131,7 @@ esac
 repo="${VELLUM_RELEASE_REPO:-$(sed -n 's|^repository = "https://github.com/\([^"]*\)"$|\1|p' Cargo.toml | head -1)}"
 [ -n "$repo" ] || die "cannot read the GitHub repository from Cargo.toml (or set VELLUM_RELEASE_REPO)"
 dist_root="${VELLUM_RELEASE_DIST:-$root/dist}"
-# The website (micaslicer.com) is its own repository; the manifest goes into its site/ folder
+# The website (vellumslicer.app) is its own repository; the manifest goes into its site/ folder
 # and is deployed from there.
 website_dir="${VELLUM_WEBSITE_DIR:-$root/../mica-website}"
 site_dir="${VELLUM_RELEASE_SITE:-$website_dir/site}"
