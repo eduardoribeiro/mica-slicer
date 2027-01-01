@@ -512,6 +512,9 @@ fn write_near_reference() {
         return;
     };
     let (p, c) = near_scene();
+    // The reference is the legacy look (every move a full tube), which is what the test
+    // compares it with.
+    renderer(&mut g).set_legacy(true);
     let rgb = render(&mut g, frame(&p, c, View::default(), NEAR_SIZE));
     let png = vellum_gcode::thumbnails::encode_png_rgb(NEAR_SIZE[0], NEAR_SIZE[1], &rgb).unwrap();
     std::fs::write(
