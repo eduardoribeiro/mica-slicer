@@ -96,7 +96,8 @@ Plan and operating guide: [ci-release.md](ci-release.md).
 - ☑ `release.yml`: a merge to `main` with a new version builds the packages and publishes a GitHub pre-release.
 - ☑ First real runs on the fork; fixed what they showed (Windows backslashes, advisories, credits). A release only builds when the version changed (VE-13). macOS hosted runners are never assigned to this fork, so macOS is not checked in CI (VE-20).
 - ☐ Branch protection on `main` requiring `CI passed` (needs the owner's go-ahead).
-- ☐ Updater and signing: repoint `vellum-update` to a fork-hosted manifest and add the fork's minisign key (owner decision).
+- ☑ Updater points at vellumslice.app (VE-96); Vellum's minisign keys are in `update-key.pub` (VE-94).
+- ◐ Signing in CI and publishing `latest.json` (VE-97): code merged when this line is ☑; needs the owner's `release` environment and two secrets.
 
 ### Feature: Support Fins by gittrahan ☐ (on hold until Phases 2 and 3 are done)
 Source: [gittrahan/support-fins](https://github.com/gittrahan/support-fins) (MIT), pinned at `6c816d0` (v1.0.20).
@@ -166,10 +167,11 @@ Phase C, proof and upkeep:
 | 2026-12-22 | Windshift status follows the work: In Progress when it starts, Done when merged | Owner's rule |
 | 2026-12-22 | macOS bundle id `io.github.eduardoribeiro.vellum` | No domain yet; `com.micaslicer.app` is upstream's |
 | 2026-12-22 | A push to `main` releases only if it changes the workspace version and no release exists | The inherited 0.0.6 was never published, so every merge looked like a release (VE-13) |
-| 2026-12-22 | CI packages are the release script's `--dry-run` kind (unsigned, no update signature) until signing secrets exist | No Apple, Windows or minisign secrets in the fork; never fake them |
+| 2026-12-22 | CI packages are the release script's `--dry-run` kind (not code-signed or notarized); update signatures come from a separate sign job (2027-01-01, VE-97) | No Apple, Windows or minisign secrets in the fork; never fake them |
 | 2026-12-22 | Support Fins: core fins first, generated at slice time from the untouched model | Port their engine as a new crate `vellum-fins` (their print-tested algorithm, not a re-derivation) and add its mesh as an extra volume in `prepare_plate`; CLI/GUI parity comes from the shared call |
 | 2026-12-22 | Support Fins port is checked against their own 54 golden scenes at fin level (counts exact, fin numbers within 1e-3 mm), not triangle hashes | Their engine's mesh moves under 1e-13 mm float noise (`ENGINE-SENSITIVITY.md`); they pin at fin level too |
 | 2026-12-22 | Resin features of Support Fins are not ported | Vellum is FDM-only |
+| 2027-01-01 | Releases are signed in CI: the main minisign key is a secret of the protected `release` environment (main only, owner approval); the backup key stays offline. `latest.json` is a release asset copied to the site at deploy time | Owner works on more than one Mac and does not want the key on each; a CI key is reachable by a hijacked workflow or account, so the environment rules and the offline backup (documented rotation) are the safeguards. The manifest is not committed to `main`, so a site change never wipes it and CI needs no push rights (VE-97) |
 | 2026-12-22 | Support Fins is named and credited to gittrahan everywhere it appears (UI, docs, provenance, THIRD_PARTY) | User instruction; MIT notice kept |
 | 2026-12-22 | Support Fins work starts only after Phase 2 and Phase 3; the order stays Phase 1 → 2 → 3 → Support Fins | User instruction; the plan is written, nothing is built yet |
 

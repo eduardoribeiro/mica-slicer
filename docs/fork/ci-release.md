@@ -21,11 +21,9 @@ pre-releases, as upstream's are (alpha software).
 
 - **Not code-signed or notarized** (macOS Gatekeeper and Windows SmartScreen will warn), and the Docker image is not
   rebuilt (`docker.yml` does not fire for releases made with the default token; run it manually if needed).
-- **No update signatures or `latest.json`.** The in-app updater still points at upstream's
-  `https://micaslicer.com/updates/alpha/` and trusts no keys. Fork builds therefore see "no update" (404 is safe).
-  A fork updater needs a decision: host a manifest on the fork (e.g. a stable `updates-alpha` release asset),
-  change `UPDATE_BASE_URL`/`CHANNEL` together with the tests in `vellum-update`, and create a fork minisign key
-  (public half in `crates/vellum-update/update-key.pub`, private half as a secret). Not done: owner's call.
+- **Update signatures and `latest.json` come from the sign job, not the build jobs** (VE-97). See
+  "Signing in CI" below. Until the `release` environment has its two secrets, releases are published
+  without signatures (the job warns) and the updater sees no update.
 - The macOS signing identity, notary profile and Windows signing command stay local-machine concerns
   (`docs/release.md`); a signed release can still be made locally and attached with `scripts/release.sh`.
 
@@ -65,3 +63,28 @@ an arm64 Mac for changes that could move G-code.
   Windows/Linux packaging job (apt packages, `cargo-xwin`, Docker AppImage build) and runner time.
 - `release.yml` triggers on the merge itself and does not wait for the merge's own CI run; branch protection on
   `main` is what guarantees the code was tested.
+
+## Signing in CI (VE-97)
+
+The **Release** workflow has a `sign` job between the build jobs and `publish`:
+
+1. It runs in the GitHub environment **`release`**, which holds two secrets, `UPDATE_SIGNING_KEY` (the
+   contents of the main minisign key file) and `UPDATE_SIGNING_KEY_PASSWORD`. The environment is limited to
+   the `main` branch and needs the owner's approval, so no branch or pull request can read them. The offline
+   backup key is **not** in GitHub.
+2. It runs `scripts/ci-sign-release.sh`: signs each update package (`.app.tar.gz`, `-setup.exe`, `.AppImage`,
+   any subset), refuses a signature whose key ID is not on the list in `update-key.pub`, and writes `latest.json`
+   (`scripts/update-manifest.py`). Tests: `python3 -I scripts/tests/test_ci_sign_release.py` (needs cargo-packager).
+3. `publish` attaches the packages, the `.sig` files and `latest.json` to the pre-release and starts the **Website**
+   workflow, which copies `latest.json` from the newest release into `site/updates/alpha/` and deploys it to
+   `https://vellumslice.app/updates/alpha/latest.json`. Nothing is committed to `main`.
+
+Without a macOS runner the manifest has no macOS entry, so macOS builds do not update in the app until a macOS
+package is attached (a Mac with `scripts/release.sh --prebuilt`, or CI once runners are available).
+
+If the CI key could be exposed: follow "Lost or leaked main key" in [docs/release.md](../release.md) (sign one
+release with the backup key that lists a new main key), then replace the two secrets.
+
+Setup the owner does once: create the `release` environment (Settings > Environments) with deployment branches
+limited to `main` and yourself as required reviewer, then add the two secrets to it. Never paste the key into an
+issue, a PR, a log or a chat.

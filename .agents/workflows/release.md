@@ -8,7 +8,8 @@ Details and caveats: [`docs/fork/ci-release.md`](../../docs/fork/ci-release.md).
 2. Edit that CHANGELOG section into real notes (it becomes the release text and the app's What's new).
 3. Wait for `CI passed`, then merge. The **Release** workflow builds macOS/Windows/Linux packages with
    `scripts/release.sh --dry-run --build-only` and creates the GitHub pre-release `vX.Y.Z`.
-4. CI packages are unsigned and carry no update signature; the in-app updater is not yet pointed at the fork.
-   Signed local releases follow `docs/release.md`.
+4. The Release workflow's `sign` job (environment `release`, needs the owner's approval) signs the update packages
+   with Vellum's minisign key and publishes `latest.json`; the Website workflow serves it. CI packages are not
+   code-signed or notarized. Details: `docs/fork/ci-release.md`. Signed local releases follow `docs/release.md`.
 
 Agents: do not run Prepare release, merge a release PR, create tags/releases, or change signing secrets unless asked.
