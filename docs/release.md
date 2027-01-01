@@ -2,7 +2,7 @@
 
 > **Status (VE-23, VE-19).** Packages, file names (`Vellum_<v>_…`), the app name, bundle id,
 > Docker image and AppImage are Vellum's. The app now looks for updates at
-> `https://vellumslicer.app/updates/alpha/latest.json` (VE-96; the site is `site/` in this
+> `https://vellumslice.app/updates/alpha/latest.json` (VE-96; the site is `site/` in this
 > repository, deployed by GitHub Pages, see [`docs/fork/website.md`](fork/website.md)). **Updates
 > still install nothing**: there is no update signing key yet (VE-94), so
 > `crates/vellum-update/update-key.pub` is empty. Releases made by the CI workflow are
@@ -15,7 +15,7 @@
 manifest. Publishing has two parts: the packages go to a **GitHub pre-release** of
 `github.com/eduardoribeiro/vellum` (Vellum is alpha, pre-release software), and the manifest is a static file of the **website**
 (`site/updates/alpha/latest.json` in the website repository, served at
-`https://vellumslicer.app/updates/alpha/latest.json`), where the in-app updater finds it.
+`https://vellumslice.app/updates/alpha/latest.json`), where the in-app updater finds it.
 
 The website is a separate repository. The release script finds its checkout at
 `$VELLUM_WEBSITE_DIR` (default `../mica-website`, next to this repository) and writes the
@@ -93,7 +93,7 @@ names a file that is not there yet.
    ```sh
    cd ../mica-website && CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler deploy
    ```
-6. Check: `curl -fsS https://vellumslicer.app/updates/alpha/latest.json` shows the new version;
+6. Check: `curl -fsS https://vellumslice.app/updates/alpha/latest.json` shows the new version;
    a tester build offers it with Help › Check for updates….
 
 Every release is marked as a **pre-release** on GitHub (`--prerelease`): Vellum is alpha
@@ -117,7 +117,7 @@ secrets, private test models (including names inside 3MF metadata) and stray fil
 
 ## The update server: one setting
 
-`crates/vellum-update/src/lib.rs`: `UPDATE_BASE_URL = "https://vellumslicer.app/updates"` and
+`crates/vellum-update/src/lib.rs`: `UPDATE_BASE_URL = "https://vellumslice.app/updates"` and
 `CHANNEL = "alpha"`. The app reads `<base>/<channel>/latest.json`; the release script reads the
 same two constants (and writes the manifest to the matching path under the website
 repository's `site/`), so they are

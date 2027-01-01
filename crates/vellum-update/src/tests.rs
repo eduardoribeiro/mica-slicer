@@ -440,11 +440,11 @@ fn time_limits_hold_across_redirects() {
 #[test]
 fn alpha_channel_on_the_website_and_the_placeholder_manifest() {
     assert_eq!(CHANNEL, "alpha");
-    assert_eq!(UPDATE_BASE_URL, "https://vellumslicer.app/updates");
+    assert_eq!(UPDATE_BASE_URL, "https://vellumslice.app/updates");
     if vellum_env::var(URL_ENV).is_err() {
         assert_eq!(
             manifest_url(),
-            "https://vellumslicer.app/updates/alpha/latest.json"
+            "https://vellumslice.app/updates/alpha/latest.json"
         );
     }
     // The placeholder the website ships before the first release (the website repository's
