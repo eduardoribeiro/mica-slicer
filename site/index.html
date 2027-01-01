@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Provenance: original -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vellum: a 3D-printing slicer in Rust</title>
+<meta name="description" content="Vellum is an open source 3D-printing slicer written in Rust. It slices with PrusaSlicer's and OrcaSlicer's rules.">
+<style>
+  :root { color-scheme: light dark; --accent: #006b38; --bright: #1f9a5c; }
+  body { font: 17px/1.55 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  h1 { font-size: 2.4rem; margin: 0 0 .25rem; color: var(--accent); }
+  @media (prefers-color-scheme: dark) { h1, a { color: var(--bright); } }
+  a { color: var(--accent); }
+  .tag { font-size: 1.15rem; margin: 0 0 2rem; }
+  .note { border-left: 4px solid var(--accent); padding: .5rem 1rem; margin: 1.5rem 0; }
+  .button { display: inline-block; background: var(--accent); color: #fff; padding: .6rem 1.2rem;
+            border-radius: 6px; text-decoration: none; font-weight: 600; }
+  footer { margin-top: 3rem; font-size: .9rem; opacity: .8; }
+</style>
+</head>
+<body>
+<h1>Vellum</h1>
+<p class="tag">A 3D-printing slicer written in Rust. It slices with the same rules as PrusaSlicer and
+OrcaSlicer, so your existing printer, print and filament profiles give the prints you know.</p>
+
+<p><a class="button" href="https://github.com/eduardoribeiro/vellum/releases">Download</a>
+&nbsp; <a href="https://github.com/eduardoribeiro/vellum">Source code</a></p>
+
+<div class="note"><strong>Alpha software.</strong> Check the preview before printing, watch the first
+layers, and never leave a printer unattended.</div>
+
+<p>Vellum runs on macOS, Linux and Windows. The command line and the desktop app write the same
+G-code, byte for byte.</p>
+
+<div class="note"><strong>macOS:</strong> Vellum is free and open source and is not signed with a paid
+Apple developer account, so macOS asks you to confirm the first launch. Open System Settings, then
+Privacy &amp; Security, and choose Open Anyway.</div>
+
+<footer>
+Vellum is free software under the AGPL-3.0 license. It is a fork of
+<a href="https://github.com/steenfeldt/mica-slicer">Mica Slicer</a> by steenfeldt and contributors, and
+builds on the work of PrusaSlicer, OrcaSlicer and other projects; see the
+<a href="https://github.com/eduardoribeiro/vellum#acknowledgements">acknowledgements</a>.
+</footer>
+</body>
+</html>
