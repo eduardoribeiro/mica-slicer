@@ -79,8 +79,15 @@ The **Release** workflow has a `sign` job between the build jobs and `publish`:
    workflow, which copies `latest.json` from the newest release into `site/updates/alpha/` and deploys it to
    `https://vellumslice.app/updates/alpha/latest.json`. Nothing is committed to `main`.
 
-Without a macOS runner the manifest has no macOS entry, so macOS builds do not update in the app until a macOS
-package is attached (a Mac with `scripts/release.sh --prebuilt`, or CI once runners are available).
+Without a macOS runner the release goes out with Linux and Windows only, and the manifest has no macOS entry, so
+macOS builds do not update in the app until the macOS package is attached. The **Package macOS** workflow (Actions >
+Package macOS > Run workflow, input: the version) does that whenever a runner is free: it builds the package from the
+release's tag, signs it in the `release` environment (with your approval), attaches it, rewrites `latest.json` and
+starts the website deploy. It refuses a release that already has a macOS package. Both macOS jobs use the Intel runner
+`macos-15-intel`, a different queue from the arm64 runners that often have nothing free for this repository;
+`scripts/release.sh` builds for `aarch64-apple-darwin` on either host and never runs the binary, so the package is the
+same. GitHub has said Intel macOS runners are going away (believed 2027): move the label when that happens. The macOS
+*tests* still need arm64 (their reference hashes), so they stay on `macos-latest` and are still skipped when it never starts.
 
 If the CI key could be exposed: follow "Lost or leaked main key" in [docs/release.md](../release.md) (sign one
 release with the backup key that lists a new main key), then replace the two secrets.

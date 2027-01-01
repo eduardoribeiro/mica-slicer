@@ -75,7 +75,11 @@ jobs:
     name: Package (macOS)
     needs: detect
     if: needs.detect.outputs.publish == 'true'
-    runs-on: macos-latest
+    # The Intel pool is a different queue from the arm64 one, which often has no runner for this
+    # repository. scripts/release.sh always builds for aarch64-apple-darwin (cross-compiling on an
+    # Intel host) and never runs the binary, so the package is the same. If no runner shows up,
+    # the release goes out without macOS and the "Package macOS" workflow adds it later.
+    runs-on: macos-15-intel
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
@@ -232,7 +236,7 @@ jobs:
           (cd "$pkgdir" && sha256sum Vellum_* >SHA256SUMS) || true
           python3 -I scripts/update-manifest.py --notes-only --changelog CHANGELOG.md --version "$VERSION" >notes.md
           if [ "$MACOS_RESULT" != success ]; then
-            printf '\n**No macOS package in this release:** GitHub did not provide a macOS runner. Re-run the "Package (macOS)" job of the Release workflow, or build it on a Mac with `scripts/release.sh`, and attach it to this release.\n' >>notes.md
+            printf '\n**No macOS package in this release:** GitHub did not provide a macOS runner. Run the "Package macOS" workflow (Actions tab, with this version) when a runner is free: it builds the package, attaches it and updates the update manifest.\n' >>notes.md
           fi
           if [ "$SIGNED" = true ]; then
             printf '\n---\nBuilt by CI from %s. The update packages are signed with Vellum'"'"'s update key (the in-app updater checks it); they are **not code-signed or notarized** by Apple or Microsoft, so macOS and Windows will warn on first launch. Check the packages against `SHA256SUMS`.\n' "$GITHUB_SHA" >>notes.md

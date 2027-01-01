@@ -19,6 +19,8 @@
 #   GITHUB_REPOSITORY or VELLUM_RELEASE_REPO  owner/name the packages are released on
 #   VELLUM_UPDATE_PUBKEY                      test override of the trusted key list (as release.sh)
 #   VELLUM_RELEASE_CHANGELOG                  default CHANGELOG.md
+#   VELLUM_KEEP_SIGNATURES=1                  keep a package's existing .sig when it is from a
+#                                             trusted key (adding one package to a release)
 #
 # A signature is only accepted when its minisign key ID is on the trusted list
 # (crates/vellum-update/update-key.pub), the list the app embeds, so a wrong key stops the
@@ -94,13 +96,19 @@ sign_one() {  # platform file format
     echo "skipped: $2 is not there"
     return 0
   fi
-  rm -f "$file.sig"
-  cargo packager signer sign "$file" >/dev/null 2>&1 \
-    || die "signing $2 failed (wrong key or password?)"
-  [ -s "$file.sig" ] || die "signing $2 wrote no signature"
   local who
-  who="$(check_signer "$file.sig")" || die "$2: the signature is not from a trusted key"
-  echo "$2: $who"
+  if [ "${VELLUM_KEEP_SIGNATURES:-}" = 1 ] && [ -s "$file.sig" ]; then
+    # Package Mac workflow: the packages of the release are already signed; only the new one is.
+    who="$(check_signer "$file.sig")" || die "$2: its existing signature is not from a trusted key"
+    echo "$2: kept its signature, $who"
+  else
+    rm -f "$file.sig"
+    cargo packager signer sign "$file" >/dev/null 2>&1 \
+      || die "signing $2 failed (wrong key or password?)"
+    [ -s "$file.sig" ] || die "signing $2 wrote no signature"
+    who="$(check_signer "$file.sig")" || die "$2: the signature is not from a trusted key"
+    echo "$2: $who"
+  fi
   entries+=("$platform=$2:$format")
   signed=$((signed + 1))
 }
