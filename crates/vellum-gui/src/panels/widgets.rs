@@ -451,7 +451,7 @@ pub const DROPDOWN_MAX_H: f32 = 360.;
 /// A dropdown: the current label (with its pictogram when the option has one) and a chevron;
 /// the popup lists `items` as `(value, label)` rows with pictograms in a fixed 16 px column.
 /// Every row spans the popup's width and is clickable as a whole; the hovered row gets a
-/// raised fill, the current value an accent-tinted row, a violet check mark and medium text, the
+/// raised fill, the current value an accent-tinted row, a green check mark and medium text, the
 /// keyboard focus (↑ ↓, Enter, Esc) an accent outline. The popup is at least as wide as the
 /// control and as its longest label, opens below the control (above when there is no room),
 /// aligned with its left edge, scrolls beyond 360 px and scrolls the current value into view
@@ -1385,7 +1385,7 @@ pub fn search_field(
 pub fn button(ui: &mut egui::Ui, text: &str, enabled: bool) -> egui::Response {
     styled_button(ui, text, enabled, false, 30.)
 }
-/// The one primary action (violet fill, dark text).
+/// The one primary action (green fill, dark text).
 pub fn primary_button(ui: &mut egui::Ui, text: &str, enabled: bool) -> egui::Response {
     styled_button(ui, text, enabled, true, 30.)
 }

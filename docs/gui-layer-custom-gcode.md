@@ -16,7 +16,7 @@ The engine side is `vellum_core::custom_gcode`; this page covers the editor.
 
 ## The layer slider
 
-- A violet **+** sits left of the upper handle. Click: add what the printer can do at that
+- A green **+** sits left of the upper handle. Click: add what the printer can do at that
   layer — a colour change (M600) on a single-tool printer, a switch to the next tool when every
   object prints with one tool on a tool changer (the U1 too, as Orca), else a colour change of
   the objects' first tool (a "Change filament" pause on Klipper, which has no M600 change).

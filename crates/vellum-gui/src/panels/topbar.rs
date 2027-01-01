@@ -236,7 +236,7 @@ impl App {
         });
     }
 
-    /// The slice state, right of the Prepare | Preview switch: a violet **Slice** button while the
+    /// The slice state, right of the Prepare | Preview switch: a green **Slice** button while the
     /// plate is not sliced; progress and **Cancel** while slicing; `38 min · 11.6 g` once it is
     /// done; and, after a change, the old totals muted with "changed, slice again" next to the
     /// Slice button. With auto-slice on the button is not needed.

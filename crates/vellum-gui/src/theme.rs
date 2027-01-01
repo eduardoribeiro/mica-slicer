@@ -3,7 +3,7 @@
 
 //! One palette for the whole application: egui widgets and the 3D viewport share it. The
 //! colours, type sizes and radii follow the design mockups (dark surfaces `#121417` /
-//! `#1a1d21` / `#22262b`, violet accent `#8b7cf6`, IBM Plex Sans for text and IBM Plex Mono
+//! `#1a1d21` / `#22262b`, green accent `#006b38` (the logo's green), IBM Plex Sans for text and IBM Plex Mono
 //! for numbers). Dark is the default; light is an explicit choice that is persisted.
 
 use eframe::egui::{
@@ -84,11 +84,14 @@ impl Choice {
     }
 }
 
-/// Violet accent family (mockup values) and the two status colours.
-pub const ACCENT: Color32 = Color32::from_rgb(0x8b, 0x7c, 0xf6);
-pub const ACCENT_BRIGHT: Color32 = Color32::from_rgb(0xa5, 0x97, 0xf8);
-pub const ACCENT_HI: Color32 = Color32::from_rgb(0xc4, 0xba, 0xfb);
-pub const ACCENT_DIM: Color32 = Color32::from_rgb(0x6a, 0x55, 0xe8);
+/// Green accent family and the two status colours. `ACCENT` is the logo's green, `#006b38`: white
+/// text on it has 6.6:1 contrast, and it has 6.6:1 against white, so it is the accent on light
+/// surfaces too (`ACCENT_DIM`). On the dark panel it has only 2.6:1, enough for fills and outlines
+/// but not for text: `ACCENT_BRIGHT` (4.7:1) is the accent for text and hover on dark surfaces.
+pub const ACCENT: Color32 = Color32::from_rgb(0x00, 0x6b, 0x38);
+pub const ACCENT_BRIGHT: Color32 = Color32::from_rgb(0x1f, 0x9a, 0x5c);
+pub const ACCENT_HI: Color32 = Color32::from_rgb(0x8f, 0xdc, 0xb0);
+pub const ACCENT_DIM: Color32 = Color32::from_rgb(0x00, 0x6b, 0x38);
 pub const WARNING: Color32 = Color32::from_rgb(0xf2, 0xa6, 0x5a);
 pub const DANGER: Color32 = Color32::from_rgb(0xe5, 0x53, 0x4b);
 /// Gizmo axis colours from the rotation mockup: X red, Y green, Z blue (+ its light tint).
@@ -177,13 +180,13 @@ pub const DARK: Palette = Palette {
     accent: ACCENT,
     accent_bright: ACCENT_BRIGHT,
     accent_hi: ACCENT_HI,
-    accent_surface: rgb(0x2e2a45),
-    changed_row: rgb(0x221f30),
-    selected_row: rgb(0x27233a),
-    scope_border: rgb(0x3d3760),
-    scope_text: rgb(0xb0a8d8),
-    mark_bg: rgb(0x3a3366),
-    mark_fg: rgb(0xe0dbff),
+    accent_surface: rgb(0x143524),
+    changed_row: rgb(0x182219),
+    selected_row: rgb(0x1b2c21),
+    scope_border: rgb(0x2f5540),
+    scope_text: rgb(0x8fc9a8),
+    mark_bg: rgb(0x2a5a3c),
+    mark_fg: rgb(0xdcf5e6),
     search_bg: rgb(0x15181b),
     warn_surface: rgb(0x2a2418),
     warn_border: rgb(0x4a3b1e),
@@ -193,11 +196,11 @@ pub const DARK: Palette = Palette {
     warn_dim: rgb(0xbfa77a),
     toggle_off: rgb(0x3a3f46),
     toggle_knob: rgb(0xc9cdd2),
-    toggle_knob_on: rgb(0x110d1f),
+    toggle_knob_on: rgb(0xf3fbf6),
     dark_box: rgb(0x0d0f11),
     dark_box_text: rgb(0xc9cdd2),
     hover: rgb(0x2a2f35),
-    on_accent: rgb(0x110d1f),
+    on_accent: rgb(0xf3fbf6),
     success: rgb(0x6fd39b),
 };
 
@@ -216,15 +219,15 @@ pub const LIGHT: Palette = Palette {
     muted: rgb(0x6b727b),
     muted_alt: rgb(0x7a818a),
     accent: ACCENT_DIM,
-    accent_bright: rgb(0x5b46d6),
-    accent_hi: rgb(0x4634b0),
-    accent_surface: rgb(0xebe7fd),
-    changed_row: rgb(0xf3f1fe),
-    selected_row: rgb(0xeeebfd),
-    scope_border: rgb(0xcfc7f5),
-    scope_text: rgb(0x5443a8),
-    mark_bg: rgb(0xe2dcfc),
-    mark_fg: rgb(0x4634b0),
+    accent_bright: rgb(0x00552c),
+    accent_hi: rgb(0x004023),
+    accent_surface: rgb(0xe0f3e8),
+    changed_row: rgb(0xeef8f2),
+    selected_row: rgb(0xe8f5ed),
+    scope_border: rgb(0xb9e0c8),
+    scope_text: rgb(0x00552c),
+    mark_bg: rgb(0xcdeeda),
+    mark_fg: rgb(0x004023),
     search_bg: rgb(0xffffff),
     warn_surface: rgb(0xfff4dc),
     warn_border: rgb(0xead3a3),
@@ -582,7 +585,7 @@ mod tests {
         assert_eq!(DARK.bg, Color32::from_rgb(0x12, 0x14, 0x17));
         assert_eq!(DARK.panel, Color32::from_rgb(0x1a, 0x1d, 0x21));
         assert_eq!(DARK.field, Color32::from_rgb(0x26, 0x2a, 0x30));
-        assert_eq!(DARK.accent, Color32::from_rgb(0x8b, 0x7c, 0xf6));
+        assert_eq!(DARK.accent, Color32::from_rgb(0x00, 0x6b, 0x38));
         assert_ne!(viewport_colors(true), viewport_colors(false));
         assert!(viewport_colors(true).background[0] < 0.2);
         assert!(viewport_colors(false).background[0] > 0.8);

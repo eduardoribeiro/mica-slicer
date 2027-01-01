@@ -89,7 +89,7 @@ fn source_is_current<V>(
 }
 
 /// Volume colours by kind (RGBA): amber modifiers, grey negatives, the support paint
-/// colours for enforcers and blockers, a cool blue for height ranges, the violet accent for the cut plane.
+/// colours for enforcers and blockers, a cool blue for height ranges, the green accent for the cut plane.
 pub fn volume_color(kind: &vellum_core::threemf::PartKind, selected: bool) -> ([f32; 4], bool) {
     use vellum_core::threemf::PartKind;
     let a = if selected { 0.55 } else { 0.38 };
