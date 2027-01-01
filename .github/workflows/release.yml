@@ -6,8 +6,11 @@
 # merge was a "chore(release): X.Y.Z (VE-n)" pull request (prepare-release.yml). Then it builds the packages with scripts/release.sh
 # and publishes a GitHub pre-release v<version> whose text is the CHANGELOG.md section.
 #
-# The packages are the script's --dry-run kind: not code-signed or notarized, and without
-# update signatures, because the signing keys are not CI secrets (docs/fork/ci-release.md).
+# The packages are the script's --dry-run kind: not code-signed or notarized by Apple or
+# Microsoft. The "Sign update packages" job then signs them for the in-app updater with Vellum's
+# minisign key, which lives only in the protected `release` environment (docs/fork/ci-release.md),
+# and writes latest.json. The publish job attaches everything to the GitHub pre-release and
+# triggers the website deploy, which serves latest.json at vellumslice.app/updates/alpha/.
 name: Release
 
 on:
@@ -126,43 +129,129 @@ jobs:
             dist/*/Vellum_*
           if-no-files-found: error
 
+  sign:
+    name: Sign update packages
+    needs: [detect, macos, linux-windows]
+    # Same conditions as publish: a macOS job that never started does not block the rest.
+    if: >-
+      ${{ !cancelled() && needs.detect.outputs.publish == 'true' && needs.linux-windows.result == 'success'
+      && (needs.macos.result == 'success' || needs.macos.result == 'cancelled') }}
+    runs-on: ubuntu-24.04
+    # The update signing key is a secret of this environment only: it is limited to main and
+    # needs the owner's approval, so no branch or pull request can read it.
+    environment: release
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Tools
+        uses: actions/cache@v6
+        with:
+          path: ~/.cargo/bin/cargo-packager
+          key: cargo-packager-0.11.8-${{ runner.os }}-${{ runner.arch }}
+      - run: command -v cargo-packager || cargo install --locked cargo-packager@0.11.8
+      - id: sign
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          UPDATE_SIGNING_KEY_PASSWORD: ${{ secrets.UPDATE_SIGNING_KEY_PASSWORD }}
+          VERSION: ${{ needs.detect.outputs.version }}
+        run: |
+          if [ -z "$UPDATE_SIGNING_KEY" ]; then
+            echo "::warning::UPDATE_SIGNING_KEY is not set in the release environment: the packages are published without update signatures."
+            echo "signed=false" >>"$GITHUB_OUTPUT"; exit 0
+          fi
+          dir="$(dirname "$(find packages -type f -name "Vellum_${VERSION}_*" | sort | head -1)")"
+          key="$RUNNER_TEMP/update-signing.key"
+          (umask 077; printf '%s\n' "$UPDATE_SIGNING_KEY" >"$key")
+          trap 'rm -f "$key"' EXIT
+          CARGO_PACKAGER_SIGN_PRIVATE_KEY="$key" \
+          CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD="$UPDATE_SIGNING_KEY_PASSWORD" \
+            scripts/ci-sign-release.sh "$dir" "$VERSION"
+          mkdir signed
+          cp "$dir"/*.sig "$dir/latest.json" signed/
+          echo "signed=true" >>"$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: steps.sign.outputs.signed == 'true'
+        with:
+          name: signed
+          path: signed/*
+          if-no-files-found: error
+
   publish:
     name: Publish pre-release
-    needs: [detect, macos, linux-windows]
+    needs: [detect, macos, linux-windows, sign]
     # GitHub often has no macOS runner for this repository: the macOS job is then cancelled before it starts. That
     # must not block the Linux and Windows packages, so publish runs when macOS succeeded or was cancelled, as long
     # as the Linux/Windows job succeeded. A macOS job that ran and failed (a real build error) still blocks.
     if: >-
       ${{ !cancelled() && needs.detect.outputs.publish == 'true' && needs.linux-windows.result == 'success'
+      && needs.sign.result == 'success'
       && (needs.macos.result == 'success' || needs.macos.result == 'cancelled') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: write   # starts the website deploy once the release exists
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: packages
           merge-multiple: true
+          # The signed artifact (signatures and latest.json) is fetched separately below.
+          pattern: packages-*
+      - uses: actions/download-artifact@v8
+        if: needs.sign.outputs.signed == 'true'
+        with:
+          name: signed
+          path: signed
       - name: Create the GitHub pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.detect.outputs.version }}
           MACOS_RESULT: ${{ needs.macos.result }}
+          SIGNED: ${{ needs.sign.outputs.signed }}
         run: |
           # Local-build provenance files are not release assets.
           find packages -name '*.build' -delete
           mapfile -t files < <(find packages -type f -name 'Vellum_*' | sort)
           [ "${#files[@]}" -gt 0 ] || { echo "::error::no packages were built"; exit 1; }
-          (cd "$(dirname "${files[0]}")" && sha256sum Vellum_* >SHA256SUMS) || true
+          pkgdir="$(dirname "${files[0]}")"
+          if [ "$SIGNED" = true ]; then
+            cp signed/*.sig "$pkgdir"/
+            cp signed/latest.json "$pkgdir"/latest.json
+            mapfile -t files < <(find packages -type f -name 'Vellum_*' | sort)
+          fi
+          (cd "$pkgdir" && sha256sum Vellum_* >SHA256SUMS) || true
           python3 -I scripts/update-manifest.py --notes-only --changelog CHANGELOG.md --version "$VERSION" >notes.md
           if [ "$MACOS_RESULT" != success ]; then
             printf '\n**No macOS package in this release:** GitHub did not provide a macOS runner. Re-run the "Package (macOS)" job of the Release workflow, or build it on a Mac with `scripts/release.sh`, and attach it to this release.\n' >>notes.md
           fi
-          printf '\n---\nBuilt by CI from %s. These packages are **not code-signed or notarized** and carry no update signature; check them against `SHA256SUMS`.\n' "$GITHUB_SHA" >>notes.md
+          if [ "$SIGNED" = true ]; then
+            printf '\n---\nBuilt by CI from %s. The update packages are signed with Vellum'"'"'s update key (the in-app updater checks it); they are **not code-signed or notarized** by Apple or Microsoft, so macOS and Windows will warn on first launch. Check the packages against `SHA256SUMS`.\n' "$GITHUB_SHA" >>notes.md
+          else
+            printf '\n---\nBuilt by CI from %s. These packages are **not code-signed or notarized** and carry no update signature; check them against `SHA256SUMS`.\n' "$GITHUB_SHA" >>notes.md
+          fi
           extra=()
-          [ -f "$(dirname "${files[0]}")/SHA256SUMS" ] && extra+=("$(dirname "${files[0]}")/SHA256SUMS")
+          [ -f "$pkgdir/SHA256SUMS" ] && extra+=("$pkgdir/SHA256SUMS")
+          [ "$SIGNED" = true ] && extra+=("$pkgdir/latest.json")
           # --target makes GitHub create the tag v<version> on this exact commit.
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Vellum $VERSION" --prerelease --notes-file notes.md \
             "${files[@]}" "${extra[@]}"
+      - name: Put the update manifest on the website
+        if: needs.sign.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Releases made with the default token do not start other workflows on their own;
+          # a manual dispatch is the one exception. The Website workflow takes latest.json
+          # from the newest release and deploys it (docs/fork/website.md).
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

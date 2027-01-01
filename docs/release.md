@@ -1,13 +1,16 @@
 # Releasing tester builds
 
-> **Status (VE-23, VE-19).** Packages, file names (`Vellum_<v>_…`), the app name, bundle id,
-> Docker image and AppImage are Vellum's. The app now looks for updates at
-> `https://vellumslice.app/updates/alpha/latest.json` (VE-96; the site is `site/` in this
-> repository, deployed by GitHub Pages, see [`docs/fork/website.md`](fork/website.md)). **Updates
-> still install nothing**: there is no update signing key yet (VE-94), so
-> `crates/vellum-update/update-key.pub` is empty. Releases made by the CI workflow are
-> `--dry-run` packages (unsigned, not notarized). The steps below that talk about a separate
-> website repository and a Cloudflare deploy are upstream's and are being replaced (VE-97).
+> **Status (VE-19).** Packages, file names (`Vellum_<v>_…`), the app name, bundle id,
+> Docker image and AppImage are Vellum's. The app looks for updates at
+> `https://vellumslice.app/updates/alpha/latest.json`; the site is `site/` in this repository,
+> deployed by GitHub Pages ([`docs/fork/website.md`](fork/website.md)). Vellum's two update
+> signing keys (main and offline backup) are public in `crates/vellum-update/update-key.pub`.
+> **Releases are signed in CI** (VE-97): the Release workflow builds `--dry-run` packages, and its
+> "Sign update packages" job signs them with the main key (a secret of the protected `release`
+> environment) and writes `latest.json`; see [`docs/fork/ci-release.md`](fork/ci-release.md). CI
+> packages are not code-signed or notarized by Apple or Microsoft. The rest of this page is the
+> **manual path** (a signed release made on a Mac with `scripts/release.sh`); its steps that talk
+> about a separate website repository and a Cloudflare deploy are upstream's and are not used.
 
 `scripts/release.sh` builds Vellum for macOS (Apple Silicon only, arm64, macOS 14 or later; `.app` in a
 `.dmg`), Windows (NSIS installer, cross-built with `cargo-xwin`) and Linux

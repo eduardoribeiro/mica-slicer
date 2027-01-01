@@ -1,5 +1,6 @@
 # Deploys the website (site/) to GitHub Pages at https://vellumslice.app.
-# The update manifest is site/updates/alpha/latest.json, a static file in the same folder.
+# The update manifest, /updates/alpha/latest.json, is copied in from the newest release's
+# latest.json asset on every deploy (release.yml starts this workflow after publishing).
 # One-time setup by the repository owner: Settings > Pages > Source "GitHub Actions",
 # custom domain vellumslice.app, Enforce HTTPS, and the DNS records in docs/fork/website.md.
 name: Website
@@ -28,6 +29,27 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - name: Add the update manifest of the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # latest.json is a release asset, not a file of the repository: every deploy replaces
+          # the whole site, so it takes the manifest of the newest release that has one, and a
+          # change to site/ never removes it. With no signed release yet, /updates/ answers 404,
+          # which the app treats as "no update".
+          dest=site/updates/alpha
+          for tag in $(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 20 \
+                        --json tagName --jq '.[].tagName'); do
+            mkdir -p "$dest"
+            if gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern latest.json \
+                 --dir "$dest" --clobber 2>/dev/null; then
+              python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1])); assert m["version"] and m["platforms"]' \
+                "$dest/latest.json" || { echo "::error::$tag has a broken latest.json"; exit 1; }
+              echo "Update manifest from $tag: version $(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$dest/latest.json")"
+              exit 0
+            fi
+          done
+          echo "No release has a latest.json yet: /updates/ is not published."
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
