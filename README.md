@@ -8,7 +8,7 @@ large prints. It runs on macOS, Linux and Windows.
 
 > **Based on [Mica Slicer](https://github.com/steenfeldt/mica-slicer)** by steenfeldt and
 > contributors (AGPL-3.0). Vellum is a fork that moves forward as its own project, with the same
-> license, and it would not exist without Vellum's work, or the PrusaSlicer, OrcaSlicer and
+> license, and it would not exist without Mica Slicer's work, or the PrusaSlicer, OrcaSlicer and
 > other projects Mica Slicer builds on. See [Acknowledgements](#acknowledgements) and [`NOTICE`](NOTICE).
 
 ## Status: Alpha (pre-release)
