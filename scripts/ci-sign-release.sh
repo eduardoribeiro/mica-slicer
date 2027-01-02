@@ -87,7 +87,40 @@ else:
 PY
 }
 
+# Safe checks of the key file and the password, so a failure says which one is wrong. They print
+# sizes and yes/no answers only, never a value.
+preflight() {
+  python3 -I - "$CARGO_PACKAGER_SIGN_PRIVATE_KEY" <<'PY'
+import base64, os, sys
+raw = open(sys.argv[1], "rb").read()
+text = raw.decode("utf-8", "replace")
+lines = [l for l in text.splitlines() if l.strip()]
+problems = []
+try:
+    decoded = base64.b64decode("".join(lines), validate=True).decode("utf-8", "replace")
+    header_ok = decoded.startswith("untrusted comment: minisign encrypted secret key")
+except Exception:
+    decoded, header_ok = "", False
+if len(lines) != 1:
+    problems.append(f"the key file has {len(lines)} non-empty lines (a minisign key file is one base64 line)")
+if not header_ok:
+    problems.append("the key file is not a base64 minisign encrypted secret key (wrong or damaged secret)")
+if text != text.strip() + "\n" and text != text.strip():
+    problems.append("the key file has extra whitespace around it")
+password = os.environ.get("CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD", "")
+if password == "":
+    problems.append("the password is empty")
+if password != password.strip():
+    problems.append("the password has leading or trailing whitespace or a newline (re-enter the secret)")
+print(f"key file: {len(raw)} bytes, {len(lines)} line(s), header {'ok' if header_ok else 'NOT ok'}; "
+      f"password: {'empty' if password == '' else 'set'}, whitespace around it: {'yes' if password != password.strip() else 'no'}")
+for p in problems:
+    print(f"::warning::{p}")
+PY
+}
+
 say "Signing the update packages in $dir"
+preflight
 entries=()
 signed=0
 sign_one() {  # platform file format
@@ -103,8 +136,9 @@ sign_one() {  # platform file format
     echo "$2: kept its signature, $who"
   else
     rm -f "$file.sig"
-    cargo packager signer sign "$file" >/dev/null 2>&1 \
-      || die "signing $2 failed (wrong key or password?)"
+    local err
+    err="$(cargo packager signer sign "$file" 2>&1)" \
+      || die "signing $2 failed: $(printf '%s' "$err" | sed -E 's/\x1b\[[0-9;]*m//g' | tail -n 1)"
     [ -s "$file.sig" ] || die "signing $2 wrote no signature"
     who="$(check_signer "$file.sig")" || die "$2: the signature is not from a trusted key"
     echo "$2: $who"

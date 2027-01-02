@@ -96,7 +96,25 @@ class CiSignRelease(unittest.TestCase):
         result = self.run_script(password="not-the-password")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("signing", result.stderr)
+        self.assertIn("Wrong password", result.stderr)  # cargo-packager's own reason is shown
         self.assertNotIn("not-the-password", result.stdout + result.stderr)
+
+    def test_the_preflight_names_a_password_with_whitespace_without_printing_it(self):
+        self.package(f"Vellum_{VERSION}_x86_64.AppImage")
+        result = self.run_script(password=PASSWORD + "\n")
+        output = result.stdout + result.stderr
+        self.assertIn("whitespace around it: yes", output)
+        self.assertIn("leading or trailing whitespace", output)
+        self.assertNotIn(PASSWORD, output)
+
+    def test_the_preflight_flags_a_key_that_is_not_a_minisign_secret(self):
+        self.package(f"Vellum_{VERSION}_x86_64.AppImage")
+        bad = self.tmp / "bad.key"
+        bad.write_text("this is not a key\n")
+        result = self.run_script(key=bad)
+        output = result.stdout + result.stderr
+        self.assertIn("header NOT ok", output)
+        self.assertNotEqual(result.returncode, 0)
 
     def test_no_packages_is_an_error(self):
         result = self.run_script()

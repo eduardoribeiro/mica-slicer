@@ -121,6 +121,15 @@ same. GitHub has said Intel macOS runners are going away (believed 2027): move t
 If the CI key could be exposed: follow "Lost or leaked main key" in [docs/release.md](../release.md) (sign one
 release with the backup key that lists a new main key), then replace the two secrets.
 
+If the sign job fails, read its log: it prints what it can tell without showing a secret (the key file's size and
+header, and whether the password has whitespace around it) and cargo-packager's own reason, for example `Wrong
+password for that key`. The usual causes are a password typed into the secret with a trailing space or newline, a
+key pasted with extra lines, or the password in the secret not being the one the key was made with. Check the pair
+on your Mac first: `cargo packager signer sign --private-key ~/.vellum-release/vellum-update.key <any file>`, type the
+password from the password manager when asked. If that works, set the two secrets again (paste, do not retype). After
+fixing them, run the Release workflow by hand (Actions > Release > Run workflow on `main`): it publishes the version
+that has no release yet. Turn off "Enable debug logging" when re-running; it only makes the log long.
+
 Setup the owner does once: create the `release` environment (Settings > Environments) with deployment branches
 limited to `main` and yourself as required reviewer, then add the two secrets to it. Never paste the key into an
 issue, a PR, a log or a chat.
