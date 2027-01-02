@@ -7,6 +7,15 @@ and used everywhere: the app shows it after an update (Help › What's new…), 
 A section starts with `## <version>`. Inside it: `###` headings, `-` bullets, `**bold**` and
 `[links](https://…)`.
 
+## 0.0.9
+
+Edit this text before merging: it becomes the release notes and the app's What's new.
+
+### Fixes
+
+- **release:** Write the update key without a trailing newline so CI signing works (VE-108)
+
+
 ## 0.0.8
 
 Edit this text before merging: it becomes the release notes and the app's What's new.

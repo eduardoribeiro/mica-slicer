@@ -6358,7 +6358,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-camera"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -6383,7 +6383,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-cli"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "rmcp",
  "schemars",
@@ -6403,7 +6403,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-core"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "boostvoronoi",
  "clipper2-rust",
@@ -6419,11 +6419,11 @@ dependencies = [
 
 [[package]]
 name = "vellum-env"
-version = "0.0.8"
+version = "0.0.9"
 
 [[package]]
 name = "vellum-gcode"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "flate2",
  "jiff",
@@ -6435,7 +6435,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-gui"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "arboard",
  "bytemuck",
@@ -6472,7 +6472,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-inventory"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "serde",
  "serde_json",
@@ -6483,7 +6483,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-library"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "image",
  "notify",
@@ -6500,7 +6500,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-postprocess"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "sha2 0.10.9",
  "vellum-core",
@@ -6508,7 +6508,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-printers"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "rustix 1.1.6",
  "security-framework",
@@ -6521,7 +6521,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-printhost"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "serde",
  "serde_json",
@@ -6532,7 +6532,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-profiles"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "flate2",
  "serde",
@@ -6549,21 +6549,21 @@ dependencies = [
 
 [[package]]
 name = "vellum-template"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "regex",
 ]
 
 [[package]]
 name = "vellum-testkit"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "vellum-env",
 ]
 
 [[package]]
 name = "vellum-update"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "base64 0.22.1",
  "minisign",
@@ -6577,7 +6577,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-videodec"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "block2 0.6.2",
  "gstreamer",
@@ -6594,7 +6594,7 @@ dependencies = [
 
 [[package]]
 name = "vellum-web"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "httparse",
  "image",
@@ -7559,7 +7559,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
 name = "xtask"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "image",
  "ravif",
