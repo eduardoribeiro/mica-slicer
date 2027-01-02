@@ -174,7 +174,9 @@ jobs:
           fi
           dir="$(dirname "$(find packages -type f -name "Vellum_${VERSION}_*" | sort | head -1)")"
           key="$RUNNER_TEMP/update-signing.key"
-          (umask 077; printf '%s\n' "$UPDATE_SIGNING_KEY" >"$key")
+          # The key is one base64 line and the packager decodes the file as it is: a newline at the end
+          # (or one pasted into the secret) makes it fail with "Invalid symbol 10". Write it bare.
+          (umask 077; printf '%s' "$UPDATE_SIGNING_KEY" | tr -d '[:space:]' >"$key")
           trap 'rm -f "$key"' EXIT
           CARGO_PACKAGER_SIGN_PRIVATE_KEY="$key" \
           CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD="$UPDATE_SIGNING_KEY_PASSWORD" \

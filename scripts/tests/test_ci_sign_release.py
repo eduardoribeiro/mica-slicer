@@ -116,6 +116,27 @@ class CiSignRelease(unittest.TestCase):
         self.assertIn("header NOT ok", output)
         self.assertNotEqual(result.returncode, 0)
 
+    def test_a_key_file_with_a_newline_at_the_end_is_named_as_the_problem(self):
+        # The packager decodes the key file as it is, so one extra newline ("Invalid symbol 10") fails
+        # the signing; the release workflow therefore writes the key without one. The real key header
+        # is "rsign encrypted secret key", which the preflight must accept.
+        self.package(f"Vellum_{VERSION}_x86_64.AppImage")
+        newline = self.tmp / "newline.key"
+        newline.write_text(self.key.read_text().strip() + "\n")
+        result = self.run_script(key=newline)
+        output = result.stdout + result.stderr
+        self.assertIn("header ok", output)
+        self.assertIn("ends with a newline", output)
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_the_key_as_the_workflow_writes_it_signs(self):
+        self.package(f"Vellum_{VERSION}_x86_64.AppImage")
+        bare = self.tmp / "bare.key"
+        bare.write_text(self.key.read_text().strip())
+        result = self.run_script(key=bare)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("extra whitespace", result.stdout + result.stderr)
+
     def test_no_packages_is_an_error(self):
         result = self.run_script()
         self.assertNotEqual(result.returncode, 0)
