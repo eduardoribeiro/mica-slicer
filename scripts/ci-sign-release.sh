@@ -98,15 +98,15 @@ lines = [l for l in text.splitlines() if l.strip()]
 problems = []
 try:
     decoded = base64.b64decode("".join(lines), validate=True).decode("utf-8", "replace")
-    header_ok = decoded.startswith("untrusted comment: minisign encrypted secret key")
+    header_ok = decoded.startswith(("untrusted comment: minisign encrypted secret key", "untrusted comment: rsign encrypted secret key"))
 except Exception:
     decoded, header_ok = "", False
 if len(lines) != 1:
     problems.append(f"the key file has {len(lines)} non-empty lines (a minisign key file is one base64 line)")
 if not header_ok:
     problems.append("the key file is not a base64 minisign encrypted secret key (wrong or damaged secret)")
-if text != text.strip() + "\n" and text != text.strip():
-    problems.append("the key file has extra whitespace around it")
+if text != text.strip():
+    problems.append("the key file ends with a newline or has extra whitespace (the packager cannot decode it that way)")
 password = os.environ.get("CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD", "")
 if password == "":
     problems.append("the password is empty")
